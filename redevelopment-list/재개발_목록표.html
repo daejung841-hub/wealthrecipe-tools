@@ -4387,7 +4387,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     for (let i = 1; i < n; i++) { const k0 = D.kb[i - 1], k1 = D.kb[i], t0 = D.t[i - 1], t1 = D.t[i]; if ([k0, k1, t0, t1].some((v) => v == null)) continue;
       const pos = (k0 - t0) + (k1 - t1) >= 0, c = pos ? 'rgba(30,142,90,.18)' : 'rgba(180,35,24,.18)';
       fill += `<path d="M${X(i - 1).toFixed(1)},${Y1(k0).toFixed(1)}L${X(i).toFixed(1)},${Y1(k1).toFixed(1)}L${X(i).toFixed(1)},${Y1(t1).toFixed(1)}L${X(i - 1).toFixed(1)},${Y1(t0).toFixed(1)}Z" fill="${c}"/>`; }
-    const s1 = `<svg width="${W}" height="${H1}" role="img" aria-label="비교 아파트 KB 매매가와 구역 예상 총매가">${grid(tk1, Y1, H1)}${fill}${marks(H1, true)}${line(D.kb, Y1, FLC.kb, 2.6)}${line(D.t, Y1, FLC.t, 2.4, D.e)}${yrs(H1)}<line class="rt-fl-xh" x1="0" x2="0" y1="${MT}" y2="${H1 - MB}" stroke="#61707D" stroke-width="1" style="display:none"/><rect x="${ML}" y="${MT}" width="${W - ML - MR}" height="${H1 - MT - MB}" fill="transparent"/></svg>`;
+    const s1 = `<svg width="${W}" height="${H1}" role="img" aria-label="비교 아파트 KB 매매가와 구역 예상 총매가">${grid(tk1, Y1, H1)}${fill}${marks(H1, true)}${line(D.kb, Y1, FLC.kb, 2.6)}${line(D.t, Y1, FLC.t, 2.4, D.ue ? D.t.map(() => 1) : D.e)}${yrs(H1)}<line class="rt-fl-xh" x1="0" x2="0" y1="${MT}" y2="${H1 - MB}" stroke="#61707D" stroke-width="1" style="display:none"/><rect x="${ML}" y="${MT}" width="${W - ML - MR}" height="${H1 - MT - MB}" fill="transparent"/></svg>`;
     // 아래 칸: 안전마진(0 아래 빨강) · 프리미엄
     const H2 = mob ? 150 : 170, a2 = D.m.concat(D.p).filter((v) => v != null).concat([0]), tk2 = flTicks(Math.min(...a2), Math.max(...a2), 4), z0 = tk2[0], z1 = tk2[tk2.length - 1];
     const Y2 = (v) => MT + (H2 - MT - MB) * (1 - (v - z0) / (z1 - z0));
@@ -4396,13 +4396,13 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
       + `${grid(tk2, Y2, H2)}${marks(H2, false)}${line(D.p, Y2, FLC.p, 1.6, D.e)}<g clip-path="url(#${clipId}a)">${line(mpos, Y2, FLC.m, 2.6, D.e)}</g><g clip-path="url(#${clipId}b)">${line(mpos, Y2, FLC.neg, 2.6, D.e)}</g>${yrs(H2)}`
       + `<line class="rt-fl-xh" x1="0" x2="0" y1="${MT}" y2="${H2 - MB}" stroke="#61707D" stroke-width="1" style="display:none"/><rect x="${ML}" y="${MT}" width="${W - ML - MR}" height="${H2 - MT - MB}" fill="transparent"/></svg>`;
     const lg = (a) => `<div class="rt-fl-lg">${a.map(([c, nm, k]) => `<span><i class="${k || ''}" style="${k === 'sw' ? 'background:' + c : k === 'dash' ? 'color:' + c : 'background:' + c}"></i>${nm}</span>`).join('')}</div>`;
-    box.innerHTML = `<div class="rt-fl-pt">비교 아파트와 구역 예상 총매가 (억 원)</div>${lg([[FLC.kb, '비교 아파트 34평 KB'], [FLC.t, '구역 예상 총매가'], ['rgba(30,142,90,.35)', '안전마진(+)', 'sw'], ['rgba(180,35,24,.35)', '안전마진(−)', 'sw']])}${s1}`
+    box.innerHTML = `<div class="rt-fl-pt">비교 아파트와 구역 예상 총매가 (억 원)</div>${lg([[FLC.kb, '비교 아파트 34평 KB'], [FLC.t, D.ue ? '구역 예상 총매가(추정 조합원분양가로 계산, 점선)' : '구역 예상 총매가'], ['rgba(30,142,90,.35)', '안전마진(+)', 'sw'], ['rgba(180,35,24,.35)', '안전마진(−)', 'sw']])}${s1}`
       + `<div class="rt-fl-pt">안전마진과 구역 프리미엄 (억 원)</div>${lg([[FLC.m, '안전마진'], [FLC.neg, '0 아래'], [FLC.p, '구역 프리미엄(추정)'], [FLC.ax, '점선 = 거래 적은 분기 추정', 'dash']])}${s2}`;
     const svgs = [...box.querySelectorAll('svg')], tip = document.getElementById('rtFlTip') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'rtFlTip' }));
     const move = (e) => { const p = e.touches ? e.touches[0] : e, r0 = e.currentTarget.getBoundingClientRect(); let i = Math.round((p.clientX - r0.left - ML) / (W - ML - MR) * (n - 1)); i = Math.max(0, Math.min(n - 1, i));
       box.querySelectorAll('.rt-fl-xh').forEach((l) => { l.setAttribute('x1', X(i)); l.setAttribute('x2', X(i)); l.style.display = ''; });
       const row = (c, k, v, cls) => `<div class="r"><span class="k"><i style="background:${c}"></i>${k}</span><b${cls ? ` class="${cls}"` : ''}>${v}</b></div>`, mk = D.mk.find((m) => m[0] === i);
-      tip.innerHTML = `<div class="h">${flQ(D.q[i])}${mk ? ' · ' + esc(mk[1]) : ''}</div>` + row(FLC.kb, '비교 아파트 KB', flE(D.kb[i])) + row(FLC.t, '예상 총매가', flE(D.t[i]) + (D.e[i] ? ' *' : ''))
+      tip.innerHTML = `<div class="h">${flQ(D.q[i])}${mk ? ' · ' + esc(mk[1]) : ''}</div>` + row(FLC.kb, '비교 아파트 KB', flE(D.kb[i])) + row(FLC.t, D.ue ? '예상 총매가(추정)' : '예상 총매가', flE(D.t[i]) + (D.e[i] ? ' *' : ''))
         + row(D.m[i] != null && D.m[i] < 0 ? FLC.neg : FLC.m, '안전마진', flS(D.m[i]), D.m[i] != null && D.m[i] < 0 ? 'neg' : '') + row(FLC.p, '구역 프리미엄', flE(D.p[i]) + (D.e[i] ? ' *' : '')) + (D.e[i] ? '<div class="f">* 거래 적은 분기, 앞뒤 분기 사이 추정</div>' : '');
       tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, p.clientX + 14)) + 'px'; tip.style.top = Math.max(8, p.clientY - tip.offsetHeight - 12) + 'px'; };
     const out = () => { tip.style.display = 'none'; box.querySelectorAll('.rt-fl-xh').forEach((l) => { l.style.display = 'none'; }); };
@@ -4414,10 +4414,10 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     loadFlow().then(() => { const D = (window.RT_FLOW95 || {})[uid(r)]; if (!D || tb.querySelector('#rtFlow')) return;
       const L = D.last, m = D.m[L], neg = m != null && m < 0, cn = D.c.length > 1 ? `${D.c.map(esc).join(' · ')} <span class="rt-fl-w">(${D.c.length}개 단지 평균)</span>` : esc(D.c[0] || '—');
       const stg = D.mk.length ? D.mk.map((k, j) => `<span>${flNum[j] || ''} ${esc(k[1])} ${esc(k[2])}</span>`).join('') : '';
-      const html = `<div class="modal-section" id="rtFlow"><h4>흐름 <span class="rt-fl-tag">시험판</span></h4>`
-        + `<div class="rt-fl-sum">${esc(flQ(D.q[L]))} 안전마진 <b class="${neg ? 'rt-fl-n' : 'rt-fl-p'}">${flS(m)}</b><br><span class="rt-fl-w">비교 아파트 ${flE(D.kb[L])} · 구역 예상 총매가 ${flE(D.t[L])}</span></div>`
+      const html = `<div class="modal-section" id="rtFlow"><h4>흐름 <span class="rt-fl-tag">시험판</span>${D.ue ? ' <span class="rt-fl-tag rt-fl-est">조합원분양가 추정</span>' : ''}</h4>`
+        + `<div class="rt-fl-sum">${esc(flQ(D.q[L]))} 안전마진 <b class="${neg ? 'rt-fl-n' : 'rt-fl-p'}">${flS(m)}</b>${D.ue ? ' <span class="rt-fl-esti">(추정)</span>' : ''}<br><span class="rt-fl-w">비교 아파트 ${flE(D.kb[L])} · 구역 예상 총매가 ${flE(D.t[L])}</span></div>`
         + `<div class="rt-fl-box"></div>`
-        + `<div class="rt-fl-meta"><div><b>비교 아파트</b> ${cn}</div><div><b>34평 조합원분양가</b> ${flE(D.u)}${D.rg ? ` <span class="rt-fl-w">(알려진 범위 ${esc(D.rg)}의 가운데)</span>` : ''}${D.w ? ` <span class="rt-fl-w">· ${esc(D.w)} 값</span>` : ''} <span class="rt-fl-w">· 모든 분기에 같게 씀</span></div>`
+        + `<div class="rt-fl-meta"><div><b>비교 아파트</b> ${cn}</div><div><b>34평 조합원분양가</b> ${D.ue ? '<b class="rt-fl-esti">추정</b> ' : ''}${flE(D.u)}${D.ue ? ' <span class="rt-fl-w">· 아직 발표된 값이 없어 주변 시세로 어림한 값이에요. 실제 값이 나오면 바뀌어요</span>' : ''}${D.rg ? ` <span class="rt-fl-w">(알려진 범위 ${esc(D.rg)}의 가운데)</span>` : ''}${D.w ? ` <span class="rt-fl-w">· ${esc(D.w)} 값</span>` : ''} <span class="rt-fl-w">· 모든 분기에 같게 씀</span></div>`
         + `<div><b>구역 예상 총매가</b> = 34평 조합원분양가 + 그 분기 구역 프리미엄(추정)</div>${stg ? `<div class="rt-fl-stg"><b>단계</b> ${stg}</div>` : ''}</div>`
         + `<div class="rt-fl-note">비교 아파트는 지금 주변 비교 단지(임시)예요. 그래프에 손가락이나 마우스를 대면 분기별 값이 보여요.</div></div>`;
       tb.insertAdjacentHTML('beforeend', html); try { arrange(tb); } catch (e) { /* 순서 맞추기는 없어도 됨 */ }
@@ -4427,7 +4427,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   }
   function flCss(){ if (document.getElementById('rtFlowCss')) return; const st = document.createElement('style'); st.id = 'rtFlowCss';
     st.textContent = '#rtFlow .rt-fl-tag{font-size:11px;font-weight:700;padding:0 6px;border-radius:999px;background:#FBF1DF;color:#A9720E;vertical-align:middle;}'
-      + '#rtFlow .rt-fl-sum{font-size:14px;margin:4px 0 6px;line-height:1.55;}#rtFlow .rt-fl-sum b{font-size:16px;}#rtFlow .rt-fl-p{color:#1E8E5A;}#rtFlow .rt-fl-n{color:#B42318;}#rtFlow .rt-fl-w{color:#61707D;font-size:12.5px;font-weight:400;}'
+      + '#rtFlow .rt-fl-sum{font-size:14px;margin:4px 0 6px;line-height:1.55;}#rtFlow .rt-fl-sum b{font-size:16px;}#rtFlow .rt-fl-p{color:#1E8E5A;}#rtFlow .rt-fl-n{color:#B42318;}#rtFlow .rt-fl-w{color:#61707D;font-size:12.5px;font-weight:400;}#rtFlow .rt-fl-tag.rt-fl-est{background:#FFF4E5;color:#B4621B;}#rtFlow .rt-fl-esti{color:#B4621B;font-weight:700;}'
       + '#rtFlow .rt-fl-box{width:100%;max-width:640px;}#rtFlow .rt-fl-box svg{display:block;overflow:visible;touch-action:pan-y;}#rtFlow .rt-fl-box svg text{fill:#61707D;font-size:11px;font-family:inherit;}#rtFlow .rt-fl-box svg text.rt-fl-mk{fill:#B42318;font-size:12px;}'
       + '#rtFlow .rt-fl-pt{font-size:12.5px;color:#3D4A56;font-weight:700;margin:10px 0 2px;}#rtFlow .rt-fl-lg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:#61707D;margin:2px 0 4px;}'
       + '#rtFlow .rt-fl-lg span{display:inline-flex;align-items:center;gap:6px;}#rtFlow .rt-fl-lg i{display:inline-block;width:18px;height:3px;border-radius:2px;}#rtFlow .rt-fl-lg i.sw{width:12px;height:12px;border-radius:3px;}'
