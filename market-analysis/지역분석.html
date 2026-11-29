@@ -838,7 +838,7 @@ const SHORT = {'11':'서울', '28':'인천', '41':'경기'};
 // 시장 26: 지표마다 고정 색 1개(모든 차트·칸 같음) + 선 모양. 가격 = 빨강(매매)·남색(대장)·진파랑(전세) / 수급·심리 = 청록·녹색 / 금리·전환율 = 주황·진회색 / 공급 = 연한 막대·옅은 선
 // 시장 45 추가2: KB 매매(파랑 #1f5fd6)·KB 전세(보라 #7048c8)가 나란히 보면 구분 안 됨(색약 기준 차이 2.3) → 매매 = 진분홍빨강, 전세 = 진파랑. 함께 겹치던 전세가율(→ 더 진한 검붉은색)·거래량(→ 연두)·미분양(→ 갈색)·매매 매물(→ 연분홍)·전세 매물(→ 보라파랑)도 바꿈(색표는 결과_38 추가2)
 const COL = {buy:'#d6336c', lead:'#1b2f6b', jeon:'#1c7ed6', jr:'#7d1538', jsu:'#0b7285', rsu:'#2b8a3e', buyer:'#66a80f', active:'#087f5b', cv:'#e8590c', ln:'#495057', m12:'#862e9c',
-  cmp:'#5ccf9c', dem:'#1f8a3b', prm:'#c5ccd3', stt:'#8d99a6', vol:'#74b816', un:'#8b5a2b', lst:'#f783ac', lsj:'#7950f2', lsw:'#fcc419', kr3:'#0000e0', kr5:'#006000', kr10:'#a08000', us3:'#00c0a0', us5:'#e000e0', us10:'#808080', rkb:'#5c0073', rro:'#5600bf', kbr:'#00ace6', mo:'#4c3600', m2t:'#3d4b99', m2y:'#995c93', rown:'#bf0099'};   // 시장 49: 우리 월세 지수(시범)   // 시장 48: 월세지수 2개·기준금리·주담대·M2 총량·M2 증가율 — 기존 37색과 색 차이 11.4 이상이 되게 자동으로 고름(색짝_시장48.csv)   // 시장 45 추가2: 대출금리 전체 평균 #343a40→#212529(대장 남색과 겹침), 월세 매물 #f59f00→#fcc419(전환율 기간 평균 주황과 겹침)   // 시장 44: 전세·월세 매물 = 매물 칸 단추 색과 같음
+  cmp:'#5ccf9c', dem:'#1f8a3b', prm:'#c5ccd3', stt:'#8d99a6', vol:'#74b816', un:'#8b5a2b', lst:'#f783ac', lsj:'#7950f2', lsw:'#fcc419', kr3:'#0000e0', kr5:'#006000', kr10:'#a08000', us3:'#00c0a0', us5:'#e000e0', us10:'#808080', rkb:'#5c0073', rro:'#5600bf', kbr:'#00ace6', mo:'#4c3600', m2t:'#3d4b99', m2y:'#995c93', rown:'#bf0099', cfn:'#bfa300', cfb:'#000099'};   // 시장 50(4): 코픽스 신규취급액·잔액   // 시장 49: 우리 월세 지수(시범)   // 시장 48: 월세지수 2개·기준금리·주담대·M2 총량·M2 증가율 — 기존 37색과 색 차이 11.4 이상이 되게 자동으로 고름(색짝_시장48.csv)   // 시장 45 추가2: 대출금리 전체 평균 #343a40→#212529(대장 남색과 겹침), 월세 매물 #f59f00→#fcc419(전환율 기간 평균 주황과 겹침)   // 시장 44: 전세·월세 매물 = 매물 칸 단추 색과 같음
 const LS_DASH = {lead:'7 3', ln:'6 4', jr:'2 3', 매수우위:'6 3', 거래활발:'2 3', m12:'3 3', un:'5 3', lst:'4 2'};
 const MINT = COL.cmp, BAL = COL.dem, BAL2 = '#46a85a', M1C = COL.m12, M1AVG = '#e03131', JRC = COL.jr, JRT = '#7d1538';
 const IND = [
@@ -863,6 +863,9 @@ const IND = [
   {k:'us10', g:'비율', fin:'미국', name:'미국 국채 10년', col:COL.us10, ls:'5 3', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('미국', '미국 국채 10년'), desc:'미국 국채 10년 금리(월 평균) — FRED GS10'},
   // 시장 48(B4): 기준금리·주담대 금리(매수 저울과 같은 ECOS 자료) · 돈의 양(M2 총량 조 원·M2 증가율 %·M1/M2) — 팝업 안에서 켜고 끔
   {k:'kbr',  g:'비율', fin:'한국', name:'기준금리',    col:COL.kbr, ls:'8 3', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('한국', '기준금리'), desc:'한국은행 기준금리(월) — ECOS'},
+  // 시장 50(4): 코픽스(은행연합회 공시, 월, 대상월 기준) — COFIX50_ON = false면 팝업에 "자료 준비 중"
+  {k:'cfn',  g:'비율', fin:'한국', name:'코픽스(신규취급액)', col:COL.cfn, ls:'4 2', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('한국', '코픽스 신규취급액'), desc:'COFIX 신규취급액기준(월, 대상월) — 전국은행연합회 공시. 변동금리 주담대·전세대출의 기준'},
+  {k:'cfb',  g:'비율', fin:'한국', name:'코픽스(잔액)', col:COL.cfb, ls:'2 2', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('한국', '코픽스 잔액'), desc:'COFIX 잔액기준(월, 대상월) — 전국은행연합회 공시'},
   {k:'mo',   g:'비율', fin:'한국', name:'주택담보대출 금리', col:COL.mo, type:'line', ax:'rate', pct:true, nat:true, get:() => finS('한국', '주택담보대출 금리'), desc:'예금은행 주택담보대출 금리(신규취급, 월) — ECOS, 시황 분석 매수 저울과 같은 값'},
   {k:'m2t',  g:'비율', fin:'돈', name:'M2 총량(조 원)', col:COL.m2t, type:'line', ax:'m2', nat:true, get:() => finS('돈', 'M2 총량'), desc:'넓은 통화 M2 평잔(원계열, 조 원) — ECOS 161Y006. 오른쪽 축'},
   {k:'m2y',  g:'비율', fin:'돈', name:'M2 증가율(전년 대비)', col:COL.m2y, ls:'4 2', type:'line', ax:'m2y', pct:true, nat:true, get:() => finS('돈', 'M2 증가율'), desc:'M2가 1년 전 같은 달보다 몇 % 늘었는지 — ECOS 161Y006'},
@@ -872,7 +875,7 @@ const IND = [
   // 시장 44(16): 매물 칸 자료(매물_아실_시장20.json 월 평균)를 그대로 — 같은 모양(점선·같은 축), 선 색만 다르게
   {k:'lsj',  g:'거래', name:'전세 매물',        col:COL.lsj,  ls:LS_DASH.lst, type:'line', ax:'lst', get:c => lstS(c, 1), desc:'아실 전세 매물 수(월 평균, 2023-11~). 서울은 2026-06 집계 변경 추정(세로 점선)'},
   {k:'lsw',  g:'거래', name:'월세 매물',        col:COL.lsw,  ls:LS_DASH.lst, type:'line', ax:'lst', get:c => lstS(c, 2), desc:'아실 월세 매물 수(월 평균, 2023-11~). 서울은 2026-06 집계 변경 추정(세로 점선)'},
-  {k:'cmp',  g:'물량', name:'입주',             col:COL.cmp,  tc:'#2b8a5e', type:'ybar', sup:true, get:c => supYg(c), desc:'아파트 준공. 시도 = 국토부, 구·시 = K-apt 사용승인 세대수 × 시도 보정(시장 25). 빗금 = 추정(시도: 착공으로 민 값, 구·시: 입주예정)'},
+  {k:'cmp',  g:'물량', name:'입주', nm:c => GUSUP51_LABEL && gs48ok(c) ? '입주(구·시 추정)' : '입주', col:COL.cmp,  tc:'#2b8a5e', type:'ybar', sup:true, get:c => supYg(c), desc:'아파트 준공. 시도 = 국토부, 구·시 = K-apt 사용승인 세대수 × 시도 보정(시장 25). 빗금 = 추정(시도: 착공으로 민 값, 구·시: 입주예정)'},
   {k:'dem',  g:'물량', name:'균형선(30년)',     col:COL.dem,  type:'hl',   sup:true, desc:'1996~2025 연 입주 평균'},
   {k:'prm',  g:'물량', name:'인허가',           col:COL.prm,  tc:'#7d8a97', type:'ybar', sup:true, get:c => supY(c, '인허가'), desc:'아파트 인허가(국토부)'},
   {k:'stt',  g:'물량', name:'착공',             col:COL.stt,  type:'ybar', sup:true, get:c => supY(c, '착공'), desc:'아파트 착공(국토부)'},
@@ -916,11 +919,12 @@ const leadName = c => c === '11' ? '선도단지(실거래)' : (c === '41' || c 
 const nameOf = (I, c) => I.nm ? I.nm(c) : I.name;
 function rateS(c, k){ const sd = c === 'SDK' ? 'SDK' : String(c).slice(0, 2), o = (((BG['금리'] || {})[sd]) || {})[k] || {}; return {v:YM.map(t => o[t] ?? null)}; }
 function jsuS(c){ const o =(JSU['지역'] || {})[String(c).slice(0, 2)] || {}; return {v:YM.map(t => o[t] ?? null)}; }
-let FIN = {}, FINPOP = false; const FIN47_ON = true; const FIN48_ON = true;   // 시장 48(B4): false면 47판 팝업(국고채·미국 국채만, M1/M2는 단추 줄)   // 시장 47(4): false면 [금융지표] 단추·선 없음
+let FIN = {}, FINPOP = false; const FIN47_ON = true; const FIN48_ON = true; const COFIX50_ON = true;   // 시장 48(B4): false면 47판 팝업(국고채·미국 국채만, M1/M2는 단추 줄)   // 시장 47(4): false면 [금융지표] 단추·선 없음
 let RENT48 = {}; const RENT48_ON = true;   // 시장 48(B1): false면 월세지수 단추 없음
 function rentPick(c, src){ const D0 = RENT48[src] || {}; let x = String(c), n = 0; while (x && n++ < 5){ if (D0[x]) return x; const r = row(x); x = r && r.p ? r.p : (x.length > 2 ? x.slice(0, 2) : null); } return null; }
-const RENTOWN49_ON = false; let ROWN = {};   // 시장 49(1): 켜면 data\지역\우리월세지수_시장49.json을 읽어 단추가 보임
-function rownPick(c){ const X = ROWN['지수'] || {}, few = new Set(ROWN['자료적음'] || []); let x = String(c), n = 0; while (x && n++ < 5){ if (X[x] && !few.has(x)) return x; const r = row(x); x = r && r.p ? r.p : (x.length > 2 ? x.slice(0, 2) : null); } return null; }
+const RENTOWN49_ON = false; let ROWN = {};   // 시장 50(3): 로컬에서만 켬(공개 사본은 배포 도구가 false로 바꾸고 단추·자료를 뺌)
+const RENTOWN50_SIDO = true;   // 시장 50(3): 시도(서울·경기·인천) 선만 — 구를 골라도 시도 값 + "(서울 값)". false면 49판(구 값, 자료 적으면 위 지역)   // 시장 49(1): 켜면 data\지역\우리월세지수_시장49.json을 읽어 단추가 보임
+function rownPick(c){ const X = ROWN['지수'] || {}, few = new Set(ROWN['자료적음'] || []); if (RENTOWN50_SIDO){ const sd = String(c).slice(0, 2); return X[sd] ? sd : null; } let x = String(c), n = 0; while (x && n++ < 5){ if (X[x] && !few.has(x)) return x; const r = row(x); x = r && r.p ? r.p : (x.length > 2 ? x.slice(0, 2) : null); } return null; }
 function rownS(c){ const p = rownPick(c), o = p ? ROWN['지수'][p] : null; return {v:YM.map(t => o && o[t] != null ? o[t] : null)}; }
 function rownInfo(c){ const p = rownPick(c), S = p ? (ROWN['채점'] || {})[p] : null, few = (ROWN['자료적음'] || []).includes(String(c));
   return `우리 월세 지수(시범): 국토부 아파트 신규 월세 실거래를 같은 보증금(구·시에서 가장 흔한 보증금)으로 바꾼 ㎡당 월세로, 같은 단지·평형끼리 이어 만든 지수입니다. KB처럼 6개월 평균으로 다듬었습니다. 2021-06 = 100.` +
@@ -950,11 +954,16 @@ const balV21 = c => (supD(c) || {})['균형선_21년'];
 let GS48 = {}; const GUSUP48_ON = true;
 const gs48 = c => GUSUP48_ON && String(c).length === 5 ? (((GS48['지역'] || {})[c]) || null) : null;
 const gs48ok = c => { const o = gs48(c); return !!(o && !o['작음']); };
-function supYg(c){ if (!gs48ok(c)) return supY(c, '입주'); const o = {}; Object.entries(gs48(c)['연']).forEach(([y, v]) => { o[+y] = {a:v[0], e:v[1], n:12}; }); return {yv:o, unit:'', rone:null}; }
+// 시장 50(6): 구·시 입주 막대 두 겹 — 진한 부분 = K-apt 실제 세대수(= 값 ÷ 시도 계수), 옅은 부분 = 작은 단지 보정분. 값·균형선·판정은 그대로(보정 포함). GUSUP50_SPLIT = false면 한 겹
+const GUSUP50_SPLIT = true;
+function supYg(c){ if (!gs48ok(c)) return supY(c, '입주'); const o = {}, f = +((((GS48['_설명'] || {})['보정 계수']) || {})[String(c).slice(0, 2)] || 0);
+  Object.entries(gs48(c)['연']).forEach(([y, v]) => { o[+y] = {a:v[0], e:v[1], n:12}; if (GUSUP50_SPLIT && f > 1 && v[0] > 0){ o[+y].k = Math.round(v[0] / f); o[+y].f = f; } }); return {yv:o, unit:'', rone:null}; }
 const balVg = c => gs48ok(c) ? gs48(c)['균형선'] : balV(c);
 // 시장 49(2): 구·시 입주 말풍선에 보정 계수 한 줄(시도마다 계수, 계산은 그대로)
 const GSF49 = c => { const f = (((GS48['_설명'] || {})['보정 계수']) || {})[String(c).slice(0, 2)]; return f ? `<br>K-apt 세대수 × ${(+f).toFixed(2)}(K-apt에 없는 단지 보정)` : ''; };
-const supTag48 = (k, c) => (k === 'cmp' || k === 'dem') && GUSUP48_ON && row(c) && row(c).p ? (gs48ok(c) ? '구·시 값' : '시도 값') : null;
+const supTag48 = (k, c) => (k === 'cmp' || k === 'dem') && GUSUP48_ON && row(c) && row(c).p ? (gs48ok(c) ? (k === 'cmp' && GUSUP51_LABEL ? '' : '구·시 값') : '시도 값') : null;
+// 시장 51(1-③): 구·시 입주가 추정인지 한눈에 — 단추 [입주(구·시 추정)], 범례 한 줄, 말풍선 첫 줄 "추정 포함 ○호 = K-apt 실제 ○ + 작은 단지 추정 ○". 시도는 그대로. false면 50판
+const GUSUP51_LABEL = true;
 function demY(c){ const d = supD(c); const yv = {}; if (d) for (let y = 2011; y <= YMAX; y++) yv[y] = d['수요선_나'][y]; return {yv, unit:supUnit(c)}; }
 function ratioS(c){ const o = supYv(c, '입주'), b = balV(c); if (!b) return {v:YM.map(() => null)};
   return {v:YM.map(t => { const y = Math.floor(t / 100), q = o[y]; return q && q.n === 12 ? (q.a + q.e) / b : null; }), est:YM.map(t => { const q = o[Math.floor(t / 100)]; return !!(q && q.e > 0); })}; }
@@ -1089,7 +1098,9 @@ function dual(el, series, opt = {}){
   const yb = S.filter(q => q.type === 'ybar'), nb = yb.length;
   if (nb && tl) yrs.forEach(y => { const [x0, x1] = ySpan(y), full = x1 - x0; if (full < bw * 6 && yIdx[y].length < 6) return; const inner = full * (nb > 1 ? .9 : .94), slot = inner / nb, gx = x0 + (full - inner) / 2;
     yb.forEach((b, bi) => { const o = b.yv[y]; if (!o) return; const a = o.a || 0, e = o.e || 0, x = gx + bi * slot + (nb > 1 ? .5 : 0), w = Math.max(1, slot - (nb > 1 ? 1.5 : 0)), ya = YL(a), ye = YL(a + e);
-      s += `<rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, B - ya).toFixed(1)}" fill="${b.col}" opacity=".88" rx="${w > 8 ? 2 : 0}"/>`;
+      if (o.k != null){ const yk = YL(o.k);   // 시장 50(6): 아래 진한 = K-apt 실제, 위 옅은 = 작은 단지 보정분
+        s += `<rect x="${x.toFixed(1)}" y="${yk.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, B - yk).toFixed(1)}" fill="${b.col}" opacity=".95"/><rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, yk - ya).toFixed(1)}" fill="${b.col}" opacity=".35"/>`; }
+      else s += `<rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, B - ya).toFixed(1)}" fill="${b.col}" opacity=".88" rx="${w > 8 ? 2 : 0}"/>`;
       if (e > 0) s += `<rect x="${x.toFixed(1)}" y="${ye.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, ya - ye).toFixed(1)}" fill="url(#${hid}_${bi})" stroke="${b.col}" stroke-width="1"/>`; }); });
   // 수요선(인구, 연 단위 계단 점선)
   S.filter(q => q.type === 'yline').forEach(q => { if (!tl) return; let p = '';
@@ -1148,7 +1159,7 @@ function dual(el, series, opt = {}){
     return S.map(q => { let val;
       if (q.type === 'ybar'){ const o = q.yv[y]; if (!o) return ''; const part = o.n && o.n < 12 && !o.e ? ` · 1~${o.n}월` : '';
         const ro = q.rone && q.rone[y] != null && y >= 2026 ? ` · R-ONE ${fmtHo(q.rone[y])}` : '';
-        val = `${fmtHo(tot(o))}호 <small>${y}년${part}${o.e ? ` · 추정 ${fmtHo(o.e)} 포함` : ''}${ro}</small>`; }
+        val = o.k != null && GUSUP51_LABEL ? `추정 포함 ${fmtHo(o.a)}호 = K-apt 실제 ${fmtI(o.k)} + 작은 단지 추정 ${fmtI(o.a - o.k)} <small>${y}년${o.e ? ` · 입주예정 ${fmtHo(o.e)}호 별도(빗금)` : ''}</small>` : `${fmtHo(tot(o))}호 <small>${y}년${part}${o.e ? ` · 추정 ${fmtHo(o.e)} 포함` : ''}${ro}</small>` + (o.k != null ? `<br><small>K-apt ${fmtI(o.k)}세대 + 작은 단지 보정 ${fmtI(o.a - o.k)}세대(${{'11':'서울', '41':'경기', '28':'인천'}[String(code).slice(0, 2)] || ''} ×${o.f.toFixed(2)}, K-apt에 없는 150세대 미만 단지 몫 추정)</small>` : ''); }
       else if (q.type === 'yline'){ if (q.yv[y] == null) return ''; val = `${fmtHo(q.yv[y])}호 <small>${y}년</small>`; }
       else if (q.type === 'area' && q.tv){ const tv = q.tv[I0 + i]; val = tv == null ? '—' : fmtN(tv) + '건'; }
       else if (q.type === 'bar' || q.type === 'area') val = fmtHo(q.vv[i]) + (q.vv[i] != null ? '호' : '');
@@ -1194,7 +1205,7 @@ const INDTT = {
   '전세수급(KB)':'**전세 수급 지수**: 중개업소에 "전세 구하는 사람과 내놓는 집 중 어느 쪽이 많은가"를 물어 만든 KB 지수입니다(0~200). **100보다 높으면 전세가 부족**(세입자가 집을 찾기 어려움), 낮으면 남는 쪽입니다. 부족이 이어지면 전세가가 오르고, 매매로 옮겨 가는 수요도 늘기 쉽습니다.',
   '전월세 전환율':'**전환율**: 전세를 월세로 바꿀 때 적용하는 연 이율입니다. 예: 전환율 5%면 보증금 1억을 빼는 대신 월세 약 42만 원. 대출 금리보다 높으면 전세가 유리하고, 낮으면 월세가 유리해 사람들이 그쪽으로 옮겨 갑니다.',
   '전세대출 금리':'**전세대출 금리**: 전세 보증금을 빌릴 때 내는 평균 이자율입니다. 전환율보다 높아지면 전세를 유지하는 비용이 월세보다 비싸져 전세 수요가 약해집니다(그래프의 회색 칠).',
-  '균형선(30년)':'**균형선**: 1996~2025년 연평균 입주 물량입니다. 입주가 이 선보다 적으면 새 집 공급이 부족한 해, 많으면 넘치는 해로 봅니다. 공급이 부족하면 1~2년 뒤 전세·매매 가격을 받치는 경우가 많았습니다.',
+  '균형선(30년)':'**균형선**: 1996~2025년 연평균 입주 물량입니다. 구·시를 고르면 구 균형선도 같은 보정(작은 단지 추정 포함) 값입니다. 입주가 이 선보다 적으면 새 집 공급이 부족한 해, 많으면 넘치는 해로 봅니다. 공급이 부족하면 1~2년 뒤 전세·매매 가격을 받치는 경우가 많았습니다.',
   '전세가율':'**전세가율**: 전세가 ÷ 매매가(%)입니다. 높을수록 매매가가 전세가에 바짝 붙어 있어 적은 돈으로 살 수 있고(갭이 작음), 낮을수록 매매가가 전세가보다 많이 떠 있다는 뜻입니다.',
   'M1/M2':'**M1/M2**: 시중 돈 가운데 바로 쓸 수 있는 돈(현금·수시입출금)의 비중입니다. 이 비중이 늘면 돈이 움직일 준비가 된 상태라 자산 가격에 힘이 실리는 경우가 많았습니다.',
   '매매 매물':'**매매 매물**: 지금 팔려고 내놓은 아파트 수입니다. 늘면 팔려는 쪽이 많아 가격이 약해지기 쉽고, 줄면 그 반대입니다.',
@@ -1249,23 +1260,23 @@ function setupSearch(){
 let XCH = [];   // 추가 차트(최대 2개)의 켜진 지표(Set, 켠 순서 = 축 순서)
 const PRESET = {jeon:{name:'전세 흐름', top:['jsu', 'cv', 'ln'], bot:['cmp', 'dem', 'jeon']}, sale:{name:'매매 흐름', top:['buy', 'lead'], bot:['vol', 'lst']}};
 function chipsHTML(set){ const su = supUnit(code); let html = '', g0 = null;
-  IND.forEach(I => { if (I.fin && !(I.k === 'm12' && !FIN48_ON)) return; if (!FIN48_ON && ['kbr', 'mo', 'm2t', 'm2y'].includes(I.k)) return; if (!RENT48_ON && (I.k === 'rkb' || I.k === 'rro')) return; if (I.k === 'rown' && !RENTOWN49_ON) return; const on = set.has(I.k), dl = I.type === 'yline' || I.type === 'hl';
+  IND.forEach(I => { if (I.fin && !(I.k === 'm12' && !FIN48_ON)) return; if (!FIN48_ON && ['kbr', 'mo', 'm2t', 'm2y', 'cfn', 'cfb'].includes(I.k)) return; if (!RENT48_ON && (I.k === 'rkb' || I.k === 'rro')) return; if (I.k === 'rown' && !RENTOWN49_ON) return; const on = set.has(I.k), dl = I.type === 'yline' || I.type === 'hl';
     if (I.g !== g0){ html += (g0 ? '</span><span class="sep"></span>' : '') + `<span class="grp">`; g0 = I.g; }
     const t48 = supTag48(I.k, code), rp = I.k === 'rro' ? rentPick(code, '부동산원') : null;
     const op = I.k === 'rown' ? rownPick(code) : null;
-    const tag = t48 != null ? (t48 ? ` <small>(${t48})</small>` : '') : I.k === 'rro' && rp && rp !== String(code) ? ` <small>(${cname(rp)} 값)</small>` : op && op !== String(code) ? ` <small>(${cname(op)} 값)</small>` : (I.sup || I.sido) && su ? ` <small>(${su})</small>` : I.nat ? ' <small>(전국)</small>' : '';
+    const tag = t48 != null ? (t48 ? ` <small>(${t48})</small>` : '') : I.k === 'rro' && rp && rp !== String(code) ? ` <small>(${cname(rp)} 값)</small>` : op && op !== String(code) ? ` <small>(${SHORT[op] || cname(op)} 값)</small>` : (I.sup || I.sido) && su ? ` <small>(${su})</small>` : I.nat ? ' <small>(전국)</small>' : '';
     const sw = dl ? `border-color:${I.col}` : `background:${I.col}`;
     const nd = LSKEYS.includes(I.k) ? lsNoData(code) : null, col2 = I.k === 'jr' || I.k === 'cv' || I.k === 'ln';   // 시장 44: 매물 자료 없음 = 흐리게(켜져 있으면 끌 수는 있게) · 전환율·금리 = 아래 [평균]
     html += (col2 ? '<span class="jrcol">' : '') + `<button data-k="${I.k}" aria-pressed="${on}"${nd && !on ? ' disabled class="nod"' : ''} title="${(nd || info4Text(I.k) || I.desc || '').replace(/"/g, '&quot;')}"><span class="c ${I.type === 'ybar' ? 'bar' : dl ? 'dl' : ''}" style="${sw}"></span>${nameOf(I, code)}${tag}</button>${nd ? TIP(nd) : ''}${I.k === 'rown' ? TIP(rownInfo(code)) : ''}${I.k === 'jr' ? jrxHTML(set) + '</span>' : I.k === 'cv' || I.k === 'ln' ? avxHTML(set, I.k) + '</span>' : ''}${I.k === 'ln' && FIN47_ON ? finHTML(set) : ''}`; });
   return html + '</span>'; }
 // 시장 47(4): [금융지표] 단추 + 팝업(한국 / 미국 두 칸, 각 지표 켜고 끔, 기존 전세대출 금리도 함께)
-function finHTML(set){ const F = IND.filter(I => I.fin), ok = !!(FIN['한국'] || FIN['미국']);
+function finHTML(set){ const F = IND.filter(I => I.fin), ok = !!(FIN['한국'] || FIN['미국']); /* 시장 50: 코픽스 꺼짐이면 47판 팝업에도 안 나오게 */ if (!COFIX50_ON) F.splice(0, F.length, ...F.filter(I => I.k !== 'cfn' && I.k !== 'cfb'));
   if (FIN48_ON){ const n = F.filter(I => set.has(I.k)).length + (set.has('ln') ? 1 : 0);
     const has = I => I.k === 'm12' || I.k === 'ln' || I.get(code).v.some(x => x != null);
     const b = I => `<button data-k="${I.k}" aria-pressed="${set.has(I.k)}"${ok && has(I) ? '' : ' disabled'} title="${has(I) ? I.desc : '자료 준비 중'}"><span class="c" style="background:${I.col}"></span>${I.name}${has(I) ? '' : ' <small>자료 준비 중</small>'}</button>`;
     const K = k => b(IND.find(I => I.k === k));
     return `<span class="fin47"><button type="button" class="finb" aria-expanded="${FINPOP}" title="금리·돈의 양 선을 켜고 끕니다">금융지표${n ? ` <small>${n}</small>` : ''} ▾</button>` +
-    (FINPOP ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금리</b>${['kbr', 'kr3', 'kr5', 'kr10'].map(K).join('')}${K('mo')}${K('ln')}</span><span class="fcol"><b>미국 금리</b>${['us3', 'us5', 'us10'].map(K).join('')}</span><span class="fcol"><b>돈의 양</b>${['m2t', 'm2y', 'm12'].map(K).join('')}</span><small class="fsrc">월 값 · 금리는 연 % · 한국은행 ECOS, 미국 FRED${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}</small></span>` : '') + '</span>'; }
+    (FINPOP ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금리</b>${['kbr', 'kr3', 'kr5', 'kr10'].map(K).join('')}${COFIX50_ON ? K('cfn') + K('cfb') : ''}${K('mo')}${K('ln')}</span><span class="fcol"><b>미국 금리</b>${['us3', 'us5', 'us10'].map(K).join('')}</span><span class="fcol"><b>돈의 양</b>${['m2t', 'm2y', 'm12'].map(K).join('')}</span><small class="fsrc">월 값 · 금리는 연 % · 한국은행 ECOS, 미국 FRED${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}</small></span>` : '') + '</span>'; }
   const n = F.filter(I => set.has(I.k)).length;
   const b = I => `<button data-k="${I.k}" aria-pressed="${set.has(I.k)}"${ok ? '' : ' disabled'} title="${I.desc}"><span class="c" style="background:${I.col}"></span>${I.name}</button>`;
   return `<span class="fin47"><button type="button" class="finb" aria-expanded="${FINPOP}" title="한국·미국 국채 금리 선을 켜고 끕니다">금융지표${n ? ` <small>${n}</small>` : ''} ▾</button>` +
@@ -1374,6 +1385,7 @@ function drawChart(set, plotEl, clgEl, badgeEl, offKey, label, h, rdEl){
   const W = plotEl.clientWidth || $('#multi').clientWidth, mob = W < 560;
   const hlines = [], items = [], badges = []; let glh45 = '';
   if (set.has('dem')){ const v = balVg(code); if (v){ hlines.push({ax:'L', v, col:BAL, dash:'7 5', w:2, t:`균형선 ${(v / 10000).toFixed(1)}만`, tc:BAL, bold:true, right:true, tipName:'균형선(30년)', tipVal:`${fmtHo(v)}호/년`}); glh45 = DEMBADGE.replace(/<[^>]*>/g, ''); } }   // 시장 45(10): 균형선 설명 줄은 그래프 위 배지 대신 그래프 아래 [그래프 읽는 법] 안(문구 그대로)
+  if (GUSUP51_LABEL && GUSUP50_SPLIT && set.has('cmp') && gs48ok(code)) badges.push('<span class="tag weak">입주 막대: 진한 = K-apt 실제 세대수 · 옅은 = 작은 단지 추정분(시도 평균 비율)</span>');
   if (set.has('jsu') && S.some(q => q.k === 'jsu' && q.v.some(x => x != null))) hlines.push({ax:'su', v:100, col:COL.jsu, dash:'3 3', w:1.4, t:'수급 100', tc:COL.jsu});
   // 시장 41: 말풍선 값(tipVal)이 빠져 "평균 undefined"로 보이던 문제 고침 + [최고·최저] 선(차트마다, set 안 'jrx')
   if (set.has('jr')){ const Ls = jrLines(code, set.has('jrx')); hlines.push(...Ls.lines); if (Ls.none) badges.push('<span class="tag weak">전세가율 평균: 자료 없음</span>'); }
@@ -2206,6 +2218,26 @@ function rateSeries(c){ const sd = c === 'SDK' ? 'SDK' : String(c).slice(0, 2), 
   Object.keys(o['전환율'] || {}).forEach(t => { if (o['전환율'][t] != null && (o['대출'] || {})[t] != null) out[t] = o['전환율'][t] - o['대출'][t]; }); return out; }
 function cycleDiff(c, t0){ const s = (KB[c] || {})['매매지수'] || {}, j = (KB[c] || {})['전세지수'] || {}, out = {}; if (!s[t0] || !j[t0]) return out;
   Object.keys(s).filter(t => +t >= +t0 && s[t] && j[t] && s[t][0] && j[t][0]).forEach(t => { out[t] = ((s[t][0] / s[t0][0]) - (j[t][0] / j[t0][0])) * 100; }); return out; }
+// 시장 50(2): 매매 그릇 눈금 = 과거 상승기(사이클 바닥 → 다음 바닥) 각각의 (매매 − 전세 누적 상승률) 최고치 중 최대가 위 끝, 그 평균이 점선, 바닥 = 0.
+//   상승 출발점 규칙은 지금과 같음(KB 매매지수 7% 되돌림, 시장 21). 지금 값(이번 상승 출발점부터)은 그대로, 수위 = 지금 ÷ 위 끝. 뱃지 = 수위 V50_FULL 이상 가득 · V50_EMPTY 미만 여유 · 그 사이 절반쯤.
+//   과거 상승기가 2번 미만이면 시도 눈금을 빌림("시도 기준"). VESSEL50_PAST = false면 47판(이번 상승 중 최고) 방식
+let VESSEL50_PAST = false; const V50_FULL = 0.6, V50_EMPTY = 0.3;
+function troughs50(ks, v, th = 7){ const out = []; let lo = ks[0], hi = ks[0], up = false;
+  ks.forEach(t => { if (!up){ if (v[t] < v[lo]) lo = t; if (v[t] >= v[lo] * (1 + th / 100)){ out.push(lo); up = true; hi = t; } } else { if (v[t] > v[hi]) hi = t; if (v[t] <= v[hi] * (1 - th / 100)){ up = false; lo = t; } } }); return out; }
+const _pc50 = {};
+function pastCycles50(c){ if (c in _pc50) return _pc50[c];
+  const s = (KB[c] || {})['매매지수'] || {}, j = (KB[c] || {})['전세지수'] || {}, ks = Object.keys(s).filter(t => s[t] && s[t][0]).map(Number).sort((a, b) => a - b);
+  if (ks.length < 36) return _pc50[c] = null;
+  const v = {}; ks.forEach(t => v[t] = s[t][0]); const TR = troughs50(ks, v), cu = cycleRise(c), t0 = cu ? +cu.t0 : Infinity, out = [];
+  TR.filter(a => a < t0).forEach(a => { const nx = TR.find(x => x > a), b = Math.min(nx || Infinity, t0); if (!j[a] || !j[a][0]) return; let mx = null, mt = null;
+    ks.forEach(t => { if (t < a || t >= b || !j[t] || !j[t][0]) return; const d = (v[t] / v[a] - j[t][0] / j[a][0]) * 100; if (mx == null || d > mx){ mx = d; mt = t; } });
+    if (mx != null) out.push({t0:a, peak:mx, pt:mt}); });
+  return _pc50[c] = out; }
+function vessel50(c, dn){ if (!VESSEL50_PAST) return null; let P = pastCycles50(c), own = true;
+  if (!P || P.length < 2 || Math.max(...P.map(p => p.peak)) <= 0){ const sd = String(c).slice(0, 2), Q = sd !== String(c) ? pastCycles50(sd) : null; if (Q && Q.length >= 2){ P = Q; own = false; } else if (!P || !P.length) return null; }
+  const top = Math.max(...P.map(p => p.peak)); if (!(top > 0)) return null;
+  const tp = P.find(p => p.peak === top), avg = P.reduce((a, p) => a + p.peak, 0) / P.length, f = Math.max(0, Math.min(1, dn / top)), w = f >= V50_FULL ? 'full' : f < V50_EMPTY ? 'empty' : 'half';
+  return {P, own, top, ty:Math.floor(tp.pt / 100), avg, f, w, lv:{full:'많이 참', half:'중간', empty:'덜 참'}[w]}; }
 // 문장·게이지·숫자를 한 곳에서 만듦(화면과 검사가 같은 함수를 씀)
 // 시장 26: 임계점 툴팁 — 과거 '임계점 근접' 뒤 12개월 매매가 오른 비율(시도 4곳, 계기판 과거적중 값)
 function IMGP(){ const h = (GB['과거적중'] || []).find(r => r['묶음'] === '시도 4곳' && r['맞힐 때'] === '12개월 뒤' && r['판정'] === '임계점 근접'); const p = h ? +h['매매 상승 비율(%)'] : null;
@@ -2221,8 +2253,9 @@ function gbModel(c){
         : J['수준'] === '평균 수준' ? `${nmj}${tail}${jo} 전세가율 ${f1(J['지금%'])}%로 평균(${f1(J['평균%'])}%)과 비슷해(차이 ${sgn(J['차이%p'], 1)}%p) 전세 ${VJ(VESSEL, '은')} 절반쯤 찼습니다.`
         : `${nmj}${tail}${jo} 전세가율 ${f1(J['지금%'])}%로 평균(${f1(J['평균%'])}%)보다 ${g}%p 높아, 전세 ${VESSEL}에 수요가 많이 찼습니다.`;
   if (Wv) t += Wv['수준'] === '평균보다 높음' ? ` 월세도 평소보다 비싸 월세 ${VJ(VESSEL, '이')} 많이 찼습니다.` : Wv['수준'] === '평균 수준' ? ` 월세 ${VJ(VESSEL, '은')} 평소 수준입니다.` : ` 월세는 평소보다 싸 월세 ${VJ(VESSEL, '은')} 덜 찼습니다.`;
-  const cu0 = Mm ? cycleRise(cc) : null;
-  if (Mm && cu0 && Mm['수준'] === '전세만큼') t += ` 매매는 이번 상승의 출발점부터 전세와 비슷하게 올라(차이 ${Math.abs(cu0.s - cu0.j).toFixed(1)}%p) 매매 그릇은 절반쯤 찼습니다.`;
+  const cu0 = Mm ? cycleRise(cc) : null, v50 = cu0 ? vessel50(cc, cu0.s - cu0.j) : null;
+  if (v50){ const d = cu0.s - cu0.j, dd = Math.abs(d).toFixed(1); t += v50.w === 'full' ? ` 매매가 이번 상승의 출발점부터 전세보다 ${dd}%p 더 올라 과거 상승기 평균(${sgn(v50.avg, 1)}%p)${d >= v50.avg ? '보다 높고' : '에 가깝고'}, 매매 그릇이 많이 찼습니다(전세·월세가 받쳐 주는 것보다 앞서 오름).` : v50.w === 'half' ? ` 매매는 이번 상승의 출발점부터 전세보다 ${dd}%p ${d >= 0 ? '더' : '덜'} 올라 과거 상승기 최대(${sgn(v50.top, 1)}%p)의 절반쯤까지 찼습니다.` : ` 매매는 이번 상승의 출발점부터 전세보다 ${dd}%p ${d >= 0 ? '더' : '덜'} 올라 과거 상승기와 견주면 매매 그릇에 아직 여유가 있습니다.`; }
+  else if (Mm && cu0 && Mm['수준'] === '전세만큼') t += ` 매매는 이번 상승의 출발점부터 전세와 비슷하게 올라(차이 ${Math.abs(cu0.s - cu0.j).toFixed(1)}%p) 매매 그릇은 절반쯤 찼습니다.`;
   else if (Mm && cu0) t += cu0.j >= cu0.s ? ` 매매는 이번 상승의 출발점부터 전세보다 ${(cu0.j - cu0.s).toFixed(1)}%p 덜 올라 매매 그릇에 아직 여유가 있습니다.` : ` 매매가 이번 상승의 출발점부터 전세보다 ${(cu0.s - cu0.j).toFixed(1)}%p 더 올라 매매 그릇이 이미 많이 찼습니다(전세·월세가 받쳐 주는 것보다 앞서 오름).`;
   else if (Mm) t += Mm['수준'].startsWith('여력 있음') ? ` 매매는 전세보다 ${Math.abs(Mm['갭%p']).toFixed(0)}%p 덜 올라 매매 그릇에 아직 여유가 있습니다.` : Mm['수준'] === '전세만큼' ? ' 매매는 전세만큼 올라 있습니다.' : ` 매매가 전세보다 ${Math.abs(Mm['갭%p']).toFixed(0)}%p 더 올라 매매 그릇이 이미 많이 찼습니다(전세·월세가 받쳐 주는 것보다 앞서 오름).`;
   if (e['판정'] === '임계점 근접') t += ` 전세가율이 이 지역 과거 기록 상위 30%(임계점)에 들어서 전세 ${VJ(VESSEL, '이')} 거의 가득 찼고, 곧 매매로 넘칠 차례입니다.`;
@@ -2249,7 +2282,13 @@ function gbModel(c){
       l1:lvW === '많이 참' ? '→ 월세가 평소보다 비쌈(에너지 쌓임)' : lvW === '중간' ? '→ 월세가 평소 수준' : '→ 월세가 평소보다 쌈(덜 참)',
       l2:`전월세 전환율 − 전세대출 금리가 평소(${p2(av)})보다 높을수록 월세가 비싸져 월세 ${VJ(VESSEL, '이')} 차오릅니다. 전세대출 이자보다 월세가 비싸면 사람들은 전세를 찾습니다.`}); }
   if (Mm){ const cu = cycleRise(cc), lvM = Mm['수준'].startsWith('여력 있음') ? '덜 참' : Mm['수준'] === '전세만큼' ? '중간' : '많이 참';
-    if (cu){ const ms = cycleDiff(cc, cu.t0), mks = Object.keys(ms).sort(), dn = cu.s - cu.j, MS = tkStats(mks.map(k => ms[k]).concat([dn, 0])), p2 = v => `${sgn(v, 1)}%p`;
+    if (cu && v50){ const dn = cu.s - cu.j, p2 = v => `${sgn(v, 1)}%p`, sb = v50.own ? '' : ' (시도 기준)';
+      gauges.push({k:'매매', role:'out', lv:v50.lv, w:v50.w, f:v50.f, v50:1, nowv:p2(dn), top:`과거 상승기 최대 ${p2(v50.top)}, ${v50.ty}년${sb}`, bot:'전세만큼만 오름(0)', per:`매매 − 전세 상승률 · 과거 상승기 ${v50.P.length}번(${fmtYM(v50.P[0].t0)}~)${sb} · 이번 ${fmtYM(cu.t0)}~${fmtYM(cu.t1)}`,
+        marks:[{f:Math.max(0, Math.min(1, v50.avg / v50.top)), t:`평균 ${p2(v50.avg)}`, tip:`점선 = 과거 상승기 평균 ${p2(v50.avg)}(보통 이 정도까지 앞서 감)`, base:1}],
+        now:`매매가 전세보다 ${Math.abs(dn).toFixed(1)}%p ${dn >= 0 ? '더' : '덜'} 오름 · 과거 상승기 평균보다 ${dn >= v50.avg ? '높음' : '낮음'}`,
+        l1:`→ 이번 상승 출발점(${fmtYM(cu.t0)})부터 전세 ${sgn(cu.j, 1)}%, 매매 ${sgn(cu.s, 1)}% · ${OVF_SHORT} ${OVF_LV[v50.lv]}`,
+        l2:`${OVF_SHORT} = ${OVF_SUB}입니다. 위 끝 = 과거 상승기마다 매매가 전세보다 가장 많이 앞섰던 값 중 최대, 점선 = 그 평균("보통 이 정도까지 앞서 감"), 바닥 = 전세만큼만 오름. 수위 ${Math.round(V50_FULL * 100)}% 이상 가득, ${Math.round(V50_EMPTY * 100)}% 미만 여유.`}); }
+    else if (cu){ const ms = cycleDiff(cc, cu.t0), mks = Object.keys(ms).sort(), dn = cu.s - cu.j, MS = tkStats(mks.map(k => ms[k]).concat([dn, 0])), p2 = v => `${sgn(v, 1)}%p`;
       // 시장 47(2): 매매 그릇 — 숫자는 풀어 씀, 위 = 가득(이번 상승 중 최고), 0 = 전세만큼만 오름, 평균 점선은 뺌
       const atMax = dn >= MS.max - 0.05, z0 = Math.abs(MS.min) < 0.05;
       gauges.push({k:'매매', role:'out', lv:lvM, w:lvM === '많이 참' ? 'full' : lvM === '덜 참' ? 'empty' : 'half', f:tkU(dn, MS), nowv:p2(dn), top:`이번 상승 중 최고 ${p2(MS.max)}`, bot:z0 ? '전세만큼만 오름(0)' : `이번 상승 중 최저 ${p2(MS.min)}`, per:`매매 − 전세 상승률 · ${fmtYM(cu.t0)}~${fmtYM(cu.t1)}`,
@@ -2299,15 +2338,21 @@ function renderEng(){
     <div style="text-align:center">${WHY(`<div class="concl"><b>${VESSEL} 읽는 법:</b> 수요가 전세·월세 ${VESSEL}에 차오르고, 가득 차면 넘쳐서 매매 그릇으로 갑니다.<br>${t}</div>${(() => { const k = SG24['원 값'] ? supKw(String(code).slice(0, 2), code) : null; return k ? `<div class="rd1">참고 · ${k.t}</div>` : ''; })()}`)}</div>
     <details class="more2"><summary>근거 보기 ▾</summary><div class="cap" style="text-align:left;margin-top:6px">
       과거 같은 판정 뒤 12개월 매매가 오른 비율(서울·수도권·경기·인천, 2003~): ${hist.filter(r => r['맞힐 때'] === '12개월 뒤').map(r => `${r['판정']} ${r['매매 상승 비율(%)']}%(${r['달 수']}달)`).join(' · ')}. 등급(확정): 강 ≥ 80% · 중 65~80% · 약 < 65%. "매매로 이동 중"은 13달뿐이라 사례가 적습니다.<br>
-      ${VESSEL}: 수위 = (지금 − 과거 최저) ÷ (과거 최고 − 과거 최저)로, 전세가율·월세 갭(전환율 − 대출금리)·이번 상승의 (매매 − 전세 상승률)이 과거 범위에서 높을수록 많이 찹니다. 수위 말: 전세는 임계점 위 = 거의 가득, 평균 아래 = 비어 있음, 그 사이 = 절반쯤 / 월세는 평소보다 비쌈 = 거의 가득, 평소보다 쌈 = 비어 있음, 평소 = 절반쯤 / 매매는 전세보다 더 오름 = 가득, 전세만큼 = 절반쯤, 덜 오름 = 여유 있음(판정 규칙과 같은 기준). 판정 계산은 바뀌지 않았습니다. 임계점 = 이 지역 전세가율 과거 기록 상위 30%, 평균선 = 이 지역 오랜 기간 평균, 평균과 ±1%p 안이면 "평균 수준"이고 판정도 "${AVG_STAGE}"입니다. 84㎡ 금액은 KB ㎡당 아파트 평균매매가(전용면적 기준) × 84 × 전세가율이며, 구 값이 없으면 상위 시·시도 값입니다(단지마다 다름, 지역 평균).<br>
+      ${VESSEL}: 수위 = (지금 − 과거 최저) ÷ (과거 최고 − 과거 최저)로, 전세가율·월세 갭(전환율 − 대출금리)·이번 상승의 (매매 − 전세 상승률)이 과거 범위에서 높을수록 많이 찹니다. 수위 말: 전세는 임계점 위 = 거의 가득, 평균 아래 = 비어 있음, 그 사이 = 절반쯤 / 월세는 평소보다 비쌈 = 거의 가득, 평소보다 쌈 = 비어 있음, 평소 = 절반쯤 / ${VESSEL50_PAST ? `매매는 수위(지금 ÷ 과거 상승기 최대) ${Math.round(V50_FULL * 100)}% 이상 = 가득, ${Math.round(V50_EMPTY * 100)}% 미만 = 여유 있음, 그 사이 = 절반쯤` : '매매는 전세보다 더 오름 = 가득, 전세만큼 = 절반쯤, 덜 오름 = 여유 있음(판정 규칙과 같은 기준)'}. 판정 계산은 바뀌지 않았습니다. 임계점 = 이 지역 전세가율 과거 기록 상위 30%, 평균선 = 이 지역 오랜 기간 평균, 평균과 ±1%p 안이면 "평균 수준"이고 판정도 "${AVG_STAGE}"입니다. 84㎡ 금액은 KB ㎡당 아파트 평균매매가(전용면적 기준) × 84 × 전세가율이며, 구 값이 없으면 상위 시·시도 값입니다(단지마다 다름, 지역 평균).<br>
       ${(e['안내'] || []).length && ex2 ? `회색 안내(전세가율 바닥권): 시장 21 검증(${sdn})에서 바닥권였던 ${ex2['하위 20% 달 수']}달은 12개월 뒤 매매가 오른 비율 ${ex2['12개월 뒤 상승 비율(%)']}%(그 밖 ${ex2['그 밖 상승 비율(%)']}%), 12개월 안 최저 평균 ${ex2['12개월 안 최저 평균(%)']}%(그 밖 ${ex2['그 밖 최저 평균(%)']}%)로 하락 폭 차이가 뚜렷하지 않아 경고 대신 안내로 둡니다.<br>` : ''}
       예외 경고: 시스템 위기 = 회사채(AA−, 3년) 금리가 12개월 안 2%p 넘게 오름(IMF·2008·2022 셋 다 잡힘, 사건 밖 경보 7번).
       ${(e['참고(유동성 장세)'] || []).length ? `<br>참고(검증 약함): ${e['참고(유동성 장세)'].join(' · ')} — 2020~21에는 켜지지만 1997·2003~05·2008·2018~19에도 켜져 경고 띠는 끔.` : ''}
       월세 칸은 구를 골라도 시도 값입니다(전환율 − 전세대출금리 갭: 지금 ${(+((e['게이지'] || {})['월세'] || {})['지금 갭'] || 0).toFixed(2)}%p, 평균 ${(+((e['게이지'] || {})['월세'] || {})['평균 갭'] || 0).toFixed(2)}%p).
-      매매 칸 계산: 사이클 바닥(매매지수 7% 되돌림) 뒤 전세 누적 상승 − 매매 누적 상승(비율 차이) =${sgn(+(((e['게이지'] || {})['매매'] || {})['갭%p'] || 0), 1)}%p. ${OVF_SHORT}의 가득·절반쯤·여유 있음은 이 값으로 정합니다. 그릇 눈금은 같은 기간의 (매매 상승률 − 전세 상승률)로 그립니다.</div></details>
+      매매 칸 계산: 사이클 바닥(매매지수 7% 되돌림) 뒤 전세 누적 상승 − 매매 누적 상승(비율 차이) =${sgn(+(((e['게이지'] || {})['매매'] || {})['갭%p'] || 0), 1)}%p. ${VESSEL50_PAST ? `${OVF_SHORT}의 눈금은 과거 상승기(같은 7% 되돌림 규칙으로 찾음)마다 (매매 − 전세 상승률)이 가장 컸던 값으로 그리고, 가득·절반쯤·여유 있음은 수위로 정합니다(과거 상승기가 2번 미만인 곳은 시도 눈금).` : `${OVF_SHORT}의 가득·절반쯤·여유 있음은 이 값으로 정합니다. 그릇 눈금은 같은 기간의 (매매 상승률 − 전세 상승률)로 그립니다.`}</div></details>
     <div class="disc">이 판정은 과거 데이터 기반 참고용이며 투자 권유가 아닙니다. 최종 판단과 책임은 본인에게 있습니다.</div></div>`;
 }
 // 검사(화면과 같은 함수 사용): 판정·문장·게이지 높이·숫자가 서로 맞는지 모든 지역 점검 → 어긋난 목록
+// 시장 50(2): 그릇 기준 전후 표(검사 전용) — 같은 gbModel·flow43을 VESSEL50_PAST 끄고/켜고 두 번
+function vessel50Table(){ const keep = VESSEL50_PAST, rows = [];
+  const one = c => { const m = gbModel(c); if (!m) return null; const g = m.gauges.find(x => x.k === '매매'); const fl = flow43(m.e['판정'], m.gauges);
+    return {f:g ? Math.round(Math.max(0, Math.min(1, g.f)) * 100) : null, w:g ? LV47S[g.w].split(' —')[0] : '', ph:fl.phrase || m.e['판정'], top:g ? g.top : '', sido:g ? /시도 기준/.test(g.top) : false}; };
+  Object.keys(GB['지역'] || {}).forEach(c => { if (!row(c) && c !== 'SDK') return; VESSEL50_PAST = false; const a = one(c); VESSEL50_PAST = true; const b = one(c); if (a && b) rows.push({c, nm:cname(c), st:(GB['지역'][c] || {})['판정'], a, b}); });
+  VESSEL50_PAST = keep; return rows; }
 function engAudit(){
   const out = [];
   Object.keys(GB['지역'] || {}).forEach(c => { if (!row(c) && c !== 'SDK') return; const m = gbModel(c === 'SDK' ? 'SDK' : c); if (!m) return; const J = m.e['게이지']['전세'], gap = J['차이%p'], st = m.e['판정'];
