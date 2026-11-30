@@ -868,7 +868,8 @@ window.SBJListLink = (function () {
     '  .rt-mtop b{flex:1;min-width:0;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '  .rt-mtop-x{flex:none;min-width:44px;min-height:44px;border:none;background:none;font-size:30px;line-height:1;color:var(--ink-muted);padding:0}',
     '}'].join('\n'); document.head.appendChild(s); })();
-  function etaOf66(r){ const E = window.RT_ETA66; return E && r ? E[r.id] : null; }
+  const ETA_REDO_NOTE = '계획한 기간이 이미 지나 지금부터 다시 센 값이에요. 같은 단계 여러 구역이 같은 달로 나올 수 있어요';   // A102: 몰림 이유 한 줄(값은 그대로, 파일도 그대로 — 화면에서만 붙임)
+  function etaOf66(r){ const E = window.RT_ETA66; const e = E && r ? E[r.id] : null; return e && e.k === 'eta' && /이미 지난 시점/.test(e.tip || '') ? Object.assign({}, e, { tip: e.tip + '\n※ ' + ETA_REDO_NOTE }) : e; }
   function etaGroup66(g){ const E = window.RT_ETA66; if (!E || !g || !Array.isArray(g.subs)) return null; const xs = g.subs.map((s) => E[s.id]).filter((x) => x && x.k === 'eta'); if (!xs.length) return null;
     const ys = xs.map((x) => x.y), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); return { k: 'eta', y: lo, y2: hi, c: xs.every((x) => x.c === '보통') ? '보통' : '낮음', tip: '하위 구역 ' + xs.length + '곳의 예상 준공 연도 범위예요. 각 하위 구역은 자세히 보기에서 확인하세요.' }; }
   const etaDn66 = (e) => e && e.dn ? '<span class="rt-eta-dn" tabindex="0" data-rt-tip="' + esc(e.dq ? '분양 전 예정 이름이라 바뀔 수 있어요(기사 기준)' : '분양 단지 이름(' + (e.dd ? e.dd.replace('-', '.') + ' 모집공고 · ' : '') + (e.ds || '청약홈') + ' 기준)') + '">' + esc(e.dn) + (e.dq ? '&nbsp;<small style="white-space:nowrap">' + esc(e.dq) + '</small>' : '') + '</span>' : '';   // A90: 모집공고 전 예정 이름은 '예정'   // A85: 이미 일반분양한 구역은 분양 단지 이름
