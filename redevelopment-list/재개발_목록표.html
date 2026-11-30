@@ -4365,6 +4365,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   const loadFlow = () => flLoad || (flLoad = new Promise((ok, no) => { if (window.RT_FLOW95) return ok(); loadScript('흐름그래프/flow_data.js', () => ok(), () => { flLoad = null; no(); }); }));
   const FLC = { kb: '#0E5C6B', t: '#C2410C', m: '#1E8E5A', neg: '#B42318', p: '#2F6FE0', grid: 'rgba(24,36,48,.08)', ax: '#61707D', zero: '#93A1AC', mk: '#B42318' };
   const flNum = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+  const FLOW_CMP_MIN = 2;   // ★ ③(상위 3곳 평균)을 쓰려면 조건 맞는 단지가 이만큼 있어야 함(모자라면 지금 방식). A100 대표님 결정: 2곳 이상
   const FLOW_CMP = (new URLSearchParams(location.search).get('비교') || 'top3');   // ★ 비교 아파트 고르는 방법(설정 한 줄): 'now' 지금 방식(주변 비교 단지 평균) · 'top1' 구역 근처 조건 맞는 단지 중 34평 KB 가장 높은 1곳 · 'top3' 같은 조건 상위 3곳 평균(추천). 주소 끝에 ?비교=now 처럼 붙여 바꿔 볼 수도 있음
   const flE = (v) => (v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '') + '억');
   const flS = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + flE(Math.abs(v)));
@@ -4421,9 +4422,10 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   function flowSec(tb, r){
     if (tb.querySelector('#rtFlow') || tb.dataset.rtFlw === uid(r)) return; tb.dataset.rtFlw = uid(r);
     loadFlow().then(() => { const D0 = (window.RT_FLOW95 || {})[uid(r)]; if (!D0 || tb.querySelector('#rtFlow')) return;
-      const cmk = D0.cm && D0.cm[FLOW_CMP] ? FLOW_CMP : 'now', cmx = D0.cm && D0.cm[cmk];   // 그 방법의 값이 없는 구역(조건 맞는 단지 없음)은 지금 방식으로
+      const cmOk = FLOW_CMP === 'now' || (D0.cm && D0.cm[FLOW_CMP] && (FLOW_CMP !== 'top3' || (D0.cmn || 0) >= FLOW_CMP_MIN));   // ③은 조건 맞는 단지가 FLOW_CMP_MIN곳보다 적으면 지금 방식으로
+      const cmk = cmOk ? FLOW_CMP : 'now', cmx = D0.cm && D0.cm[cmk];
       const D = cmk === 'now' || !cmx ? D0 : Object.assign({}, D0, { kb: cmx.kb, m: cmx.m, c: cmx.c, last: cmx.last });
-      const cmNote = cmk === 'now' ? (FLOW_CMP !== 'now' ? '이 구역은 가까운 곳(걸어서 1.5km 안)에 조건(준공 10년 이내·300세대 이상)에 맞는 단지가 없어, 지금 주변 비교 단지(임시) 평균으로 그렸어요.' : '비교 아파트는 지금 주변 비교 단지(임시)예요.')
+      const cmNote = cmk === 'now' ? (FLOW_CMP !== 'now' ? '조건에 맞는 단지가 1곳뿐이거나 없어 지금 주변 비교 단지(임시) 평균으로 그렸어요.' : '비교 아파트는 지금 주변 비교 단지(임시)예요.')
         : cmk === 'top1' ? `비교 아파트는 구역에서 ${esc(cmx.sc)} 안, 준공 10년 이내·300세대 이상 단지 중 34평 시세가 가장 높은 1곳이에요.`
         : `비교 아파트는 구역에서 ${esc(cmx.sc)} 안, 준공 10년 이내·300세대 이상 단지 중 34평 시세가 높은 ${cmx.c.length < 3 ? '조건에 맞는 ' + cmx.c.length + '곳' : '상위 3곳'}의 평균이에요.`;
       const L = D.last, m = D.m[L], neg = m != null && m < 0, cn = D.c.length > 1 ? `${D.c.map(esc).join(' · ')} <span class="rt-fl-w">(${D.c.length}개 단지 평균)</span>` : esc(D.c[0] || '—');
