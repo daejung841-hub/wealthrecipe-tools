@@ -10,7 +10,7 @@
 (function(){
   'use strict';
   const MAP_CONFIG_URL = 'map_config.js';
-  const COORD_URLS = ['../price-correction/data/seoul_coords_v3.json', '../price-correction/data/gi_coords_v1.json'];
+  const COORD_URLS = ['../price-correction/data/seoul_coords_v3.json', '../price-correction/data/gi_coords_v1.json', '../price-correction/data/new_coords_1128.json'];
   const FONT_URL = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css';
   const CX_MIN_ZOOM = 12, DETAIL_ZOOM = 15, OPEN_ZOOM = 16, ZONE_MIN_ZOOM = 12, ZONE_LABEL_ZOOM = 15, MAP_TIMEOUT_MS = 15000;
   const CALC_PAGE = location.pathname.split('/').pop() || encodeURIComponent('벤치마크_배율_계산기.html');
