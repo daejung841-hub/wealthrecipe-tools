@@ -16295,7 +16295,89 @@ function renderDragResult(chart, lo, hi, resultEl, opts){
   resultEl.hidden = false;
 }
 
-function renderActiveChart(base){
+// ---- 구현57(12-04) g43: 여러 단지 비교 — 그래프 바로 밑 "단지 정보" 표(가로로 뒤집음) ----
+// 맨 윗줄 = 단지 이름(기준 단지는 맨 왼쪽 열 + '기준' 배지, 이름 앞 색 점 = 그래프 선 색), 왼쪽 첫 칸 = 항목 이름, 단지마다 한 열.
+// 스크롤 없음: 표 폭 100%·열 같은 폭(table-layout:fixed)·글자 줄바꿈. 좁은 화면은 CXI_CHUNK_L157 기준으로 끊어 표를 위아래로 쌓음(항목 이름 열 반복).
+// 값은 단지 정보 카드와 같은 부품(seed builtYear·units·rentalHouseholds, station_walk.js, school_elem.js, SLOT_AREA_L69)만 씀. 계산·판정은 그대로(표시만).
+// 임대: seed에 0으로만 적힌 단지는 "미확인". 고교 줄 없음. 가격 비교 표는 그대로.
+// 끊기 기준(되돌리기·조정은 여기 한 곳): 화면 폭이 max 이하이면 n단지씩. 어디에도 안 걸리면 한 표에 전부.
+const CXI_CHUNK_L157 = [{ max: 699, n: 4 }, { max: 999, n: 6 }];
+function cxiChunkSizeL157(){ const w = window.innerWidth || 1280; const r = CXI_CHUNK_L157.find(x => w <= x.max); return r ? r.n : 0; }
+function cxiRefL157(slot){ try { return slotRef(slot, true); } catch (e) { return null; } }
+function cxiRegionL157(seed){
+  if (!seed) return '';
+  const city = seed.regionCity === '서울' || seed.regionCity === '인천' ? seed.regionCity : (seed.regionCity ? '경기 ' + seed.regionCity : '');
+  return [city, seed.district || seed.dong].filter(Boolean).join(' ');
+}
+function cxiColL157(name, color, ref, isBase){
+  const seed = ref && ref.id ? seedEntryById(ref.id) : null;
+  const v = { name: name || '', color: color || '#888', isBase, reg: '', age: '', units: '', rent: '', st: '', el: '', area: '' };
+  if (seed){
+    v.reg = esc(cxiRegionL157(seed));
+    v.age = seed.builtYear != null ? esc(seed.builtYear + '년(' + complexAge(seed.builtYear) + '년차)') : '';
+    v.units = seed.units ? esc(seed.units.toLocaleString('ko-KR') + '세대') : '';
+    if (seed.rentalHouseholds > 0 && seed.units) v.rent = esc(seed.rentalHouseholds.toLocaleString('ko-KR') + '세대(' + rentalLabelKind(seed.rentalHouseholds, seed.units).pct + '%)');
+    else if (seed.rentalHouseholds != null) v.rent = '<span class="cxi-na" title="자료에 임대 세대가 0으로만 적혀 있어, 임대가 없는 것인지 못 찾은 것인지 알 수 없어요">미확인</span>';
+    v.st = favStationHtmlL59(ref.id) || '';
+    const e = favSchoolTextL59(ref.id, 'elem');
+    v.el = e ? esc(String(e).replace(/학교까지 /, '').replace(/\s*\(직선[^)]*\)/, '')) : '';
+    const p = ref.pyeong === 25 ? 25 : 34;
+    v.area = esc(slotAreaTextL69(ref.id, p) || (p + '평 칸'));
+  }
+  return v;
+}
+const CXI_ROWS_L157 = [['reg', '지역'], ['age', '준공(연차)'], ['units', '세대수'], ['rent', '임대'], ['st', '지하철역(호선·도보)'], ['el', '초등학교(도보)'], ['area', '평형']];
+function cxiTableHtmlL157(cols){
+  const na = '<span class="cxi-na">정보 없음</span>';
+  const head = '<tr><th class="cxi-k" scope="col">항목</th>' + cols.map(c => '<th scope="col"' + (c.isBase ? ' class="cxi-base"' : '') + '><span class="cxi-dot" style="background:' + esc(c.color) + '"></span>'
+    + (c.isBase ? '<span class="cxi-b">기준</span>' : '') + '<span class="cxi-nm">' + esc(c.name) + '</span></th>').join('') + '</tr>';
+  const body = CXI_ROWS_L157.map(([k, t]) => '<tr><th class="cxi-k" scope="row">' + t + '</th>' + cols.map(c => '<td' + (c.isBase ? ' class="cxi-base"' : '') + '>' + (c[k] || na) + '</td>').join('') + '</tr>').join('');
+  return '<table><colgroup><col class="cxi-kc">' + cols.map(() => '<col>').join('') + '</colgroup><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+}
+function cxInfoTableL157(base){
+  const area = document.getElementById('chartArea'); if (!area) return;
+  area.querySelectorAll('.cxi-l157').forEach(x => x.remove());
+  let comps = []; try { comps = activeComplexes(); } catch (e) { return; }
+  if (!comps.length || !base || !base.rows || !base.rows.length) return;
+  const lay = area.querySelector('.chart-layout'); if (!lay) return;
+  try { loadFavStationL59(); loadFavSchoolL59(); } catch (e) {}
+  const cols = [cxiColL157(base.name || '기준단지', cssVar('--series-base'), baseIsVirtualPreset() ? null : cxiRefL157(baseSlot()), true)]
+    .concat(comps.map(({ i, c, color }) => cxiColL157(c.name, color, cxiRefL157(state.compares[i]), false)));
+  const n = cxiChunkSizeL157(), parts = [];
+  if (!n || cols.length <= n) parts.push(cols); else for (let k = 0; k < cols.length; k += n) parts.push(cols.slice(k, k + n));
+  const el = document.createElement('div'); el.className = 'cxi-l157'; el.dataset.chunk = String(n);
+  el.innerHTML = '<div class="cxi-h">단지 정보 <small>기준 단지와 비교 단지 ' + comps.length + '곳</small></div>'
+    + parts.map(p => '<div class="cxi-tb">' + cxiTableHtmlL157(p) + '</div>').join('')
+    + '<div class="cxi-note">역·학교 도보는 단지 중심에서 직선거리로 추정 · 임대 \'미확인\' = 자료에 0으로만 있어 없음인지 알 수 없음</div>';
+  lay.appendChild(el);   // 그래프 칸·가격 표 칸 아래 한 줄 전체(grid-column 1/-1). 한 칸 배치면 order로 그래프 바로 밑
+  const waiting = () => (typeof favStationStateL59 !== 'undefined' && favStationStateL59 === 'loading') || (typeof favSchoolStateL59 !== 'undefined' && favSchoolStateL59 === 'loading');
+  if (waiting()){ const t0 = Date.now(); const re = () => { if (!el.isConnected) return; if (waiting() && Date.now() - t0 < 15000) return setTimeout(re, 400); cxInfoTableL157(base); }; setTimeout(re, 400); }
+  if (!window.$cxiResizeL157){   // 화면 폭이 끊기 기준을 넘나들면 다시 그림
+    window.$cxiResizeL157 = true; let t = null;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const cur = document.querySelector('#chartArea .cxi-l157'); if (cur && cur.dataset.chunk !== String(cxiChunkSizeL157()) && window.$cxiBaseL157) cxInfoTableL157(window.$cxiBaseL157); }, 200); });
+  }
+  window.$cxiBaseL157 = base;
+}
+try { const st = document.createElement('style'); st.textContent =
+    '.chart-layout > .cxi-l157{grid-column:1 / -1;min-width:0;max-width:100%;}'
+  + '@media (max-width:1100px){.chart-layout > .chart-box{order:0;}.chart-layout > .cxi-l157{order:1;}.chart-layout > .recent-box{order:2;}}'
+  + '.cxi-l157 .cxi-h{font-weight:700;font-size:14px;margin:0 0 6px;color:var(--ink);}.cxi-l157 .cxi-h small{font-weight:500;font-size:12px;color:var(--ink-faint);margin-left:6px;}'
+  + '.cxi-l157 .cxi-tb{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:8px;}'
+  + '.cxi-l157 table{width:100%;min-width:0 !important;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12.5px;}'
+  + '.cxi-l157 col.cxi-kc{width:104px;}'
+  + '.cxi-l157 th,.cxi-l157 td{padding:6px 7px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;border-bottom:1px solid var(--border);border-left:1px solid var(--border);text-align:left;vertical-align:top;color:var(--ink);line-height:1.4;}'
+  + '.cxi-l157 tr > :first-child{border-left:0;}.cxi-l157 tbody tr:last-child > *{border-bottom:0;}'
+  + '.cxi-l157 thead th{background:var(--surface-alt);font-weight:700;font-size:12.5px;vertical-align:bottom;}'
+  + '.cxi-l157 th.cxi-k{font-weight:600;font-size:12px;color:var(--ink-muted,var(--ink));background:var(--surface-alt);}'
+  + '.cxi-l157 .cxi-base{background:color-mix(in srgb, var(--surface-alt) 60%, transparent);}'
+  + '.cxi-l157 .cxi-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0;}'
+  + '.cxi-l157 .cxi-b{display:inline-block;font-size:10.5px;font-weight:700;padding:0 5px;margin-right:4px;border-radius:4px;background:var(--ink);color:var(--surface);vertical-align:1px;}'
+  + '.cxi-l157 .cxi-na{color:var(--ink-faint);}.cxi-l157 .fav-st-badges-l59{display:inline-flex;flex-wrap:wrap;white-space:normal;}.cxi-l157 .fav-st-name-l59{white-space:normal;}'
+  + '.cxi-l157 .cxi-note{font-size:11px;color:var(--ink-faint);margin-top:2px;}'
+  + '@media (max-width:699px){.cxi-l157 col.cxi-kc{width:74px;}.cxi-l157 th,.cxi-l157 td{padding:5px 5px;font-size:11.5px;}.cxi-l157 th.cxi-k{font-size:11px;}}';
+  document.head.appendChild(st); } catch (e) {}
+function renderActiveChart(base){ renderActiveChartL157(base); try { cxInfoTableL157(base); } catch (e) {} }   // 구현57
+function renderActiveChartL157(base){
   const area = document.getElementById('chartArea');
   const comps = activeComplexes();
   updateGrowthViewToggle();   // 묶음 L11
