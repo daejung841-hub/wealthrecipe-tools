@@ -3210,9 +3210,9 @@ function seoulHistoricalAvg(){
 // 라이브는 주소 플래그를 읽지 않으므로 이 기본값이 그대로 동작한다.
 const BUNDLES = { A:false, B:false, C:false, D1:false, D2:false, D3:false, D4:false, E1:true, E2:false, E3:true, F1:true, F2:true, F3:true, F4:true, F5:true, F6:true,
   H1:false, H2:true, H3:true, H4:true, H5:true, H6:true, H7:true,
-  L1:true, L2:true, L3:true, L4:true, L5:true, L6:false, L7:true, L8:true, L9:true, L10:true, L11:true, L12:true, L13:true, L14:true, L15:true, L16:true, L17:true, L18:true, L19:true, L19B:true, L20:true, L22:true, L23:true, L24:true, L25:true, L26:true, L27:!!window.POOL_EXCLUDE_ON, L31:!!window.NEW_NAME_RULE_ON, L32:true, L33:true, L34:true, L37:true, L28:true, L38:true, L40:true, L39:true, L41:true, L42:true, L43:true, L44:true, L45:true, L46:true, L47:true, L49:true, L48:true, L50:true, L51:true, L52:true, L53:true, L54:true, L55:true, L56:true, L57:true, L58:true, L59:true, L59_DND:true, L59_INFOCARD:true, L59_STATION:true, L59_SCHOOL:true, L59_FAVSEARCH:true, L60:true, L60_REL:false, L60_WHY:false, L60_NOTE:true, L61:true, L64:true, L64_LINK:true, L64_NEWBUILD:false, L65:true, L69:true, L70:true, L71:true, L74:true, L75:true, L76:true, L77:true, L78:true, L79:true, L80:true, L81:true, L82:true, L84:true, L85:true, L85_CROSS:true, L85_LEFT:true, L85_INFO:true, L85_LBL:true, L85_FULL:true, L86:(typeof EARLY_FLAGS_L52 === 'undefined' || !!EARLY_FLAGS_L52.L86), L87:true, L88:true, L88_EMBED:true, L88_SHARE:true, L89:true, L84_RT:true, L84_SC:true, L91:true, L92:true, L93:true, L94:true, L95:true, L96:true, L97:true, L97B:true, L98:true, L98H:true, L98B:true, L35:true, L36:true, L30:true, L29:true, L29R:false, L90N:true, L90G:true, L98J:true, L99A:true, L99C:true, L99B:true, L101:true, L102:true, L102C:true, L103:true, L105:true, L105C:true, L105D:true, L105E:true, L106:true, L107:true, L108:true, L109:true, L111:true, L112:true, L113:true, L114:true, L115:true, L116:true, L117:true, L118:true, L119:false, L120:true, L121:true, L122:true, L123:true, L124:true, L124B:false, L125:true, L126:true, L127:true, L128:true, L129:true, L130:true, L131:true, L133:true, L145:true, L146:true, L147:true, L148:true, L150:true, L127SY_EST:true, K1:false, K2:true, K4:false };
+  L1:true, L2:true, L3:true, L4:true, L5:true, L6:false, L7:true, L8:true, L9:true, L10:true, L11:true, L12:true, L13:true, L14:true, L15:true, L16:true, L17:true, L18:true, L19:true, L19B:true, L20:true, L22:true, L23:true, L24:true, L25:true, L26:true, L27:!!window.POOL_EXCLUDE_ON, L31:!!window.NEW_NAME_RULE_ON, L32:true, L33:true, L34:true, L37:true, L28:true, L38:true, L40:true, L39:true, L41:true, L42:true, L43:true, L44:true, L45:true, L46:true, L47:true, L49:true, L48:true, L50:true, L51:true, L52:true, L53:true, L54:true, L55:true, L56:true, L57:true, L58:true, L59:true, L59_DND:true, L59_INFOCARD:true, L59_STATION:true, L59_SCHOOL:true, L59_FAVSEARCH:true, L60:true, L60_REL:false, L60_WHY:false, L60_NOTE:true, L61:true, L64:true, L64_LINK:true, L64_NEWBUILD:false, L65:true, L69:true, L70:true, L71:true, L74:true, L75:true, L76:true, L77:true, L78:true, L79:true, L80:true, L81:true, L82:true, L84:true, L85:true, L85_CROSS:true, L85_LEFT:true, L85_INFO:true, L85_LBL:true, L85_FULL:true, L86:(typeof EARLY_FLAGS_L52 === 'undefined' || !!EARLY_FLAGS_L52.L86), L87:true, L88:true, L88_EMBED:true, L88_SHARE:true, L89:true, L84_RT:true, L84_SC:true, L91:true, L92:true, L93:true, L94:true, L95:true, L96:true, L97:true, L97B:true, L98:true, L98H:true, L98B:true, L35:true, L36:true, L30:true, L29:true, L29R:false, L90N:true, L90G:true, L98J:true, L99A:true, L99C:true, L99B:true, L101:true, L102:true, L102C:true, L103:true, L105:true, L105C:true, L105D:true, L105E:true, L106:true, L107:true, L108:true, L109:true, L111:true, L112:true, L113:true, L114:true, L115:true, L116:true, L117:true, L118:true, L119:false, L120:true, L121:true, L122:true, L123:true, L124:true, L124B:false, L125:true, L126:true, L127:true, L128:true, L129:true, L130:true, L131:true, L133:true, L145:true, L146:true, L147:true, L148:true, L150:true, L159:true, L127SY_EST:true, K1:false, K2:true, K4:false };
 const BUNDLE_GROUPS = { D:['D1','D2','D3','D4'], E:['E1','E2','E3'], F:['F1','F2','F3','F4','F5','F6'], H:['H1','H2','H3','H4','H5','H6','H7'],
-  L:['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12','L13','L14','L15','L16','L17','L18','L19','L19B','L20','L22','L23','L24','L25','L26','L27','L29','L30','L31','L32','L33','L34','L37','L35','L36','L28','L38','L40','L39','L41','L42','L43','L44','L45','L46','L47','L49','L48','L50','L51','L52','L53','L54','L55','L56','L57','L58','L59','L60','L61','L64','L65','L69','L70','L71','L74','L75','L76','L77','L78','L79','L80','L81','L82','L84','L85','L86','L87','L88','L89','L91','L92','L93','L94','L95','L96','L97','L97B','L98','L98H','L98B','L90N','L90G','L98J','L99A','L99C','L99B','L101','L102','L102C','L103','L105','L105C','L105D','L105E','L106','L107','L108','L109','L111','L112','L113','L114','L115','L116','L117','L118','L119','L120','L121','L122','L123','L124','L124B','L125','L126','L127','L127SY_EST','L128','L129','L130','L131','L133','L145','L146','L147','L148','L150'], K:['K1','K2','K4'] };
+  L:['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12','L13','L14','L15','L16','L17','L18','L19','L19B','L20','L22','L23','L24','L25','L26','L27','L29','L30','L31','L32','L33','L34','L37','L35','L36','L28','L38','L40','L39','L41','L42','L43','L44','L45','L46','L47','L49','L48','L50','L51','L52','L53','L54','L55','L56','L57','L58','L59','L60','L61','L64','L65','L69','L70','L71','L74','L75','L76','L77','L78','L79','L80','L81','L82','L84','L85','L86','L87','L88','L89','L91','L92','L93','L94','L95','L96','L97','L97B','L98','L98H','L98B','L90N','L90G','L98J','L99A','L99C','L99B','L101','L102','L102C','L103','L105','L105C','L105D','L105E','L106','L107','L108','L109','L111','L112','L113','L114','L115','L116','L117','L118','L119','L120','L121','L122','L123','L124','L124B','L125','L126','L127','L127SY_EST','L128','L129','L130','L131','L133','L145','L146','L147','L148','L150','L159'], K:['K1','K2','K4'] };
 // 묶음 L46(69단계): 그래프 점선 모양 통일 — 모든 점선을 "선도단지 대비 적정가" 선(FAIR_LINE_STYLE.borderDash)과 같은 긴 점선으로.
 // 촘촘한 점("좁쌀")·점-선 섞인 패턴을 없앤다. 새 점선은 항상 dashL46(예전 값)을 쓴다 — L46을 끄면 예전 값 그대로.
 const DASH_L46 = [5, 4];
@@ -16323,15 +16323,50 @@ function cxiColL157(name, color, ref, isBase){
     v.el = e ? esc(String(e).replace(/학교까지 /, '').replace(/\s*\(직선[^)]*\)/, '')) : '';
     const p = ref.pyeong === 25 ? 25 : 34;
     v.area = esc(slotAreaTextL69(ref.id, p) || (p + '평 칸'));
+    if (BUNDLES.L159) cxiAddL159(v, ref.id);   // 구현61 묶음 L159
   }
   return v;
 }
 const CXI_ROWS_L157 = [['reg', '지역'], ['age', '준공(연차)'], ['units', '세대수'], ['rent', '임대'], ['st', '지하철역(호선·도보)'], ['el', '초등학교(도보)'], ['area', '평형']];
+// ---- 구현61(12-05) g47 묶음 L159: 단지 정보 표에 용적률·건폐율·최고 층수·중학교 학군 줄 + 지하철역 줄에 도보 거리(m) — 표시만(계산·판정 그대로) ----
+// 값은 단지 정보 카드와 같은 자료: 건물 줄(L99A_URL.bldg, 지금 건물 기준 — 0·빈칸은 자료 없음), 중학교 학군(midZoneTextL91), 역(station_walk.js 거리m = 도보 환산 거리).
+// 새 줄의 빈칸은 "-". 자료는 비교 표를 처음 그릴 때만 받음(첫 화면 안 받음). 끄면(BUNDLES.L159=false, 시험 주소는 &L159=0) g46 표 그대로.
+try { if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname) && /[?&]L159=(0|off|끔)(&|$)/.test(decodeURIComponent(location.search))) BUNDLES.L159 = false; } catch (e) {}
+const CXI_ROWS_L159 = [['reg', '지역'], ['age', '준공(연차)'], ['units', '세대수'], ['rent', '임대'], ['far', '용적률'], ['bcr', '건폐율'], ['fl', '최고 층수'], ['st', '지하철역(호선·도보 거리)'], ['el', '초등학교(도보)'], ['mid', '중학교 학군'], ['area', '평형']];
+const CXI_NEW_L159 = { far: 1, bcr: 1, fl: 1, mid: 1 };
+let cxiBldgL159 = null, cxiBldgStateL159 = 'idle';
+function cxiLoadL159(){
+  if (!BUNDLES.L159) return;
+  try { loadMidZoneL91(); } catch (e) {}
+  if (cxiBldgStateL159 !== 'idle') return;
+  if (L99A.bldg){ cxiBldgStateL159 = 'loaded'; return; }
+  if (!L99A_URL.bldg || typeof fetch !== 'function'){ cxiBldgStateL159 = 'error'; return; }
+  cxiBldgStateL159 = 'loading';
+  fetch(L99A_URL.bldg).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { cxiBldgL159 = j; cxiBldgStateL159 = 'loaded'; }).catch(() => { cxiBldgStateL159 = 'error'; });
+}
+function cxiBldgOfL159(id){ const B = L99A.bldg || cxiBldgL159; return (B && id && id[0] !== '_' && Object.prototype.hasOwnProperty.call(B, id)) ? B[id] : null; }
+function cxiPctL159(v){ const r = Math.round(Number(v)); return (r > 0 ? r : Math.round(Number(v) * 10) / 10) + '%'; }
+function cxiStationHtmlL159(id){   // 배지 + "역명 · 도보 310m" / 30분 넘음은 "역명 · 도보 3,090m (30분 넘음)" — 좁은 칸(1100에 11곳)에서 줄이 덜 넘치게 분은 뺌(분은 단지 정보 카드에 그대로)
+  const W = window.STATION_WALK; const v = (FAV_STATION_URL_L59 && BUNDLES.L59_STATION && W && id && id !== '_meta' && Object.prototype.hasOwnProperty.call(W, id)) ? W[id] : null;
+  if (!Array.isArray(v) || !v[0]) return '';
+  if (v[3] == null) return favStationHtmlL59(id) || '';
+  const lines = v[1] ? String(v[1]).split(',').map(s => s.trim()).filter(Boolean) : [];
+  const t = v[0] + ' · 도보 ' + Number(v[3]).toLocaleString('ko-KR') + 'm' + (v[5] === 'far' ? ' (30분 넘음)' : '');
+  return (lines.length ? '<span class="fav-st-badges-l59">' + lines.map(lineBadgeL59).join('') + '</span>' : '') + '<span class="fav-st-name-l59">' + esc(t) + '</span>';
+}
+function cxiAddL159(v, id){
+  const e = cxiBldgOfL159(id);
+  v.far = e && e.용적률 > 0 ? esc(cxiPctL159(e.용적률)) : '';
+  v.bcr = e && e.건폐율 > 0 ? esc(cxiPctL159(e.건폐율)) : '';
+  v.fl = e && e.최고층 > 0 ? esc(Math.round(e.최고층) + '층') : '';
+  const z = midZoneTextL91(id); v.mid = z ? esc(z) : '';
+  v.st = cxiStationHtmlL159(id);
+}
 function cxiTableHtmlL157(cols){
-  const na = '<span class="cxi-na">정보 없음</span>';
+  const na = '<span class="cxi-na">정보 없음</span>', on = !!BUNDLES.L159;
   const head = '<tr><th class="cxi-k" scope="col">항목</th>' + cols.map(c => '<th scope="col"' + (c.isBase ? ' class="cxi-base"' : '') + '><span class="cxi-dot" style="background:' + esc(c.color) + '"></span>'
     + (c.isBase ? '<span class="cxi-b">기준</span>' : '') + '<span class="cxi-nm">' + esc(c.name) + '</span></th>').join('') + '</tr>';
-  const body = CXI_ROWS_L157.map(([k, t]) => '<tr><th class="cxi-k" scope="row">' + t + '</th>' + cols.map(c => '<td' + (c.isBase ? ' class="cxi-base"' : '') + '>' + (c[k] || na) + '</td>').join('') + '</tr>').join('');
+  const body = (on ? CXI_ROWS_L159 : CXI_ROWS_L157).map(([k, t]) => '<tr><th class="cxi-k" scope="row">' + t + '</th>' + cols.map(c => '<td' + (c.isBase ? ' class="cxi-base"' : '') + '>' + (c[k] || (on && CXI_NEW_L159[k] ? '<span class="cxi-na">-</span>' : na)) + '</td>').join('') + '</tr>').join('');
   return '<table><colgroup><col class="cxi-kc">' + cols.map(() => '<col>').join('') + '</colgroup><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
 }
 function cxInfoTableL157(base){
@@ -16341,6 +16376,7 @@ function cxInfoTableL157(base){
   if (!comps.length || !base || !base.rows || !base.rows.length) return;
   const lay = area.querySelector('.chart-layout'); if (!lay) return;
   try { loadFavStationL59(); loadFavSchoolL59(); } catch (e) {}
+  try { cxiLoadL159(); } catch (e) {}   // 구현61 묶음 L159: 건물 줄·중학교 학군 자료(처음 한 번)
   const cols = [cxiColL157(base.name || '기준단지', cssVar('--series-base'), baseIsVirtualPreset() ? null : cxiRefL157(baseSlot()), true)]
     .concat(comps.map(({ i, c, color }) => cxiColL157(c.name, color, cxiRefL157(state.compares[i]), false)));
   const n = cxiChunkSizeL157(), parts = [];
@@ -16348,9 +16384,11 @@ function cxInfoTableL157(base){
   const el = document.createElement('div'); el.className = 'cxi-l157'; el.dataset.chunk = String(n);
   el.innerHTML = '<div class="cxi-h">단지 정보 <small>기준 단지와 비교 단지 ' + comps.length + '곳</small></div>'
     + parts.map(p => '<div class="cxi-tb">' + cxiTableHtmlL157(p) + '</div>').join('')
-    + '<div class="cxi-note">역·학교 도보는 단지 중심에서 직선거리로 추정 · 임대 \'미확인\' = 자료에 0으로만 있어 없음인지 알 수 없음</div>';
+    + '<div class="cxi-note">역·학교 도보는 단지 중심에서 직선거리로 추정 · 임대 \'미확인\' = 자료에 0으로만 있어 없음인지 알 수 없음'
+    + (BUNDLES.L159 ? ' · 용적률·건폐율·최고 층수는 지금 건물 기준, \'-\' = 자료 없음 · 중학교 학군은 참고용(실제 배정은 교육지원청)' : '') + '</div>';
   lay.appendChild(el);   // 그래프 칸·가격 표 칸 아래 한 줄 전체(grid-column 1/-1). 한 칸 배치면 order로 그래프 바로 밑
-  const waiting = () => (typeof favStationStateL59 !== 'undefined' && favStationStateL59 === 'loading') || (typeof favSchoolStateL59 !== 'undefined' && favSchoolStateL59 === 'loading');
+  const waiting = () => (typeof favStationStateL59 !== 'undefined' && favStationStateL59 === 'loading') || (typeof favSchoolStateL59 !== 'undefined' && favSchoolStateL59 === 'loading')
+    || (BUNDLES.L159 && (cxiBldgStateL159 === 'loading' || (typeof midZoneStateL91 !== 'undefined' && midZoneStateL91 === 'loading')));   // 구현61 묶음 L159
   if (waiting()){ const t0 = Date.now(); const re = () => { if (!el.isConnected) return; if (waiting() && Date.now() - t0 < 15000) return setTimeout(re, 400); cxInfoTableL157(base); }; setTimeout(re, 400); }
   if (!window.$cxiResizeL157){   // 화면 폭이 끊기 기준을 넘나들면 다시 그림
     window.$cxiResizeL157 = true; let t = null;
