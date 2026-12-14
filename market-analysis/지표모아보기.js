@@ -12,10 +12,10 @@ const SDN = {'서울특별시':'11', '경기도':'41', '인천광역시':'28'};
 // ---- 지표 ----
 // get(c) → {YYYYMM:v} 또는 null(그 지역 자료 없음). unit = 숫자 뒤 글자, chg = 1년 변화('pct' 비율 / 'pt' 차이), avg = 평균 점선 켤 수 있음, int = 정수(호·건)
 const IND = [
-  {k:'buy', g:'가격', name:'KB 매매지수', unit:'', chg:'pct', avg:false, scope:'시도·구·시(수도권 없음)',
+  {k:'buy', g:'가격', name:'KB 매매지수', unit:'', chg:'pct', avg:false, rb:true, scope:'시도·구·시(수도권 없음)',
    tip:'KB국민은행이 매달 내는 아파트 매매가격 지수(기준 달 = 100). 높을수록 기준 달보다 집값이 많이 오른 상태입니다. 지역마다 기준이 같아 오른 폭을 비교할 수 있습니다.',
    get:c => kbS(c, '매매지수')},
-  {k:'jeon', g:'가격', name:'KB 전세지수', unit:'', chg:'pct', avg:false, scope:'시도·구·시(수도권 없음)',
+  {k:'jeon', g:'가격', name:'KB 전세지수', unit:'', chg:'pct', avg:false, rb:true, scope:'시도·구·시(수도권 없음)',
    tip:'KB 아파트 전세가격 지수(기준 달 = 100). 높을수록 전세값이 많이 오른 상태입니다. 전세는 실제로 살려고 내는 값이라 거품이 적습니다.',
    get:c => kbS(c, '전세지수')},
   {k:'jsu', g:'수급', name:'전세수급지수', unit:'', chg:'pt', avg:true, ref:{v:100, lab:'100'}, scope:'서울·경기·인천만(시도 단위)',
@@ -65,7 +65,7 @@ const MORECOL = ['#C2255C', '#0C8599', '#A9720E', '#495057', '#9C36B5', '#5C940D
 const COLMAP = {};   // 지역 → 색(한 번 정하면 고정: 지역을 빼고 넣어도 같은 색)
 let nextCol = 0;
 const colOf = c => FIXCOL[c] || COLMAP[c] || (COLMAP[c] = MORECOL[nextCol++ % MORECOL.length]);
-const S = {ind:'buy', ind2:'jsu', two:false, regs:BASE.map(r => r.c), extra:[], per:'10', view:'over', avg:true, sortK:null, sortD:-1, tipOpen:null, mode:'chart', pick:false};
+const S = {ind:'buy', ind2:'jsu', two:false, regs:BASE.map(r => r.c), extra:[], per:'10', view:'over', avg:true, sortK:null, sortD:-1, tipOpen:null, mode:'chart', pick:false, base:null, bmsg:'', tv:'val', tr:'yoy'};
 const nameOf = c => { if (c === 'KR') return '전국'; const b = BASE.find(r => r.c === c); if (b) return b.n; const r = TREE.find(x => x.c === c); if (!r) return c; const p = TREE.find(x => x.c === r.p);
   return r.lv === '구' && p && p.lv === '시' ? `${p.n.replace(/시$/, '')} ${r.n}` : r.lv === '구' && r.p === '28' ? `인천 ${r.n}` : r.n; };
 const hasData = (I, c) => { const o = I.get(c); return !!(o && Object.keys(o).length); };
@@ -77,10 +77,24 @@ const regsFor = I => I.nat ? ['KR'] : S.regs.concat(S.mode === 'table' ? S.extra
 const mIdx = t => { t = +t; return Math.floor(t / 100) * 12 + (t % 100) - 1; };
 const mT = i => Math.floor(i / 12) * 100 + (i % 12) + 1;
 const ym = t => { t = +t; return `${Math.floor(t / 100)}-${String(t % 100).padStart(2, '0')}`; };
-const fmt = (v, I) => v == null || !isFinite(v) ? '—' : I.int ? Math.round(v).toLocaleString('ko-KR') + I.unit : (I.unit === '%p' && v > 0 ? '+' : '') + v.toFixed(I.dp ?? 1) + I.unit;
+const fmt = (v, I) => v == null || !isFinite(v) ? '—' : I.int ? Math.round(v).toLocaleString('ko-KR') + I.unit : ((I.unit === '%p' || I.sign) && v > 0 ? '+' : '') + v.toFixed(I.dp ?? 1) + I.unit;
 const axFmt = (v, I) => I.int ? (Math.abs(v) >= 10000 ? +(v / 10000).toFixed(1) + '만' : Math.round(v).toLocaleString('ko-KR')) : +v.toFixed(2) + (I.unit === '%p' ? '' : I.unit);
 const chgLab = I => I.chg === 'pct' ? '1년 변화(%)' : `1년 변화(${I.unit === '%' || I.unit === '%p' ? '%p' : 'pt'})`;
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[ch]));
+// ---- 작업54(시장60): 그래프 기준 시점 상승률 모드 + 표 [값 | 상승률]. MOREB56_ON(index.html) = false면 전과 똑같음 ----
+// 지역 분석의 rebase()는 그 파일의 전역 달 목록(YM)·기준(BASE)에 묶여 있어 가져오지 않고 같은 식을 여기 둠: (그 달 값 ÷ 비교 달 값 − 1) × 100
+const RB = () => typeof MOREB56_ON !== 'undefined' && MOREB56_ON === true;
+const RBNO = '상승률은 가격·지수 성격 지표(KB 매매지수·전세지수)에만 씁니다. 이 지표는 비율·0~200 지수·금리·물량·건수·체력이라 "몇 % 올랐다"가 뜻이 없어 [상승률]·[이 달을 기준으로]를 껐습니다(값 보기와 말풍선은 그대로).';
+// 그래프 말풍선·표·CSV가 모두 이 함수 하나를 씀(같은 달·같은 지역이면 같은 값). 둘 중 하나라도 없으면 빈칸(null)
+function rateOf(o, t, ref){ const a = o[String(t)], b = o[String(ref)]; return a == null || b == null || !isFinite(a) || !isFinite(b) || !+b ? null : (+a / +b - 1) * 100; }
+const refOf = (t, k) => k === 'mom' ? mT(mIdx(t) - 1) : k === 'yoy' ? mT(mIdx(t) - 12) : +S.base;
+const TRN = {mom:'전월 대비', yoy:'1년 전 대비', base:'기준 시점 대비'};
+// 기준 달 = 0%. 지역마다 자기 기준 달 값을 씀. 기준 달 값이 없는 지역은 선을 숨기고 범례에 적음
+function rbSer(ser, i0){ return ser.map(s => { const bv = s.o[String(S.base)];
+  if (bv == null || !isFinite(bv) || !+bv) return {...s, name:s.name + ' (기준 달 자료 없음)', pts:s.pts.map(() => null), raw:s.pts, nob:true, mean:0, sd:0};
+  return {...s, raw:s.pts, pts:s.pts.map((v, i) => v == null ? null : rateOf(s.o, mT(i0 + i), S.base)), mean:0, sd:0}; }); }
+const rbI = I => ({...I, unit:'%', dp:1, sign:true, int:false, avg:false, ref:{v:0, lab:'0%'}, ma3:false, bars:false, I0:I});
+let PIN = false;   // 말풍선 고정(누른 뒤 [이 달을 기준으로] 단추를 누를 수 있게)
 // ---- 자료 불러오기(첫 탭 열 때) ----
 function csvRows(txt){ const rows = []; let row = [], cur = '', q = false; txt = txt.replace(/^﻿/, '');
   for (let i = 0; i < txt.length; i++){ const ch = txt[i];
@@ -115,6 +129,7 @@ function frame(){ const box = $m('#mo'); if (box.dataset.built) return; box.data
   <div id="moxNote" class="mo-miss"></div>
   <div id="moMiss" class="mo-miss"></div>
   <div id="moxRd"></div>
+  <div id="moxBase" class="moxBase" hidden></div>
   <div id="moPlot" class="mo-plot"></div>
   <div id="moTwoBox" class="mo-two" hidden><div class="mo-row"><span class="mo-lab">지표 2</span><div class="mo-chips" id="moInd2" role="group" aria-label="두 번째 지표"></div></div><div id="moMiss2" class="mo-miss"></div><div id="moxRd2"></div><div id="moPlot2" class="mo-plot"></div></div>
   <h3 class="mo-h3">지금 순위표 <span class="sub" id="moTsub"></span></h3>
@@ -165,7 +180,7 @@ function draw(){
   $m('#moInd').onclick = e => { const i = e.target.closest('button.mo-i'); if (i){ S.tipOpen = S.tipOpen === i.dataset.i ? null : i.dataset.i; draw(); return; }
     const b = e.target.closest('button[data-k]'); if (b){ S.ind = b.dataset.k; if (S.ind2 === S.ind) S.ind2 = IND.find(x => x.k !== S.ind).k; S.sortK = null; draw(); } };
   const TI = IND.find(x => x.k === S.tipOpen);
-  $m('#moIndNote').innerHTML = TI ? `<b>${TI.name}</b> · ${TI.tip} <span class="mo-sc">고를 수 있는 지역: ${TI.scope}</span>` : '';
+  $m('#moIndNote').innerHTML = TI ? `<b>${TI.name}</b> · ${TI.tip}${RB() ? (TI.rb ? ' 그래프를 눌러 말풍선을 고정한 뒤 [이 달을 기준으로]를 누르면 그 달 = 0%인 상승률로 다시 그립니다. 표는 [상승률]로 전월·1년 전·기준 시점 대비를 볼 수 있습니다.' : ' ' + RBNO) : ''} <span class="mo-sc">고를 수 있는 지역: ${TI.scope}</span>` : '';
   $m('#moIndNote').hidden = !TI;
   // 지역 칩: 기본 4곳(켜고 끔, 이 지표 자료 없으면 흐리게) + 더한 구·시(×로 뺌)
   $m('#moReg').innerHTML = BASE.map(r => { const ok = !I.nat && hasData(I, r.c); return `<button data-c="${r.c}" aria-pressed="${ok && S.regs.includes(r.c)}"${ok ? '' : ` disabled title="${I.nat ? `${esc(I.name)}는 전국 값 하나라 지역과 관계없음` : `${esc(I.name)} 자료 없음(${esc(I.scope)})`}"`}><i style="background:${colOf(r.c)}"></i>${r.n}</button>`; }).join('') +
@@ -184,6 +199,7 @@ function draw(){
   $m('#moxNote').innerHTML = I.nat ? '전세대출 금리는 전국 하나의 값이라 고른 지역과 관계없이 "전국" 하나로 보여 줍니다.'
     : !tbl && S.extra.length > MAXG ? `그래프에는 더한 구·시 ${S.extra.length}곳 중 앞의 ${MAXG}곳만 그립니다(흐린 칩은 빠짐). 모두 보려면 [표]를 누르세요.` : '';
   const tp = $m('#moTip'); if (tp) tp.style.display = 'none';
+  if (PIN){ PIN = false; if (tp) tp.classList.remove('pin'); }
   const {has, miss} = buildSer(I, regs);
   $m('#moMiss').innerHTML = missTxt(miss, I); $m('#moxRd').innerHTML = ''; $m('#moxRd2').innerHTML = '';
   const plot = $m('#moPlot'), W = plot.clientWidth || 900, mob = W < 560;
@@ -191,21 +207,37 @@ function draw(){
   const last = Math.max(...has.map(s => Math.max(...Object.keys(s.o).map(mIdx)))), first = Math.min(...has.map(s => Math.min(...Object.keys(s.o).map(mIdx))));
   const i1 = last, i0 = S.per === 'all' ? first : Math.max(first, last - (+S.per * 12) + 1), N = i1 - i0 + 1;
   const ser = withPts(has, i0, i1), avgOn = I.avg && S.avg, [lo, hi] = yRange(ser, avgOn, I);
-  if (!tbl) $m('#moxRd').innerHTML = rdHtml(I, ser[0].col, avgOn, lo, hi);   // 시장 43 추가4
+  // 작업54: 기준 시점 상태 맞추기 — 상승률이 뜻 있는 지표가 화면에 없거나 기준 달이 기간 밖이면 안내와 함께 풂
+  const I2v = S.two && !tbl ? IND.find(x => x.k === S.ind2) : null, rbAny = !!(I.rb || (I2v && I2v.rb));
+  if (S.base){ const bi = mIdx(S.base);
+    if (!RB()) S.base = null;
+    else if (!rbAny){ S.base = null; S.bmsg = '이 지표는 상승률이 뜻 없는 지표라 기준 시점을 풀었습니다'; }
+    else if (bi < i0 || bi > i1){ S.base = null; S.bmsg = '기준 달이 기간 밖 — 해제됨'; } }
+  if (!S.base && S.tr === 'base') S.tr = 'yoy';
+  if (RB()){ const bx = $m('#moxBase'), bOn = S.base && !tbl;
+    bx.hidden = !(bOn || S.bmsg);
+    bx.innerHTML = bOn ? `<span class="moxBc">기준 ${ym(S.base)} · 상승률(%)<button type="button" data-a="rboff">해제</button></span><span class="moxBn">${S.two && !(I.rb && I2v.rb) ? `상승률은 ${esc((I.rb ? I : I2v).name)}에만 적용(${esc((I.rb ? I2v : I).name)}는 값 그대로)` : '지역마다 자기 기준 달 값 = 0%'}</span>` : `<span class="moxBm">${esc(S.bmsg)}</span>`;
+    S.bmsg = '';
+    bx.onclick = e => { if (e.target.closest('button[data-a=rboff]')){ S.base = null; draw(); } }; }
+  const rbUse = X => RB() && !!S.base && !tbl && !!X.rb;
+  const serD = rbUse(I) ? rbSer(ser, i0) : ser, ID = rbUse(I) ? rbI(I) : I, avgD = rbUse(I) ? false : avgOn;
+  const [loD, hiD] = rbUse(I) ? yRange(serD, false, ID) : [lo, hi];
+  if (!tbl) $m('#moxRd').innerHTML = rbUse(I) ? '' : rdHtml(I, ser[0].col, avgOn, lo, hi);   // 시장 43 추가4
   if (tbl){ plot.className = 'mo-plot moxTM'; plot.innerHTML = tableView(ser, I, i0, i1); $m('#moTwoBox').hidden = true;
+    const tv = $m('#moxTv'); if (tv) tv.onclick = e => { const b = e.target.closest('button[data-tv],button[data-tr]'); if (!b || b.disabled) return; if (b.dataset.tv) S.tv = b.dataset.tv; if (b.dataset.tr) S.tr = b.dataset.tr; draw(); };
     $m('#moxCsv').onclick = () => { const f = csvOf(); if (!f) return; const a = document.createElement('a'), u = URL.createObjectURL(new Blob(['﻿' + f.text], {type:'text/csv;charset=utf-8'}));
       a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); };
     table(ser, I); return; }
   const groups = []; let T2 = null;   // 시장 45(9b): 두 지표 같이 보기면 순위표에 둘째 지표 칸
   if (S.view === 'over' || S.two){
     plot.className = 'mo-plot';
-    plot.innerHTML = (S.two ? `<div class="mo-ch2h">① ${esc(I.name)}</div>` : '') + legend(ser, avgOn, I) + chart(ser, {W, H:mob ? (S.two ? 210 : 260) : (S.two ? 260 : 340), lo, hi, i0, N, I, avgOn, mob, id:'moc0'});
+    plot.innerHTML = (S.two ? `<div class="mo-ch2h">① ${esc(I.name)}${rbUse(I) ? ' · 상승률(%)' : ''}</div>` : '') + legend(serD, avgD, ID) + chart(serD, {W, H:mob ? (S.two ? 210 : 260) : (S.two ? 260 : 340), lo:loD, hi:hiD, i0, N, I:ID, avgOn:avgD, mob, id:'moc0'});
   } else {
     plot.className = 'mo-plot mo-grid';
     const cols = mob ? 2 : 4, cw = Math.floor((W - (cols - 1) * 10) / cols) - 2;
-    plot.innerHTML = (I.ma3 || I.ref ? legend([], false, I) : '') + ser.map((s, j) => `<div class="mo-sm"><div class="mo-smh"><i style="background:${s.col}"></i>${esc(s.name)}<b>${fmt(lastV(s.pts), I)}</b></div>${chart([s], {W:cw, H:mob ? 130 : 150, lo, hi, i0, N, I, avgOn, mob, small:true, id:'moc' + j})}</div>`).join('');
+    plot.innerHTML = (ID.ma3 || ID.ref ? legend([], false, ID) : '') + serD.map((s, j) => `<div class="mo-sm"><div class="mo-smh"><i style="background:${s.col}"></i>${esc(s.name)}<b>${fmt(lastV(s.pts), ID)}</b></div>${chart([s], {W:cw, H:mob ? 130 : 150, lo:loD, hi:hiD, i0, N, I:ID, avgOn:avgD, mob, small:true, id:'moc' + j})}</div>`).join('');
   }
-  groups.push({box:plot, ser, I, i0, each:S.view !== 'over' && !S.two});
+  groups.push({box:plot, ser:serD, I:ID, i0, each:S.view !== 'over' && !S.two, rbOk:!!I.rb});
   // 두 지표 같이 보기: 같은 지역·같은 기간, 위아래, 마우스 함께
   $m('#moTwoBox').hidden = !S.two;
   if (S.two){ $m('#moInd2').innerHTML = indPicker('moInd2', S.ind2, S.ind);
@@ -213,10 +245,10 @@ function draw(){
     $m('#moInd2').onchange = e => { const sl = e.target.closest('select'); if (sl && sl.value !== S.ind){ S.ind2 = sl.value; draw(); } };
     const b2 = buildSer(I2, regs), p2 = $m('#moPlot2'); $m('#moMiss2').innerHTML = missTxt(b2.miss, I2);
     if (!b2.has.length) p2.innerHTML = `<div class="mo-empty">고른 지역에 ${esc(I2.name)} 자료가 없습니다. 고를 수 있는 지역: ${esc(I2.scope)}</div>`;
-    else { const s2 = withPts(b2.has, i0, i1), av2 = I2.avg && S.avg, [l2, h2] = yRange(s2, av2, I2);
-      $m('#moxRd2').innerHTML = rdHtml(I2, s2[0].col, av2, l2, h2);
-      p2.innerHTML = `<div class="mo-ch2h">② ${esc(I2.name)}</div>` + legend(s2, av2, I2) + chart(s2, {W, H:mob ? 210 : 260, lo:l2, hi:h2, i0, N, I:I2, avgOn:av2, mob, id:'moc2'});
-      groups.push({box:p2, ser:s2, I:I2, i0, each:false}); T2 = {ser:s2, I:I2}; } }
+    else { const s2 = withPts(b2.has, i0, i1), r2 = rbUse(I2), s2D = r2 ? rbSer(s2, i0) : s2, I2D = r2 ? rbI(I2) : I2, av2 = r2 ? false : I2.avg && S.avg, [l2, h2] = yRange(s2D, av2, I2D);
+      $m('#moxRd2').innerHTML = r2 ? '' : rdHtml(I2, s2[0].col, av2, l2, h2);
+      p2.innerHTML = `<div class="mo-ch2h">② ${esc(I2.name)}${r2 ? ' · 상승률(%)' : ''}</div>` + legend(s2D, av2, I2D) + chart(s2D, {W, H:mob ? 210 : 260, lo:l2, hi:h2, i0, N, I:I2D, avgOn:av2, mob, id:'moc2'});
+      groups.push({box:p2, ser:s2D, I:I2D, i0, each:false, rbOk:!!I2.rb}); T2 = {ser:s2, I:I2}; } }
   bindHover(groups);
   table(ser, I, T2);
 }
@@ -267,7 +299,7 @@ function rdHtml(I, col, avgOn, lo, hi){
   const rc = (up, t, s) => `<div class="rc" role="listitem"${one ? ` title="${esc(s)}"` : ''}>${V(base + ln(up ? 'M2,22 C14,20 26,15 44,6' : 'M2,8 C14,10 26,15 44,24', 2.4) + dot(up ? '#C2410C' : '#1E8E5A'))}<div><b class="${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${esc(t)}</b>${one ? '' : esc(s)}</div></div>`;
   return `<div class="rdk" role="list" aria-label="${esc(I.name)} 그래프 읽는 법">${rc(true, R[0], R[1])}${rc(false, R[2], R[3])}</div>`; }
 const lastV = p => { for (let i = p.length - 1; i >= 0; i--) if (p[i] != null) return p[i]; return null; };
-const legend = (ser, avgOn, I) => `<div class="mo-lg">${ser.map(s => `<span><i style="background:${s.col}"></i>${esc(s.name)}</span>`).join('')}${avgOn ? '<span class="dl"><i></i>지역별 평균(점선)</span>' : ''}${I && I.bars ? '<span class="moxMa">막대 = 한 달 거래량 · 가는 연두 선 = 3개월 평균 · 진한 초록 선 = 12개월 평균 · 초록 면 = 3개월 평균이 12개월 평균 위</span>' : I && I.ma3 ? '<span class="moxMa"><i></i>3개월 평균(회색 잔 점선)</span>' : ''}${I && I.ref ? `<span class="moxMa"><i></i>${esc(I.ref.lab)} 기준선(회색 점선)</span>` : ''}</div>`;
+const legend = (ser, avgOn, I) => `<div class="mo-lg">${ser.map(s => `<span><i style="background:${s.col}"></i>${esc(s.name)}</span>`).join('')}${avgOn ? '<span class="dl"><i></i>지역별 평균(점선)</span>' : ''}${I && I.bars ? '<span class="moxMa">막대 = 한 달 거래량 · 가는 연두 선 = 3개월 평균 · 진한 초록 선 = 12개월 평균 · 초록 면 = 3개월 평균이 12개월 평균 위</span>' : I && I.ma3 ? '<span class="moxMa"><i></i>3개월 평균(회색 잔 점선)</span>' : ''}${I && I.ref ? `<span class="moxMa"><i></i>${esc(I.ref.lab)} 기준선(회색 점선)</span>` : ''}${I && I.sign ? '<span class="moxAxn">세로축 = 상승률(%) · 기준 달 = 0%</span>' : ''}</div>`;
 // 시장 45(8번): 기준선 색 = 시황 분석 100선과 같은 회색(#9AA8B4, 점선 3 3) · 글자 #61707D. 계산 바뀜 없음(그리는 선만)
 const REFC = '#9AA8B4', REFT = '#61707D';
 // 3개월 평균선: 그 달과 앞 2개월이 모두 있는 달만(원래 자료 s.o에서 읽어 기간 첫 두 달도 이어짐)
@@ -304,32 +336,57 @@ function niceStep(r){ const p = Math.pow(10, Math.floor(Math.log10(r || 1))), f 
 function bindHover(groups){
   let tip = $m('#moTip'); if (!tip){ tip = document.createElement('div'); tip.id = 'moTip'; tip.className = 'mo-tip'; document.body.appendChild(tip); }
   const all = groups.flatMap(G => [...G.box.querySelectorAll('svg.mo-svg')].map((svg, j) => ({svg, G, ss:G.each ? [G.ser[j]] : G.ser})));
-  const i0 = groups[0].i0;
-  const at = (svg, e) => { const r = svg.getBoundingClientRect(), ml = +svg.dataset.ml, pw = +svg.dataset.pw, n = +svg.dataset.n; return Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - ml) / pw * (n - 1)))); };
+  const i0 = groups[0].i0, rbOk = RB() && groups.some(G => G.rbOk);
+  const at =(svg, e) => { const r = svg.getBoundingClientRect(), ml = +svg.dataset.ml, pw = +svg.dataset.pw, n = +svg.dataset.n; return Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - ml) / pw * (n - 1)))); };
   const show = (i, e) => {
     all.forEach(({svg, ss}) => { const ml = +svg.dataset.ml, pw = +svg.dataset.pw, n = +svg.dataset.n, mt = +svg.dataset.mt, ph = +svg.dataset.ph, lo = +svg.dataset.lo, hi = +svg.dataset.hi;
       const x = ml + (n <= 1 ? pw / 2 : i / (n - 1) * pw), xh = svg.querySelector('.mo-xh'); xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.style.display = '';
       svg.querySelector('.mo-dots').innerHTML = ss.map(s => s.pts[i] == null ? '' : `<circle cx="${x.toFixed(1)}" cy="${(mt + (1 - (s.pts[i] - lo) / (hi - lo)) * ph).toFixed(1)}" r="4" fill="${s.col}" stroke="#fff" stroke-width="1.5"/>`).join(''); });
-    const sec = G => G.ser.slice().sort((a, b) => (b.pts[i] ?? -1e15) - (a.pts[i] ?? -1e15)).map(s => `<div class="r"><span><i style="background:${s.col}"></i>${esc(s.name)}</span><b>${fmt(s.pts[i], G.I)}</b>${G.I.avg && S.avg ? `<small>평균 ${fmt(s.mean, G.I)}</small>` : ''}</div>`).join('');
-    tip.innerHTML = `<div class="h">${ym(mT(i0 + i))}${groups.length > 1 ? '' : ' · ' + esc(groups[0].I.name)}</div>` + groups.map(G => (groups.length > 1 ? `<div class="sec">${esc(G.I.name)}</div>` : '') + sec(G)).join('');
+    const sec = G => G.ser.slice().sort((a, b) => (b.pts[i] ?? -1e15) - (a.pts[i] ?? -1e15)).map(s => `<div class="r"><span><i style="background:${s.col}"></i>${esc(s.name)}</span><b>${fmt(s.pts[i], G.I)}</b>${G.I.avg && S.avg ? `<small>평균 ${fmt(s.mean, G.I)}</small>` : ''}${G.I.I0 && s.raw ? `<small>값 ${fmt(s.raw[i], G.I.I0)}</small>` : ''}</div>`).join('');
+    const tt = String(mT(i0 + i));
+    tip.innerHTML = `<div class="h">${ym(mT(i0 + i))}${groups.length > 1 ? '' : ' · ' + esc(groups[0].I.name)}${groups.length === 1 && groups[0].I.I0 ? ' · 상승률(%)' : ''}</div>` + groups.map(G => (groups.length > 1 ? `<div class="sec">${esc(G.I.name)}${G.I.I0 ? ' · 상승률(%)' : ''}</div>` : '') + sec(G)).join('') +
+      (rbOk ? (PIN ? `<div class="moxTb"><button type="button" data-t="${tt}"${tt === String(S.base) ? ' disabled' : ''}>${tt === String(S.base) ? '지금 기준 달' : '이 달을 기준으로'}</button></div>` : '<div class="moxTh">누르면 고정 · [이 달을 기준으로]</div>') : '');
+    tip.classList.toggle('pin', PIN && rbOk);
     tip.style.display = 'block';
     const tw = tip.offsetWidth, th = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 12; if (x + tw > innerWidth - 6) x = e.clientX - tw - 14; if (x < 6) x = 6; if (y + th > innerHeight - 6) y = Math.max(6, innerHeight - th - 6);
     tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
   const hide = () => { tip.style.display = 'none'; all.forEach(({svg}) => { svg.querySelector('.mo-xh').style.display = 'none'; svg.querySelector('.mo-dots').innerHTML = ''; }); };
-  all.forEach(({svg}) => { svg.onpointermove = e => show(at(svg, e), e); svg.onpointerdown = e => show(at(svg, e), e); svg.onpointerleave = e => { if (e.pointerType === 'mouse') hide(); }; });
+  if (!rbOk){ tip.onclick = null; tip.classList.remove('pin');
+    all.forEach(({svg}) => { svg.onpointermove = e => show(at(svg, e), e); svg.onpointerdown = e => show(at(svg, e), e); svg.onpointerleave = e => { if (e.pointerType === 'mouse') hide(); }; }); }
+  else {   // 작업54: 누르면(PC 클릭·휴대폰 탭 같음) 말풍선이 고정되고 맨 아래 [이 달을 기준으로] 단추를 누를 수 있음. 바깥을 누르면 풀림
+    all.forEach(({svg}) => { svg.onpointermove = e => { if (!PIN) show(at(svg, e), e); }; svg.onpointerdown = e => { PIN = true; show(at(svg, e), e); }; svg.onpointerleave = e => { if (e.pointerType === 'mouse' && !PIN) hide(); }; });
+    tip.onclick = e => { const b = e.target.closest('button[data-t]'); if (!b || b.disabled) return; S.base = b.dataset.t; PIN = false; tip.classList.remove('pin'); draw(); };
+    if (!tip.dataset.rbDoc){ tip.dataset.rbDoc = '1'; document.addEventListener('pointerdown', e => { if (!PIN || tip.contains(e.target) || e.target.closest('svg.mo-svg')) return; PIN = false; tip.classList.remove('pin'); const h = $m('#moPlot') && $m('#moPlot')._hide; if (h) h(); }); } }
   $m('#moPlot')._show = show; $m('#moPlot')._hide = hide;
 }
 // ---- 표 보기(시장 43): 행 = 달(최근이 위), 열 = 고른 지역, 칸 색 = 그 지역 전체 기간 평균 대비(±0.5 표준편차) ----
 let LASTT = null;   // 지금 화면의 표(CSV가 같은 자료를 씀)
 const PERN = {'3':'3년', '10':'10년', 'all':'전체'};
-const numTxt = (v, I) => v == null || !isFinite(v) ? '' : I.int ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(I.dp ?? 1);
+const numTxt = (v, I) => v == null || !isFinite(v) ? '' : I.int ? Math.round(v).toLocaleString('ko-KR') : (I.sign && v > 0 ? '+' : '') + v.toFixed(I.dp ?? 1);
 function tblRows(ser, i0, i1){ const rows = [];
   for (let i = i1; i >= i0; i--){ const vals = ser.map(s => s.pts[i - i0]); if (vals.some(v => v != null)) rows.push({t:mT(i), vals}); } return rows; }
+// 작업54: [상승률] 보기 — 칸 = rateOf(그 지역 원래 값, 그 달, 비교 달). 칸 색 = 그 지역 전체 기간 상승률의 평균 대비 ±0.5 표준편차(값 보기와 같은 규칙)
+function rateSer(ser, k){ return ser.map(s => { const vs = Object.keys(s.o).map(t => rateOf(s.o, t, refOf(+t, k))).filter(v => v != null);
+  const mean = vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : 0, sd = vs.length ? Math.sqrt(vs.reduce((a, b) => a + (b - mean) * (b - mean), 0) / vs.length) : 0; return {...s, mean, sd}; }); }
+function tvBar(ser, I, k){ const regs = ser.map(s => s.name).join(' · ');
+  if (!I.rb) return `<div class="moxTv" id="moxTv"><span class="seg moxSeg"><button type="button" data-tv="val" aria-pressed="true">값</button><button type="button" disabled title="${esc(RBNO)}">상승률</button></span><span class="moxTi" title="${esc(RBNO)}">ⓘ 이 지표는 상승률 보기 없음</span><span class="moxNow">${esc(regs)} · ${esc(I.name)} · 값</span></div>`;
+  const tr = b => `<button type="button" data-tr="${b}" aria-pressed="${k === b}"${b === 'base' && !S.base ? ' disabled title="그래프에서 [이 달을 기준으로]로 기준 시점을 잡으면 켜집니다"' : ''}>${TRN[b]}${b === 'base' && S.base ? `(${ym(S.base)})` : ''}</button>`;
+  return `<div class="moxTv" id="moxTv"><span class="seg moxSeg"><button type="button" data-tv="val" aria-pressed="${!k}">값</button><button type="button" data-tv="rate" aria-pressed="${!!k}">상승률</button></span>` +
+    (k ? `<span class="seg moxSeg moxTr">${tr('mom')}${tr('yoy')}${tr('base')}</span><span class="moxTi" title="빈칸 = 비교할 달의 값이 없는 달입니다. 1년 전 대비는 그 지역 자료 첫 12개월, 전월 대비는 첫 1개월, 기준 시점 대비는 그 지역에 기준 달 값이 없을 때 빈칸입니다.">ⓘ 빈칸 = 비교할 달 자료 없음</span>` : '') +
+    `<span class="moxNow">${esc(regs)} · ${esc(I.name)} · ${k ? `${TRN[k]} 상승률(%)` : '값'}</span></div>`; }
 function tableView(ser, I, i0, i1){
-  const rows = tblRows(ser, i0, i1); LASTT = {I, ser, rows, per:S.per};
+  if (RB()){ const k = I.rb && S.tv === 'rate' ? (S.tr === 'base' && !S.base ? 'yoy' : S.tr) : null;
+    const rows0 = tblRows(ser, i0, i1);
+    if (!k){ const h = tableView0(ser, I, rows0); LASTT.view = '값'; return tvBar(ser, I, null) + h; }
+    const sR = rateSer(ser, k), IR = {...I, unit:'%', dp:k === 'mom' ? 2 : 1, int:false, sign:true};
+    const rows = rows0.map(r => ({t:r.t, vals:ser.map(s => rateOf(s.o, r.t, refOf(r.t, k)))}));
+    const h = tableView0(sR, IR, rows, '상승률 기준'); LASTT.view = `${TRN[k].replace(/\s/g, '')}상승률`; return tvBar(ser, I, k) + h; }
+  return tableView0(ser, I, tblRows(ser, i0, i1)); }
+function tableView0(ser, I, rows, lgT){
+  LASTT = {I, ser, rows, per:S.per};
   const cls = (s, v) => { if (v == null || !(s.sd > 0)) return ''; const z = (v - s.mean) / s.sd; return z > .5 ? ' class="hi"' : z < -.5 ? ' class="lo"' : ''; };
   const unit = I.unit ? `단위: ${I.unit}` : '단위: 지수';
-  return `<div class="moxTbar"><span class="moxLg">칸 색: <i class="hi"></i>그 지역 과거 평균보다 높음 <i class="lo"></i>낮음 <i></i>보통</span><span class="moxWk" title="이 화면 자료(data 폴더)에 이 탭 지표의 주간 값이 없습니다. 부동산원 매매수급은 주간을 월 평균으로 바꾼 값만 있습니다.">주간 자료 없음 — 월간만</span><span>${esc(unit)} · ${rows.length}개월</span><button type="button" id="moxCsv">엑셀로 받기(CSV)</button></div>
+  return `<div class="moxTbar"><span class="moxLg">칸 색${lgT ? `(${lgT})` : ''}: <i class="hi"></i>그 지역 과거 평균보다 높음 <i class="lo"></i>낮음 <i></i>보통</span><span class="moxWk" title="이 화면 자료(data 폴더)에 이 탭 지표의 주간 값이 없습니다. 부동산원 매매수급은 주간을 월 평균으로 바꾼 값만 있습니다.">주간 자료 없음 — 월간만</span><span>${esc(unit)} · ${rows.length}개월</span><button type="button" id="moxCsv">엑셀로 받기(CSV)</button></div>
   <div class="moxTB" tabindex="0" aria-label="${esc(I.name)} 달별 표"><table class="moxT"><thead><tr><th scope="col">달</th>${ser.map(s => `<th scope="col"><i style="background:${s.col}"></i>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>` +
     rows.map(r => `<tr${r.t % 100 === 12 ? ' class="y"' : ''}><th scope="row">${ym(r.t)}</th>${r.vals.map((v, j) => `<td${cls(ser[j], v)}>${v == null ? '—' : numTxt(v, I)}</td>`).join('')}</tr>`).join('') +
     `</tbody></table></div>`; }
@@ -337,7 +394,7 @@ function tableView(ser, I, i0, i1){
 function csvOf(){ if (!LASTT) return null; const {I, ser, rows, per} = LASTT, q = s => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   const raw = v => v == null || !isFinite(v) ? '' : I.int ? String(Math.round(v)) : v.toFixed(I.dp ?? 1);
   const lines = [['달'].concat(ser.map(s => s.name + (I.unit ? `(${I.unit})` : ''))).map(q).join(',')].concat(rows.map(r => [ym(r.t)].concat(r.vals.map(raw)).join(',')));
-  return {name:`지표모아보기_${I.name.replace(/[\s\\/:*?"<>|]/g, '')}_${PERN[per] || per}.csv`, text:lines.join('\r\n') + '\r\n'}; }
+  return {name:`지표모아보기_${I.name.replace(/[\s\\/:*?"<>|]/g, '')}_${PERN[per] || per}${LASTT.view ? '_' + LASTT.view : ''}.csv`, text:lines.join('\r\n') + '\r\n'}; }
 // ---- 지역 고르기 판: 시도 → 구·시(경기는 시 아래 구를 들여서) ----
 function pickHtml(I){ const n = S.extra.length, mx = maxX();
   const item = (r, sub) => { const on = S.extra.includes(r.c), ok = okFor(I, r.c), full = !on && n >= mx, dis = (!ok && !on) || full;
@@ -382,7 +439,23 @@ function css(){ if (document.getElementById('moxCss')) return; const st = docume
 #moInd:has(.moxSel),#moInd2:has(.moxSel){display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;flex:1 1 auto}
 .mo-lg .moxMa i{width:16px;height:0;border-radius:0;border-top:2px dotted #9AA8B4;background:none}
 .mo-grid > .mo-lg{grid-column:1/-1}
-.mo-t td.moxGe{color:var(--ink-muted)}`;
+.mo-t td.moxGe{color:var(--ink-muted)}
+.moxBase{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 2px;font-size:12.5px}
+.moxBc{display:inline-flex;align-items:center;gap:8px;padding:3px 4px 3px 10px;border:1px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:700}
+.moxBc button{height:24px;padding:0 10px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface-alt);color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.moxBn{color:var(--ink-muted);font-size:12px}
+.moxBm{color:#7a5408;font-weight:600}
+.mo-lg .moxAxn{color:var(--ink-muted);font-size:11.5px}
+.mo-tip.pin{pointer-events:auto}
+.mo-tip .moxTb{margin-top:6px;border-top:1px solid var(--border);padding-top:6px}
+.mo-tip .moxTb button{width:100%;height:30px;border:1px solid var(--accent);border-radius:7px;background:var(--surface);color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.mo-tip .moxTb button:disabled{border-color:var(--border);color:var(--ink-muted);cursor:default}
+.mo-tip .moxTh{margin-top:5px;font-size:11px;color:var(--ink-muted)}
+.moxTv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 2px;font-size:12.5px}
+.moxTv .moxSeg button{height:28px;font-size:12.5px}
+.moxTv .moxSeg button:disabled{opacity:.45;cursor:not-allowed}
+.moxTi{font-size:11.5px;color:var(--ink-muted);cursor:help}
+.moxNow{order:-1;flex-basis:100%;font-weight:700;color:var(--ink);font-size:12.5px}`;
   document.head.appendChild(st); }
 // 지금 순위표(위 그래프 지표 기준)
 // 시장 45(3번): 체력은 "지금 값" = 지역 분석과 같은 계산기 지금 값(매매체력 파일의 '체력(%)'·'달'), "그래프 끝값" = 그래프 선(체력 이력)의 마지막 값.
@@ -414,7 +487,7 @@ function setTab(t){ const mo = t === 'mo'; document.body.classList.toggle('moMod
   try { const P = new URLSearchParams(location.search); if (mo) P.set('tab', 'mo'); else P.delete('tab'); const q = P.toString(); history.replaceState(null, '', (q ? '?' + q : location.pathname) + location.hash); } catch (e){}
   if (!mo) try { const P = new URLSearchParams(location.search); if (UQ.some(k => P.has(k))){ UQ.forEach(k => P.delete(k)); const q = P.toString(); history.replaceState(null, '', (q ? '?' + q : location.pathname) + location.hash); } } catch (e){}   // 시장 45(9c): 지금 시황으로 돌아가면 모아 보기 주소 칸은 뺌
   if (mo){ frame(); if (!LOADED) $m('#moPlot').innerHTML = '<div class="mo-empty">자료를 읽는 중…</div>'; load().then(() => { readUrl(); draw(); }).catch(err => { $m('#moPlot').innerHTML = `<div class="mo-empty">자료를 읽지 못했습니다(${esc(err)}).</div>`; }); } }
-window.MOX = {setTab, S, draw, IND, hasData, csv:csvOf, get loaded(){ return LOADED; }, get tree(){ return TREE; }};
+window.MOX = {setTab, S, draw, IND, hasData, csv:csvOf, rateOf,get loaded(){ return LOADED; }, get tree(){ return TREE; }};
 document.addEventListener('DOMContentLoaded', () => {
   const tb = $m('#mktTabs'); if (!tb) return;
   tb.onclick = e => { const b = e.target.closest('button[data-t]'); if (b) setTab(b.dataset.t); };

@@ -638,7 +638,9 @@ const rdDot = (c, x = 23, y = 15) => `<circle cx="${x}" cy="${y}" r="4" fill="#f
 const rdZone = z => `<rect x="23" y="2" width="21" height="26" fill="${z === 'g' ? 'var(--green)' : 'var(--gray)'}"/>`;
 // 시장 47(5-1): 읽는 법 카드 1장 = 그림 + 한 줄(제목만, 설명 줄은 마우스를 올리면 보임). false로 바꾸면 46판처럼 두 줄
 const RD47_ONE = true;
-const RDC = cards => `<div class="rdk${RD47_ONE ? ' rd47' : ''}" role="list" aria-label="그래프 읽는 법">${cards.map(c => `<div class="rc" role="listitem"${RD47_ONE && c.s ? ` title="${String(c.s).replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}"` : ''}>${c.ico}<div><b class="${c.cls}">${c.t}</b>${RD47_ONE ? '' : c.s}</div></div>`).join('')}</div>`;
+// 작업54(시장60): 지표 모아 보기 — 그래프 기준 시점 상승률 모드 + 표 [값 | 상승률]. false면 작업51 판과 똑같음(그래프·표·CSV 변화 0)
+const MOREB56_ON = true;
+const RDC =cards => `<div class="rdk${RD47_ONE ? ' rd47' : ''}" role="list" aria-label="그래프 읽는 법">${cards.map(c => `<div class="rc" role="listitem"${RD47_ONE && c.s ? ` title="${String(c.s).replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}"` : ''}>${c.ico}<div><b class="${c.cls}">${c.t}</b>${RD47_ONE ? '' : c.s}</div></div>`).join('')}</div>`;
 // 저울 그림(전세 vs 월세 · 사서 세 놓으면): 위 칸 = 금리 선 vs KB 전환율 선 + 회색·초록 배경, 아래 칸 기준선(100·0)
 function rdFig(key){ const K = ind('kb'), R = ind(key === 'jw' ? 'jl' : 'mo'), kl = rdLn('flat', K.c), rl = d => rdLn(d, R.c, {w:2, da:R.ls}), rn = key === 'jw' ? '금리' : '주담대 금리';
   const base = (k, up) => RDV(rdLn('flat', '#93A1AC', {w:1.5}) + rdLn(up ? 'up' : 'dn', ind(k).c, {w:2}) + rdDot(up ? '#C2410C' : '#1E8E5A'));
