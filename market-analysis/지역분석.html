@@ -554,6 +554,16 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 .jogb .jh{position:absolute;top:0;width:44px;height:48px;margin-left:-22px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;z-index:2}
 .jogb .jh i{display:block;width:10px;height:32px;border-radius:4px;background:#0E5C6B;box-shadow:0 0 0 2px #fff}
 .jogb .jh i::after{content:'';display:block;width:2px;height:14px;margin:9px auto 0;background:#fff;border-radius:1px}
+/* 작업77(8차 검토): 지역 비교 지역별 멀티 차트 · 그래프 목록 표 */
+.cmx77{margin-top:14px;min-width:0;max-width:100%;overflow-x:hidden}#s-cmp{min-width:0;max-width:100%}.cmx77 .chips{max-width:100%;min-width:0;overflow-x:auto}.cmx77 .tag{white-space:normal;max-width:100%}.cmx77 .badges{max-width:100%;min-width:0}.cmxh{margin:18px 0 6px;font-size:15px}.cmxh small{font-weight:400;color:#6b7885;font-size:12px}
+.cmxgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.cmxgrid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cmxc{min-width:0;border-top:1px solid #e6edf1;padding-top:8px}.cmxt{font-weight:700;font-size:15px;margin:2px 0 4px}.cmxt i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--cc);margin-right:6px;vertical-align:-1px}
+.cmxlay,.cmxsup{margin:6px 0}
+.gt77{margin:6px 0 4px;min-width:0}.gt77d summary{cursor:pointer;font-size:13px;font-weight:600;color:#3d4a55}.gt77d summary small{font-weight:400;color:#6b7885}
+.gt77w{overflow-x:auto;max-width:100%}.gt77t{border-collapse:collapse;font-size:12.5px;width:100%;margin-top:4px}.gt77t th,.gt77t td{padding:3px 6px;border-bottom:1px solid #eef2f5;text-align:left;vertical-align:middle}.gt77t th{color:#6b7885;font-weight:600}.gt77t .num{text-align:right;white-space:nowrap}
+.gt77c{display:inline-block;width:16px;height:3px;background:var(--gc);vertical-align:middle;border-radius:2px}.gt77c.bar{height:10px;width:10px;opacity:.8}.gt77c.dl{background:repeating-linear-gradient(90deg,var(--gc) 0 4px,transparent 4px 7px)}
+.gt77t select{font-size:12.5px;padding:1px 2px}
+@media (max-width:560px){.gt77t{font-size:11.5px}.gt77t th:nth-child(5),.gt77t td:nth-child(5){display:none}}
 </style>
 <style id="mktnav-css">
 .mktnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 12px;background:#F4F7F9;border-bottom:1px solid #DCE3E9;font-size:13px;line-height:1.3}
@@ -601,7 +611,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
         <div id="multi"></div><div class="rd4w" id="rd_m"></div></div>
         <div id="xcharts"></div>
       </div>
-      <style>#lsWrap.lspub49 > :not(#lsAlt48){display:none !important}</style><div class="subp lspub49" id="lsWrap" data-chg="매물">
+      <div class="subp" id="lsWrap" data-chg="매물">
         <span class="anc" id="매물"></span>
         <div class="lsalt48" id="lsAlt48" hidden></div>
         <div class="subh">매물 <small id="lslab"></small><span class="lsnum" id="lsnum"></span><button class="tbtn" id="lsOff" aria-pressed="true">매물 칸 끄기</button><button class="info" data-i="ls" aria-label="설명 보기" aria-expanded="false">i</button></div>
@@ -659,6 +669,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
       <div class="chead"><div class="clg" id="clgC"></div></div>
       <div class="rd4w" id="cmpread"></div>
       <div id="cmpc"></div>
+      <div class="cmx77" id="cmx77"></div>
     </section>
     <section class="card cmpOnly" id="s-jrc" data-chg="전세가율비교">
       <span class="anc" id="전세가율비교"></span>
@@ -696,12 +707,12 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
     </section>
     <details class="src"><summary>출처</summary>
       <ul>
-        <li>KB 월간 시계열(시·구 매매·전세지수·전세가율, 2026-10)</li>
+        <li>KB 월간 시계열(시·구 매매·전세지수·전세가율, 2026-11)</li>
         <li>국토부 아파트 매매 실거래 → 대장단지·전체단지 지수(시장 14번, 500세대 이상, 대장 = 전년 평당가 상위 15%, 3개월 창)</li>
         <li>국토부 주택건설실적: 연도별 엑셀(준공·착공 2005~2025, 인허가 1995~2025, 대표님이 11-19 받은 파일)과 통계누리 월별 표(준공 2010-08~2026-09). 시도 단위 · 아파트. 입주 = 준공</li>
         <li>입주 추정 = 착공을 서울 36개월, 경기·인천 30개월 민 값 × 과거 배율(시장 18번). 균형선 = 1996~2025 평균(2005~ 준공 실적, 1996~2004는 인허가를 시차만큼 민 추정). 수요선(인구) = 전년 말 주민등록인구(행정안전부) × 0.5%</li>
         <li>국토부 미분양주택현황보고(통계누리, 2007-01~2026-09, 경기는 시 단위)</li>
-        <li>매물 칸: 아실(asil.kr) APT 매물 추이(대표님 제공 엑셀, 2023-11-01~2026-11-21, 일별 → 주 평균)</li>
+        <li>매물 칸: 아실(asil.kr) APT 매물 추이(2023-11-01~2026-12-15, 12-15 다시 수집, 일별 → 주 평균)</li>
         <li>거래량 칸: 국토부 아파트 매매 실거래(이미 받은 원본 자료 파일, 2006-01~2026-11, 해제 신고 거래 뺌. 신고 기한 30일 때문에 마지막 2개월은 덜 셈)</li>
         <li>KB 전세수급지수(월) · 시장 20번 대장지수(고친 방식)·전세 신호등 모델 · <span class="dpn">수요 흐름 진단</span> 금액 =KB ㎡당 아파트 평균매매가격(전용면적 기준, 2026-10) × 84</li>
         <li>한국은행 ECOS(M1·M2, 신 정의 평잔 계절조정 · 회사채 AA− 3년 금리)</li>
@@ -845,10 +856,10 @@ let LSAVG = null, VOLAVG = null, LSAVON = true; const LS_DEF = '52';
 const LSNM = {'13':'최근 3개월(13주) 평균 — 빠르지만 이사철 등으로 흔들림', '26':'최근 6개월(26주) 평균', '52':'1년(52주) 평균 — 계절 영향이 지워지지만 느림', '①':'자료 전체 기간 평균(고정)'};
 const LSLAB = {'13':'최근 3개월 평균', '26':'최근 6개월 평균', '52':'1년 평균', '①':'전체 기간 평균'};   // 시장 32: 주 단위 대신 바로 읽히는 말
 const LSC_ACT = '#1b2f6b', LSC_S = '#F08C00', LSC_L = '#1C7ED6';   // 시장 32: 실제 매물 = 진한 남색, 최근 3개월 평균 = 주황, 1년(긴) 평균 = 파랑   // 시장 27: 매물 평균선 겨루기(13·26·52주)에서 이긴 기간
-let LSON = false;   // 매물 칸 끄기 스위치(공개 배포 대비, 기본 켬)
+let LSON = true;   /* 작업77(8차 검토): 아실 매물 칸 다시 켬 */   // 매물 칸 끄기 스위치(공개 배포 대비, 기본 켬)
 const YM = []; for (let y = 1986; y <= 2028; y++) for (let m = 1; m <= 12; m++) YM.push(y * 100 + m);   // 시장 21: M1/M2 1986~ 때문에 1986부터
 const fmtYM = t => String(t).slice(0, 4) + '-' + String(t).slice(4);
-const YMAX = 2028, YNOW = 2026, PRICE_END = 202610;
+const YMAX = 2028, YNOW = 2026, PRICE_END = 202611;   // 작업77-3: KB 2026-11 반영
 let Y0 = 2016, Y1 = YMAX, BASE = null, MODE = 'a', UNSEL = null;
 const SHORT = {'11':'서울', '28':'인천', '41':'경기'};
 // 색: 지표에 고정(순위·켜진 개수와 무관). 입주 막대(민트)와 KB 전세(진파랑)는 다른 계열
@@ -904,6 +915,7 @@ const IND = [
   {k:'m2y',  g:'비율', fin:'돈', name:'M2 증가율(전년 대비)', col:COL.m2y, ls:'4 2', type:'line', ax:'m2y', pct:true, nat:true, get:() => finS('돈', 'M2 증가율'), desc:'M2가 1년 전 같은 달보다 몇 % 늘었는지 — ECOS 161Y006'},
   // 작업48: 금융지표 새 묶음 — "물가·고용"(한국·미국 소비자물가 상승률[전년 동월 대비 %]·실업률[%]) · "환율"(원/달러 월평균, 원). FINX53_ON = false면 팝업·선에서 빠짐(공개 사본은 배포 도구가 false로 바꿈). 자료 data\금융지표.json 의 '물가·고용'·'환율' 칸
   {k:'kcpi', g:'비율', fin:'물가·고용', name:'한국 소비자물가 상승률', col:COL.kcpi, type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '한국 소비자물가 상승률'), desc:'한국 소비자물가 상승률(전년 동월 대비 %)'},
+  {k:'kcpm', g:'비율', fin:'물가·고용', name:'한국 소비자물가 월별 상승률', col:'#c2185b', ls:'2 2', w:1.6, type:'line', ax:'cpm', pct:true, nat:true, get:() => finS('물가·고용', '한국 소비자물가 월별 상승률'), desc:'한국 소비자물가 월별 상승률(전월 대비 %) — 작업77(8차 검토). 월별 상승률이 12개월 쌓이면 대략 1년 상승률이 됩니다(정확히는 더하지 않고 곱해서 쌓임). 한 달 값은 계절(명절·날씨) 영향이 커서 들쭉날쭉합니다'},   // 작업77(8차): 전월 대비 — 연간(kcpi)은 그대로
   {k:'kun',  g:'비율', fin:'물가·고용', name:'한국 실업률', col:COL.kun, ls:'4 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '한국 실업률'), desc:'한국 실업률(월 %)'},
   {k:'ucpi', g:'비율', fin:'물가·고용', name:'미국 소비자물가 상승률', col:COL.ucpi, ls:'5 3', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 소비자물가 상승률'), desc:'미국 소비자물가 상승률(전년 동월 대비 %)'},
   {k:'uun',  g:'비율', fin:'물가·고용', name:'미국 실업률', col:COL.uun, ls:'2 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 실업률'), desc:'미국 실업률(월 %)'},
@@ -1121,8 +1133,9 @@ function dual(el, series, opt = {}){
   // 왼쪽 축
   const leftV = [];
   S.forEach(s => { if (s.type === 'bar' || s.type === 'area') s.vv.forEach(x => x != null && leftV.push(x));
-    if (s.type === 'ybar') yrs.forEach(y => { const t = tot(s.yv[y]); if (t != null) leftV.push(t); });
+    if (s.type === 'ybar' && !opt.stack) yrs.forEach(y => { const t = tot(s.yv[y]); if (t != null) leftV.push(t); });
     if (s.type === 'yline') yrs.forEach(y => { if (s.yv[y] != null) leftV.push(s.yv[y]); }); });
+  if (opt.stack) yrs.forEach(y => { const t = S.filter(q => q.type === 'ybar').reduce((a, q) => a + (tot(q.yv[y]) || 0), 0); if (t) leftV.push(t); });   // 작업77-2: 쌓은 막대 = 합계로 축
   hl.filter(h => h.ax === 'L').forEach(h => leftV.push(h.v));
   const tl = leftV.length ? niceTicks(0, Math.max(...leftV, 1) * 1.04, mob ? 3 : 4) : null;
   // 오른쪽 축들
@@ -1135,7 +1148,7 @@ function dual(el, series, opt = {}){
   const yOf = (s, v) => YF[axKey(s)](v), yH = h => h.ax === 'L' ? YL(h.v) : YF[hax(h)] ? YF[hax(h)](h.v) : null;
   const axX = j => W - MR + 6 + j * aw;
   const axCol = k => { if (k === 'L'){ const bs = S.filter(q => BARLIKE(q.type)); return bs.length === 1 ? (bs[0].tc || bs[0].col) : TXC; } const ls = S.filter(q => q.type === 'line' && axKey(q) === k); return ls.length === 1 ? (ls[0].tc || ls[0].col) : TXC; };
-  const axTitle = k => ({r:opt.base && VIEW === 'log' ? '비율%' : '상승률%', p:'%', jr:'전세가율%', m:'M1/M2%', su:'수급', rate:'금리%', vol:'거래(건)', un:'미분양(호)', lst:'매물(건)', rs:'월세비중%', m2:'M2(조 원)', m2y:'M2 증가율%', px:'물가·고용%', fx:'환율(원)', i:opt.axisR || '지수'})[k] || '';   // 시장 48: M2 총량·증가율 축
+  const axTitle = k => ({r:opt.base && VIEW === 'log' ? '비율%' : '상승률%', p:'%', jr:'전세가율%', m:'M1/M2%', su:'수급', rate:'금리%', vol:'거래(건)', un:'미분양(호)', lst:'매물(건)', rs:'월세비중%', m2:'M2(조 원)', m2y:'M2 증가율%', px:'물가·고용%', cpm:'전월비%', fx:'환율(원)', i:opt.axisR || '지수'})[k] || '';   // 시장 48: M2 총량·증가율 축
   const hid = 'h' + (++HID);
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="${opt.label || '차트'}"><defs>`;
   S.filter(q => q.type === 'ybar').forEach((q, i) => s += `<pattern id="${hid}_${i}" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="${q.col}" opacity=".18"/><line x1="0" y1="0" x2="0" y2="6" stroke="${q.col}" stroke-width="2.6"/></pattern>`);
@@ -1191,7 +1204,12 @@ function dual(el, series, opt = {}){
       s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, B - y).toFixed(1)}" fill="${b.col}" opacity="${b.op || .45}" rx="${w > 6 ? 2 : 0}"/>`; }); });
   // 연 막대(넓고 촘촘하게 · 실적 = 진한 민트, 추정 = 같은 색 빗금 · 막대 위 숫자 없음)
   const yb = S.filter(q => q.type === 'ybar'), nb = yb.length;
-  if (nb && tl) yrs.forEach(y => { const [x0, x1] = ySpan(y), full = x1 - x0; if (full < bw * 6 && yIdx[y].length < 6) return; const inner = full * (nb > 1 ? .9 : .94), slot = inner / nb, gx = x0 + (full - inner) / 2;
+  if (nb && tl && opt.stack) yrs.forEach(y => { const [x0, x1] = ySpan(y), full = x1 - x0; if (full < bw * 6 && yIdx[y].length < 6) return; const w = full * .9, x = x0 + (full - w) / 2; let cum = 0;   // 작업77-2: 고른 지역을 한 막대에 쌓음(실적 = 진하게, 입주예정 = 같은 색 빗금)
+    yb.forEach((b, bi) => { const o = b.yv[y]; if (!o) return; const a = o.a || 0, e = o.e || 0, y0 = YL(cum), ya = YL(cum + a), ye = YL(cum + a + e);
+      if (a > 0) s += `<rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, y0 - ya).toFixed(1)}" fill="${b.col}" opacity=".88" stroke="#fff" stroke-width=".6"/>`;
+      if (e > 0) s += `<rect x="${x.toFixed(1)}" y="${ye.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, ya - ye).toFixed(1)}" fill="url(#${hid}_${bi})" stroke="${b.col}" stroke-width="1"/>`;
+      cum += a + e; }); });
+  else if (nb && tl) yrs.forEach(y => { const [x0, x1] = ySpan(y), full = x1 - x0; if (full < bw * 6 && yIdx[y].length < 6) return; const inner = full * (nb > 1 ? .9 : .94), slot = inner / nb, gx = x0 + (full - inner) / 2;
     yb.forEach((b, bi) => { const o = b.yv[y]; if (!o) return; const a = o.a || 0, e = o.e || 0, x = gx + bi * slot + (nb > 1 ? .5 : 0), w = Math.max(1, slot - (nb > 1 ? 1.5 : 0)), ya = YL(a), ye = YL(a + e);
       if (o.k != null){ const yk = YL(o.k);   // 시장 50(6): 아래 진한 = K-apt 실제, 위 옅은 = 작은 단지 보정분
         s += `<rect x="${x.toFixed(1)}" y="${yk.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, B - yk).toFixed(1)}" fill="${b.col}" opacity=".95"/><rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, yk - ya).toFixed(1)}" fill="${b.col}" opacity=".35"/>`; }
@@ -1269,6 +1287,8 @@ function dual(el, series, opt = {}){
       else if (q.rb) val = q.vv[i] == null ? '—' : `${q.logv ? '비율' : '기준 대비'} ${sgn(q.vv[i])}% <small>지수 ${fmtN(q.rr[i])}</small>` + (q.dd && q.dd[i] ? ' <small>이음</small>' : '') + (q.nn && q.nn[i] != null ? ` <small>(${q.nn[i]}곳)</small>` : '');
       else val = (q.pct ? fmtN(q.vv[i]) + (q.vv[i] != null ? '%' : '') : q.ratio ? (q.vv[i] == null ? '—' : q.vv[i].toFixed(2) + '배' + (q.est && q.est[I0 + i] ? ' <small>추정</small>' : '')) : fmtN(q.vv[i])) + rel(q, q.vv[i]) + (q.dd && q.dd[i] ? ' <small>이음</small>' : '') + (q.nn && q.nn[i] != null && q.vv[i] != null ? ` <small>(${q.nn[i]}곳)</small>` : '');
       return `<div class="r"><span class="k"><i style="background:${q.col}"></i>${q.name}</span><b>${val}</b></div>`; }).join('') +
+      (opt.stack ? (y => { const qs = S.filter(q => q.type === 'ybar' && q.yv[y]); if (!qs.length) return ''; const t = qs.reduce((a, q) => a + (tot(q.yv[y]) || 0), 0), e = qs.reduce((a, q) => a + ((q.yv[y] || {}).e || 0), 0);
+        return `<div class="r sep2"><span class="k"><i style="background:${INK}"></i><b>고른 지역 합계</b></span><b>${fmtHo(t)}호 <small>${y}년${e ? ` · 입주예정 ${fmtHo(e)} 포함` : ''}</small></b></div>`; })(Math.floor(ts[i] / 100)) : '') +
       hl.filter(h => h.tipName).map(h => `<div class="r"><span class="k"><i style="background:${h.col}"></i>${h.tipName}</span><b>${h.tipVal}</b></div>`).join('') +
       (MEV.length ? (es => es.length ? `<div class="r"><span class="k"><i style="background:${MACTC[es[0].kind]}"></i>사건(대략)</span><b><small>${es.map(e => e.short).join(' · ')}</small></b></div>` : '')(macAt(ts[i]).filter(e => MEV.includes(e))) : '');   // 작업57
   };
@@ -1364,7 +1384,7 @@ function setupSearch(){
 let XCH = [];   // 추가 차트(최대 2개)의 켜진 지표(Set, 켠 순서 = 축 순서)
 const PRESET = {jeon:{name:'전세 흐름', top:['jsu', 'cv', 'ln'], bot:['cmp', 'dem', 'jeon']}, sale:{name:'매매 흐름', top:['buy', 'lead'], bot:['vol', 'lst']}};
 function chipsHTML(set, fk = 'm'){ const su = supUnit(code); let html = '', g0 = null;
-  IND.forEach(I => { if (I.fin && !(I.k === 'm12' && !FIN48_ON)) return; if (!FIN48_ON && ['kbr', 'mo', 'm2t', 'm2y', 'cfn', 'cfb'].includes(I.k)) return; if (!FINX53_ON && ['kcpi', 'kun', 'ucpi', 'uun', 'fx'].includes(I.k)) return; if (!RENT48_ON && (I.k === 'rkb' || I.k === 'rro')) return; if (I.k === 'rown' && !RENTOWN49_ON) return; if (I.k === 'rfeel' && !RENT52_FEEL) return; if (I.k === 'rshare' && !RENT53_SHARE) return; const on = set.has(I.k), dl = I.type === 'yline' || I.type === 'hl';
+  IND.forEach(I => { if (I.fin && !(I.k === 'm12' && !FIN48_ON)) return; if (!FIN48_ON && ['kbr', 'mo', 'm2t', 'm2y', 'cfn', 'cfb'].includes(I.k)) return; if (!FINX53_ON && ['kcpi', 'kcpm', 'kun', 'ucpi', 'uun', 'fx'].includes(I.k)) return; if (!RENT48_ON && (I.k === 'rkb' || I.k === 'rro')) return; if (I.k === 'rown' && !RENTOWN49_ON) return; if (I.k === 'rfeel' && !RENT52_FEEL) return; if (I.k === 'rshare' && !RENT53_SHARE) return; const on = set.has(I.k), dl = I.type === 'yline' || I.type === 'hl';
     if (I.g !== g0){ html += (g0 ? '</span><span class="sep"></span>' : '') + `<span class="grp">`; g0 = I.g; }
     const t48 = supTag48(I.k, code), rp = I.k === 'rro' ? rentPick(code, '부동산원') : null;
     const op = I.k === 'rown' ? rownPick(code) : null;
@@ -1390,7 +1410,7 @@ function finHTML(set, fk = 'm'){ const FO = finOpen(fk), F = IND.filter(I => I.f
       return ex ? `<span class="frow">${b0(I)}${ex}</span>` : b0(I); };
     const K = k => bx(IND.find(I => I.k === k));
     return `<span class="fin47"><button type="button" class="finb" data-fk="${fk}" aria-expanded="${FO}" title="금리·돈의 양 선을 켜고 끕니다">금융지표${n ? ` <small>${n}</small>` : ''} ▾</button>` +
-    (FO ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금리</b>${['kbr', 'kr3', 'kr5', 'kr10'].map(K).join('')}${COFIX50_ON ? K('cfn') + K('cfb') : ''}${K('mo')}${K('ln')}</span>${FINSPR64_ON ? `<span class="fcol"><b>대출 가산금리</b>${K('spm')}${K('spj')}${sprNow()}</span>` : ''}<span class="fcol"><b>미국 금리</b>${['us3', 'us5', 'us10'].map(K).join('')}</span><span class="fcol"><b>돈의 양</b>${['m2t', 'm2y', 'm12'].map(K).join('')}</span>${FINX53_ON ? `<span class="fcol"><b>물가·고용</b>${['kcpi', 'ucpi', 'kun', 'uun'].map(K).join('')}</span><span class="fcol"><b>환율</b>${K('fx')}</span>` : ''}<small class="fsrc">월 값 · 금리는 연 % · 한국은행 ECOS, 미국 FRED${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}${FINAVG56_ON ? ` · [평균] ${TIP(FAV_INFO)}` : ''}</small></span>` : '') + '</span>'; }
+    (FO ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금리</b>${['kbr', 'kr3', 'kr5', 'kr10'].map(K).join('')}${COFIX50_ON ? K('cfn') + K('cfb') : ''}${K('mo')}${K('ln')}</span>${FINSPR64_ON ? `<span class="fcol"><b>대출 가산금리</b>${K('spm')}${K('spj')}${sprNow()}</span>` : ''}<span class="fcol"><b>미국 금리</b>${['us3', 'us5', 'us10'].map(K).join('')}</span><span class="fcol"><b>돈의 양</b>${['m2t', 'm2y', 'm12'].map(K).join('')}</span>${FINX53_ON ? `<span class="fcol"><b>물가·고용</b>${K('kcpi')}${K('kcpm')}${TIP(CPM77_INFO)}${['ucpi', 'kun', 'uun'].map(K).join('')}</span><span class="fcol"><b>환율</b>${K('fx')}</span>` : ''}<small class="fsrc">월 값 · 금리는 연 % · 한국은행 ECOS, 미국 FRED${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}${FINAVG56_ON ? ` · [평균] ${TIP(FAV_INFO)}` : ''}</small></span>` : '') + '</span>'; }
   const n = F.filter(I => set.has(I.k)).length;
   const b = I => `<button data-k="${I.k}" aria-pressed="${set.has(I.k)}"${ok ? '' : ' disabled'} title="${I.desc}"><span class="c" style="background:${I.col}"></span>${I.name}</button>`;
   return `<span class="fin47"><button type="button" class="finb" data-fk="${fk}" aria-expanded="${FO}" title="한국·미국 국채 금리 선을 켜고 끕니다">금융지표${n ? ` <small>${n}</small>` : ''} ▾</button>` +
@@ -1414,7 +1434,8 @@ const avxClean = set => { if (!set.has('jr')) set.delete('jrx'); if (!set.has('c
 // 작업51(시장 57): 금융지표 팝업 [평균] 칩 — 켠 지표 오른쪽에 작은 칩, 누를 때마다 기간 평균 → 전체 평균 → 끔. 차트마다 따로(set 안 토큰 'ap_'+k = 기간, 'af_'+k = 전체)
 //  전세대출 금리(ln)는 기존 [기간 평균]/[전체 평균] 상태(lny/lnx)를 그대로 돌림. M2 총량은 계속 늘어나는 값이라 뺌, M1/M2는 평균선이 이미 늘 그려져 뺌. false면 칩·선 모두 없음
 const FINAVG56_ON = true;
-const FAV_KEYS = ['kbr', 'kr3', 'kr5', 'kr10', 'cfn', 'cfb', 'mo', 'ln', 'us3', 'us5', 'us10', 'm2y', 'kcpi', 'kun', 'ucpi', 'uun', 'fx'];
+const FAV_KEYS = ['kbr', 'kr3', 'kr5', 'kr10', 'cfn', 'cfb', 'mo', 'ln', 'us3', 'us5', 'us10', 'm2y', 'kcpi', 'kcpm', 'kun', 'ucpi', 'uun', 'fx'];
+const CPM77_INFO = '소비자물가 월별 상승률 = 지난달보다 물가가 몇 % 올랐는지(전월 대비)입니다. 월별 상승률이 12개월 쌓이면 대략 1년 상승률(전년 동월 대비, 진한 선)이 됩니다. 정확히는 더하지 않고 곱해서 쌓입니다. 한 달 값은 명절·날씨 같은 계절 영향이 커서 들쭉날쭉하니 몇 달 흐름으로 보세요. 자료: 한국은행 ECOS 소비자물가지수(2020=100)';
 if (FINSPR64_ON) FAV_KEYS.push('spm', 'spj');   // 작업57: 가산금리도 [평균] 칩
 const FAV_INFO ='기간 평균 = 지금 보이는 기간 · 전체 평균 = 자료 시작 이후 전부. 코픽스는 2010-01, 한국 · 미국 물가 · 실업률 · 환율은 2010-01 시작';
 const favState = (set, k) => k === 'ln' ? (set.has('lny') ? 'p' : set.has('lnx') ? 'f' : '') : (set.has('ap_' + k) ? 'p' : set.has('af_' + k) ? 'f' : '');
@@ -1512,7 +1533,7 @@ function multiCards(set, S, off, band){
   }
   return RDW(C); }
 // 차트 하나 그리기(본 차트·추가 차트 공통). 반환: 아래 보조 칸과 맞출 왼쪽·오른쪽 여백
-function drawChart(set, plotEl, clgEl, badgeEl, offKey, label, h, rdEl){
+function drawChart(set, plotEl, clgEl, badgeEl, offKey, label, h, rdEl, redraw = renderMulti){   // 작업77: redraw — 지역 비교의 지역별 차트는 renderCmx77로 다시 그림
   OFF[offKey] = OFF[offKey] || new Set();
   const S = seriesOf(set), off = OFF[offKey];
   const W = plotEl.clientWidth || $('#multi').clientWidth, mob = W < 560;
@@ -1534,15 +1555,16 @@ function drawChart(set, plotEl, clgEl, badgeEl, offKey, label, h, rdEl){
   const hl2 = hlines.filter(h => !off.has(h.tipName || ''));
   const L = items.filter(x => x.side === 'L'), R = items.filter(x => x.side === 'R');
   clgEl.innerHTML = `<span class="lgs lgL">${clg(L, offKey)}</span><span class="lgs lgR">${clg(R, offKey)}</span>`;
-  bindTg(clgEl, offKey, renderMulti);
+  bindTg(clgEl, offKey, redraw);
   badgeEl.innerHTML = badges.join('') + (band ? grayBand() : '');
   if (rdEl) rdEl.innerHTML = multiCards(set, S, off, band) + (glh45 ? GLH(`균형선(30년) · ${glh45}`) : '');   // 시장 44(추가4): 읽는 법 그림 카드(켠 지표에 기준선이 있을 때만)
   if (!S.length && !hl2.length){ plotEl.innerHTML = '<div class="empty">지표 단추를 하나 이상 켜세요.</div>'; return null; }
   const supOn = S.some(s => s.type === 'ybar' || s.type === 'yline') || set.has('dem'), rb = S.find(s => s.rb && s.baseT);
   const nR = Math.max(0, AXO.length - 1), ml = mob ? 42 : 58, mr = Math.max(mob ? 42 : 58, 8 + nR * AXW(mob));
-  dual(plotEl, S, {label, h, ml, mr, axisL:'호(연간)', hlines:hl2, base:true, drag:true, off, onToggle:renderMulti, sync:'mc', macro:MACRO63_ON && MACON && S.some(q => q.type === 'line' && !off.has(q.name)), future:supOn ? +SUP['_설명']['마지막 실적 달'] : null, vlines:lsVlines(set, code),
+  dual(plotEl, GT77_ON ? S.concat(maSeries77(S, offKey)) : S, {label, h, ml, mr, axisL:'호(연간)', hlines:hl2, base:true, drag:true, off, onToggle:redraw, sync:'mc', macro:MACRO63_ON && MACON && S.some(q => q.type === 'line' && !off.has(q.name)), future:supOn ? +SUP['_설명']['마지막 실적 달'] : null, vlines:lsVlines(set, code),
     baseLab:rb ? `기준 ${fmtYM(BASE && BASE === rb.baseT ? BASE : rb.baseT)} = 0%${VIEW === 'log' ? ' · 비율로 보기' : ''}` : '',
     tipNote:supOn ? (gs48ok(code) && set.has('cmp') ? `입주는 ${cname(code)} 값(2026~ 빗금 = 입주예정) · 인허가·착공은 시도 단위${GSF49(code)}` : `입주 추정 = 착공을 ${code.startsWith('11') ? 36 : 30}개월 민 값${supUnit(code) ? ' · 물량은 시도 값' : ''}`) : ''});
+  gt77(plotEl, S, offKey, redraw);   // 작업77: 그래프 목록 표 + 이동평균
   return {ml, mr};
 }
 // 시장 26 5단계: 회색 구간(전세대출 금리 > 전환율) 라벨과 배지 — 시도 검증 숫자(회색구간_시장26.json)
@@ -1890,6 +1912,70 @@ function renderCmp(){
     baseLab:rb ? `기준 ${fmtYM(BASE && BASE === rb.baseT ? BASE : rb.baseT)} = 0%` : '',
     future:CK === 'ratio' ? +SUP['_설명']['마지막 실적 달'] : null, tipNote:CK === 'ratio' ? '입주 ÷ 균형선은 시도 단위(같은 시도 안 지역은 같은 선) · 2026~ 추정 포함' : ''});
   renderJrc();
+  renderCmx77();   // 작업77(8차)
+}
+// ---------- 작업77(8차 검토): 지역 비교 — 고른 지역마다 지역 분석과 같은 멀티 차트(drawChart 그대로) + 입주 물량 지역별 나란히/겹쳐 ----------
+//  지표 단추는 지역 비교 전용 묶음(CMX77, 처음엔 지역 분석 차트 1에서 켠 것과 같음) — 누르면 모든 지역 차트에 같이 적용. false면 앞 판과 같음
+const CMX77_ON = true; let CMX77 = null, CMX77L = 'side', CMX77S = 'stack';   // 작업77-2: 입주 기본 = 쌓은 막대(생활권 합계)
+function withCode77(c, f){ const sv = code; code = c; try { return f(); } finally { code = sv; } }
+function renderCmx77(){
+  const box = $('#cmx77'); if (!box) return;
+  if (!CMX77_ON || !CMP.length){ box.innerHTML = ''; return; }
+  if (!CMX77) CMX77 = new Set([...ON]);
+  const W = box.clientWidth || $('#cmpc').clientWidth, mob = W < 760, two = !mob && CMX77L === 'side' && CMP.length > 1;
+  OFF.cxs = OFF.cxs || new Set();
+  box.innerHTML = `<h4 class="cmxh">지역별 멀티 차트 <small>지역 분석과 같은 지표 · 아래 단추를 누르면 모든 지역 차트에 같이 적용</small></h4>
+    <div class="chips cmxchips" role="group" aria-label="지역별 차트 지표">${withCode77(CMP[0], () => chipsHTML(CMX77, 'cx'))}</div>
+    ${mob || CMP.length < 2 ? '' : `<div class="seg cmxlay">${[['side', '나란히(2칸)'], ['stack', '위아래']].map(([k, t]) => `<button data-l="${k}" aria-pressed="${CMX77L === k}">${t}</button>`).join('')}</div>`}
+    <div class="cmxgrid${two ? ' two' : ''}">${CMP.map((c, i) => `<div class="cmxc"><div class="cmxt" style="--cc:${CCOL[c]}"><i></i>${cname(c)}</div><div class="chead"><div class="clg" id="cxl${i}"></div></div><div class="badges" id="cxb${i}"></div><div class="xplot" id="cxp${i}"></div></div>`).join('')}</div>
+    <h4 class="cmxh">${CMX77S === 'stack' ? '입주 물량 · 고른 지역 합계(생활권)' : '입주 물량 · 지역별'} <small>연간 호수 · 구·시 = K-apt × 시도 보정 추정 · 2026~ = 입주예정${CMX77S === 'stack' ? ' · 점선 = 고른 지역 필요 수요(균형선) 합계' : ''}</small></h4>
+    ${CMX77S === 'stack' ? sumWarn77() : ''}
+    <div class="seg cmxsup">${[['stack', '쌓은 막대(합계)'], ['bar', '나란히 막대'], ['line', '겹친 선']].map(([k, t]) => `<button data-s="${k}" aria-pressed="${CMX77S === k}">${t}</button>`).join('')}</div>
+    <div class="chead"><div class="clg" id="cxsl"></div></div><div id="cxs"></div>`;
+  box.querySelectorAll('.cmxchips button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; CMX77.has(k) ? CMX77.delete(k) : CMX77.add(k); avxClean(CMX77); renderCmx77(); });
+  const fb = box.querySelector('.cmxchips .finb'); if (fb) fb.onclick = () => { FINPOP.cx = !FINPOP.cx; renderCmx77(); };
+  const fp = box.querySelector('.cmxchips .finp'); if (fp && getComputedStyle(fp).position !== 'fixed'){ const r = fp.getBoundingClientRect(); if (r.right > innerWidth - 8) fp.style.left = Math.round(innerWidth - 8 - r.right) + 'px'; }
+  bindJrx(box.querySelector('.cmxchips'), CMX77, renderCmx77);
+  bindAvx(box.querySelector('.cmxchips'), CMX77, renderCmx77);
+  box.querySelectorAll('.cmxchips .favc').forEach(b => b.onclick = () => { favCycle(CMX77, b.dataset.fav); renderCmx77(); });
+  box.querySelectorAll('.cmxlay button').forEach(b => b.onclick = () => { CMX77L = b.dataset.l; renderCmx77(); });
+  box.querySelectorAll('.cmxsup button').forEach(b => b.onclick = () => { CMX77S = b.dataset.s; renderCmx77(); });
+  const h = mob ? 240 : two ? 280 : 340;
+  CMP.forEach((c, i) => withCode77(c, () => drawChart(CMX77, $('#cxp' + i), $('#cxl' + i), $('#cxb' + i), 'cx' + i, cname(c), h, null, renderCmx77)));
+  // 입주 물량: 지역마다 지역 분석 입주 막대와 같은 값(supYg) — 나란히 막대(같은 해 옆으로) 또는 겹친 선(연 계단)
+  const S = CMP.map(c => { const y = supYg(c).yv || {}; return CMX77S !== 'line' ? {yv:y, name:cname(c), col:CCOL[c], type:'ybar'}
+    : {yv:Object.fromEntries(Object.entries(y).map(([k, o]) => [k, (o.a || 0) + (o.e || 0)])), name:cname(c), col:CCOL[c], type:'yline'}; });
+  $('#cxsl').innerHTML = clg(S.map(s => ({name:s.name, col:s.col, cls:s.type === 'ybar' ? 'bar' : 'dl'})), 'cxs'); bindTg($('#cxsl'), 'cxs', renderCmx77);
+  const st = CMX77S === 'stack', on = CMP.filter(c => !OFF.cxs.has(cname(c))), bals = on.map(c => [c, balVg(c)]).filter(x => x[1]), bsum = bals.reduce((a, x) => a + x[1], 0);
+  const hl = st && bsum ? [{ax:'L', v:bsum, col:BAL, dash:'7 5', w:2.2, t:`필요 수요 합계 ${(bsum / 10000).toFixed(1)}만`, tc:BAL, bold:true, right:true, tipName:'필요 수요(균형선) 합계', tipVal:`${fmtHo(bsum)}호/년 <small>= ${bals.map(([c, v]) => `${cname(c)} ${fmtHo(v)}`).join(' + ')}</small>`}] : [];
+  dual($('#cxs'), S, {label:st ? '입주 물량 고른 지역 합계(생활권)' : '입주 물량 지역별', h:mob ? 260 : 320, axisL:'호(연간)', off:OFF.cxs, onToggle:renderCmx77, future:+SUP['_설명']['마지막 실적 달'], stack:st, hlines:hl,
+    tipNote:'구·시 입주 = K-apt 사용승인 × 시도 보정(지역 분석 입주 막대와 같은 값) · 2026~ 입주예정' + (st ? ' · 필요 수요 = 지역마다 30년 연평균 입주(균형선)를 더한 값' : '')});
+}
+// 작업77-2: 합계가 겹쳐 세는 경우 알림 — 시도와 그 안 구를 같이 고름 / 구 자료가 없어 시도 값을 쓰는 지역
+function sumWarn77(){ const w = [];
+  CMP.forEach(c => { const p = CMP.find(d => d !== c && String(c).length > String(d).length && String(c).startsWith(String(d))); if (p) w.push(`${cname(c)}이(가) ${cname(p)} 안에 있어 두 번 더해집니다`); });
+  CMP.filter(c => String(c).length === 5 && !gs48ok(c)).forEach(c => w.push(`${cname(c)}는 구 자료가 작아 시도 값으로 더해집니다`));
+  return w.length ? `<div class="cap" style="color:#9C4A0A;margin:2px 0 6px">⚠ ${w.join(' · ')}</div>` : ''; }
+// ---------- 작업77(8차 검토): 멀티 차트 아래 '지금 그린 그래프' 표 + 줄마다 이동평균(끔/3/6/12개월, 브라우저 계산, 얇고 흐린 점선) ----------
+const GT77_ON = true, MA77 = {};
+function src77(I){ const d = (I.desc || '') + ' ' + (I.name || '');
+  if (I.fin) return /^u/.test(I.k) ? '미국 FRED' : /^cf/.test(I.k) ? '은행연합회' : '한국은행 ECOS';
+  return /아실/.test(d) ? '아실' : /부동산원|R-ONE/.test(d) ? '한국부동산원' : /K-apt|국토부|건축/.test(d) ? '국토부·K-apt' : /실거래/.test(d) ? '국토부 실거래' : /KB/.test(d) ? 'KB부동산' : '—'; }
+function ma77(v, n){ const o = v.map(() => null); let s = 0, c = 0; const q = [];
+  v.forEach((x, i) => { q.push(x); if (x != null){ s += x; c++; } if (q.length > n){ const y = q.shift(); if (y != null){ s -= y; c--; } } if (q.length === n && c === n) o[i] = s / n; }); return o; }
+function maSeries77(S, offKey){ const M = MA77[offKey] || {}, out = [];
+  S.forEach(q => { const n = M[q.k]; if (!n || q.type !== 'line' || !q.v) return; out.push({...q, name:`${q.name} · ${n}개월 평균`, v:ma77(q.v, n), ls:'2 3', w:1.1, op:.55, endLab:false, ma77:true}); }); return out; }
+function gt77(plotEl, S, offKey, redraw){
+  if (!GT77_ON || !plotEl || !plotEl.parentNode) return;
+  let el = plotEl.nextElementSibling; if (!el || !el.classList.contains('gt77')){ el = document.createElement('div'); el.className = 'gt77'; plotEl.parentNode.insertBefore(el, plotEl.nextSibling); }
+  const rows = S.filter(q => !q.ma77); if (!rows.length){ el.innerHTML = ''; return; }
+  const M = MA77[offKey] = MA77[offKey] || {};
+  const last = q => { const I = IND.find(x => x.k === q.k); let raw = null; try { raw = I && I.get ? I.get(code) : null; } catch (e){}
+    if (q.type === 'ybar' || q.type === 'yline'){ const yv = (raw && raw.yv) || q.yv || {}; const ys = Object.keys(yv).map(Number).filter(y => yv[y] != null && (typeof yv[y] === 'number' || (yv[y].a || 0) > 0)).sort((a, b) => a - b); const y = ys.filter(y => y <= new Date().getFullYear() - 1).pop() ?? ys.pop(); if (y == null) return '—'; const o = yv[y]; return `${fmtHo(typeof o === 'number' ? o : (o.a || 0) + (o.e || 0))}호 <small>(${y}년)</small>`; }
+    const v = (raw && raw.v) || []; for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return `${Math.abs(v[i]) >= 1000 ? Math.round(v[i]).toLocaleString() : (+v[i]).toFixed(Math.abs(v[i]) < 10 ? 2 : 1)}${q.pct ? '%' : ''} <small>(${fmtYM(YM[i])})</small>`; return '—'; };
+  const unit = q => q.type === 'ybar' || q.type === 'yline' ? '호/년' : q.idx ? (VIEW === 'log' ? '비율' : '누적 %') : q.pct ? '%' : ({vol:'건', lst:'건', un:'호', m2:'조 원', fx:'원'})[q.ax] || '지수';
+  el.innerHTML = `<details class="gt77d" open><summary>지금 그린 그래프 ${rows.length}개 <small>· 이동평균은 줄마다 고르면 얇은 점선으로 겹침</small></summary><div class="gt77w"><table class="gt77t"><thead><tr><th></th><th>지표</th><th>단위</th><th class="num">최신 값(월)</th><th>출처</th><th>이동평균</th></tr></thead><tbody>${rows.map(q => `<tr><td><i class="gt77c${q.type === 'ybar' ? ' bar' : q.ls ? ' dl' : ''}" style="--gc:${q.col}"></i></td><td>${q.name}</td><td>${unit(q)}</td><td class="num">${last(q)}</td><td>${src77(IND.find(x => x.k === q.k) || {})}</td><td>${q.type === 'line' ? `<select data-k="${q.k}" aria-label="${q.name} 이동평균">${[0, 3, 6, 12].map(n => `<option value="${n}"${(M[q.k] || 0) === n ? ' selected' : ''}>${n ? n + '개월' : '끔'}</option>`).join('')}</select>` : '<small>—</small>'}</td></tr>`).join('')}</tbody></table></div></details>`;
+  el.querySelectorAll('select[data-k]').forEach(s => s.onchange = () => { M[s.dataset.k] = +s.value; redraw(); });
 }
 // ---------- ① 대장단지 vs KB vs 전체단지 ----------
 function renderLead(){
@@ -2073,10 +2159,20 @@ function histLine(HM){ if (!HM.length) return '';
   return `<div class="histline">지금 저평가 수준은 <b>${HM.map(h => h.nm).join('·')}과 비슷합니다.</b> 그때는 이후 ${n}년 안에 저평가가 크게 해소됐습니다.${TIP('그래프의 **주황 띠**가 지금과 비슷한 저평가 수준이던 때이고, **초록 화살표**가 그 뒤 저평가가 줄어든 구간입니다. 비슷함 = 그때 가장 높던 값과 지금 값이 둘 다 +5% 이상이고 크기가 0.6~1.5배 안. 해소 = 그 뒤 3년 안에 절반 아래로 내려감.')}</div>`; }
 function sup67Of(c){ const R = SUP67['지역'] || {}; if (R[c]) return {c, o:R[c]}; const r = row(c); return r && r.p && R[r.p] ? {c:r.p, o:R[r.p]} : null; }
 const NEW4_70 = ['28125', '28155', '28275', '28290'];   // 작업70: 인천 새 4구(2026-07 개편) — 배지 대상 아님, 자료 4개월
+// 작업77(8차 시안): 선도(서울 선도단지 25곳 실거래 지수 = 대장_시장20 '11') 대비 상승률 차이 — 최근 1년·3년. 이 지역 = KB 매매지수. 같은 마지막 달(둘 다 값 있는 달) 기준
+const LR77_ON = false, LR77_TIP = '선도 대비 상승률 차이 = 이 지역 KB 매매지수 상승률 − 서울 선도단지 25곳 실거래 지수 상승률(같은 기간, %p). −면 선도보다 덜 오름(따라잡을 거리), +면 더 오름. 1년 = 최근 12개월, 3년 = 최근 36개월. 앞으로 따라 오른다는 검증은 아직 없습니다(검토용 시안)',
+  LR77_TIP_B = '같이 오른 비율(동조율) = 최근 36개월 중 선도단지 지수가 오른 달에 이 지역 KB 매매지수도 오른 달의 비율. 저평가 계산기의 동조율과 비슷한 생각이지만 계산기는 단지별, 이것은 지역 지수 기준입니다';
+function lr77(c){ const k = (KB[c] || {})['매매지수'] || {}, L = ((LEAD['지수'] || {})['11']) || {}, ok = t => k[t] && k[t][0] > 0 && L[t] && L[t][0] > 0;
+  const ts = YM.filter(ok); if (!ts.length) return null; const T = ts[ts.length - 1], iT = YM.indexOf(T);
+  const f = n => { const t0 = YM[iT - n]; if (!t0 || !ok(t0)) return null; const a = (k[T][0] / k[t0][0] - 1) * 100, b = (L[T][0] / L[t0][0] - 1) * 100; return {a, b, d:a - b}; };
+  return {T, y1:f(12), y3:f(36)}; }
+function lr77Line(c, c2){ if (!LR77_ON) return ''; const R = lr77(c) || (c2 && c2 !== c ? lr77(c2) : null); if (!R || (!R.y1 && !R.y3)) return '';
+  const one = (lab, x) => x ? `${lab} 이 지역 ${sgn(x.a, 1)}% · 선도 ${sgn(x.b, 1)}% → <b>${sgn(x.d, 1)}%p</b>` : `${lab} 자료 부족`;
+  return `<div class="lb40 sp67">선도 대비 상승률 차이(${fmtYM(R.T)}까지)${TIP(LR77_TIP)}<br>${one('1년', R.y1)}<br>${one('3년', R.y3)}</div>`; }
 function sup67(c){ if (!SUP67_ON || !SUP67['지역'] || String(c).length < 5) return ''; const b = sup67Of(c); if (!b) return '';
   const o = b.o, gg = o['묶음'] === '경기·인천', from = b.c === c ? '' : `${cname(b.c)} 값`, old = o['값 달'] && o['값 달'] !== SUP67['_설명']['기준 달'] ? `${fmtYM(o['값 달'])} 값` : '';
   const note = [from, old, NEW4_70.includes(b.c) ? '자료 4개월' : ''].filter(Boolean).join(' · '), nt = note ? ` <small class="gray">(${note})</small>` : '';
-  const fw = o['따라가기'] ? `<div class="lb40 sp67">선도 따라가기: <b>${o['따라가기']}</b>${TIP(SUP67_TIP_F)}${nt}</div>` : '';
+  const fw = (o['따라가기'] ? `<div class="lb40 sp67">선도 따라가기: <b>${o['따라가기']}</b>${TIP(SUP67_TIP_F)}${LR77_ON && o['동조율 b(%)'] != null ? ` · 같이 오른 비율 <b>${Math.round(o['동조율 b(%)'])}%</b>${TIP(LR77_TIP_B)}` : ''}${nt}</div>` : '') + lr77Line(c, b.c);   // 작업77(8차 시안): 동조율 숫자 + 선도 대비 상승률 차이
   let gp = '';
   if (o['괴리(%)'] != null && gg){ const bd = o['조합 A'] && o['따라가기'] !== '덜 따라감' && !NEW4_70.includes(b.c) ? ` <span class="sp67b">싸고 잘 따라감</span>${TIP(SUP67_TIP_A)}` : '';
     const gs = Object.values(SUP67['지역']).filter(x => x['묶음'] === o['묶음'] && x['괴리(%)'] != null).map(x => x['괴리(%)']), ps = gs.filter(x => x < o['괴리(%)']).length / gs.length, pw = ps >= 2 / 3 ? '큰 편' : ps >= 1 / 3 ? '중간' : '작은 편';   // 검증은 같은 시점 상대 비교라 묶음 안 위치를 함께
@@ -2334,7 +2430,7 @@ function jrPanel(id, name, M){
   return `<div><div class="nm">${name}</div><div class="big">${now.toFixed(1)}%</div><div class="s">장기 평균 ${mean.toFixed(1)}% ${now >= mean ? '위' : '아래'}${TIP(s40)}</div><div id="${id}" data-mean="${mean}" data-q20="${q20}"></div></div>`;
 }
 function jrDraw(id, M, name){ const el = $('#' + id); if (!el) return; const mean = +el.dataset.mean, q20 = +el.dataset.q20;
-  dual(el, [{name:'전세가율', col:JRC, type:'line', v:YM.map(t => M[t] ?? null)}], {a:200001, b:202610, h:210, axisR:'%', hlines:[{v:mean, col:INK, t:`평균 ${mean.toFixed(1)}%`}, {v:q20, col:'#c97a1a'}], hl:[mean, q20], label:name + ' 전세가율'}); }
+  dual(el, [{name:'전세가율', col:JRC, type:'line', v:YM.map(t => M[t] ?? null)}], {a:200001, b:202611, h:210, axisR:'%', hlines:[{v:mean, col:INK, t:`평균 ${mean.toFixed(1)}%`}, {v:q20, col:'#c97a1a'}], hl:[mean, q20], label:name + ' 전세가율'}); }
 // 시장 44(추가4): 전세가율 칸 읽는 법 그림 카드(자주색 선 = 전세가율, 검은 점선 = 장기 평균, 주황 점선 = 바닥권)
 const JRREAD = () => RDW([RC(SV(sH(15, INK, '6 4', 1.4) + sP(CV.hi, JRC)), 'up', '▲ 선이 검은 점선(평균) 위', '전세가가 매매가를 받치는 힘 큼(갭 작음)'),
   RC(SV(sH(12, INK, '6 4', 1.4) + sP('M2,14 C12,18 22,16 32,20 S40,19 44,19', JRC)), 'dn', '▼ 평균선 아래', '매매·전세 차이 큼 → 전세가 더 올라야 받쳐 줌'),
@@ -2604,7 +2700,7 @@ const INFO = {
     '<b>전세가율</b>은 상승률이 아니라 % 값 그대로(분홍 축)이고, 장기 평균(자료 전 기간) 점선이 같이 나옵니다.<br>' +
     '<b>M1/M2</b>(전국, 보라 축)는 켜면 전체 평균 굵은 보라 점선이 같이 나옵니다. 판정 <span class="tag weak">근거 구간에서만 맞음</span>(시장 13번 검증).',
   un:'연한 보라 면적 = 전체 미분양, 회색 가는 막대 = 준공 후 미분양, 빨간 점선 = 그 단위의 전체 기간(2007~) 평균.<br>구 단위 값이 최근 10년 최대 50호 미만이면 기본으로 시도 값을 보여 주고, 단추로 구 값을 볼 수 있습니다. 경기 일반구는 자료가 시 단위뿐이라 상위 시 값입니다.<br>시간축·기간·기준점은 위 차트와 같이 움직입니다.',
-  ls_m21:'<b>출처</b>: 아실(asil.kr) APT 매물 추이 · 인터넷 매물 · 중복 매물 1건 처리. 대표님이 받은 엑셀(2023-11-01~2026-11-21, 일별)만 씁니다. 아실·네이버에 따로 접속하지 않습니다.<br><b>면적</b> = 매매·전세·월세를 쌓은 월 평균. 위 숫자 = 마지막 날 일별 값과 30일 전 대비 증감.<br><b>보정 기본안</b>: 하루 사이 ±30% 넘게 함께 뛴 날은 없었고, 여러 지역이 같이 뛴 날은 대부분 연휴 뒤 되돌림이었습니다. 계단으로 남은 2026-06-05 서울 전세·월세(매매·경기·인천은 계단 없음)는 집계 변경으로 의심해 그 날 앞을 비율로 이었고(세로 점선), 하루~사흘 빠졌다 돌아온 날(동대문·의왕 2025-04-15, 인천 시도 2026-07-02~04 신설 구 전환 등)은 뺐습니다. 원 값은 자료 파일에 따로 있습니다.<br>화성 4개 구는 2026-02, 인천 신설 4개 구는 2026-07부터, 부천 3개 구는 2024-01부터입니다. 옹진군·포천·여주 등 트리에 없는 곳은 자료만 보관합니다.<br>시간축·기간·기준점은 위 차트와 같이 움직입니다. "매물 칸 끄기"로 숨길 수 있습니다(공개 배포 대비).',
+  ls_m21:'<b>출처</b>: 아실(asil.kr) APT 매물 추이 · 인터넷 매물 · 중복 매물 1건 처리. 아실 매물 추이 엑셀(2023-11-01~2026-12-15, 일별, Aside로 모음)만 씁니다. 화면에서 아실·네이버에 따로 접속하지 않습니다.<br><b>면적</b> = 매매·전세·월세를 쌓은 월 평균. 위 숫자 = 마지막 날 일별 값과 30일 전 대비 증감.<br><b>보정 기본안</b>: 하루 사이 ±30% 넘게 함께 뛴 날은 없었고, 여러 지역이 같이 뛴 날은 대부분 연휴 뒤 되돌림이었습니다. 계단으로 남은 2026-06-05 서울 전세·월세(매매·경기·인천은 계단 없음)는 집계 변경으로 의심해 그 날 앞을 비율로 이었고(세로 점선), 하루~사흘 빠졌다 돌아온 날(동대문·의왕 2025-04-15, 인천 시도 2026-07-02~04 신설 구 전환 등)은 뺐습니다. 원 값은 자료 파일에 따로 있습니다.<br>화성 4개 구는 2026-02, 인천 신설 4개 구는 2026-07부터, 부천 3개 구는 2024-01부터입니다. 옹진군·포천·여주 등 트리에 없는 곳은 자료만 보관합니다.<br>시간축·기간·기준점은 위 차트와 같이 움직입니다. "매물 칸 끄기"로 숨길 수 있습니다(공개 배포 대비).',
   sig:'<b>무엇</b>: 앞으로 전세·매매가 오를지 내릴지 세 기간(1년 이내 · 1년 · 2년)으로 나눠 보여 줍니다. 위 단추로 전세·매매를 바꾸고, 수도권 전체도 볼 수 있습니다.<br><b>전세</b>: 월세 부담(전환율과 전세대출 금리 차이), 전세 구하기 어려운 정도(KB 전세수급), 앞으로 입주, 전세가율 네 가지로 봅니다. 2011~2020년 자료로 규칙을 정하고 2021년 이후로 시험했을 때 1년 방향은 100번 중 92번 맞았습니다(지난 흐름이 그대로 간다고 봤을 때 59번).<br><b>매매</b>(시장 28): 저평가 계산기와 같은 방식으로 지역 평균 저평가(체력)를 구하고 → 갭메우기 국면인지 → 전고점까지 남은 폭 → 거래량 방아쇠 순서로 봅니다. 오르내림 숫자 예측은 과거 시험에서 충분히 맞지 않아 내지 않습니다. 거래량은 보조 지표(방아쇠)입니다.<br><b>한계</b>: 시험 기간이 한 번의 급등·급락뿐이라 실제보다 잘 맞아 보일 수 있습니다. <b>단계</b>: 1년 기준 상승률로 바꿔 7단계(강한 상승 +5% 이상 ~ 강한 하락 −5% 이하)로 부릅니다. 근거가 과거에 거의 없던 크기면 단계·숫자를 빼고 방향만 보여 줍니다. 투자 판단용이 아닌 참고 지표입니다.',
   eng_m21:'',
   ls:'<b>무엇</b>: 매매·전세·월세 매물 건수(주 평균)를 작은 그래프 3개로 따로 봅니다. 각자 자기 세로축이라 크기가 달라도 흐름이 보입니다. 이름 단추를 누르면 그 그래프를 끄고 켭니다.<br><b>기간</b>: 자료가 있는 2023-11~만 그립니다(위 차트 기간이 더 늦게 시작하면 그 시작부터).<br><b>평균선</b>: 13주·26주·52주 이동평균과 전체 기간 평균 중 고릅니다. 시장 27 겨루기(앞 절반으로 문턱을 정하고 뒤 절반으로 시험): 평균선이 오름↔내림으로 꺾인 뒤 13주 가격 흐름이 그쪽으로 바뀐 비율에서 헛신호 비율을 뺀 점수가 13주 62 · 26주 57 · 52주 75로 52주가 이겨 기본입니다. 52주는 이사철 같은 계절 영향을 지우는 대신 느립니다. 자료가 3년뿐이고 52주선은 2024-10부터라 시험 기간이 1년이어서 <b>검증 약함</b>입니다. % 대신 선의 기울기와 그 뜻(위 문장)으로 봅니다.<br><b>▼▲ 두 선이 지나는 때</b>: 13주(최근 3개월) 선이 52주(1년) 선 아래로 지나면 ▼, 위로 지나면 ▲. 시장 28 검증(구·시, 2024-10~): ▼ 뒤 가격 흐름이 좋아지고 ▲ 뒤 나빠진 경우가 매매 100번 중 77번(헛신호 20번, 보통 11주 먼저)·전세 75번(헛신호 28번, 보통 7주 먼저)이었습니다. 자료가 3년뿐이라 참고로만 보세요.<br><b>보정 기본안</b>: 2026-06-05 서울 전세·월세 계단은 집계 변경 추정으로 그 날 앞을 비율로 이었고(세로 점선), 하루~사흘 빠졌다 돌아온 날은 뺐습니다. "매물 칸 끄기"로 숨길 수 있습니다(공개 배포 대비).',
@@ -2847,10 +2943,10 @@ function findRegion(q){ if (!q) return null; q = q.trim(); const nm = r => r.n.r
   const hit = TREE.find(r => r.n === q) || TREE.find(r => cname(r.c) === q) || TREE.find(r => nm(r) === q || q.endsWith(' ' + r.n)) || TREE.filter(r => r.n.includes(q) || q.includes(r.n)).sort((a, b) => a.n.length - b.n.length)[0];
   return hit ? hit.c : null; }
 // 시장 25: 첫 화면에 꼭 필요한 자료만 먼저(자체지수 = 화면에서 안 써서 뺌), 매물·미분양은 첫 화면을 그린 뒤 이어서 불러옴
-const LATE = ['미분양.json', '계산기값_과거시점_시장35.json'];   /* 공개 사본: 매물 자료 안 부름(LSON=false) */ for (const k of ['lst', 'lsj', 'lsw']){ const i = IND.findIndex(x => x.k === k); if (i >= 0) IND.splice(i, 1); }   /* 공개 사본: 멀티 차트 매물 단추 숨김 */   // 시장 43: 체력 기준을 시장 40 이전(25년차 이내 · 단순 평균)으로 되돌림 — 시장40 파일은 지우지 않고 연결만 끊음   // 시장 30: 과거 시점 계산기 값(매매 탭 점, 처음엔 꺼짐) · 시장 35: 시점 7개(2006·2020년 6월 추가) 새 파일
+const LATE = ['매물_아실_시장20.json', '매물_시장22.json', '미분양.json', '계산기값_과거시점_시장35.json'];   /* 작업77(8차 검토): 아실 매물 자료 다시 부름 */   // 시장 43: 체력 기준을 시장 40 이전(25년차 이내 · 단순 평균)으로 되돌림 — 시장40 파일은 지우지 않고 연결만 끊음   // 시장 30: 과거 시점 계산기 값(매매 탭 점, 처음엔 꺼짐) · 시장 35: 시점 7개(2006·2020년 6월 추가) 새 파일
 let LATE_OK = false;
-Promise.all(['지역트리.json', 'kb_시구_시장25.json', '교차상관_2021.json', '유동성.json', '가격대년식.json', '전세가율.json', '공급_시장18.json', '대장_시장20.json', '전세수급_KB.json', '신호등_시장20.json', '에너지판_시장21.json', '유동성_시장21.json', '선행묶음_시장21.json', '유동성_시장22.json', '계기판_시장24.json', '거래량_시장22.json', '보강_시장24.json', '신호등_시장27.json', '회색구간_시장26.json', '회색구간기록_시장27.json', '매매체력_시장45.json', '출발준비_시장47.json', '../금융지표.json', '구입주연_시장48.json', '월세지수_시장48.json']
-  .map(n => fetch(n.startsWith('../') ? 'data/' + encodeURIComponent(n.slice(3)) : D(n)).then(r => r.ok ? r.json() : n.startsWith('../') ? null : Promise.reject(n + ' ' + r.status)))).then(([t, k, x, l, g, j, sp, ld, js, sg, eb, l2, lb, l3, gb, vo, bg, s24, gr26, glog, bd28, pr47, fin, gs48j, rent48]) => { PR47 = pr47 || {}; FIN = fin || {}; GS48 = gs48j || {}; RENT48 = rent48 || {};
+Promise.all(['지역트리.json', 'kb_시구_시장25.json', '교차상관_2021.json', '유동성.json', '가격대년식.json', '전세가율.json', '공급_시장18.json', '대장_시장20.json', '전세수급_KB.json', '신호등_시장20.json', '에너지판_시장21.json', '유동성_시장21.json', '선행묶음_시장21.json', '매물경보_시장25.json', '유동성_시장22.json', '계기판_시장24.json', '거래량_시장22.json', '보강_시장24.json', '신호등_시장27.json', '회색구간_시장26.json', '회색구간기록_시장27.json', '매매체력_시장45.json', '출발준비_시장47.json', '../금융지표.json', '구입주연_시장48.json', '월세지수_시장48.json']
+  .map(n => fetch(n.startsWith('../') ? 'data/' + encodeURIComponent(n.slice(3)) : D(n)).then(r => r.ok ? r.json() : n.startsWith('../') ? null : Promise.reject(n + ' ' + r.status)))).then(([t, k, x, l, g, j, sp, ld, js, sg, eb, l2, lb, lw, l3, gb, vo, bg, s24, gr26, glog, bd28, pr47, fin, gs48j, rent48]) => { PR47 = pr47 || {}; FIN = fin || {}; GS48 = gs48j || {}; RENT48 = rent48 || {};
   if (RENT53_SHARE) fetch(D('월세비중_시장53.json')).then(r => r.ok ? r.json() : null).then(j => { RS53 = j || {}; if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});
   if (RENT52_FEEL) fetch(D('월세체감선_시장52.json')).then(r => r.ok ? r.json() : null).then(j => { RF52 = j || {}; if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});
   if (SUP67_ON) fetch(D('여력_시장' + '67.json')).then(r => r.ok ? r.json() : null).then(j => { SUP67 = j || {}; if (document.querySelector('#sig .sgreg')) renderSig(); }).catch(() => {});   // 작업61: 꺼져 있으면 읽지도 않음
@@ -2859,8 +2955,8 @@ Promise.all(['지역트리.json', 'kb_시구_시장25.json', '교차상관_2021.
   if (INPERMIT59_ON) fetch(D('인허가40초과_시장59.json')).then(r => r.ok ? r.json() : null).then(j => { PM59 = j || {}; Object.keys(_sy).forEach(k => { if (k.endsWith('인허가')) delete _sy[k]; }); if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});   // 작업53: 꺼져 있으면 읽지도 않음
   { const i = IND.findIndex(x => x.k === 'rown'); if (i >= 0) IND.splice(i, 1); }
   SG24 = s24; GR26 = gr26; GLOG = glog; BD28 = bd28; prepSG();   // 시장 27: 금리 시나리오 숫자는 화면에서 안 부름(파일은 보존)
-  TREE = t; KB = k; XC = x; LQ = l; GY = g; JR = j; SUP = sp; LEAD = ld; JSU = js; SIG = sg; EB = eb; LQ2 = l2; LDB = lb; LQ3 = l3; GB = gb; VOL = vo; BG = bg;
-  setTimeout(() => Promise.all(LATE.map(n => fetch(D(n)).then(r => r.ok ? r.json() : Promise.reject(n + ' ' + r.status)))).then(([u, pcv]) => { UN = u; PCV = pcv || {}; LATE_OK = true; if (MODE === 'a'){ renderChips(); renderMulti(); } if (PCVON && document.querySelector('#pcvSeg')) renderSig(); })
+  TREE = t; KB = k; XC = x; LQ = l; GY = g; JR = j; SUP = sp; LEAD = ld; JSU = js; SIG = sg; EB = eb; LQ2 = l2; LDB = lb; LSW = lw; LQ3 = l3; GB = gb; VOL = vo; BG = bg;
+  setTimeout(() => Promise.all(LATE.map(n => fetch(D(n)).then(r => r.ok ? r.json() : Promise.reject(n + ' ' + r.status)))).then(([ls, lk, u, pcv]) => { LS = ls; LSK = lk; UN = u; PCV = pcv || {}; LATE_OK = true; if (MODE === 'a'){ renderChips(); renderMulti(); } if (PCVON && document.querySelector('#pcvSeg')) renderSig(); })
     .catch(e => console.error('나중 자료', e)), 0);
   const P = new URLSearchParams(location.search); const p0 = P.get('c') || findRegion(P.get('지역')); if (p0 && row(p0)) code = p0;
   else { let last = null; try { last = localStorage.getItem('regionLast_v1'); } catch (e){} code = last && row(last) ? last : '11'; }   // 시장 43 결정 12: 주소에 지역이 없으면 마지막에 본 지역, 없거나 못 읽으면 서울

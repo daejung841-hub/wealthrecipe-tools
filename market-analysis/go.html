@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이동 중</title>
+<!-- 작업77(8차 검토): 메신저에서 한글 주소(지역분석.html · #신호등)가 끊기는 문제 — 영문만 쓰는 바로가기.
+     예: go.html?c=28237&to=sig → 지역분석.html?c=28237#신호등 · to=cmp → 지역 비교 탭 · 비밀번호 확인은 도착 화면(gate.js)이 그대로 함 -->
+<script>
+(function(){
+  var P = new URLSearchParams(location.search), q = new URLSearchParams();
+  ['c', 'on', 'base', 'charts'].forEach(function(k){ if (P.get(k)) q.set(k, P.get(k)); });
+  var to = P.get('to') || '', H = {sig:'신호등', jr:'전세가율비교'};
+  if (to === 'cmp') q.set('tab', 'cmp');
+  var url = (to === 'home' ? 'index.html' : '지역분석.html') + (q.toString() ? '?' + q.toString() : '') + (H[to] ? '#' + encodeURIComponent(H[to]) : '');
+  location.replace(url);
+})();
+</script></head><body><p>지역 분석으로 이동 중… <a href="지역분석.html">안 넘어가면 누르세요</a></p></body></html>
