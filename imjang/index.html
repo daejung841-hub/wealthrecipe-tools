@@ -52,7 +52,7 @@
   </section>
 
   <section class="screen" id="s-pick">
-    <div class="top"><div class="row"><button class="back" data-go="s-home" aria-label="뒤로">‹</button><h2>어느 구역으로 갈까요?</h2></div></div>
+    <div class="top"><div class="row"><button class="back" data-go="s-home" aria-label="뒤로">‹</button><h2>어느 구역으로 갈까요?</h2><a class="zhome" href="../index.html" data-hub-home title="초기화면(도구 목록)으로 돌아갑니다" aria-label="초기화면(도구 목록)으로"><span aria-hidden="true">🏠</span><span class="zh-t"> 초기화면</span></a></div></div>
     <div class="body">
       <input type="search" id="pickQ" placeholder="구역 이름 · 구 검색 (예: 도림, 영등포)">
       <div class="chips" id="pickFilters" style="margin:10px 0 4px"></div>
@@ -66,7 +66,7 @@
 
   <section class="screen" id="s-zone">
     <div class="top">
-      <div class="row"><button class="back" data-go="s-home" aria-label="뒤로"><span>‹</span><span class="bk-txt"> 내 구역</span></button><div style="flex:1"><h2 id="zName"></h2><div class="sub zmeta" id="zMeta"></div><div class="sub" id="zCount"></div></div></div>
+      <div class="row"><button class="back" data-go="s-home" aria-label="뒤로"><span>‹</span><span class="bk-txt"> 내 구역</span></button><div style="flex:1"><h2 id="zName"></h2><div class="sub zmeta" id="zMeta"></div><div class="sub" id="zCount"></div></div><a class="zhome" href="../index.html" data-hub-home title="초기화면(도구 목록)으로 돌아갑니다" aria-label="초기화면(도구 목록)으로"><span aria-hidden="true">🏠</span><span class="zh-t"> 초기화면</span></a></div>
       <div class="bar"><i id="zBar"></i></div>
       <div class="seg"><button id="segH">🖥 손품</button><button id="segF">🚶 현장 임장</button></div>
       <div class="seg-hint" id="segHint"></div>
@@ -124,6 +124,7 @@
     <button data-go="s-home" class="on"><b>📍</b>내 구역</button>
     <button data-go="s-sites"><b>🔗</b>사이트</button>
     <button data-go="s-set"><b>💾</b>저장·설정</button>
+    <button type="button" class="nav-hub" data-hub-home onclick="location.href='../index.html'" title="초기화면(도구 목록)으로 돌아갑니다" aria-label="초기화면(도구 목록)으로"><b>🏠</b>초기화면</button>   <!-- 12-16 홈 버튼(대표님 요청): 사이트 첫 화면으로 -->
     <button type="button" class="nav-install" id="navInstall" data-install="1" hidden><b>📲</b>앱 설치 방법</button>
     <button type="button" class="nav-help" data-help="1"><b>❓</b>사용법</button>
   </div>

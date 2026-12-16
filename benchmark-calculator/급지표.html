@@ -47,6 +47,12 @@
   .header{ padding:16px 20px 4px; }
   .header h1{ font-size:20px; margin:0 0 4px; }
   .header .criteria{ font-size:13px; color:var(--muted); }
+  /* 12-16 홈 버튼(대표님 요청): 다른 도구의 [🏠 초기화면]과 같은 모양 — PC 머리줄 제목 옆, 폰 제목 줄(ⓘ 왼쪽) */
+  .hd-row-l1216{ display:flex; align-items:center; gap:10px; margin:0 0 4px; }
+  .hd-row-l1216 h1{ margin:0; }
+  .home-l1216{ display:inline-flex; align-items:center; gap:4px; box-sizing:border-box; min-height:32px; padding:6px 11px; border:1px solid var(--border); border-radius:8px; background:var(--card-bg); color:var(--text); font-size:13px; font-weight:500; line-height:1.2; text-decoration:none; white-space:nowrap; }
+  .home-l1216:hover{ border-color:var(--base-color); color:var(--base-color); }
+  .m-title-row .home-l1216{ margin-left:auto; min-height:40px; font-size:14px; }
   .tabs{ display:flex; gap:6px; padding:12px 20px; flex-wrap:wrap; border-bottom:1px solid var(--border); }
   .tab-btn{ padding:6px 14px; border-radius:16px; border:1px solid var(--border); background:var(--card-bg); cursor:pointer; font-size:13px; }
   .tab-btn.active{ background:var(--base-color); color:#fff; border-color:var(--base-color); }
@@ -323,7 +329,7 @@
   .filters .pc-search-group .rental-count{ min-width:0; }
 </style>
 <div class="header">
-  <h1>급지표</h1>
+  <div class="hd-row-l1216"><h1>급지표</h1><a class="home-l1216" href="../index.html" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a></div>
   <div class="criteria">분류 기준: 최신월 매매일반평균가</div>
   <div class="criteria" id="dataMonth"></div>
 </div>
@@ -347,7 +353,7 @@
     <button type="button" class="m-filter-btn" data-open="filter">필터<span class="m-badge"></span></button>
   </div>
   <header class="m-intro">
-    <div class="m-title-row"><h1>급지표</h1><button type="button" class="m-info" id="mInfoBtn" aria-expanded="false" aria-controls="mInfo" aria-label="분류 기준 보기">ⓘ</button></div>
+    <div class="m-title-row"><h1>급지표</h1><a class="home-l1216" href="../index.html" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a><button type="button" class="m-info" id="mInfoBtn" aria-expanded="false" aria-controls="mInfo" aria-label="분류 기준 보기">ⓘ</button></div>
     <div class="m-info-text" id="mInfo" hidden></div>
   </header>
   <div class="m-controls" id="mControls">

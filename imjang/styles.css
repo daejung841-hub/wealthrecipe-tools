@@ -151,6 +151,11 @@ textarea{min-height:76px;resize:vertical;margin-top:8px}
 .helpbtn{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--on-navy-track);border-radius:var(--r-ctl);background:var(--on-navy-seg);color:var(--on-navy);font:700 14px var(--font);cursor:pointer}
 .helpbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .nav .nav-help,.zhelp{display:none}
+/* 12-16 홈 버튼(대표님 요청): 구역 고르기·구역 작업 화면 머리글 오른쪽 [🏠] — 사이트 첫 화면(도구 목록)으로. 폰은 아이콘만, PC는 글자까지 */
+.zhome{flex:none;margin-left:auto;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;padding:0 10px;box-sizing:border-box;border:1px solid var(--on-navy-track);border-radius:var(--r-ctl);background:var(--on-navy-seg);color:var(--on-navy);font:700 14px var(--font);text-decoration:none;white-space:nowrap}
+.zhome:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.zh-t{display:none}
+@media (min-width:1024px){#s-pick .zhome{display:none}#s-zone .top{position:relative}#s-zone .zhome{position:absolute;top:24px;right:22px;min-height:40px;font-size:15px;color:var(--on-side-mute,var(--on-navy))}#s-zone .zh-t{display:inline}}   /* PC: 구역 고르기는 왼쪽 메뉴에 🏠 있음, 구역 작업은 왼쪽 위 "‹ 내 구역" 줄 오른쪽 */
 .hmodal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--overlay)}
 .hsheet{display:flex;flex-direction:column;width:min(100%,640px);max-height:85vh;max-height:85dvh;background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 18px 50px var(--overlay);overflow:hidden}
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 10px 10px 20px;border-bottom:1px solid var(--line)}

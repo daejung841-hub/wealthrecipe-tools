@@ -563,7 +563,10 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 .gt77w{overflow-x:auto;max-width:100%}.gt77t{border-collapse:collapse;font-size:12.5px;width:100%;margin-top:4px}.gt77t th,.gt77t td{padding:3px 6px;border-bottom:1px solid #eef2f5;text-align:left;vertical-align:middle}.gt77t th{color:#6b7885;font-weight:600}.gt77t .num{text-align:right;white-space:nowrap}
 .gt77c{display:inline-block;width:16px;height:3px;background:var(--gc);vertical-align:middle;border-radius:2px}.gt77c.bar{height:10px;width:10px;opacity:.8}.gt77c.dl{background:repeating-linear-gradient(90deg,var(--gc) 0 4px,transparent 4px 7px)}
 .gt77t select{font-size:12.5px;padding:1px 2px}
-@media (max-width:560px){.gt77t{font-size:11.5px}.gt77t th:nth-child(5),.gt77t td:nth-child(5){display:none}}
+.ma78{display:inline-flex;flex-wrap:wrap;gap:3px 4px;align-items:center}.ma78t{font-style:normal;font-size:10.5px;padding:0 4px;border-radius:7px;background:#eef2f5;color:#55616c}.ma78t.lg{background:#e3e9f5;color:#24406e;font-weight:600}
+.ma78a{font-size:11.5px;padding:1px 6px;border:1px solid #c9d3dc;border-radius:10px;background:#fff;color:#24406e;cursor:pointer;white-space:nowrap}
+.cmxview{margin:4px 0 6px}
+@media (max-width:560px){.gt77t{font-size:11.5px}.gt77t th:nth-child(5),.gt77t td:nth-child(5),.gt77t th:nth-child(3),.gt77t td:nth-child(3){display:none}}
 </style>
 <style id="mktnav-css">
 .mktnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 12px;background:#F4F7F9;border-bottom:1px solid #DCE3E9;font-size:13px;line-height:1.3}
@@ -571,10 +574,12 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 .mktnav a:hover{background:#E6EDF1;color:#0E5C6B}
 .mktnav a.on{background:#0E5C6B;color:#fff}
 .mktnav .sep{color:#9AA8B4;margin:0 2px}
+.mktnav a.mk-home{display:inline-flex;align-items:center;gap:4px;border:1px solid #DCE3E9;background:#fff;border-radius:8px;padding:4px 10px;font-weight:500;color:#3d4a55}
+.mktnav a.mk-home:hover{border-color:#0E5C6B;color:#0E5C6B;background:#fff}
 </style>
 </head>
 <body>
-<nav class="mktnav" aria-label="이동"><a href="../index.html">← 전체 기능</a><span class="sep">·</span><a href="index.html">시황 분석</a><a href="지역분석.html" class="on" aria-current="page">지역 분석</a></nav>
+<nav class="mktnav" aria-label="이동"><a href="../index.html" class="mk-home" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a><span class="sep">·</span><a href="index.html">시황 분석</a><a href="지역분석.html" class="on" aria-current="page">지역 분석</a></nav>
 <header class="top">
   <h1>지역 분석</h1>
   <button id="treeBtn" aria-haspopup="dialog">지역 선택 ▾</button>
@@ -1901,6 +1906,7 @@ function renderCmp(){
   // 시장 44(추가4): [입주 ÷ 균형선]일 때 읽는 법 그림 카드(검은 점선 = 1, 입주 = 균형선)
   $('#cmpread').innerHTML = CK === 'ratio' && CMP.length ? RDW([RC(SV(sH(12, INK, '6 4', 1.4) + sP(CV.lo, CPAL[0])), 'dn', '▼ 선이 1(점선) 아래', '입주가 균형선보다 적음 → 공급 부족 → 전세 압력'),
     RC(SV(sH(18, INK, '6 4', 1.4) + sP(CV.hi, CPAL[0])), 'up', '▲ 선이 1(점선) 위', '입주가 균형선보다 많음 → 공급 많음 → 전세 약세')]) : '';
+  if (CMP78_ON){ [$('#cind').parentNode, $('#clgC').parentNode, $('#cmpread'), $('#cmpc')].forEach(e => { if (e) e.style.display = 'none'; }); renderJrc(); renderCmx77(); return; }   // 작업78: 맨 위 옛 합친 그래프 대신 아래 멀티 차트(합쳐서 보기)를 메인으로
   if (!CMP.length){ $('#cmpc').innerHTML = '<div class="empty">트리에서 지역을 체크하세요.</div>'; $('#clgC').innerHTML = ''; return; }
   const g = c => CK === 'buy' ? kbS(c, '매매지수') : CK === 'jeon' ? kbS(c, '전세지수') : CK === 'lead' ? leadS(c) : CK === 'jr' ? kbS(c, '전세가율') : ratioS(c);
   const idx = !['jr', 'ratio'].includes(CK), a = periodA(), b = CK === 'ratio' ? periodB() : Math.min(periodB(), PRICE_END);
@@ -1916,18 +1922,22 @@ function renderCmp(){
 }
 // ---------- 작업77(8차 검토): 지역 비교 — 고른 지역마다 지역 분석과 같은 멀티 차트(drawChart 그대로) + 입주 물량 지역별 나란히/겹쳐 ----------
 //  지표 단추는 지역 비교 전용 묶음(CMX77, 처음엔 지역 분석 차트 1에서 켠 것과 같음) — 누르면 모든 지역 차트에 같이 적용. false면 앞 판과 같음
-const CMX77_ON = true; let CMX77 = null, CMX77L = 'side', CMX77S = 'stack';   // 작업77-2: 입주 기본 = 쌓은 막대(생활권 합계)
+const CMX77_ON = true; let CMX77 = null, CMX77L = 'side', CMX77S = 'stack';
+const CMP78_ON = true; let CMX78V = 'merge';   // 작업78: 지역 비교 = 멀티 차트 하나가 메인(기본 '합쳐서 보기') · [구별로 보기]를 눌렀을 때만 지역별 차트 · 입주 쌓은 막대는 늘 아래. false면 8차 그대로   // 작업77-2: 입주 기본 = 쌓은 막대(생활권 합계)
 function withCode77(c, f){ const sv = code; code = c; try { return f(); } finally { code = sv; } }
 function renderCmx77(){
   const box = $('#cmx77'); if (!box) return;
-  if (!CMX77_ON || !CMP.length){ box.innerHTML = ''; return; }
+  if (!CMX77_ON || !CMP.length){ box.innerHTML = CMP78_ON && !CMP.length ? '<div class="empty">트리에서 지역을 체크하세요.</div>' : ''; return; }
   if (!CMX77) CMX77 = new Set([...ON]);
   const W = box.clientWidth || $('#cmpc').clientWidth, mob = W < 760, two = !mob && CMX77L === 'side' && CMP.length > 1;
   OFF.cxs = OFF.cxs || new Set();
-  box.innerHTML = `<h4 class="cmxh">지역별 멀티 차트 <small>지역 분석과 같은 지표 · 아래 단추를 누르면 모든 지역 차트에 같이 적용</small></h4>
-    <div class="chips cmxchips" role="group" aria-label="지역별 차트 지표">${withCode77(CMP[0], () => chipsHTML(CMX77, 'cx'))}</div>
-    ${mob || CMP.length < 2 ? '' : `<div class="seg cmxlay">${[['side', '나란히(2칸)'], ['stack', '위아래']].map(([k, t]) => `<button data-l="${k}" aria-pressed="${CMX77L === k}">${t}</button>`).join('')}</div>`}
-    <div class="cmxgrid${two ? ' two' : ''}">${CMP.map((c, i) => `<div class="cmxc"><div class="cmxt" style="--cc:${CCOL[c]}"><i></i>${cname(c)}</div><div class="chead"><div class="clg" id="cxl${i}"></div></div><div class="badges" id="cxb${i}"></div><div class="xplot" id="cxp${i}"></div></div>`).join('')}</div>
+  const mg = CMP78_ON && CMX78V === 'merge';
+  box.innerHTML = `<h4 class="cmxh">${CMP78_ON ? '멀티 차트' : '지역별 멀티 차트'} <small>지역 분석과 같은 지표 · 단추를 누르면 ${CMP78_ON ? '차트에' : '모든 지역 차트에 같이'} 적용</small></h4>
+    <div class="chips cmxchips" role="group" aria-label="지역 비교 차트 지표">${withCode77(CMP[0], () => chipsHTML(CMX77, 'cx'))}</div>
+    ${CMP78_ON ? `<div class="seg cmxview">${[['merge', '합쳐서 보기'], ['split', '구별로 보기']].map(([k, t]) => `<button data-v="${k}" aria-pressed="${CMX78V === k}">${t}</button>`).join('')}</div>` : ''}
+    ${mg ? `<div class="chead"><div class="clg" id="cxml"></div></div><div class="badges" id="cxmb"></div><div class="xplot" id="cxmp"></div>` : ''}
+    ${mg || mob || CMP.length < 2 ? '' : `<div class="seg cmxlay">${[['side', '나란히(2칸)'], ['stack', '위아래']].map(([k, t]) => `<button data-l="${k}" aria-pressed="${CMX77L === k}">${t}</button>`).join('')}</div>`}
+    ${mg ? '' : `<div class="cmxgrid${two ? ' two' : ''}">`}${mg ? '' : CMP.map((c, i) => `<div class="cmxc"><div class="cmxt" style="--cc:${CCOL[c]}"><i></i>${cname(c)}</div><div class="chead"><div class="clg" id="cxl${i}"></div></div><div class="badges" id="cxb${i}"></div><div class="xplot" id="cxp${i}"></div></div>`).join('') + '</div>'}
     <h4 class="cmxh">${CMX77S === 'stack' ? '입주 물량 · 고른 지역 합계(생활권)' : '입주 물량 · 지역별'} <small>연간 호수 · 구·시 = K-apt × 시도 보정 추정 · 2026~ = 입주예정${CMX77S === 'stack' ? ' · 점선 = 고른 지역 필요 수요(균형선) 합계' : ''}</small></h4>
     ${CMX77S === 'stack' ? sumWarn77() : ''}
     <div class="seg cmxsup">${[['stack', '쌓은 막대(합계)'], ['bar', '나란히 막대'], ['line', '겹친 선']].map(([k, t]) => `<button data-s="${k}" aria-pressed="${CMX77S === k}">${t}</button>`).join('')}</div>
@@ -1939,9 +1949,11 @@ function renderCmx77(){
   bindAvx(box.querySelector('.cmxchips'), CMX77, renderCmx77);
   box.querySelectorAll('.cmxchips .favc').forEach(b => b.onclick = () => { favCycle(CMX77, b.dataset.fav); renderCmx77(); });
   box.querySelectorAll('.cmxlay button').forEach(b => b.onclick = () => { CMX77L = b.dataset.l; renderCmx77(); });
+  box.querySelectorAll('.cmxview button').forEach(b => b.onclick = () => { CMX78V = b.dataset.v; renderCmx77(); });
   box.querySelectorAll('.cmxsup button').forEach(b => b.onclick = () => { CMX77S = b.dataset.s; renderCmx77(); });
   const h = mob ? 240 : two ? 280 : 340;
-  CMP.forEach((c, i) => withCode77(c, () => drawChart(CMX77, $('#cxp' + i), $('#cxl' + i), $('#cxb' + i), 'cx' + i, cname(c), h, null, renderCmx77)));
+  if (mg) drawMerged78(CMX77, $('#cxmp'), $('#cxml'), $('#cxmb'), 'cxm', mob ? 320 : Math.max(380, Math.round(innerHeight * .55) - 80), renderCmx77);
+  else CMP.forEach((c, i) => withCode77(c, () => drawChart(CMX77, $('#cxp' + i), $('#cxl' + i), $('#cxb' + i), 'cx' + i, cname(c), h, null, renderCmx77)));
   // 입주 물량: 지역마다 지역 분석 입주 막대와 같은 값(supYg) — 나란히 막대(같은 해 옆으로) 또는 겹친 선(연 계단)
   const S = CMP.map(c => { const y = supYg(c).yv || {}; return CMX77S !== 'line' ? {yv:y, name:cname(c), col:CCOL[c], type:'ybar'}
     : {yv:Object.fromEntries(Object.entries(y).map(([k, o]) => [k, (o.a || 0) + (o.e || 0)])), name:cname(c), col:CCOL[c], type:'yline'}; });
@@ -1950,6 +1962,24 @@ function renderCmx77(){
   const hl = st && bsum ? [{ax:'L', v:bsum, col:BAL, dash:'7 5', w:2.2, t:`필요 수요 합계 ${(bsum / 10000).toFixed(1)}만`, tc:BAL, bold:true, right:true, tipName:'필요 수요(균형선) 합계', tipVal:`${fmtHo(bsum)}호/년 <small>= ${bals.map(([c, v]) => `${cname(c)} ${fmtHo(v)}`).join(' + ')}</small>`}] : [];
   dual($('#cxs'), S, {label:st ? '입주 물량 고른 지역 합계(생활권)' : '입주 물량 지역별', h:mob ? 260 : 320, axisL:'호(연간)', off:OFF.cxs, onToggle:renderCmx77, future:+SUP['_설명']['마지막 실적 달'], stack:st, hlines:hl,
     tipNote:'구·시 입주 = K-apt 사용승인 × 시도 보정(지역 분석 입주 막대와 같은 값) · 2026~ 입주예정' + (st ? ' · 필요 수요 = 지역마다 30년 연평균 입주(균형선)를 더한 값' : '')});
+}
+// 작업78: 합쳐서 보기 — 켠 선 지표마다 고른 지역 선을 한 차트에(지역 = 색, 지표 = 선 모양). 금리·물가처럼 전국 지표는 한 줄. 막대(입주·인허가·착공)는 아래 입주 물량 그래프에서
+function drawMerged78(set, plotEl, clgEl, badgeEl, offKey, h, redraw){
+  OFF[offKey] = OFF[offKey] || new Set(); const off = OFF[offKey];
+  const W = plotEl.clientWidth || 600, mob = W < 560, DS = [null, '6 3', '2 3', '9 3 2 3', '4 4'];
+  const ks = [...set].map(k => IND.find(I => I.k === k)).filter(Boolean), S = []; let j = 0;
+  ks.filter(I => I.type === 'line').forEach(I => { (I.fin ? [CMP[0]] : CMP).forEach(c => { const q = withCode77(c, () => seriesOf(new Set([I.k]))[0]); if (!q || !q.v || q.v.every(x => x == null)) return;
+      S.push(I.fin ? {...q, mk:I.k} : {...q, name:`${cname(c)} ${q.name}`, col:CCOL[c], ls:DS[j % DS.length], reg:c, mk:I.k + '|' + c}); }); if (!I.fin) j++; });
+  const bars = ks.filter(I => I.type !== 'line' && I.type !== 'hl');
+  badgeEl.innerHTML = `<span class="tag weak">합쳐서 보기: 지역마다 색 · 지표마다 선 모양(실선·점선) · 금리·물가 같은 전국 지표는 한 줄</span>${bars.length ? ` <span class="tag weak">${bars.map(I => I.name).join('·')}은(는) 아래 입주 물량 그래프에서 봅니다</span>` : ''}`;
+  if (!S.length){ plotEl.innerHTML = '<div class="empty">선으로 그리는 지표 단추를 하나 이상 켜세요.</div>'; clgEl.innerHTML = ''; gt77(plotEl, [], offKey, redraw); return; }
+  const AXO = axOrder(S.filter(q => !off.has(q.name)), []), side = k => k === AXO[0] ? 'L' : 'R';
+  const items = S.map(q => ({name:q.name, col:q.col, cls:q.ls ? 'dl' : '', side:side(axKey(q))}));
+  clgEl.innerHTML = `<span class="lgs lgL">${clg(items.filter(x => x.side === 'L'), offKey)}</span><span class="lgs lgR">${clg(items.filter(x => x.side === 'R'), offKey)}</span>`; bindTg(clgEl, offKey, redraw);
+  const nR = Math.max(0, AXO.length - 1), ml = mob ? 42 : 58, mr = Math.max(mob ? 42 : 58, 8 + nR * AXW(mob)), rb = S.find(s => s.rb && s.baseT);
+  dual(plotEl, S.concat(maSeries77(S, offKey)), {label:'지역 비교 · 합쳐서', h, ml, mr, base:true, drag:true, off, onToggle:redraw,
+    baseLab:rb ? `기준 ${fmtYM(BASE && BASE === rb.baseT ? BASE : rb.baseT)} = 0%${VIEW === 'log' ? ' · 비율로 보기' : ''}` : ''});
+  gt77(plotEl, S, offKey, redraw);
 }
 // 작업77-2: 합계가 겹쳐 세는 경우 알림 — 시도와 그 안 구를 같이 고름 / 구 자료가 없어 시도 값을 쓰는 지역
 function sumWarn77(){ const w = [];
@@ -1963,19 +1993,28 @@ function src77(I){ const d = (I.desc || '') + ' ' + (I.name || '');
   return /아실/.test(d) ? '아실' : /부동산원|R-ONE/.test(d) ? '한국부동산원' : /K-apt|국토부|건축/.test(d) ? '국토부·K-apt' : /실거래/.test(d) ? '국토부 실거래' : /KB/.test(d) ? 'KB부동산' : '—'; }
 function ma77(v, n){ const o = v.map(() => null); let s = 0, c = 0; const q = [];
   v.forEach((x, i) => { q.push(x); if (x != null){ s += x; c++; } if (q.length > n){ const y = q.shift(); if (y != null){ s -= y; c--; } } if (q.length === n && c === n) o[i] = s / n; }); return o; }
+// 작업78: 이동평균 3·6·12·24·36개월, 한 줄에 여러 개(단기 ≤12 = 얇은 잔점선 · 장기 ≥24 = 굵은 긴 점선)
+const MA78_N = [3, 6, 12, 24, 36], maKey78 = q => q.mk || q.k, maList78 = (M, k) => { const x = M[k]; return Array.isArray(x) ? x : x ? [x] : []; };
 function maSeries77(S, offKey){ const M = MA77[offKey] || {}, out = [];
-  S.forEach(q => { const n = M[q.k]; if (!n || q.type !== 'line' || !q.v) return; out.push({...q, name:`${q.name} · ${n}개월 평균`, v:ma77(q.v, n), ls:'2 3', w:1.1, op:.55, endLab:false, ma77:true}); }); return out; }
+  S.forEach(q => { if (q.type !== 'line' || !q.v) return; maList78(M, maKey78(q)).forEach(n => { if (!n) return; const lg = n >= 24;
+    out.push({...q, name:`${q.name} · ${n}개월 평균`, v:ma77(q.v, n), ls:lg ? '10 3 2 3' : '2 3', w:lg ? 1.8 : 1.1, op:lg ? .8 : .55, endLab:false, ma77:true}); }); }); return out; }
 function gt77(plotEl, S, offKey, redraw){
   if (!GT77_ON || !plotEl || !plotEl.parentNode) return;
   let el = plotEl.nextElementSibling; if (!el || !el.classList.contains('gt77')){ el = document.createElement('div'); el.className = 'gt77'; plotEl.parentNode.insertBefore(el, plotEl.nextSibling); }
   const rows = S.filter(q => !q.ma77); if (!rows.length){ el.innerHTML = ''; return; }
   const M = MA77[offKey] = MA77[offKey] || {};
-  const last = q => { const I = IND.find(x => x.k === q.k); let raw = null; try { raw = I && I.get ? I.get(code) : null; } catch (e){}
+  const last = q => { const I = IND.find(x => x.k === q.k); let raw = null; try { raw = I && I.get ? I.get(q.reg != null ? q.reg : code) : null; } catch (e){}
     if (q.type === 'ybar' || q.type === 'yline'){ const yv = (raw && raw.yv) || q.yv || {}; const ys = Object.keys(yv).map(Number).filter(y => yv[y] != null && (typeof yv[y] === 'number' || (yv[y].a || 0) > 0)).sort((a, b) => a - b); const y = ys.filter(y => y <= new Date().getFullYear() - 1).pop() ?? ys.pop(); if (y == null) return '—'; const o = yv[y]; return `${fmtHo(typeof o === 'number' ? o : (o.a || 0) + (o.e || 0))}호 <small>(${y}년)</small>`; }
     const v = (raw && raw.v) || []; for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) return `${Math.abs(v[i]) >= 1000 ? Math.round(v[i]).toLocaleString() : (+v[i]).toFixed(Math.abs(v[i]) < 10 ? 2 : 1)}${q.pct ? '%' : ''} <small>(${fmtYM(YM[i])})</small>`; return '—'; };
+  const maCell78 = q => { if (q.type !== 'line') return '<small>—</small>'; const k = maKey78(q), L = maList78(M, k), c = (q.v || []).filter(x => x != null).length;
+    const sel = (n, i) => `<select data-mk="${k}" data-i="${i}" aria-label="${q.name} 이동평균 ${i + 1}">${[0, ...MA78_N].map(m => `<option value="${m}"${n === m ? ' selected' : ''}${m > c ? ' disabled' : ''}>${m ? m + '개월' + (m > c ? '(자료 부족)' : '') : '끔'}</option>`).join('')}</select>${n ? `<i class="ma78t${n >= 24 ? ' lg' : ''}">${n >= 24 ? '장기' : '단기'}</i>` : ''}`;
+    const A = L.length ? L : [0];
+    return `<span class="ma78">${A.map(sel).join(' ')}${L.length && L.length < 3 ? ` <button type="button" class="ma78a" data-mk="${k}" data-c="${c}">＋ 이동평균</button>` : ''}</span>`; };
   const unit = q => q.type === 'ybar' || q.type === 'yline' ? '호/년' : q.idx ? (VIEW === 'log' ? '비율' : '누적 %') : q.pct ? '%' : ({vol:'건', lst:'건', un:'호', m2:'조 원', fx:'원'})[q.ax] || '지수';
-  el.innerHTML = `<details class="gt77d" open><summary>지금 그린 그래프 ${rows.length}개 <small>· 이동평균은 줄마다 고르면 얇은 점선으로 겹침</small></summary><div class="gt77w"><table class="gt77t"><thead><tr><th></th><th>지표</th><th>단위</th><th class="num">최신 값(월)</th><th>출처</th><th>이동평균</th></tr></thead><tbody>${rows.map(q => `<tr><td><i class="gt77c${q.type === 'ybar' ? ' bar' : q.ls ? ' dl' : ''}" style="--gc:${q.col}"></i></td><td>${q.name}</td><td>${unit(q)}</td><td class="num">${last(q)}</td><td>${src77(IND.find(x => x.k === q.k) || {})}</td><td>${q.type === 'line' ? `<select data-k="${q.k}" aria-label="${q.name} 이동평균">${[0, 3, 6, 12].map(n => `<option value="${n}"${(M[q.k] || 0) === n ? ' selected' : ''}>${n ? n + '개월' : '끔'}</option>`).join('')}</select>` : '<small>—</small>'}</td></tr>`).join('')}</tbody></table></div></details>`;
-  el.querySelectorAll('select[data-k]').forEach(s => s.onchange = () => { M[s.dataset.k] = +s.value; redraw(); });
+  el.innerHTML = `<details class="gt77d" open><summary>지금 그린 그래프 ${rows.length}개 <small>· 이동평균은 줄마다 고르고 [＋ 이동평균]으로 여러 개 겹침(단기 ≤12개월 = 얇은 잔점선 · 장기 24·36개월 = 굵은 점-선)</small></summary><div class="gt77w"><table class="gt77t"><thead><tr><th></th><th>지표</th><th>단위</th><th class="num">최신 값(월)</th><th>출처</th><th>이동평균</th></tr></thead><tbody>${rows.map(q => `<tr><td><i class="gt77c${q.type === 'ybar' ? ' bar' : q.ls ? ' dl' : ''}" style="--gc:${q.col}"></i></td><td>${q.name}</td><td>${unit(q)}</td><td class="num">${last(q)}</td><td>${src77(IND.find(x => x.k === q.k) || {})}</td><td>${maCell78(q)}</td></tr>`).join('')}</tbody></table></div></details>`;
+  el.querySelectorAll('select[data-mk]').forEach(s => s.onchange = () => { const k = s.dataset.mk, L = maList78(M, k).slice(); L[+s.dataset.i] = +s.value; M[k] = [...new Set(L.filter(Boolean))]; redraw(); });
+  el.querySelectorAll('.ma78a').forEach(b => b.onclick = () => { const k = b.dataset.mk, L = maList78(M, k).slice(), mx = Math.max(0, ...L);
+    const nx = mx < 24 ? (L.includes(24) ? 36 : 24) : MA78_N.find(n => !L.includes(n)); if (nx && nx <= +b.dataset.c){ L.push(nx); M[k] = L; } else if (nx){ const f = MA78_N.filter(n => !L.includes(n) && n <= +b.dataset.c).pop(); if (f){ L.push(f); M[k] = L; } } redraw(); });
 }
 // ---------- ① 대장단지 vs KB vs 전체단지 ----------
 function renderLead(){

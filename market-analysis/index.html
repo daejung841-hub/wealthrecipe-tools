@@ -392,10 +392,12 @@ body.moMode #regions{visibility:hidden}
 .mktnav a:hover{background:#E6EDF1;color:#0E5C6B}
 .mktnav a.on{background:#0E5C6B;color:#fff}
 .mktnav .sep{color:#9AA8B4;margin:0 2px}
+.mktnav a.mk-home{display:inline-flex;align-items:center;gap:4px;border:1px solid #DCE3E9;background:#fff;border-radius:8px;padding:4px 10px;font-weight:500;color:#3d4a55}
+.mktnav a.mk-home:hover{border-color:#0E5C6B;color:#0E5C6B;background:#fff}
 </style>
 </head>
 <body>
-<nav class="mktnav" aria-label="이동"><a href="../index.html">← 전체 기능</a><span class="sep">·</span><a href="index.html" class="on" aria-current="page">시황 분석</a><a href="지역분석.html">지역 분석</a></nav>
+<nav class="mktnav" aria-label="이동"><a href="../index.html" class="mk-home" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a><span class="sep">·</span><a href="index.html" class="on" aria-current="page">시황 분석</a><a href="지역분석.html">지역 분석</a></nav>
 <header><div class="wrap">
   <h1><span id="appName">시황 분석</span></h1>
   <div class="regions" id="regions" role="group" aria-label="지역 선택"></div>
