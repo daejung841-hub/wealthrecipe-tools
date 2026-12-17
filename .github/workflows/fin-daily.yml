@@ -1,6 +1,5 @@
-# 금융지표 매일 자동 갱신 — 초안(꺼져 있음)
-# 켜는 법: 이 파일을 .github/workflows/fin-daily.yml 로 옮겨 master 에 커밋(대표님 확인 뒤).
-# 미리 할 일: 저장소 Settings → Secrets and variables → Actions 에 ECOS_KEY 넣기.
+# 금융지표 매일 자동 갱신 — 켜짐(12/17, 대표님 요청)
+# 필요한 것: 저장소 Settings → Secrets and variables → Actions 의 ECOS_KEY
 # 하는 일: tools/fin_daily.py 가 ECOS·FRED 에서 새 달 값만 받아 금융지표.json 에 덧붙임.
 #   - 값 검사에 걸리거나 받기에 실패하면 → 스크립트가 실패 코드로 끝남 → 커밋 단계 건너뜀(파일·라이브 그대로),
 #     이유는 Actions 실행 화면의 'fin-alert' 묶음 파일과 로그에 남음(실패 메일도 옴).
