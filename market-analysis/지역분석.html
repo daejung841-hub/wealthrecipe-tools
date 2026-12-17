@@ -857,8 +857,8 @@ let PR47 = {};
 // 시장 47(2): 매매도 전세·월세와 같은 세로 그릇. 매매 그릇 = "전세·월세가 받쳐 주는 것보다 매매가 더 앞서 오른 정도"(계산 값 그대로: 이번 상승 중 매매 − 전세 상승률)
 const VESSEL = '그릇', OVF_NAME = '매매 그릇', OVF_SHORT = '매매 그릇', OVF_SUB = '전세·월세가 받쳐 주는 것보다 매매가 더 앞서 오른 정도';
 const VJ = (w, p) => w + jsP(w, p);   // 그릇 + 조사(이/은/을)
-const LV46 = {full:'거의 가득, 더 받을 자리 없음', half:'절반쯤', empty:'비어 있음'}, LV46C = {full:'#0B9A8D', half:'#93A1AC', empty:'#E8890C'};
-const LV47S = {full:'가득 — 더 받을 공간 없음', half:'절반쯤', empty:'여유 있음 — 다시 출발할 자리 있음'};   // 매매 그릇 뱃지
+const LV46 = {full:'거의 가득, 더 받을 자리 없음', half:'절반쯤', empty:'비어 있음'}, LV46C = {full:'#0B9A8D', half:'#93A1AC', empty:'#E8890C', fall:'#6B7680'};
+const LV47S = {full:'가득 — 더 받을 공간 없음', half:'절반쯤', empty:'여유 있음 — 다시 출발할 자리 있음', fall:'아직 하락 중'};   // fall = 작업87   // 매매 그릇 뱃지
 const OVF_LV = {'많이 참':'가득', '중간':'절반쯤', '덜 참':'여유 있음'};
 const STAGE43 = {'충전 기간':`전세 ${VESSEL} 아직 덜 참 — 채워지는 중`, '평균 수준':`전세 ${VESSEL} 절반쯤 — 뚜렷한 쪽 없음`, '차오르는 중':`전세 ${VJ(VESSEL, '이')} 평균 위로 차오르는 중`, '임계점 근접':`전세 ${VESSEL} 거의 가득 → 곧 매매로 넘칠 차례`, '매매로 이동 중':`전세·월세 ${VESSEL} 가득 → 매매로 넘치는 중`};
 const STAGE_OVER45 = `세 ${VESSEL} 모두 가득 — 받쳐 줄 여유 없이 넘치는 중`;   // 시장 45(1)·47(2): 판정과 흐름이 어긋나는 지역 전용 말
@@ -871,6 +871,7 @@ function flow43(st, gauges){ const G = k => gauges.find(g => g.k === k) || {}, L
   if ((st === '임계점 근접' || st === '매매로 이동 중') && M === '많이 참'){ const fu = gauges.filter(g => g.role === 'out' ? g.lv === '많이 참' : g.w === 'full').map(g => g.k);   // 시장 47: 실제로 가득인 그릇만 이름에(월세는 시도 값이라 비어 있을 수 있음)
     return {phrase:fu.length === gauges.length ? STAGE_OVER45 : `${fu.join('·')} ${VESSEL} 가득 — 받쳐 줄 여유 없이 넘치는 중`, over:true, conflict:`판정 "${st}"(곧·지금 매매로 넘어감)인데 ${OVF_SHORT}가 이미 가득`}; }
   if (st === '충전 기간' && J !== '덜 참') return {conflict:`판정 "충전 기간"인데 전세 ${VESSEL} ${J}`};
+  if (M === '하락') return {phrase:`${STAGE43[st] || st} · 매매는 아직 바닥을 찾는 중`};   // 작업87
   // 시장 47(2): 매매 그릇 가득 + 전세·월세 그릇 덜 참 / 전세 그릇 가득 + 매매 그릇 여유
   if (M === '많이 참' && [J, W].filter(Boolean).every(x => x !== '많이 참') && [J, W].includes('덜 참')) return {phrase:STAGE47_SALEFULL};
   if (G('전세').w === 'full' && M === '덜 참') return {phrase:STAGE47_JFULL};
@@ -2550,9 +2551,9 @@ let VESSEL50_PAST = false; const V50_FULL = 0.6, V50_EMPTY = 0.3;
 //   자료(에너지판·계기판)를 불러온 뒤 한 번 고쳐 씀: EB 사이클 바닥·강아지-주인 갭, GB 매매 게이지(갭%p·채움·수준), 판정('매매로 이동 중' 조건만)·등급. 원본은 GB86_ORIG/EB86_ORIG에 보관
 //   VESSEL86_T0 = false면 예전 방식(파일 값 그대로). 판정 달(GB '달')보다 뒤에 출발점이 생기면 그 달 갭은 0(아직 누적 없음)
 let VESSEL86_T0 = true, GB86_ORIG = null, EB86_ORIG = null, CH86 = {};
-function t0_86(c, t0){ const s = (KB[c] || {})['매매지수'] || {}; if (!s[t0] || !s[t0][0]) return +t0;
+function t0_86(c, t0, o){ const s = (KB[c] || {})['매매지수'] || {}; if (!s[t0] || !s[t0][0]) return +t0;
   const ks = Object.keys(s).filter(t => +t >= +t0 && s[t] && s[t][0]).map(Number).sort((a, b) => a - b), v = t => s[t][0]; let up = true, hi = ks[0], lo = ks[0], L = +t0;
-  ks.forEach(t => { if (up){ if (v(t) > v(hi)) hi = t; if (v(t) <= v(hi) * (1 - 7 / 100)){ up = false; lo = t; } } else { if (v(t) < v(lo)) lo = t; if (v(t) >= v(lo) * (1 + 7 / 100)){ L = lo; up = true; hi = t; } } });
+  ks.forEach(t => { if (up){ if (v(t) > v(hi)) hi = t; if (v(t) <= v(hi) * (1 - 7 / 100)){ up = false; lo = t; if (o) o.hi = hi; } } else { if (v(t) < v(lo)) lo = t; if (v(t) >= v(lo) * (1 + 7 / 100)){ L = lo; up = true; hi = t; } } });
   return up ? L : lo; }
 function apply86(){ if (!GB86_ORIG){ GB86_ORIG = JSON.stringify(GB['지역'] || {}); EB86_ORIG = JSON.stringify(EB['지역'] || {}); }
   GB['지역'] = JSON.parse(GB86_ORIG); EB['지역'] = JSON.parse(EB86_ORIG); CH86 = {}; Object.keys(_pc50).forEach(k => delete _pc50[k]); if (!VESSEL86_T0) return;
@@ -2570,6 +2571,16 @@ function apply86(){ if (!GB86_ORIG){ GB86_ORIG = JSON.stringify(GB['지역'] || 
     if (fj && fw && mg > 0) st = '매매로 이동 중';
     else if (st0 === '매매로 이동 중') st = +Jg['지금%'] >= +Jg['턱밑%'] ? '임계점 근접' : Math.abs(+Jg['차이%p']) <= 1 ? AVG_STAGE : '차오르는 중';
     if (st !== st0){ g['판정'] = st; E['판정'] = st; const up = h12(st); if (up != null){ g['12개월 상승 비율'] = Math.round(up); g['등급'] = up >= 80 ? '강' : up >= 65 ? '중' : '약'; } CH86[c].st1 = st; } }); }
+// 작업87: '아직 하락 중' — 작업86 새 출발점이 적용된 곳 중 출발점(저점)이 마지막 달과 같거나 2개월 안이고, 저점에서 반등이 1% 미만이면
+//   매매 그릇을 계산하지 않고 '아직 하락 중'(회색)으로 따로 보임. 판정 이름·등급은 그대로. VESSEL87_FALL = false면 끔
+let VESSEL87_FALL = true;
+function fall87(c){ if (!VESSEL87_FALL || !VESSEL86_T0 || !CH86[c]) return null; const n = CH86[c].t1, cu = cycleRise(c); if (!cu || +cu.t0 !== +n) return null;
+  // 마지막 달 = 시도 KB 매매지수의 마지막 달(지금 달). 자료가 먼저 끊긴 구(예: 인천 중구 2026-06까지)는 그 구의 끝 달이 아니라 지금 달로 셈
+  const s = (KB[c] || {})['매매지수'] || {}, sd = (KB[String(c).slice(0, 2)] || {})['매매지수'] || {}, lt = Object.keys(sd).filter(t => sd[t] && sd[t][0]).map(Number).sort((x, y) => x - y).pop() || cu.t1,
+    ym = t => Math.floor(t / 100) * 12 + t % 100, o = {}; if (ym(lt) - ym(n) > 2 || cu.s >= 1) return null;
+  t0_86(c, CH86[c].t0, o); if (!o.hi || !s[o.hi] || !s[o.hi][0]) return null;
+  return {t0:n, t1:cu.t1, hi:o.hi, dd:(s[cu.t1][0] / s[o.hi][0] - 1) * 100}; }
+const FALL87 = fa => `매매는 아직 바닥을 찾는 중(최근 고점 대비 −${Math.abs(fa.dd).toFixed(1)}%, ${fa.t0 === fa.t1 ? '이번 달이 가장 낮음' : `${fmtYM(fa.t0)}이 가장 낮음`})이라 ${OVF_SHORT}${jsP(OVF_SHORT, '을')} 계산하지 않습니다.`;
 function troughs50(ks, v, th = 7){ const out = []; let lo = ks[0], hi = ks[0], up = false;
   ks.forEach(t => { if (!up){ if (v[t] < v[lo]) lo = t; if (v[t] >= v[lo] * (1 + th / 100)){ out.push(lo); up = true; hi = t; } } else { if (v[t] > v[hi]) hi = t; if (v[t] <= v[hi] * (1 - th / 100)){ up = false; lo = t; } } }); return out; }
 const _pc50 = {};
@@ -2624,8 +2635,9 @@ function gbModel(c){
         : J['수준'] === '평균 수준' ? `${nmj}${tail}${jo} 전세가율 ${f1(J['지금%'])}%로 평균(${f1(J['평균%'])}%)과 비슷해(차이 ${sgn(J['차이%p'], 1)}%p) 전세 ${VJ(VESSEL, '은')} 절반쯤 찼습니다.`
         : `${nmj}${tail}${jo} 전세가율 ${f1(J['지금%'])}%로 평균(${f1(J['평균%'])}%)보다 ${g}%p 높아, 전세 ${VESSEL}에 수요가 많이 찼습니다.`;
   if (Wv) t += Wv['수준'] === '평균보다 높음' ? ` 월세도 평소보다 비싸 월세 ${VJ(VESSEL, '이')} 많이 찼습니다.` : Wv['수준'] === '평균 수준' ? ` 월세 ${VJ(VESSEL, '은')} 평소 수준입니다.` : ` 월세는 평소보다 싸 월세 ${VJ(VESSEL, '은')} 덜 찼습니다.`;
-  const cu0 = Mm ? cycleRise(cc) : null, v50 = cu0 ? vessel50(cc, cu0.s - cu0.j, J) : null;
-  if (v50 && (v50.mode === 'J' || v50.mode === 'J2')){ t += v50.w === 'full' ? ` 전세가율이 평균보다 ${(v50.jav - v50.jnow).toFixed(1)}%p 낮아 과거 최대 때(${v50.ty}년)만큼 매매가 앞서 있어 매매 그릇이 많이 찼습니다(전세·월세가 받쳐 주는 것보다 앞서 오름).` : v50.w === 'half' ? ` 전세가율이 평균보다 ${Math.max(0, v50.jav - v50.jnow).toFixed(1)}%p 낮아 과거 최대 때(${v50.ty}년, ${(v50.jav - v50.pk).toFixed(1)}%p 낮음)의 절반쯤까지 매매가 앞서 있습니다.` : ` 전세가율이 평균 근처이거나 높아 과거 최대 때와 견주면 매매 그릇에 아직 여유가 있습니다.`; }
+  const cu0 = Mm ? cycleRise(cc) : null, v50 = cu0 ? vessel50(cc, cu0.s - cu0.j, J) : null, fa87 = Mm ? fall87(cc) : null;
+  if (fa87) t += ` ${FALL87(fa87)}`;
+  else if (v50 && (v50.mode === 'J' || v50.mode === 'J2')){ t += v50.w === 'full' ? ` 전세가율이 평균보다 ${(v50.jav - v50.jnow).toFixed(1)}%p 낮아 과거 최대 때(${v50.ty}년)만큼 매매가 앞서 있어 매매 그릇이 많이 찼습니다(전세·월세가 받쳐 주는 것보다 앞서 오름).` : v50.w === 'half' ? ` 전세가율이 평균보다 ${Math.max(0, v50.jav - v50.jnow).toFixed(1)}%p 낮아 과거 최대 때(${v50.ty}년, ${(v50.jav - v50.pk).toFixed(1)}%p 낮음)의 절반쯤까지 매매가 앞서 있습니다.` : ` 전세가율이 평균 근처이거나 높아 과거 최대 때와 견주면 매매 그릇에 아직 여유가 있습니다.`; }
   else if (v50){ const d = cu0.s - cu0.j, dd = Math.abs(d).toFixed(1); t += v50.w === 'full' ? ` 매매가 이번 상승의 출발점부터 전세보다 ${dd}%p 더 올라 과거 상승기 평균(${sgn(v50.avg, 1)}%p)${d >= v50.avg ? '보다 높고' : '에 가깝고'}, 매매 그릇이 많이 찼습니다(전세·월세가 받쳐 주는 것보다 앞서 오름).` : v50.w === 'half' ? ` 매매는 이번 상승의 출발점부터 전세보다 ${dd}%p ${d >= 0 ? '더' : '덜'} 올라 과거 상승기 최대(${sgn(v50.top, 1)}%p)의 절반쯤까지 찼습니다.` : ` 매매는 이번 상승의 출발점부터 전세보다 ${dd}%p ${d >= 0 ? '더' : '덜'} 올라 과거 상승기와 견주면 매매 그릇에 아직 여유가 있습니다.`; }
   else if (Mm && cu0 && Mm['수준'] === '전세만큼') t += ` 매매는 이번 상승의 출발점부터 전세와 비슷하게 올라(차이 ${Math.abs(cu0.s - cu0.j).toFixed(1)}%p) 매매 그릇은 절반쯤 찼습니다.`;
   else if (Mm && cu0) t += cu0.j >= cu0.s ? ` 매매는 이번 상승의 출발점부터 전세보다 ${(cu0.j - cu0.s).toFixed(1)}%p 덜 올라 매매 그릇에 아직 여유가 있습니다.` : ` 매매가 이번 상승의 출발점부터 전세보다 ${(cu0.s - cu0.j).toFixed(1)}%p 더 올라 매매 그릇이 이미 많이 찼습니다(전세·월세가 받쳐 주는 것보다 앞서 오름).`;
@@ -2654,7 +2666,9 @@ function gbModel(c){
       l1:lvW === '많이 참' ? '→ 월세가 평소보다 비쌈(에너지 쌓임)' : lvW === '중간' ? '→ 월세가 평소 수준' : '→ 월세가 평소보다 쌈(덜 참)',
       l2:`전월세 전환율 − 전세대출 금리가 평소(${p2(av)})보다 높을수록 월세가 비싸져 월세 ${VJ(VESSEL, '이')} 차오릅니다. 전세대출 이자보다 월세가 비싸면 사람들은 전세를 찾습니다.`}); }
   if (Mm){ const cu = cycleRise(cc), lvM = Mm['수준'].startsWith('여력 있음') ? '덜 참' : Mm['수준'] === '전세만큼' ? '중간' : '많이 참';
-    if (cu && v50 && v50.mode === 'J2'){ const sb = v50.own ? '' : ' (시도 기준)';
+    if (fa87) gauges.push({k:'매매', role:'out', lv:'하락', w:'fall', f:0, fall:1, nowv:'계산 안 함', top:'', bot:'', marks:[], per:`KB 매매지수 · 최근 고점 ${fmtYM(fa87.hi)} → 저점 ${fmtYM(fa87.t0)}`,
+      now:FALL87(fa87), l1:`→ ${OVF_SHORT} 아직 하락 중`, l2:`${OVF_SHORT} = ${OVF_SUB}입니다. 매매가 아직 내려가는 중이라 이번 상승의 출발점이 없어 계산하지 않습니다.`});   // 작업87
+    else if (cu && v50 && v50.mode === 'J2'){ const sb = v50.own ? '' : ' (시도 기준)';
       gauges.push({k:'매매', role:'out', lv:v50.lv, w:v50.w, f:v50.f, v50:1, nowv:`${f1(v50.jnow)}%`, top:`${v50.guarded ? '과거 최저' : '과거 최대 때'} ${f1(v50.pk)}%, ${v50.ty}년${sb}`, bot:`과거 최고 ${f1(v50.jB)}%`, per:`전세가율 오버슈팅(양방향) · 이번 ${fmtYM(cu.t0)}~${fmtYM(cu.t1)}${sb}`,
         marks:[{f:.5, t:`평균 ${f1(v50.jav)}%`, tip:'가운데 점선 = 장기 평균 전세가율(수위 50%)', base:1}], now:`전세가율 지금 ${f1(v50.jnow)}% · 평균 ${f1(v50.jav)}%`, j2:{now:v50.jnow, av:v50.jav, U:v50.pk, B:v50.jB, guarded:v50.guarded, w60:v50.w60},
         tip:'전세 그릇과 같은 전세가율을 매매 쪽에서 본 것 · 위끝은 과거 상승기 최대 때 기준',
@@ -2697,17 +2711,17 @@ function renderEng(){
   // 시장 43: 위 = 가득(과거 최고), 아래 = 빔(과거 최저), 차오름 = 에너지가 쌓임. 색 많이 참 청록 · 중간 회색 · 덜 참 주황
   // 시장 46(A2): 전세·월세 = 그릇(수위 ○% — 거의 가득 / 절반쯤 / 비어 있음, 색도 이 말을 따름), 매매 = 그릇이 아니라 "넘쳐서 매매로 흘러간 수요"(가로 막대, gzOut)
   // 시장 47(2): 매매도 같은 세로 그릇(gzOut 가로 막대 없앰), 뱃지만 매매용 말(LV47S)
-  const lvw = g => `수위 ${Math.round(Math.max(0, Math.min(1, g.f)) * 100)}% — ${(g.role === 'out' ? LV47S : LV46)[g.w]}`;
-  const H41 = 132, gz = g => { const f = Math.max(.02, Math.min(1, g.f)), col = LV46C[g.w];
+  const lvw = g => g.fall ? LV47S.fall : `수위 ${Math.round(Math.max(0, Math.min(1, g.f)) * 100)}% — ${(g.role === 'out' ? LV47S : LV46)[g.w]}`;
+  const H41 = 132, gz = g => { const f = g.fall ? 0 : Math.max(.02, Math.min(1, g.f)), col = LV46C[g.w];
     // 라벨 겹침 막기: 아래에서 위로 15px 간격, 위 끝을 넘으면 위에서 아래로 다시 밀기(위·아래 "오를 힘" 줄과도 안 겹치게 7px 안쪽)
     let prev = -99; const mk = g.marks.map(k => ({...k, y:Math.max(0, Math.min(1, k.f)) * H41})).sort((a, b) => a.y - b.y).map(k => { const ly = Math.max(k.y, prev + 15, 7); prev = ly; return {...k, ly}; });
     for (let i = mk.length - 1, top = H41 - 7; i >= 0; i--){ mk[i].ly = Math.min(mk[i].ly, top); top = mk[i].ly - 15; mk[i].dy = mk[i].ly - mk[i].y; }
     return `<div class="gz tk41"><div class="t">${g.k} ${VESSEL}${g.tip ? TIP(g.tip) : ''}</div><div class="wl46"><small class="lv" style="background:${col}">${lvw(g)}</small></div><div class="sub">${g.role === 'out' ? OVF_SUB : '차오를수록 수요가 쌓임 · 가득 차면 매매로 넘침'}</div>
-    <div class="tend">▲ 가득(${g.top})</div>
+    ${g.fall ? '' : `<div class="tend">▲ 가득(${g.top})</div>`}
     <div class="vb"><div class="col" role="img" aria-label="${g.k} ${VESSEL} ${lvw(g)}, 지금 ${g.nowv}"><div class="fill${f >= .99 ? ' full' : ''}" style="height:${(f * 100).toFixed(1)}%;background:${col}"></div>
-      <div class="nw" style="bottom:${Math.min(Math.max(f * H41, g.v50 ? 10 : 7), H41 - (g.v50 ? 15 : 7)).toFixed(1)}px"><span>지금 ${g.nowv}</span></div>
+      ${g.fall ? '' : `<div class="nw" style="bottom:${Math.min(Math.max(f * H41, g.v50 ? 10 : 7), H41 - (g.v50 ? 15 : 7)).toFixed(1)}px"><span>지금 ${g.nowv}</span></div>`}
       ${mk.map(k => `<div class="mk${k.base ? ' base' : ''}" style="bottom:${(k.y / H41 * 100).toFixed(1)}%;border-color:${k.c || INK}"><span style="color:${k.c || INK};transform:translateY(${(-k.dy).toFixed(0)}px)"${k.tip ? ` title="${k.tip}"` : ''}>${k.t}</span></div>`).join('')}</div></div>
-    <div class="tend">▼ ${/^전세만큼/.test(g.bot) ? g.bot : `빔(${g.bot})`}</div>
+    ${g.fall ? '' : `<div class="tend">▼ ${/^전세만큼/.test(g.bot) ? g.bot : `빔(${g.bot})`}</div>`}
     <div class="l1"><b>${g.now}</b></div>${g.x51 || ''}</div>`; };
   const lvTxt = gauges.map(g => `<span class="lvp" style="border-color:${LV46C[g.w]}">${g.k} ${VESSEL} <b>${lvw(g)}</b></span>`).join(' · ');
   const fl = flow43(st, gauges), gIn = gauges.filter(g => g.role === 'in'), gOut = gauges.filter(g => g.role === 'out');
