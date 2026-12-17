@@ -2545,6 +2545,31 @@ function cycleDiff(c, t0){ const s = (KB[c] || {})['매매지수'] || {}, j = (K
 //   상승 출발점 규칙은 지금과 같음(KB 매매지수 7% 되돌림, 시장 21). 지금 값(이번 상승 출발점부터)은 그대로, 수위 = 지금 ÷ 위 끝. 뱃지 = 수위 V50_FULL 이상 가득 · V50_EMPTY 미만 여유 · 그 사이 절반쯤.
 //   과거 상승기가 2번 미만이면 시도 눈금을 빌림("시도 기준"). VESSEL50_PAST = false면 47판(이번 상승 중 최고) 방식
 let VESSEL50_PAST = false; const V50_FULL = 0.6, V50_EMPTY = 0.3;
+// 작업86: 매매 그릇 출발점 — 마지막 확정 사이클 바닥(EB '사이클 바닥', 7% 반등 확정) 뒤 KB 매매지수가 고점 대비 7% 넘게 빠졌으면
+//   7% 반등을 기다리지 않고 그 하락 뒤 최저점(지금까지의 최저)을 출발점으로 씀. 반등 7%가 나오면 예전 규칙과 같은 바닥이 됨.
+//   자료(에너지판·계기판)를 불러온 뒤 한 번 고쳐 씀: EB 사이클 바닥·강아지-주인 갭, GB 매매 게이지(갭%p·채움·수준), 판정('매매로 이동 중' 조건만)·등급. 원본은 GB86_ORIG/EB86_ORIG에 보관
+//   VESSEL86_T0 = false면 예전 방식(파일 값 그대로). 판정 달(GB '달')보다 뒤에 출발점이 생기면 그 달 갭은 0(아직 누적 없음)
+let VESSEL86_T0 = true, GB86_ORIG = null, EB86_ORIG = null, CH86 = {};
+function t0_86(c, t0){ const s = (KB[c] || {})['매매지수'] || {}; if (!s[t0] || !s[t0][0]) return +t0;
+  const ks = Object.keys(s).filter(t => +t >= +t0 && s[t] && s[t][0]).map(Number).sort((a, b) => a - b), v = t => s[t][0]; let up = true, hi = ks[0], lo = ks[0], L = +t0;
+  ks.forEach(t => { if (up){ if (v(t) > v(hi)) hi = t; if (v(t) <= v(hi) * (1 - 7 / 100)){ up = false; lo = t; } } else { if (v(t) < v(lo)) lo = t; if (v(t) >= v(lo) * (1 + 7 / 100)){ L = lo; up = true; hi = t; } } });
+  return up ? L : lo; }
+function apply86(){ if (!GB86_ORIG){ GB86_ORIG = JSON.stringify(GB['지역'] || {}); EB86_ORIG = JSON.stringify(EB['지역'] || {}); }
+  GB['지역'] = JSON.parse(GB86_ORIG); EB['지역'] = JSON.parse(EB86_ORIG); CH86 = {}; Object.keys(_pc50).forEach(k => delete _pc50[k]); if (!VESSEL86_T0) return;
+  const h12 = st => { const h = (GB['과거적중'] || []).find(r => r['묶음'] === '시도 4곳' && r['맞힐 때'] === '12개월 뒤' && r['판정'] === st); return h ? +h['매매 상승 비율(%)'] : null; };
+  Object.keys(EB['지역']).forEach(c => { const E = EB['지역'][c], g = GB['지역'][c]; if (!E || !E['매매'] || !E['매매']['사이클 바닥'] || !g || !g['게이지'] || !g['게이지']['매매']) return;
+    const t0 = +E['매매']['사이클 바닥'], n = t0_86(c, t0); if (n === t0) return;
+    const s = (KB[c] || {})['매매지수'] || {}, j = (KB[c] || {})['전세지수'] || {}, T = +g['달'];
+    let dog = 0; if (n <= T){ if (!(s[T] && j[T] && s[n] && j[n] && s[T][0] && j[T][0] && s[n][0] && j[n][0])) return; dog = (Math.log(j[T][0] / j[n][0]) - Math.log(s[T][0] / s[n][0])) * 100; }
+    const mg = Math.round(dog * 10) / 10, M = g['게이지']['매매'], Jg = g['게이지']['전세'], st0 = g['판정'];
+    CH86[c] = {t0, t1:n, gap0:M['갭%p'], gap1:mg, st0};
+    E['매매']['사이클 바닥'] = n; E['매매']['강아지-주인 갭(%p)'] = mg; E['매매']['비어 있음'] = mg > 0;
+    Object.assign(M, {'채움':Math.round(Math.max(0.03, Math.min(1, 0.5 + mg / 30)) * 1e4) / 1e4, '갭%p':mg, '수준':Math.abs(mg) <= 1.0 ? '전세만큼' : mg > 0 ? '여력 있음(매매가 덜 오름)' : '여력 적음(매매가 더 오름)'});
+    // 판정: 시장 21 규칙 중 매매 칸이 들어가는 것은 '매매로 이동 중'(전세 참 · 월세 참 · 매매 비어 있음)뿐
+    let st = st0; const fj = !!(E['전세'] || {})['참'], fw = !!(E['월세'] || {})['참'];
+    if (fj && fw && mg > 0) st = '매매로 이동 중';
+    else if (st0 === '매매로 이동 중') st = +Jg['지금%'] >= +Jg['턱밑%'] ? '임계점 근접' : Math.abs(+Jg['차이%p']) <= 1 ? AVG_STAGE : '차오르는 중';
+    if (st !== st0){ g['판정'] = st; E['판정'] = st; const up = h12(st); if (up != null){ g['12개월 상승 비율'] = Math.round(up); g['등급'] = up >= 80 ? '강' : up >= 65 ? '중' : '약'; } CH86[c].st1 = st; } }); }
 function troughs50(ks, v, th = 7){ const out = []; let lo = ks[0], hi = ks[0], up = false;
   ks.forEach(t => { if (!up){ if (v[t] < v[lo]) lo = t; if (v[t] >= v[lo] * (1 + th / 100)){ out.push(lo); up = true; hi = t; } } else { if (v[t] > v[hi]) hi = t; if (v[t] <= v[hi] * (1 - th / 100)){ up = false; lo = t; } } }); return out; }
 const _pc50 = {};
@@ -3113,7 +3138,7 @@ Promise.all(['지역트리.json', 'kb_시구_시장25.json', '교차상관_2021.
   if (INPERMIT59_ON) fetch(D('인허가40초과_시장59.json')).then(r => r.ok ? r.json() : null).then(j => { PM59 = j || {}; Object.keys(_sy).forEach(k => { if (k.endsWith('인허가')) delete _sy[k]; }); if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});   // 작업53: 꺼져 있으면 읽지도 않음
   { const i = IND.findIndex(x => x.k === 'rown'); if (i >= 0) IND.splice(i, 1); }
   SG24 = s24; GR26 = gr26; GLOG = glog; BD28 = bd28; prepSG();   // 시장 27: 금리 시나리오 숫자는 화면에서 안 부름(파일은 보존)
-  TREE = t; KB = k; XC = x; LQ = l; GY = g; JR = j; SUP = sp; LEAD = ld; JSU = js; SIG = sg; EB = eb; LQ2 = l2; LDB = lb; LSW = lw; LQ3 = l3; GB = gb; VOL = vo; BG = bg;
+  TREE = t; KB = k; XC = x; LQ = l; GY = g; JR = j; SUP = sp; LEAD = ld; JSU = js; SIG = sg; EB = eb; LQ2 = l2; LDB = lb; LSW = lw; LQ3 = l3; GB = gb; VOL = vo; BG = bg; apply86();   /* 작업86 */
   setTimeout(() => Promise.all(LATE.map(n => fetch(D(n)).then(r => r.ok ? r.json() : Promise.reject(n + ' ' + r.status)))).then(([ls, lk, u, pcv]) => { LS = ls; LSK = lk; UN = u; PCV = pcv || {}; LATE_OK = true; if (MODE === 'a'){ renderChips(); renderMulti(); } if (PCVON && document.querySelector('#pcvSeg')) renderSig(); })
     .catch(e => console.error('나중 자료', e)), 0);
   const P = new URLSearchParams(location.search); const p0 = P.get('c') || findRegion(P.get('지역')); if (p0 && row(p0)) code = p0;
