@@ -567,6 +567,29 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 .ma78a{font-size:11.5px;padding:1px 6px;border:1px solid #c9d3dc;border-radius:10px;background:#fff;color:#24406e;cursor:pointer;white-space:nowrap}
 .cmxview{margin:4px 0 6px}
 @media (max-width:560px){.gt77t{font-size:11.5px}.gt77t th:nth-child(5),.gt77t td:nth-child(5),.gt77t th:nth-child(3),.gt77t td:nth-child(3){display:none}}
+/* 작업83: 최근 주간 흐름(KB) 카드 */
+.kbw83src{text-align:center;color:var(--ink-muted);font-size:12.5px;margin:0 0 10px}
+.kbw83{display:grid;grid-template-columns:minmax(220px,1.05fr) minmax(200px,1fr) minmax(240px,1.3fr);gap:14px;align-items:start}
+.kbw83 .bx{border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0}
+.kbw83 .bh{font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.kbw83 .bh small{font-weight:400;color:var(--ink-muted)}
+.kbw83 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.kbw83 th,.kbw83 td{padding:4px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.kbw83 th:first-child,.kbw83 td:first-child{text-align:left;color:var(--ink-muted);font-weight:600}
+.kbw83 thead th{font-size:12px;color:var(--ink)}
+.kbw83 .up{color:#C2410C}.kbw83 .dn{color:#1E66C9}
+.kbw83 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.kbw83 .kv:last-child{border-bottom:0}
+.kbw83 .kv b{font-size:16px;font-variant-numeric:tabular-nums}
+.kbw83 .kv small{color:var(--ink-muted);font-size:11.5px}
+.kbw83 .kv .lb{color:var(--ink)}
+.kbw83 .kv .lb small{display:block;line-height:1.2}
+.kbw83 .lg{display:flex;gap:12px;font-size:11.5px;color:var(--ink-muted);margin-top:2px}.kbw83 .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.kbw83 svg{display:block;width:100%;height:auto}
+.kbw83none{text-align:center;color:var(--ink-muted);font-size:13.5px;padding:18px 8px;border:1px dashed var(--border);border-radius:10px}
+.kbw83note{font-size:11.5px;color:var(--ink-muted);margin-top:8px;text-align:center}
+@media (max-width:900px){.kbw83{grid-template-columns:1fr 1fr}.kbw83 .bx.sp{grid-column:1/-1}}
+@media (max-width:560px){.kbw83{grid-template-columns:1fr;gap:10px}}
 </style>
 <style id="mktnav-css">
 .mktnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 12px;background:#F4F7F9;border-bottom:1px solid #DCE3E9;font-size:13px;line-height:1.3}
@@ -644,6 +667,12 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
         <div class="rd4w" id="unread"></div>
         <div id="unc"></div>
       </div>
+    </section>
+    <section class="card anaOnly" id="s-kbw" data-chg="주간흐름">
+      <span class="anc" id="주간흐름"></span>
+      <h3>최근 주간 흐름(KB) <span class="tag weak">참고</span> <span id="kbwTip"></span></h3>
+      <div class="kbw83src" id="kbwSrc"></div>
+      <div id="kbw"></div>
     </section>
     <section class="card anaOnly" id="s-eng" data-chg="수요흐름진단">
       <span class="anc" id="수요흐름진단"></span>
@@ -727,7 +756,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
   </main>
 </div>
 <nav class="quick" aria-label="바로가기">
-  <a href="#s-multi">멀티 차트</a><a href="#s-eng" class="dpn">수요 흐름 진단</a><a href="#s-sig">시장 신호등</a><a href="#s-ld">선행지표</a><a href="#s-lead">대장 비교</a><a href="#s-grp">가격대·년식</a><a href="#s-lq">유동성</a><a href="#s-jr">전세가율</a>
+  <a href="#s-multi">멀티 차트</a><a href="#s-kbw">주간 흐름(KB)</a><a href="#s-eng" class="dpn">수요 흐름 진단</a><a href="#s-sig">시장 신호등</a><a href="#s-ld">선행지표</a><a href="#s-lead">대장 비교</a><a href="#s-grp">가격대·년식</a><a href="#s-lq">유동성</a><a href="#s-jr">전세가율</a>
 </nav>
 <div id="tip"></div>
 <div id="pop" role="dialog"></div>
@@ -2957,12 +2986,55 @@ function setMode(m){
   if (m === 'c') renderCmp(); else { renderAll(); renderLq(); renderJr(); }
   if (document.body.classList.contains('chghl')) document.body.classList.add('chghl');
 }
+// ---------- 작업83: 최근 주간 흐름(KB) 카드 — data/kb_주간_시구.json(tools/kb_weekly_conv.py). 신호등·선행·계기판 모델은 그대로(부동산원) ----------
+const KBW83_ON = true;   // false면 카드 숨김·파일도 안 읽음
+let KBW = null, KBW_ERR = '';
+function loadKbw83(){ if (!KBW83_ON){ const c = $('#s-kbw'); if (c) c.hidden = true; return; }
+  fetch('data/' + encodeURIComponent('kb_주간_시구.json')).then(r => r.ok ? r.json() : Promise.reject('파일 ' + r.status)).then(j => { KBW = j; if (MODE === 'a') renderKbw83(); })
+    .catch(e => { KBW_ERR = String(e); if (MODE === 'a') renderKbw83(); }); }
+const kbwP = (v, dp = 2) => v == null || !isFinite(v) ? '—' : (Math.abs(v) < Math.pow(10, -dp) / 2 ? (0).toFixed(dp) : (v > 0 ? '+' : '') + v.toFixed(dp)) + '%';
+const kbwC = v => v == null || !isFinite(v) || Math.abs(v) < .005 ? '' : v > 0 ? 'up' : 'dn';
+function renderKbw83(){ const box = $('#kbw'); if (!box || !KBW83_ON) return;
+  const src = $('#kbwSrc'), tipEl = $('#kbwTip');
+  if (tipEl && !tipEl.innerHTML) tipEl.innerHTML = TIP('KB부동산이 매주 내는 아파트 매매·전세가격 증감률(전주 대비)입니다. 조사 기준일은 월요일, 파일은 보통 그 주 금요일에 나옵니다. **13주 누적** = 최근 13주 증감을 곱해 이은 값(약 3개월). 매수우위지수(0~200)는 100보다 낮으면 파는 사람이 더 많다는 뜻, 전세수급지수(0~200)는 100보다 높으면 전세 구하는 사람이 더 많다는 뜻입니다. 이 두 지수는 KB가 시도 단위로만 내서 구·시를 고르면 그 시도 값을 보여 줍니다. 아래 시장 신호등·선행지표는 부동산원 주간 자료로 맞춘 모델이라 이 카드 숫자와 다를 수 있습니다.');
+  if (!KBW){ src.textContent = ''; box.innerHTML = `<div class="kbw83none">${KBW_ERR ? '자료 없음 — KB 주간 파일을 읽지 못했습니다' : 'KB 주간 자료를 읽는 중…'}</div>`; return; }
+  const W = KBW['주'] || [], R = KBW['지역'] || {}, N = W.length, base = (KBW['_설명'] || {})['기준주'] || W[N - 1] || '';
+  src.textContent = `KB 주간, 기준 주 ${base} · 전주 대비 증감률(%)`;
+  const e = R[code];
+  let li = -1; if (e) for (let i = N - 1; i >= 0; i--) if (e['매매'][i] != null || e['전세'][i] != null){ li = i; break; }
+  if (!e || li < 0){ box.innerHTML = `<div class="kbw83none">자료 없음 — KB 주간 시계열에 ${TIPESC(cname(code))} 값이 없습니다${row(code) && row(code).note ? `<br><small>${TIPESC(row(code).note)}</small>` : ''}</div>`; return; }
+  const old = li < N - 1 ? `<div class="kbw83none" style="padding:8px;margin-bottom:10px">최근 주 자료 없음 — 이 지역 KB 주간 값은 ${W[li]} 주가 마지막입니다. 아래는 그 주까지의 값입니다.${row(code) && row(code).note ? `<br><small>${TIPESC(row(code).note)}</small>` : ''}</div>` : '';
+  // ① 최근 4주
+  const rows = []; for (let i = li; i > li - 4 && i >= 0; i--) rows.push(i);
+  const t4 = `<div class="bx"><div class="bh">최근 4주 증감 <small>(전주 대비)</small></div><table><thead><tr><th>주(월요일)</th><th>매매</th><th>전세</th></tr></thead><tbody>${rows.map(i => `<tr><td>${W[i].slice(5).replace('-', '.')}</td><td class="${kbwC(e['매매'][i])}">${kbwP(e['매매'][i])}</td><td class="${kbwC(e['전세'][i])}">${kbwP(e['전세'][i])}</td></tr>`).join('')}</tbody></table></div>`;
+  // ② 13주 누적 + 매수우위·전세수급(시도 값)
+  const sd = String(code).slice(0, 2), ie = R[code]['매수우위'] ? R[code] : R[sd], own = ie === R[code], sdn = SHORT[sd] || sd;
+  const idxRow = (k, lab) => { const a = ie && ie[k]; if (!a) return `<div class="kv"><span class="lb">${lab}</span><span>자료 없음</span></div>`;
+    let j = -1; for (let i = N - 1; i >= 0; i--) if (a[i] != null){ j = i; break; } if (j < 0) return `<div class="kv"><span class="lb">${lab}</span><span>자료 없음</span></div>`;
+    const p = j >= 4 ? a[j - 4] : null, d = p == null ? null : a[j] - p;
+    return `<div class="kv"><span class="lb">${lab}${own ? '' : ` <small>(${sdn} 전체)</small>`}</span><span><b>${a[j].toFixed(1)}</b> <small>4주 전 ${p == null ? '—' : p.toFixed(1)}${d == null ? '' : ` (${d > 0 ? '+' : ''}${d.toFixed(1)})`}</small></span></div>`; };
+  const c13 = `<div class="bx"><div class="bh">13주 누적 <small>(약 3개월, ${W[Math.max(0, li - 12)].slice(5).replace('-', '.')}~${W[li].slice(5).replace('-', '.')} 주)</small></div>
+    <div class="kv"><span class="lb">매매</span><b class="${kbwC(e['매매13'][li])}">${kbwP(e['매매13'][li])}</b></div>
+    <div class="kv"><span class="lb">전세</span><b class="${kbwC(e['전세13'][li])}">${kbwP(e['전세13'][li])}</b></div>
+    <div class="bh" style="margin-top:8px">수급 지수 <small>(0~200${own ? '' : ' · 구·시 값은 KB가 안 냄'})</small></div>${idxRow('매수우위', '매수우위')}${idxRow('전세수급', '전세수급')}</div>`;
+  // ③ 작은 추이선: 최근 52주 누적(%) — 매매·전세
+  const n = Math.min(52, li + 1), i0 = li - n + 1, cum = k => { let p = 1; const out = [0]; for (let i = i0 + 1; i <= li; i++){ const v = e[k][i]; if (v == null) { out.push(null); continue; } p *= 1 + v / 100; out.push((p - 1) * 100); } return out; };
+  const cm = cum('매매'), cj = cum('전세'), all = cm.concat(cj).filter(v => v != null); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (!(hi > lo)) hi = lo + 1; const pad = (hi - lo) * .1; lo -= pad; hi += pad;
+  const SW = 320, SH = 120, ml = 34, mr = 8, mt = 8, mb = 18, X = i => ml + i / Math.max(1, n - 1) * (SW - ml - mr), Y = v => mt + (1 - (v - lo) / (hi - lo)) * (SH - mt - mb);
+  const path = a => { let d = '', pen = false; a.forEach((v, i) => { if (v == null){ pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; }); return d; };
+  const CM = '#C2410C', CJ = '#2F6FE0', lastOf = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; };
+  const svg = `<svg viewBox="0 0 ${SW} ${SH}" role="img" aria-label="최근 ${n}주 누적 증감 추이"><line x1="${ml}" x2="${SW - mr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#9AA8B4" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="${ml - 4}" y="${(Y(hi - pad) + 4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#61707D">${(hi - pad).toFixed(1)}%</text><text x="${ml - 4}" y="${(Y(0) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#61707D">0%</text>${lo + pad < -0.05 && Y(lo + pad) - Y(0) > 11 ? `<text x="${ml - 4}" y="${(Y(lo + pad) + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#61707D">${(lo + pad).toFixed(1)}%</text>` : ''}
+    <text x="${ml}" y="${SH - 4}" font-size="9.5" fill="#61707D">${W[i0].slice(2, 7).replace('-', '.')}</text><text x="${SW - mr}" y="${SH - 4}" text-anchor="end" font-size="9.5" fill="#61707D">${W[li].slice(2).replace(/-/g, '.')}</text>
+    <path d="${path(cj)}" fill="none" stroke="${CJ}" stroke-width="2" stroke-linejoin="round"/><path d="${path(cm)}" fill="none" stroke="${CM}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  const sp = `<div class="bx sp"><div class="bh">최근 ${n}주 누적 추이 <small>(${W[i0].slice(0, 7).replace('-', '.')} 주 = 0%)</small></div>${svg}<div class="lg"><span><i style="background:${CM}"></i>매매 ${kbwP(lastOf(cm), 1)}</span><span><i style="background:${CJ}"></i>전세 ${kbwP(lastOf(cj), 1)}</span></div></div>`;
+  box.innerHTML = `${old}<div class="kbw83">${t4}${c13}${sp}</div><div class="kbw83note">KB 주간 증감은 월간 지수·부동산원 주간과 조사 방식이 달라 숫자가 다를 수 있습니다. 시장 신호등·선행지표는 그대로 부동산원 자료를 씁니다.</div>`; }
 function renderAll(){
   const r = row(code); const path = [...ancestors(code), code].map(c => SHORT[c] || row(c).n).join(' > ');
   $('#title').textContent = path; document.title = path + ' · 지역 분석';
   $('#tsub').innerHTML = r.note ? TIP(r.note) : '';   // 시장 40: 회색 부제 → ⓘ
   $('#treeBtn').textContent = '지역: ' + r.n + ' ▾';
-  renderTree(); renderChips(); renderMulti(); renderEng(); renderSig(); renderLd(); renderLead(); renderGrp(); renderJr();   // 시장 22: 전세가율 셋째 칸이 고른 지역을 따라가게(전에는 처음 지역에 멈춤)
+  renderTree(); renderChips(); renderMulti(); renderKbw83(); renderEng(); renderSig(); renderLd(); renderLead(); renderGrp(); renderJr();   // 작업83: renderKbw83 · 시장 22: 전세가율 셋째 칸이 고른 지역을 따라가게(전에는 처음 지역에 멈춤)
 }
 // ---------- 이번에 바뀐 곳: NEW 배지 · 강조 테두리 · 목록(설정 = 위 SHOW_NEW · CHANGES) ----------
 let NEWON = SHOW_NEW;
@@ -2986,6 +3058,7 @@ const LATE = ['매물_아실_시장20.json', '매물_시장22.json', '미분양.
 let LATE_OK = false;
 Promise.all(['지역트리.json', 'kb_시구_시장25.json', '교차상관_2021.json', '유동성.json', '가격대년식.json', '전세가율.json', '공급_시장18.json', '대장_시장20.json', '전세수급_KB.json', '신호등_시장20.json', '에너지판_시장21.json', '유동성_시장21.json', '선행묶음_시장21.json', '매물경보_시장25.json', '유동성_시장22.json', '계기판_시장24.json', '거래량_시장22.json', '보강_시장24.json', '신호등_시장27.json', '회색구간_시장26.json', '회색구간기록_시장27.json', '매매체력_시장45.json', '출발준비_시장47.json', '../금융지표.json', '구입주연_시장48.json', '월세지수_시장48.json']
   .map(n => fetch(n.startsWith('../') ? 'data/' + encodeURIComponent(n.slice(3)) : D(n)).then(r => r.ok ? r.json() : n.startsWith('../') ? null : Promise.reject(n + ' ' + r.status)))).then(([t, k, x, l, g, j, sp, ld, js, sg, eb, l2, lb, lw, l3, gb, vo, bg, s24, gr26, glog, bd28, pr47, fin, gs48j, rent48]) => { PR47 = pr47 || {}; FIN = fin || {}; GS48 = gs48j || {}; RENT48 = rent48 || {};
+  loadKbw83();   // 작업83: KB 주간(따로 읽음, 못 읽어도 다른 칸은 그대로)
   if (RENT53_SHARE) fetch(D('월세비중_시장53.json')).then(r => r.ok ? r.json() : null).then(j => { RS53 = j || {}; if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});
   if (RENT52_FEEL) fetch(D('월세체감선_시장52.json')).then(r => r.ok ? r.json() : null).then(j => { RF52 = j || {}; if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});
   if (SUP67_ON) fetch(D('여력_시장' + '67.json')).then(r => r.ok ? r.json() : null).then(j => { SUP67 = j || {}; if (document.querySelector('#sig .sgreg')) renderSig(); }).catch(() => {});   // 작업61: 꺼져 있으면 읽지도 않음

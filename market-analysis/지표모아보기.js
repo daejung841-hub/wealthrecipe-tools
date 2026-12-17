@@ -8,6 +8,11 @@ const DD = n => 'data/' + encodeURIComponent('지역') + '/' + encodeURIComponen
 const D0 = n => 'data/' + encodeURIComponent(n);
 const $m = s => document.querySelector(s);
 let KB = null, JSU = {}, JR = {}, TREE = [], BG = {}, SUP = {}, VOL = {}, BODY = {}, OUT = {}, MOE = {}, LOADED = false, LOADING = null;
+// 작업83: [표]의 주간/월간 보기 — KB 주간(data/kb_주간_시구.json)은 [주간]을 처음 누를 때만 읽음(기본 = 월간, 월간 화면·계산은 그대로)
+let KBW = null, KBW_LOADING = null, KBW_ERR = '';
+const WKI = {buy:{k:'매매', name:'KB 주간 매매 증감률', unit:'%', dp:2, chg:true}, jeon:{k:'전세', name:'KB 주간 전세 증감률', unit:'%', dp:2, chg:true}, jsu:{k:'전세수급', name:'KB 주간 전세수급지수', unit:'', dp:1, chg:false}};
+function loadKbw(){ if (KBW || KBW_LOADING) return KBW_LOADING || Promise.resolve();
+  KBW_LOADING = J(D0('kb_주간_시구.json')).then(j => { KBW = j; }).catch(e => { KBW_ERR = String(e); }); return KBW_LOADING; }
 const SDN = {'서울특별시':'11', '경기도':'41', '인천광역시':'28'};
 // ---- 지표 ----
 // get(c) → {YYYYMM:v} 또는 null(그 지역 자료 없음). unit = 숫자 뒤 글자, chg = 1년 변화('pct' 비율 / 'pt' 차이), avg = 평균 점선 켤 수 있음, int = 정수(호·건)
@@ -65,7 +70,7 @@ const MORECOL = ['#C2255C', '#0C8599', '#A9720E', '#495057', '#9C36B5', '#5C940D
 const COLMAP = {};   // 지역 → 색(한 번 정하면 고정: 지역을 빼고 넣어도 같은 색)
 let nextCol = 0;
 const colOf = c => FIXCOL[c] || COLMAP[c] || (COLMAP[c] = MORECOL[nextCol++ % MORECOL.length]);
-const S = {ind:'buy', ind2:'jsu', two:false, regs:BASE.map(r => r.c), extra:[], per:'10', view:'over', avg:true, sortK:null, sortD:-1, tipOpen:null, mode:'chart', pick:false, base:null, bmsg:'', tv:'val', tr:'yoy'};
+const S = {ind:'buy', ind2:'jsu', two:false, regs:BASE.map(r => r.c), extra:[], per:'10', view:'over', avg:true, sortK:null, sortD:-1, tipOpen:null, mode:'chart', pick:false, base:null, bmsg:'', tv:'val', tr:'yoy', wk:false};   // 작업83: wk = [표] 주간 보기
 const nameOf = c => { if (c === 'KR') return '전국'; const b = BASE.find(r => r.c === c); if (b) return b.n; const r = TREE.find(x => x.c === c); if (!r) return c; const p = TREE.find(x => x.c === r.p);
   return r.lv === '구' && p && p.lv === '시' ? `${p.n.replace(/시$/, '')} ${r.n}` : r.lv === '구' && r.p === '28' ? `인천 ${r.n}` : r.n; };
 const hasData = (I, c) => { const o = I.get(c); return !!(o && Object.keys(o).length); };
@@ -223,7 +228,9 @@ function draw(){
   const serD = rbUse(I) ? rbSer(ser, i0) : ser, ID = rbUse(I) ? rbI(I) : I, avgD = rbUse(I) ? false : avgOn;
   const [loD, hiD] = rbUse(I) ? yRange(serD, false, ID) : [lo, hi];
   if (!tbl) $m('#moxRd').innerHTML = rbUse(I) ? '' : rdHtml(I, ser[0].col, avgOn, lo, hi);   // 시장 43 추가4
-  if (tbl){ plot.className = 'mo-plot moxTM'; plot.innerHTML = tableView(ser, I, i0, i1); $m('#moTwoBox').hidden = true;
+  if (tbl){ plot.className = 'mo-plot moxTM'; plot.innerHTML = S.wk && WKI[I.k] ? wkView(I, regs) : tableView(ser, I, i0, i1); $m('#moTwoBox').hidden = true;
+    if (S.wk && WKI[I.k]) $m('#moMiss').innerHTML = '';   // 작업83: 주간 표는 자기 '주간 자료 없음' 줄을 씀
+    const wkb = $m('#moxWk'); if (wkb) wkb.onclick = e => { const b = e.target.closest('button[data-wk]'); if (!b) return; S.wk = b.dataset.wk === '1'; draw(); };   // 작업83
     const tv = $m('#moxTv'); if (tv) tv.onclick = e => { const b = e.target.closest('button[data-tv],button[data-tr]'); if (!b || b.disabled) return; if (b.dataset.tv) S.tv = b.dataset.tv; if (b.dataset.tr) S.tr = b.dataset.tr; draw(); };
     $m('#moxCsv').onclick = () => { const f = csvOf(); if (!f) return; const a = document.createElement('a'), u = URL.createObjectURL(new Blob(['﻿' + f.text], {type:'text/csv;charset=utf-8'}));
       a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); };
@@ -386,14 +393,37 @@ function tableView0(ser, I, rows, lgT){
   LASTT = {I, ser, rows, per:S.per};
   const cls = (s, v) => { if (v == null || !(s.sd > 0)) return ''; const z = (v - s.mean) / s.sd; return z > .5 ? ' class="hi"' : z < -.5 ? ' class="lo"' : ''; };
   const unit = I.unit ? `단위: ${I.unit}` : '단위: 지수';
-  return `<div class="moxTbar"><span class="moxLg">칸 색${lgT ? `(${lgT})` : ''}: <i class="hi"></i>그 지역 과거 평균보다 높음 <i class="lo"></i>낮음 <i></i>보통</span><span class="moxWk" title="이 화면 자료(data 폴더)에 이 탭 지표의 주간 값이 없습니다. 부동산원 매매수급은 주간을 월 평균으로 바꾼 값만 있습니다.">주간 자료 없음 — 월간만</span><span>${esc(unit)} · ${rows.length}개월</span><button type="button" id="moxCsv">엑셀로 받기(CSV)</button></div>
+  return `<div class="moxTbar"><span class="moxLg">칸 색${lgT ? `(${lgT})` : ''}: <i class="hi"></i>그 지역 과거 평균보다 높음 <i class="lo"></i>낮음 <i></i>보통</span>${wkSeg(I)}<span>${esc(unit)} · ${rows.length}개월</span><button type="button" id="moxCsv">엑셀로 받기(CSV)</button></div>
   <div class="moxTB" tabindex="0" aria-label="${esc(I.name)} 달별 표"><table class="moxT"><thead><tr><th scope="col">달</th>${ser.map(s => `<th scope="col"><i style="background:${s.col}"></i>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>` +
     rows.map(r => `<tr${r.t % 100 === 12 ? ' class="y"' : ''}><th scope="row">${ym(r.t)}</th>${r.vals.map((v, j) => `<td${cls(ser[j], v)}>${v == null ? '—' : numTxt(v, I)}</td>`).join('')}</tr>`).join('') +
     `</tbody></table></div>`; }
+// ---- 작업83: [월간 | 주간(KB)] 단추 — KB 매매·전세지수·전세수급만 주간 있음. 나머지 지표는 전처럼 '주간 자료 없음 — 월간만' ----
+function wkSeg(I){ if (!WKI[I.k]) return `<span class="moxWk" title="이 지표는 주간 값이 없습니다. 주간 보기는 KB 매매지수·전세지수·전세수급지수(KB 주간 시계열)만 있습니다.">주간 자료 없음 — 월간만</span>`;
+  return `<span class="seg moxSeg moxWkS" id="moxWk" role="group" aria-label="월간 또는 주간"><button type="button" data-wk="0" aria-pressed="${!S.wk}">월간</button><button type="button" data-wk="1" aria-pressed="${!!S.wk}">주간(KB)</button></span>`; }
+const wkNum = (v, WI) => v == null || !isFinite(v) ? '—' : WI.chg && Math.abs(v) < Math.pow(10, -WI.dp) / 2 ? (0).toFixed(WI.dp) : (WI.chg && v > 0 ? '+' : '') + v.toFixed(WI.dp);
+function wkView(I, regs){ const WI = WKI[I.k];
+  if (!KBW){ if (KBW_ERR){ return `<div class="moxTbar">${wkSeg(I)}<button type="button" id="moxCsv" disabled>엑셀로 받기(CSV)</button></div><div class="mo-empty">주간 자료 없음 — KB 주간 파일을 읽지 못했습니다. [월간]을 눌러 주세요.</div>`; }
+    loadKbw().then(() => { if (S.wk && S.mode === 'table') draw(); }); return `<div class="moxTbar">${wkSeg(I)}<button type="button" id="moxCsv" disabled>엑셀로 받기(CSV)</button></div><div class="mo-empty">KB 주간 자료를 읽는 중…</div>`; }
+  const W = KBW['주'] || [], R = KBW['지역'] || {}, base = (KBW['_설명'] || {})['기준주'] || W[W.length - 1];
+  const ser = regs.map(c => ({c, name:nameOf(c), col:colOf(c), a:(R[c] || {})[WI.k] || null}));
+  const has = ser.filter(s => s.a && s.a.some(v => v != null)), miss = ser.filter(s => !(s.a && s.a.some(v => v != null)));
+  const rows = []; for (let i = W.length - 1; i >= 0; i--){ const vals = has.map(s => s.a[i]); if (vals.some(v => v != null)) rows.push({t:W[i], vals}); }
+  const II = {name:WI.name, unit:WI.unit, dp:WI.dp, sign:WI.chg};
+  LASTT = {I:II, ser:has, rows, per:'2y', wk:true, view:'주간'};
+  const cls = v => !WI.chg || v == null || Math.abs(v) < .005 ? '' : v > 0 ? ' class="wup"' : ' class="wdn"';
+  const scope = WI.k === '전세수급' ? ' · 전세수급지수는 서울·경기·인천·수도권(시도 단위)만' : '';
+  return `<div class="moxTbar">${wkSeg(I)}<span class="moxWkN">KB 주간, 기준 주 ${esc(base)} · ${esc(WI.name)}${WI.chg ? '(전주 대비, %)' : '(0~200)'} · 최근 ${rows.length}주${scope}</span><button type="button" id="moxCsv">엑셀로 받기(CSV)</button></div>` +
+    (miss.length ? `<div class="mo-miss">주간 자료 없음: ${miss.map(s => esc(s.name)).join(', ')}</div>` : '') +
+    (has.length ? `<div class="moxTB" tabindex="0" aria-label="${esc(WI.name)} 주별 표"><table class="moxT"><thead><tr><th scope="col">주(월요일)</th>${has.map(s => `<th scope="col"><i style="background:${s.col}"></i>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>` +
+      rows.map((r, j) => `<tr${j && r.t.slice(0, 7) !== rows[j - 1].t.slice(0, 7) ? ' class="y"' : ''}><th scope="row">${esc(r.t)}</th>${r.vals.map(v => `<td${cls(v)}>${wkNum(v, WI)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>'
+      : `<div class="mo-empty">고른 지역에 ${esc(WI.name)} 자료가 없습니다.</div>`) +
+    `<div class="moxWkF">주간 = KB 주간 아파트 시계열(월요일 조사, 금요일 발표). 월간 지수와 조사 방식이 달라 숫자를 바로 맞대 보지 마세요. 아래 순위표는 월간 기준 그대로입니다.</div>`; }
 // 지금 표를 CSV 글자로(내려받기와 시험에 같이 씀). 숫자는 천 단위 쉼표 없이.
 function csvOf(){ if (!LASTT) return null; const {I, ser, rows, per} = LASTT, q = s => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   const raw = v => v == null || !isFinite(v) ? '' : I.int ? String(Math.round(v)) : v.toFixed(I.dp ?? 1);
-  const lines = [['달'].concat(ser.map(s => s.name + (I.unit ? `(${I.unit})` : ''))).map(q).join(',')].concat(rows.map(r => [ym(r.t)].concat(r.vals.map(raw)).join(',')));
+  const tl = LASTT.wk ? (t => t) : ym;   // 작업83: 주간 표는 행 = 주(YYYY-MM-DD)
+  const raw0 = raw, rawW = v => { const t = raw0(v); return /^-0\.0*$/.test(t) ? t.slice(1) : t; }, rawX = LASTT.wk ? rawW : raw0;
+  const lines = [[LASTT.wk ? '주' : '달'].concat(ser.map(s => s.name + (I.unit ? `(${I.unit})` : ''))).map(q).join(',')].concat(rows.map(r => [tl(r.t)].concat(r.vals.map(rawX)).join(',')));
   return {name:`지표모아보기_${I.name.replace(/[\s\\/:*?"<>|]/g, '')}_${PERN[per] || per}${LASTT.view ? '_' + LASTT.view : ''}.csv`, text:lines.join('\r\n') + '\r\n'}; }
 // ---- 지역 고르기 판: 시도 → 구·시(경기는 시 아래 구를 들여서) ----
 function pickHtml(I){ const n = S.extra.length, mx = maxX();
@@ -455,7 +485,11 @@ function css(){ if (document.getElementById('moxCss')) return; const st = docume
 .moxTv .moxSeg button{height:28px;font-size:12.5px}
 .moxTv .moxSeg button:disabled{opacity:.45;cursor:not-allowed}
 .moxTi{font-size:11.5px;color:var(--ink-muted);cursor:help}
-.moxNow{order:-1;flex-basis:100%;font-weight:700;color:var(--ink);font-size:12.5px}`;
+.moxNow{order:-1;flex-basis:100%;font-weight:700;color:var(--ink);font-size:12.5px}
+.moxWkS button{height:28px;font-size:12.5px}
+.moxWkN{font-size:12px;color:var(--ink)}
+.moxT td.wup{color:#C2410C}.moxT td.wdn{color:#1E66C9}
+.moxWkF{font-size:11.5px;color:var(--ink-muted);margin-top:6px}`;
   document.head.appendChild(st); }
 // 지금 순위표(위 그래프 지표 기준)
 // 시장 45(3번): 체력은 "지금 값" = 지역 분석과 같은 계산기 지금 값(매매체력 파일의 '체력(%)'·'달'), "그래프 끝값" = 그래프 선(체력 이력)의 마지막 값.
