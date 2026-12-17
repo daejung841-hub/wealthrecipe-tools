@@ -2245,7 +2245,7 @@ function ensureChartExtTooltipBox(chart){
     if (anchor.classList.contains('bench-chart-wrap')) box.classList.add('chart-ext-tooltip-compact');
     else if (anchor.classList.contains('twin-chart-wrap')) box.classList.add('chart-ext-tooltip-tiny');
     else box.classList.add('chart-ext-tooltip-main');
-    box.innerHTML = '<span class="chart-ext-placeholder">'+((chart && chart.canvas && chart.canvas.dataset && chart.canvas.dataset.noLatestL145) ? CHART_EXT_TOOLTIP_PLACEHOLDER_TOUCH : chartExtPlaceholderText())+'</span>';   // 묶음 L145: 누를 때만 뜨는 그래프
+    box.innerHTML = '<span class="chart-ext-placeholder">'+chartExtPlaceholderText()+'</span>';   // 작업100: 괴리 저평가 쪽 그래프도 마우스를 올리면 뜨므로 다른 그래프와 같은 안내(폰은 '누르면')
     if (rowOnL97B(chart) && anchor.parentNode){ box.classList.add('l97b-row'); anchor.parentNode.insertBefore(box, anchor); }   // 묶음 L97B: 그래프 위 칸
     else anchor.insertBefore(box, anchor.firstChild);
   }
@@ -6128,11 +6128,25 @@ function div4ChartL145(canvas, cfg, it){
       const L = x.getPixelForValue(iOn) - 6, Rr = x.getPixelForValue(n - 1) + 6, T = y.getPixelForValue(Math.max(...vs)) - 8, B = y.getPixelForValue(Math.min(...vs)) + 8;
       const cx = (L + Rr) / 2, cy = (T + B) / 2, rx = Math.max(16, (Rr - L) / 2 * 1.42), ry = Math.max(16, (B - T) / 2 * 1.42);
       ctx.save(); ctx.beginPath(); ctx.rect(a.left, 2, ch.width - a.left - 2, ch.height - 4); ctx.clip();
-      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeStyle = '#d63b3b'; ctx.stroke(); ctx.restore(); } };
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeStyle = '#d63b3b'; ctx.stroke(); ctx.restore();
+      div4AnchorMarkL145(ch); } };
   cfg.plugins = (cfg.plugins || []).concat([zone]);
-  cfg.options = cfg.options || {}; cfg.options.events = ['click', 'touchstart', 'touchend'];   // 툴팁은 누를 때만
+  cfg.options = cfg.options || {};   // 작업100(12-17): 예전엔 events를 click·touch만 남겨 마우스를 움직여도 툴팁·세로선이 안 따라오고 클릭한 기준점에 고정됐다 → 기본 이벤트(마우스 이동·손가락 끌기)로 되돌림. 처음 그릴 때 최근 시점 툴팁을 안 띄우는 것(noLatestL145)은 그대로
   const lay = cfg.options.layout = cfg.options.layout || {}; const pd = lay.padding = (typeof lay.padding === 'object' && lay.padding) ? lay.padding : {}; pd.top = Math.max(pd.top || 0, 24); pd.right = Math.max(pd.right || 0, 36);
   if (cfg.options.scales && cfg.options.scales.y){ const ys = cfg.options.scales.y; ys.grace = ys.grace || '12%'; }
+}
+// 작업100(12-17): 클릭으로 정한 기준점은 툴팁 대신 고정 마커로 — 회색 실선 세로선 + 선마다 점 + 위쪽 "기준 2023.10" 글자. 툴팁·세로선(L85)은 마우스를 따라간다
+function div4AnchorMarkL145(ch){
+  const k = ch.$rebaseIdxL100; if (k == null) return;
+  const { ctx, chartArea: a, scales: { x, y } } = ch; if (!a || !x || !y) return;
+  const px = x.getPixelForValue(k); if (!isFinite(px) || px < a.left - 1 || px > a.right + 1) return;
+  ctx.save(); ctx.setLineDash([]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(55,65,81,0.75)';
+  ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+  ch.data.datasets.forEach((ds, di) => { if (ds.noRebase || !ch.isDatasetVisible(di)) return; const v = (ds.data || [])[k], yv = v != null && typeof v === 'object' ? v.y : v; if (yv == null || !isFinite(yv)) return;
+    ctx.beginPath(); ctx.arc(px, y.getPixelForValue(yv), 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ds.borderColor || '#374151'; ctx.stroke(); });
+  const lb = (ch.data.labels || [])[k], t = '기준 ' + (lb == null ? '' : String(lb));
+  ctx.font = '600 10.5px Pretendard, "Malgun Gothic", sans-serif'; const tw = ctx.measureText(t).width + 8, tx = Math.max(a.left, Math.min(a.right - tw, px - tw / 2)), ty = a.bottom - 18;
+  ctx.fillStyle = 'rgba(55,65,81,0.85)'; ctx.fillRect(tx, ty, tw, 15); ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(t, tx + 4, ty + 7.5); ctx.restore();
 }
 try { const st = document.createElement('style'); st.textContent = '.dv4-l145{margin:6px 0 2px;}.dv4-l145 .dv4-h{font-size:13.5px;font-weight:700;line-height:1.45;}.dv4-l145 .dv4-b{color:#c0392b;}.dv4-l145 .dv4-n{font-size:11px;color:var(--ink-faint,#999);margin:1px 0 4px;}.dv4-l145 .dv4-k{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink-muted,#666);}.dv4-l145 .dv4-k i{display:inline-block;width:12px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;}.dv4-l145 .dv4-k i.g{background:rgba(128,128,128,.35);}.dv4-l145 .dv4-k i.r{background:rgba(220,60,60,.3);}.dv4-l145 .dv4-k i.o{border:2px dashed #d63b3b;background:none;border-radius:50%;width:10px;height:8px;}'; document.head.appendChild(st); } catch (e) { /* DOM 없는 환경 */ }
 // ---- 묶음 L81: 괴리 탭 방향별 정렬 ----
@@ -6915,11 +6929,13 @@ function wireChartRebase(chart, canvas, resetBtn){
       const anchorVal = orig[anchorIdx];
       ds.data = anchorVal == null ? orig.map(()=>null) : orig.map(v => v==null ? null : v/anchorVal*100);
     });
+    chart.$rebaseIdxL100 = anchorIdx;   // 작업100: 기준점 고정 마커용(괴리 저평가 쪽 그래프가 그림)
     chart.update();
   }
   function resetRebase(){
     const originalData = chart.$rebaseOriginal;
     chart.data.datasets.forEach((ds, di) => { ds.data = originalData[di].slice(); });
+    chart.$rebaseIdxL100 = null;
     chart.update();
     if (resetBtn) resetBtn.hidden = true;
   }
