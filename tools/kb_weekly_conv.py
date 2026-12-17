@@ -9,6 +9,9 @@
   트리 이름에 '시'가 빠진 경기 6곳(동두천·안성·양주·오산·의왕·하남)은 '시'를 붙여 맞춤.
 - 담는 것: 매매·전세 주간 증감(%, 전주 대비), 13주 누적(%), 매수우위·전세수급(시도·수도권·전국만, 0~200).
 - 최근 --weeks 주(기본 105주 = 약 2년)만.
+- 작업84: 그래프용 누적 지수(매매·전세)만 최근 --long 주(기본 260주 = 5년)까지 따로 담음.
+  '주L' = 그 주 목록, 지역마다 '누매'·'누전' = 주간 증감을 곱해 이은 지수(창의 첫 주 = 100, 소수 3자리).
+  증감(소수 3자리, '매매'·'전세' 칸과 같은 값)을 곱해 이음. 증감이 빈 주는 null(지수는 앞 주 값에서 이어 감 = 화면의 누적 계산과 같음). 기존 칸(105주)은 그대로.
 """
 import sys, json, datetime, math, os, argparse
 import openpyxl
@@ -17,6 +20,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('xlsx')
 ap.add_argument('--weeks', type=int, default=105)
 ap.add_argument('--out', default=None)
+ap.add_argument('--long', type=int, default=260)
 a = ap.parse_args()
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -98,6 +102,8 @@ inv_j = {v: k for k, v in pj.items()}
 # 같은 경로가 두 번 나오면 맞추기 실패로 봄
 assert len(inv_m) == len(pm), '매매 시트에 같은 경로가 두 번'
 
+firstL = max(0, last - a.long)
+start_of = {}
 targets = [(r['c'], tree_kb(r)) for r in TREE] + [('SDK', '수도권'), ('KR', '전국')]
 regions = {}
 miss = []
@@ -123,6 +129,25 @@ for c, kbp in targets:
     k0 = first - need0
     rnd = lambda s: [None if v is None else round(v, 3) for v in s[k0:]]
     e = {'매매': rnd(sm), '전세': rnd(sj), '매매13': cm[k0:], '전세13': cj[k0:]}
+    # 작업84: 그래프용 누적 지수(최근 --long 주)
+    def chain(col, data):
+        out, p, started = [], 100.0, False
+        for t in range(firstL, last):
+            v = num(data[t][col])
+            if v is None:
+                out.append(None if not started else None); continue
+            if not started:
+                started = True
+                if t > firstL and out and out[-1] is None:
+                    out[-1] = 100.0   # 자료가 창 중간에 시작하면 그 앞 주 = 100
+            p *= 1 + round(v, 3) / 100   # 카드의 13주 누적·이전 52주 선과 같게 소수 3자리 증감으로 이음
+            out.append(p)
+        return [None if v is None else round(v, 3) for v in out]
+    e['누매'], e['누전'] = chain(im, dm), chain(ij, dj)
+    # 지역별 엑셀 전체 시작 주(첫 값이 있는 주)
+    for t in range(last):
+        if num(dm[t][im]) is not None:
+            start_of[c] = weeks_all[t].isoformat(); break
     regions[c] = e
 
 # 매수우위·전세수급: 3칸 묶음(…, …, 지수), 시도·수도권·전국만
@@ -164,10 +189,17 @@ meta = {
     '지수칸': idx_note,
     '만든도구': 'tools/kb_weekly_conv.py (작업83)',
 }
-out = {'_설명': meta, '주': wk, '지역': regions}
+wkL = [d.isoformat() for d in weeks_all[firstL:last]]
+meta['주L'] = '그래프용 누적 지수(누매·누전) 주 목록, ' + wkL[0] + '~' + wkL[-1] + ' ' + str(len(wkL)) + '주 (작업84)'
+meta['엑셀전체'] = weeks_all[0].isoformat() + '~' + weeks_all[-1].isoformat() + ' ' + str(len(weeks_all)) + '주'
+out = {'_설명': meta, '주': wk, '주L': wkL, '지역': regions}
 with open(OUT, 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
 print('주', wk[0], '~', wk[-1], len(wk), '지역', len(regions), '빠짐', miss, '크기', os.path.getsize(OUT))
+from collections import Counter
+print('엑셀 전체', weeks_all[0], '~', weeks_all[-1], len(weeks_all), '주')
+print('지역별 시작 주(개수)', sorted(Counter(start_of.values()).items()))
+print('늦게 시작', {c: d for c, d in start_of.items() if d != weeks_all[0].isoformat()})
 for c in ('11', '11680', '11350', '41', '41250', '41117', '28', '28290', '28140', 'SDK', 'KR'):
     e = regions.get(c)
     if e:

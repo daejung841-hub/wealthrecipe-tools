@@ -588,6 +588,14 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 .kbw83 svg{display:block;width:100%;height:auto}
 .kbw83none{text-align:center;color:var(--ink-muted);font-size:13.5px;padding:18px 8px;border:1px dashed var(--border);border-radius:10px}
 .kbw83note{font-size:11.5px;color:var(--ink-muted);margin-top:8px;text-align:center}
+/* 작업84: 누적 추이 구간 단추 [1년|2년|3년|5년] + 말풍선(마우스 올림·손가락 댐) */
+.kbw83 .sph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.kbw83 .sph .bh{margin-bottom:0}
+.kbw83 .kbwRg button{height:26px;padding:0 9px;font-size:12px}
+.kbw83 .spw{position:relative}
+.kbw83 .spw svg{touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.kbwTt{position:absolute;top:0;pointer-events:none;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:5px 8px;font-size:12px;line-height:1.45;box-shadow:var(--shadow,0 2px 8px rgba(0,0,0,.12));white-space:nowrap;z-index:3;color:var(--ink);font-variant-numeric:tabular-nums}
+.kbwTt b{font-weight:700}.kbwTt small{color:var(--ink-muted);font-size:11px}
 @media (max-width:900px){.kbw83{grid-template-columns:1fr 1fr}.kbw83 .bx.sp{grid-column:1/-1}}
 @media (max-width:560px){.kbw83{grid-template-columns:1fr;gap:10px}}
 </style>
@@ -3017,18 +3025,56 @@ function renderKbw83(){ const box = $('#kbw'); if (!box || !KBW83_ON) return;
     <div class="kv"><span class="lb">매매</span><b class="${kbwC(e['매매13'][li])}">${kbwP(e['매매13'][li])}</b></div>
     <div class="kv"><span class="lb">전세</span><b class="${kbwC(e['전세13'][li])}">${kbwP(e['전세13'][li])}</b></div>
     <div class="bh" style="margin-top:8px">수급 지수 <small>(0~200${own ? '' : ' · 구·시 값은 KB가 안 냄'})</small></div>${idxRow('매수우위', '매수우위')}${idxRow('전세수급', '전세수급')}</div>`;
-  // ③ 작은 추이선: 최근 52주 누적(%) — 매매·전세
-  const n = Math.min(52, li + 1), i0 = li - n + 1, cum = k => { let p = 1; const out = [0]; for (let i = i0 + 1; i <= li; i++){ const v = e[k][i]; if (v == null) { out.push(null); continue; } p *= 1 + v / 100; out.push((p - 1) * 100); } return out; };
-  const cm = cum('매매'), cj = cum('전세'), all = cm.concat(cj).filter(v => v != null); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (!(hi > lo)) hi = lo + 1; const pad = (hi - lo) * .1; lo -= pad; hi += pad;
+  // ③ 작은 추이선: 누적(%) — 매매·전세. 작업84: 구간 [1년|2년|3년|5년](기본 1년=52주), 구간 첫 주 = 0%, 말풍선
+  const sp = `<div class="bx sp" id="kbwSp">${kbwSpark84(e, W[li])}</div>`;
+  box.innerHTML = `${old}<div class="kbw83">${t4}${c13}${sp}</div><div class="kbw83note">KB 주간 증감은 월간 지수·부동산원 주간과 조사 방식이 달라 숫자가 다를 수 있습니다. 시장 신호등·선행지표는 그대로 부동산원 자료를 씁니다.</div>`; kbwBind84(); }
+// ---------- 작업84: 누적 추이 구간 단추·말풍선. 자료 = '주L'(최근 260주) + 지역별 '누매'·'누전'(주간 증감을 이은 지수, tools/kb_weekly_conv.py). 없으면 105주 증감으로 이어 그림 ----------
+const KBW84_RG = [[52, '1년'], [104, '2년'], [156, '3년'], [260, '5년']];
+let KBW84_N = 52, KBW84_SP = null;
+function kbwSpark84(e, end){
+  let D, IM, IJ;
+  const WL = KBW['주L'], j0 = WL ? WL.indexOf(end) : -1;
+  if (j0 >= 0 && e['누매'] && e['누전']){ D = WL.slice(0, j0 + 1); IM = e['누매'].slice(0, j0 + 1); IJ = e['누전'].slice(0, j0 + 1); }
+  else { const W = KBW['주'] || [], li = W.indexOf(end), mk = k => { let p = 100; return e[k].slice(0, li + 1).map(v => v == null ? null : (p *= 1 + v / 100)); };
+    D = W.slice(0, li + 1); IM = mk('매매'); IJ = mk('전세'); if (IM.length){ IM[0] = IM[0] == null ? null : 100; IJ[0] = IJ[0] == null ? null : 100; } }
+  const L = D.length - 1, avail = L + 1, n = Math.max(1, Math.min(KBW84_N, avail)), i0 = L - n + 1;
+  const rel = A => { let b = null; return A.slice(i0).map(v => { if (v == null) return null; if (b == null) b = v; return (v / b - 1) * 100; }); };
+  const cm = rel(IM), cj = rel(IJ), all = cm.concat(cj).filter(v => v != null); let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (!(hi > lo)) hi = lo + 1; const pad = (hi - lo) * .1; lo -= pad; hi += pad;
   const SW = 320, SH = 120, ml = 34, mr = 8, mt = 8, mb = 18, X = i => ml + i / Math.max(1, n - 1) * (SW - ml - mr), Y = v => mt + (1 - (v - lo) / (hi - lo)) * (SH - mt - mb);
   const path = a => { let d = '', pen = false; a.forEach((v, i) => { if (v == null){ pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; }); return d; };
   const CM = '#C2410C', CJ = '#2F6FE0', lastOf = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; };
-  const svg = `<svg viewBox="0 0 ${SW} ${SH}" role="img" aria-label="최근 ${n}주 누적 증감 추이"><line x1="${ml}" x2="${SW - mr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#9AA8B4" stroke-width="1" stroke-dasharray="3 3"/>
+  const ds = D.slice(i0), b0 = Math.max(0, cm.findIndex(v => v != null)), yrs = {};   // 해 바뀌는 첫 주에 옅은 세로줄(2년 이상)
+  if (n > 60) ds.forEach((d, i) => { const y = d.slice(0, 4); if (i > 0 && ds[i - 1].slice(0, 4) !== y) yrs[i] = y; });
+  KBW84_SP = { X, Y, SW, ml, mr, n, cm, cj, ds, b0, CM, CJ };
+  const svg = `<svg viewBox="0 0 ${SW} ${SH}" role="img" aria-label="최근 ${n}주 누적 증감 추이">${Object.entries(yrs).map(([i, y]) => `<line x1="${X(+i).toFixed(1)}" x2="${X(+i).toFixed(1)}" y1="${mt}" y2="${SH - mb}" stroke="#E2E8EE" stroke-width="1"/><text x="${(X(+i) + 2).toFixed(1)}" y="${mt + 8}" font-size="8.5" fill="#9AA8B4">${y.slice(2)}</text>`).join('')}<line x1="${ml}" x2="${SW - mr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#9AA8B4" stroke-width="1" stroke-dasharray="3 3"/>
     <text x="${ml - 4}" y="${(Y(hi - pad) + 4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#61707D">${(hi - pad).toFixed(1)}%</text><text x="${ml - 4}" y="${(Y(0) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#61707D">0%</text>${lo + pad < -0.05 && Y(lo + pad) - Y(0) > 11 ? `<text x="${ml - 4}" y="${(Y(lo + pad) + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#61707D">${(lo + pad).toFixed(1)}%</text>` : ''}
-    <text x="${ml}" y="${SH - 4}" font-size="9.5" fill="#61707D">${W[i0].slice(2, 7).replace('-', '.')}</text><text x="${SW - mr}" y="${SH - 4}" text-anchor="end" font-size="9.5" fill="#61707D">${W[li].slice(2).replace(/-/g, '.')}</text>
-    <path d="${path(cj)}" fill="none" stroke="${CJ}" stroke-width="2" stroke-linejoin="round"/><path d="${path(cm)}" fill="none" stroke="${CM}" stroke-width="2" stroke-linejoin="round"/></svg>`;
-  const sp = `<div class="bx sp"><div class="bh">최근 ${n}주 누적 추이 <small>(${W[i0].slice(0, 7).replace('-', '.')} 주 = 0%)</small></div>${svg}<div class="lg"><span><i style="background:${CM}"></i>매매 ${kbwP(lastOf(cm), 1)}</span><span><i style="background:${CJ}"></i>전세 ${kbwP(lastOf(cj), 1)}</span></div></div>`;
-  box.innerHTML = `${old}<div class="kbw83">${t4}${c13}${sp}</div><div class="kbw83note">KB 주간 증감은 월간 지수·부동산원 주간과 조사 방식이 달라 숫자가 다를 수 있습니다. 시장 신호등·선행지표는 그대로 부동산원 자료를 씁니다.</div>`; }
+    <text x="${ml}" y="${SH - 4}" font-size="9.5" fill="#61707D">${ds[0].slice(2, 7).replace('-', '.')}</text><text x="${SW - mr}" y="${SH - 4}" text-anchor="end" font-size="9.5" fill="#61707D">${ds[n - 1].slice(2).replace(/-/g, '.')}</text>
+    <path d="${path(cj)}" fill="none" stroke="${CJ}" stroke-width="2" stroke-linejoin="round"/><path d="${path(cm)}" fill="none" stroke="${CM}" stroke-width="2" stroke-linejoin="round"/>
+    <g class="kbwHv" visibility="hidden"><line class="hl" y1="${mt}" y2="${SH - mb}" stroke="#61707D" stroke-width="1" stroke-dasharray="2 2"/><circle class="hm" r="3.2" fill="${CM}" stroke="#fff" stroke-width="1.2"/><circle class="hj" r="3.2" fill="${CJ}" stroke="#fff" stroke-width="1.2"/></g>
+    <rect x="${ml}" y="0" width="${SW - ml - mr}" height="${SH}" fill="transparent"/></svg>`;
+  const sn = t => `<div class="kbw83note" style="margin-top:2px;text-align:left">${t}</div>`;
+  const short = b0 > 0 ? sn(`이 지역 KB 주간 값이 ${ds[b0].replace(/-/g, '.')} 주부터 있어 그 주를 0%로 그립니다`) : avail < KBW84_N ? sn(`이 지역 KB 주간 값이 ${D[L].replace(/-/g, '.')} 주에서 끝나 그 전 ${n}주만 그립니다`) : '';
+  const rg = `<div class="seg kbwRg" role="group" aria-label="누적 구간">${KBW84_RG.map(([w, t]) => `<button type="button" data-w="${w}" aria-pressed="${w === KBW84_N}">${t}</button>`).join('')}</div>`;
+  return `<div class="sph"><div class="bh">최근 ${n}주 누적 추이 <small>(${ds[b0].slice(0, 7).replace('-', '.')} 주 = 0%)</small></div>${rg}</div><div class="spw">${svg}<div class="kbwTt" id="kbwTt" hidden></div></div><div class="lg"><span><i style="background:${CM}"></i>매매 ${kbwP(lastOf(cm), 1)}</span><span><i style="background:${CJ}"></i>전세 ${kbwP(lastOf(cj), 1)}</span></div>${short}`; }
+function kbwTip84(ev){ const S = KBW84_SP, svg = document.querySelector('#kbwSp svg'), tt = $('#kbwTt'); if (!S || !svg || !tt) return;
+  const r = svg.getBoundingClientRect(); if (!r.width) return;
+  const x = (ev.clientX - r.left) / r.width * S.SW; let i = Math.round((x - S.ml) / (S.SW - S.ml - S.mr) * (S.n - 1)); i = Math.max(0, Math.min(S.n - 1, i));
+  const m = S.cm[i], j = S.cj[i], g = svg.querySelector('.kbwHv'); if (m == null && j == null){ kbwTipOff84(); return; }
+  const px = S.X(i); g.setAttribute('visibility', 'visible'); g.querySelector('.hl').setAttribute('x1', px); g.querySelector('.hl').setAttribute('x2', px);
+  [['.hm', m], ['.hj', j]].forEach(([c, v]) => { const el = g.querySelector(c); if (v == null) el.setAttribute('visibility', 'hidden'); else { el.removeAttribute('visibility'); el.setAttribute('cx', px); el.setAttribute('cy', S.Y(v)); } });
+  tt.innerHTML = `<b>${S.ds[i].replace(/-/g, '.')} 주</b><br><span style="color:${S.CM}">●</span> 매매 <b>${kbwP(m)}</b><br><span style="color:${S.CJ}">●</span> 전세 <b>${kbwP(j)}</b><br><small>${S.ds[S.b0].replace(/-/g, '.')} 주 = 0% 기준 누적</small>`;
+  tt.hidden = false; const W = r.width, left = px / S.SW * W, tw = tt.offsetWidth;
+  tt.style.left = Math.max(0, Math.min(W - tw, left < W / 2 ? left + 10 : left - tw - 10)) + 'px'; }
+function kbwTipOff84(){ const tt = $('#kbwTt'), g = document.querySelector('#kbwSp .kbwHv'); if (tt) tt.hidden = true; if (g) g.setAttribute('visibility', 'hidden'); }
+let KBW84_DOC = false;
+function kbwBind84(){ const sp = $('#kbwSp'); if (!sp) return;
+  sp.querySelectorAll('.kbwRg button').forEach(b => b.onclick = () => { KBW84_N = +b.dataset.w; const e = KBW['지역'][code], W = KBW['주'];
+    let li = -1; for (let i = W.length - 1; i >= 0; i--) if (e['매매'][i] != null || e['전세'][i] != null){ li = i; break; }
+    sp.innerHTML = kbwSpark84(e, W[li]); kbwBind84(); });
+  const svg = sp.querySelector('svg'); if (!svg) return;
+  svg.addEventListener('pointerdown', kbwTip84); svg.addEventListener('pointermove', kbwTip84);
+  svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') kbwTipOff84(); });
+  if (!KBW84_DOC){ KBW84_DOC = true; document.addEventListener('pointerdown', ev => { if (!ev.target.closest || !ev.target.closest('#kbwSp .spw')) kbwTipOff84(); }, true); } }
 function renderAll(){
   const r = row(code); const path = [...ancestors(code), code].map(c => SHORT[c] || row(c).n).join(' > ');
   $('#title').textContent = path; document.title = path + ' · 지역 분석';
