@@ -1225,6 +1225,17 @@ body.l44 .tier-seg.current.tier-low, body.l44 .tier-seg.current.tier-veryLow{box
 .card-head .name .ext-l74{margin-left:6px;}
 .card-head-l74{flex-wrap:wrap;row-gap:4px;}
 .cx-note-l64{margin:0 0 8px;padding:7px 10px;border-radius:8px;background:var(--info-bg);color:var(--ink);font-size:12.5px;line-height:1.5;}
+/* 묶음 L162: 평형 구성 막대 + 판정 기준 안내 */
+.small-bar-l162{margin:-4px 0 10px;max-width:640px;}
+.small-bar-l162 .sb162-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:12px;line-height:1.45;color:var(--ink);margin-bottom:3px;}
+.small-bar-l162 .sb162-k{color:var(--ink-muted);font-weight:600;}
+.small-bar-l162 .sb162-bar{display:flex;height:16px;border-radius:5px;overflow:hidden;gap:1px;background:var(--border);}
+.small-bar-l162 .sb162-seg{min-width:2px;background:var(--surface-alt);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.small-bar-l162 .sb162-seg.sm{background:var(--accent);opacity:.55;}
+.small-bar-l162 .sb162-seg.sm.rep{opacity:1;}
+.small-bar-l162 .sb162-seg i{font-style:normal;font-size:10.5px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:clip;color:var(--ink);padding:0 2px;}
+.small-bar-l162 .sb162-seg.sm i{color:var(--accent-ink);font-weight:600;}
+.small-bar-l162 .sb162-note{margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--info-bg);color:var(--ink);font-size:12.5px;line-height:1.5;}
 .twin-tabs-l64{display:flex;gap:6px;}
 .twin-tab-l64{flex:1 1 0;min-width:0;padding:7px 6px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink-muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
 .twin-tab-l64.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);}
@@ -3209,7 +3220,7 @@ function seoulHistoricalAvg(){
 // 라이브는 주소 플래그를 읽지 않으므로 이 기본값이 그대로 동작한다.
 const BUNDLES = { A:false, B:false, C:false, D1:false, D2:false, D3:false, D4:false, E1:true, E2:false, E3:true, F1:true, F2:true, F3:true, F4:true, F5:true, F6:true,
   H1:false, H2:true, H3:true, H4:true, H5:true, H6:true, H7:true,
-  L1:true, L2:true, L3:true, L4:true, L5:true, L6:false, L7:true, L8:true, L9:true, L10:true, L11:true, L12:true, L13:true, L14:true, L15:true, L16:true, L17:true, L18:true, L19:true, L19B:true, L20:true, L22:true, L23:true, L24:true, L25:true, L26:true, L27:!!window.POOL_EXCLUDE_ON, L31:!!window.NEW_NAME_RULE_ON, L32:true, L33:true, L34:true, L37:true, L28:true, L38:true, L40:true, L39:true, L41:true, L42:true, L43:true, L44:true, L45:true, L46:true, L47:true, L49:true, L48:true, L50:true, L51:true, L52:true, L53:true, L54:true, L55:true, L56:true, L57:true, L58:true, L59:true, L59_DND:true, L59_INFOCARD:true, L59_STATION:true, L59_SCHOOL:true, L59_FAVSEARCH:true, L60:true, L60_REL:false, L60_WHY:false, L60_NOTE:true, L61:true, L64:true, L64_LINK:true, L64_NEWBUILD:false, L65:true, L69:true, L70:true, L71:true, L74:true, L75:true, L76:true, L77:true, L78:true, L79:true, L80:true, L81:true, L82:true, L84:true, L85:true, L85_CROSS:true, L85_LEFT:true, L85_INFO:true, L85_LBL:true, L85_FULL:true, L86:(typeof EARLY_FLAGS_L52 === 'undefined' || !!EARLY_FLAGS_L52.L86), L87:true, L88:true, L88_EMBED:true, L88_SHARE:true, L89:true, L84_RT:true, L84_SC:true, L91:true, L92:true, L93:true, L94:true, L95:true, L96:true, L97:true, L97B:true, L98:true, L98H:true, L98B:true, L35:true, L36:true, L30:true, L29:true, L29R:false, L90N:true, L90G:true, L98J:true, L99A:true, L99C:true, L99B:true, L101:true, L102:true, L102C:true, L103:true, L105:true, L105C:true, L105D:true, L105E:true, L106:true, L107:true, L108:true, L109:true, L111:true, L112:true, L113:true, L114:true, L115:true, L116:true, L117:true, L118:true, L119:false, L120:true, L121:true, L122:true, L123:true, L124:true, L124B:false, L125:true, L126:true, L127:true, L128:true, L129:true, L130:true, L131:true, L133:true, L145:true, L146:true, L147:true, L148:true, L150:true, L159:true, L160:true, L161:true, L127SY_EST:true, K1:false, K2:true, K4:false };
+  L1:true, L2:true, L3:true, L4:true, L5:true, L6:false, L7:true, L8:true, L9:true, L10:true, L11:true, L12:true, L13:true, L14:true, L15:true, L16:true, L17:true, L18:true, L19:true, L19B:true, L20:true, L22:true, L23:true, L24:true, L25:true, L26:true, L27:!!window.POOL_EXCLUDE_ON, L31:!!window.NEW_NAME_RULE_ON, L32:true, L33:true, L34:true, L37:true, L28:true, L38:true, L40:true, L39:true, L41:true, L42:true, L43:true, L44:true, L45:true, L46:true, L47:true, L49:true, L48:true, L50:true, L51:true, L52:true, L53:true, L54:true, L55:true, L56:true, L57:true, L58:true, L59:true, L59_DND:true, L59_INFOCARD:true, L59_STATION:true, L59_SCHOOL:true, L59_FAVSEARCH:true, L60:true, L60_REL:false, L60_WHY:false, L60_NOTE:true, L61:true, L64:true, L64_LINK:true, L64_NEWBUILD:false, L65:true, L69:true, L70:true, L71:true, L74:true, L75:true, L76:true, L77:true, L78:true, L79:true, L80:true, L81:true, L82:true, L84:true, L85:true, L85_CROSS:true, L85_LEFT:true, L85_INFO:true, L85_LBL:true, L85_FULL:true, L86:(typeof EARLY_FLAGS_L52 === 'undefined' || !!EARLY_FLAGS_L52.L86), L87:true, L88:true, L88_EMBED:true, L88_SHARE:true, L89:true, L84_RT:true, L84_SC:true, L91:true, L92:true, L93:true, L94:true, L95:true, L96:true, L97:true, L97B:true, L98:true, L98H:true, L98B:true, L35:true, L36:true, L30:true, L29:true, L29R:false, L90N:true, L90G:true, L98J:true, L99A:true, L99C:true, L99B:true, L101:true, L102:true, L102C:true, L103:true, L105:true, L105C:true, L105D:true, L105E:true, L106:true, L107:true, L108:true, L109:true, L111:true, L112:true, L113:true, L114:true, L115:true, L116:true, L117:true, L118:true, L119:false, L120:true, L121:true, L122:true, L123:true, L124:true, L124B:false, L125:true, L126:true, L127:true, L128:true, L129:true, L130:true, L131:true, L133:true, L145:true, L146:true, L147:true, L148:true, L150:true, L159:true, L160:true, L161:true, L162:true, L127SY_EST:true, K1:false, K2:true, K4:false };
 const BUNDLE_GROUPS = { D:['D1','D2','D3','D4'], E:['E1','E2','E3'], F:['F1','F2','F3','F4','F5','F6'], H:['H1','H2','H3','H4','H5','H6','H7'],
   L:['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12','L13','L14','L15','L16','L17','L18','L19','L19B','L20','L22','L23','L24','L25','L26','L27','L29','L30','L31','L32','L33','L34','L37','L35','L36','L28','L38','L40','L39','L41','L42','L43','L44','L45','L46','L47','L49','L48','L50','L51','L52','L53','L54','L55','L56','L57','L58','L59','L60','L61','L64','L65','L69','L70','L71','L74','L75','L76','L77','L78','L79','L80','L81','L82','L84','L85','L86','L87','L88','L89','L91','L92','L93','L94','L95','L96','L97','L97B','L98','L98H','L98B','L90N','L90G','L98J','L99A','L99C','L99B','L101','L102','L102C','L103','L105','L105C','L105D','L105E','L106','L107','L108','L109','L111','L112','L113','L114','L115','L116','L117','L118','L119','L120','L121','L122','L123','L124','L124B','L125','L126','L127','L127SY_EST','L128','L129','L130','L131','L133','L145','L146','L147','L148','L150','L159','L160','L161'], K:['K1','K2','K4'] };
 // 묶음 L46(69단계): 그래프 점선 모양 통일 — 모든 점선을 "선도단지 대비 적정가" 선(FAIR_LINE_STYLE.borderDash)과 같은 긴 점선으로.
@@ -8461,6 +8472,10 @@ function getSeries(id, pyeong){
 }
 function chipDataOf(id){ return (id && window.SEED_CHIPS) ? (window.SEED_CHIPS[id] || null) : null; }
 function has25Data(id){ const c = chipDataOf(id); return !!(c && c[5]) || SEED25_BY_ID.has(id); }
+// 묶음 L162(소형 평형 최소 버전 시안, 12-21): 34평 시세 칸이 비고 25평 시세가 있는 seed 단지(849곳) — 비교 칸에 넣을 때도
+// 단일 진단(cxResolvePyeongL64)과 같이 25평 칸으로 넣는다. 표시 경로만 바꾸고 판정 계산은 그대로.
+function only25SlotL162(id){ if (!BUNDLES.L162 || !id) return false; const e = seedEntryById(id); return !!(e && !e.text && has25Data(id)); }
+function only25NoteL162(name){ _pyeongNotices.push(stripPyeongSuffix(name) + ': 34평 시세가 없어 25평으로 넣었어요.'); return true; }
 // ---- 묶음 L69(146단계): 평형 칸 예외 — 칸 기준(34평 칸 전용 81~86㎡, 25평 칸 56~62㎡)과 실제 면적이 다른 칸은 실제 면적을 쓴다 ----
 // 자료: seedChips.js의 window.SLOT_AREA_L69 = { seed id: { '34': [평형, 전용㎡], '25': [평형, 전용㎡] } } — 칸 기준과 다른 칸만 있다.
 // 평형은 KB 공급면적 ÷ 3.3058 반올림, 공급면적이 없으면 null(전용㎡만 쓴다). 전용㎡는 소수점 아래를 버린 값. 계산·캐시 키(이름)는 바꾸지 않는다.
@@ -8801,6 +8816,45 @@ function gChipsL90G(ref, c, cur, target, btnAttrs, seedBasisText, basis25Text){
   });
   return '<div class="pyeong-chips g90w">' + out.join('') + '</div>';
 }
+// 묶음 L162(소형 평형 최소 버전 시안, 12-21): 단지 화면 평형 칩 아래 '평형 구성' 막대 + 대표 평형이 판정 칸 밖이면 한 줄 안내.
+// 자료는 seedChips g칸(KB 평형별 세대수)만 쓴다. 대표 평형 = 세대수 합이 가장 큰 평형 무리(동률이면 전용이 큰 쪽). 소형 = 전용 최대 60㎡ 이하.
+// 판정 계산·칸 고르기는 그대로(표시만).
+const SMALL_M2_L162 = 60;
+function smallInfoL162(id, cur){
+  if (!BUNDLES.L162 || !BUNDLES.L90G || !id) return null;
+  const c = chipDataOf(id); if (!c || !Array.isArray(c[7]) || !c[7].length) return null;
+  const gs = gGroupsL90G(c[7]); if (!gs.length) return null;
+  const tot = gs.reduce((a, t) => a + (t.n || 0), 0); if (!(tot > 0)) return null;
+  const e = seedEntryById(id), x = c[4], q = c[5];
+  const i34 = (e && e.text && !nopyIdL146(id) && x && x[0] != null) ? gFindL90G(gs, x[0], x[1]) : -1;
+  const i25 = (q && has25Data(id)) ? gFindL90G(gs, q[0], q[1] === 0 ? q[2] : null) : -1;
+  let repI = 0; gs.forEach((t, i) => { const r = gs[repI]; if (t.n > r.n || (t.n === r.n && t.hi > r.hi)) repI = i; });
+  const small = gs.reduce((a, t) => a + (t.hi <= SMALL_M2_L162 ? t.n : 0), 0);
+  const curI = cur === 25 ? i25 : i34;
+  const pyLab = (t) => t.ex != null ? '전용 ' + t.ex + '㎡' : t.py + '평';
+  const rep = gs[repI];
+  const notice = (rep.hi <= SMALL_M2_L162 && repI !== i34 && repI !== i25 && curI >= 0 && curI !== repI)
+    ? '이 단지 판정은 ' + pyLab(gs[curI]) + ' 기준이에요 (대표 평형 ' + pyLab(rep) + '은 아직 판정 칸 밖)' : '';
+  return { gs, tot, small, repI, i34, i25, curI, notice, pyLab };
+}
+function smallBarHtmlL162(slot){
+  const ref = slot ? slotRef(slot, true) : null;
+  if (!ref) return '';
+  const c = chipDataOf(ref.id); const cur = ref.pyeong === 25 ? 25 : (c && c[0] === 34 ? 34 : null);
+  const info = smallInfoL162(ref.id, cur);
+  if (!info || !(info.small > 0)) return '';   // 소형 세대가 없는 단지는 막대를 그리지 않는다
+  const { gs, tot, small, repI, notice, pyLab } = info;
+  const pct = (n) => Math.round(n / tot * 100);
+  const segs = gs.map((t, i) => {
+    const p = t.n / tot * 100, sm = t.hi <= SMALL_M2_L162;
+    const tip = pyLab(t) + ' (전용 ' + (t.lo === t.hi ? t.lo : t.lo + '~' + t.hi) + '㎡) ' + t.n + '세대 · ' + pct(t.n) + '%' + (sm ? ' · 소형' : '') + (i === repI ? ' · 대표 평형' : '');
+    return '<span class="sb162-seg' + (sm ? ' sm' : '') + (i === repI ? ' rep' : '') + '" style="flex:' + p.toFixed(2) + ' 1 0" title="' + esc(tip) + '">' + (p >= 11 ? '<i>' + esc(pyLab(t)) + ' ' + pct(t.n) + '%</i>' : '') + '</span>';
+  }).join('');
+  const rep = gs[repI];
+  const label = '<span class="sb162-k">평형 구성</span><span class="sb162-v"><b>소형(60㎡ 이하) ' + pct(small) + '%</b> · 대표 평형 ' + esc(pyLab(rep)) + '(' + rep.n.toLocaleString() + '세대)</span>';
+  return '<div class="small-bar-l162" aria-label="평형 구성"><div class="sb162-row">' + label + '</div><div class="sb162-bar">' + segs + '</div>' +
+    (notice ? '<div class="sb162-note" role="note">ⓘ ' + esc(notice) + '</div>' : '') + '</div>';
+}
 function pyeongChipsHtml(slot, target){
   const chips = window.SEED_CHIPS;
   if (!chips || !slot || !(slot.text || slot.pending25)) return '';
@@ -8983,6 +9037,8 @@ function renderCompareTabs(base){
       if (!entry) return;
       state.compares[i].text = entry.text; state.compares[i].name = entry.name; state.compares[i].visible = true;
       if (i===0) usingSeed = false;
+      const only25L162 = !entry.text && only25SlotL162(entry.id);   // 묶음 L162: 34평 시세가 빈 단지는 25평 칸으로
+      if (only25L162){ setSlotData(i, { text:'', name: stripPyeongSuffix(entry.name) + PYEONG25_SUFFIX, id: entry.id, pyeong: 25, pending25: true }); only25NoteL162(entry.name); }
       if (!(BUNDLES.L25 && _pickerPyeong)) applyDefaultPyeong(i); // 라이브러리에서 직접 골라 넣을 때만 기본 평형(세대수 많은 쪽, 동률 34평)을 쓴다
       if (BUNDLES.L25) recordRecentPick(entry);   // 묶음 L25: 여러 단지 비교에서 직접 고른 단지도 최근 본 단지에
       // 슬롯을 채우면 다음 빈 슬롯으로 자동 이동한다(2026-09 세션) — 연속으로
@@ -8995,6 +9051,7 @@ function renderCompareTabs(base){
       for (let s=i+1; s<MAX_SLOTS; s++){ if (!state.compares[s].text){ nextEmpty = s; break; } }
       if (nextEmpty !== -1) state.activeSlot = nextEmpty;
       saveState(); render();
+      if (only25L162) resumePendingPyeong();   // 묶음 L162
       if (nextEmpty !== -1) focusSlotSearch(nextEmpty);
     });
   }
@@ -11116,13 +11173,13 @@ function renderSingleDiag(name){
   // 묶음 E1: 회색 요약 박스 + 초록 적정가 카드를 결론 박스 하나로 합친다. 예전 요약 문장,
   // 적정가 카드의 사유·경고, 수도권 안내, 전고점 참고는 상세보기 안으로.
   headEl.innerHTML = BUNDLES.E1
-    ? headTopHtml + pyeongNotice + (is25 ? PYEONG25_CALIB_BADGE + pyeong25NoteHtml() : '') + buildConclusionBox(r, { label:'선도단지', showBadge:true, ageNoteName: name,
+    ? headTopHtml + smallBarHtmlL162(singleSlot()) + pyeongNotice + (is25 ? PYEONG25_CALIB_BADGE + pyeong25NoteHtml() : '') + buildConclusionBox(r, { label:'선도단지', showBadge:true, ageNoteName: name,
         detailHtml: (BUNDLES.H7
           ? easyDetailItems(r, { label:'선도단지', isRebuild: isRebuildDisplayTarget(name), caveat: !!caveat, hedgeUnmet: !!(hedge && hedge.tier==='unmet') })
           : conclusionDetailItem(conclusion) + fairCardDetailItems(r) +
             (caveat ? conclusionDetailItem('이 단지는 수도권(서울 외) 소재라 '+(groupKey==='rebuild'?'재건축':'서울')+' 선도단지 비교는 참고용입니다.') : '')) +
           buildPrevAthReferenceHtml(r, target) })
-    : headTopHtml + pyeongNotice +
+    : headTopHtml + smallBarHtmlL162(singleSlot()) + pyeongNotice +
       caveatHtml+
       '<div class="single-conclusion">'+esc(conclusion)+'</div>'+
       (is25 ? PYEONG25_CALIB_BADGE + pyeong25NoteHtml() : '')+
@@ -11206,6 +11263,10 @@ function addCompareFromSingleDiag(name){
     return;
   }
   const entry = state.library.find(x=>x.name===name) || (window.SEED_COMPLEXES||[]).find(x=>x.name===name);
+  if (entry && !entry.text && only25SlotL162(entry.id)){   // 묶음 L162: 34평 시세가 빈 단지는 25평 칸으로
+    setSlotData('base', { text:'', name: stripPyeongSuffix(entry.name) + PYEONG25_SUFFIX, id: entry.id, pyeong: 25, pending25: true });
+    saveState(); setTopMode('multi'); render(); resumePendingPyeong(); return;
+  }
   if (!entry || !entry.text) return;
   state.baseText = entry.text; state.baseName = entry.name; state.basePreset = 'custom'; usingSeed = false;
   if (typeof BUNDLES !== 'undefined' && BUNDLES.L25) recordRecentPick(entry, 34);   // 묶음 L25: 비교로 열기
@@ -11772,9 +11833,9 @@ function pickCompareL120(){
   const L = pickListL120().slice(); if (!L.length) return false;
   const go = () => {
     const items = L.map(x => ({ x, e: findLibraryEntryById(x.id) }));
-    const ok = items.filter(o => o.e && (o.e.text || o.x.p === 25)), missing = items.filter(o => !(o.e && (o.e.text || o.x.p === 25)));
+    const ok = items.filter(o => o.e && (o.e.text || o.x.p === 25 || only25SlotL162(o.x.id))), missing = items.filter(o => !(o.e && (o.e.text || o.x.p === 25 || only25SlotL162(o.x.id))));   // 묶음 L162
     if (!ok.length) return false;
-    const want25 = (id, p, name) => { if (p !== 25) return false; if (has25Data(id)) return true; _pyeongNotices.push(stripPyeongSuffix(name)+': 25평 시세가 없어 34평으로 표시합니다.'); return false; };
+    const want25 = (id, p, name) => { if (p !== 25) return only25SlotL162(id) && only25NoteL162(name); if (has25Data(id)) return true; _pyeongNotices.push(stripPyeongSuffix(name)+': 25평 시세가 없어 34평으로 표시합니다.'); return false; };
     if (BUNDLES.L123) snapFillL123('지도에서 선택');   // 묶음 L123
     const b = ok[0];
     state.baseText = b.e.text; state.baseName = b.e.name; state.basePreset = 'custom';
@@ -13776,13 +13837,13 @@ function goFromFavsL59(){
 // seed·내 라이브러리에서 id를 못 찾는 단지는 건너뛰고 비교 화면 위에 안내한다.
 function openCompareFromFavsL59(picks){
   const items = picks.map(f => ({ f, e: findLibraryEntryById(f.id) }));
-  const ok = items.filter(x => x.e && (x.e.text || x.f.p === 25)), missing = items.filter(x => !(x.e && (x.e.text || x.f.p === 25)));
+  const ok = items.filter(x => x.e && (x.e.text || x.f.p === 25 || only25SlotL162(x.f.id))), missing = items.filter(x => !(x.e && (x.e.text || x.f.p === 25 || only25SlotL162(x.f.id))));   // 묶음 L162
   if (!ok.length){ _favNoteL59 = '고른 단지를 찾을 수 없어요. 다시 검색해 주세요.'; renderComplexFavTabL59(); return false; }
   // 104단계: 확인 창 없이 대체한다. 지금 목록에서 빠지는 단지가 있으면 이동 뒤 비교 탭 위에 한 줄 안내.
   const slotNm = s => s && (s.text || s.pending25) ? String(s.name || '') : null;
   const prevNames = [slotNm({ text: state.baseText, pending25: state.basePending25, name: state.baseName })].concat(state.compares.map(slotNm)).filter(x => x != null);
   const want25 = (id, p, name) => {
-    if (p !== 25) return false;
+    if (p !== 25) return only25SlotL162(id) && only25NoteL162(name);   // 묶음 L162
     if (has25Data(id)) return true;
     _pyeongNotices.push(stripPyeongSuffix(name)+': 25평 시세가 없어 34평으로 표시합니다.');
     return false;
@@ -16926,9 +16987,12 @@ function wireStaticEvents(){
     const entry = state.library.find(x=>x.name===e.target.value);
     if (!entry) return;
     state.baseText = entry.text; state.baseName = entry.name; state.basePreset = 'custom'; usingSeed = false;
+    const only25L162 = !entry.text && only25SlotL162(entry.id);   // 묶음 L162: 34평 시세가 빈 단지는 25평 칸으로
+    if (only25L162){ setSlotData('base', { text:'', name: stripPyeongSuffix(entry.name) + PYEONG25_SUFFIX, id: entry.id, pyeong: 25, pending25: true }); only25NoteL162(entry.name); }
     if (!(BUNDLES.L25 && _pickerPyeong)) applyDefaultPyeong('base'); // 라이브러리에서 직접 골라 넣을 때만 기본 평형을 쓴다
     if (BUNDLES.L25) recordRecentPick(entry);   // 묶음 L25
     saveState(); render();
+    if (only25L162) resumePendingPyeong();   // 묶음 L162
   });
   wireLibrarySearch(document.getElementById('baseLibSearch'), document.getElementById('baseLibSelect'), null, document.getElementById('baseLibAutocomplete'), true, { recentTarget: 'base' });
   document.querySelectorAll('#topModeTabs .top-mode-btn').forEach(b=>{
@@ -17115,7 +17179,7 @@ function applyUrlParams(){
   else if (!confirm(urlApplyConfirmMessageL38(specLabel(baseEntry, baseId, basePyeongReq), compareLabels))) return false;
 
   const want25 = (id, p, name) => {
-    if (p !== 25) return false;
+    if (p !== 25) return only25SlotL162(id) && only25NoteL162(name);   // 묶음 L162
     if (has25Data(id)) return true;
     _pyeongNotices.push(name+': 25평 시세가 없어 34평으로 표시합니다.');
     return false;
