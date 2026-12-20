@@ -598,6 +598,40 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 .kbwTt b{font-weight:700}.kbwTt small{color:var(--ink-muted);font-size:11px}
 @media (max-width:900px){.kbw83{grid-template-columns:1fr 1fr}.kbw83 .bx.sp{grid-column:1/-1}}
 @media (max-width:560px){.kbw83{grid-template-columns:1fr;gap:10px}}
+/* 작업K19(12/20): 수요 흐름 진단 맨 위 에너지 그림(입주물량 + 금리 → 월세 → 전세 → 매매) · 그릇 흐름 · 브리핑 표 */
+.enr19{margin:8px 0 18px;padding-bottom:16px;border-bottom:1px dashed var(--border-strong)}
+.enr19 .hd{background:#0b2545;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;font-size:14.5px}
+.enr19 .hd small{font-weight:500;color:#c9d6ea;margin-left:6px;font-size:12.5px}
+.enr19 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
+@media (max-width:640px){.enr19 .two{grid-template-columns:1fr}}
+.enr19 .bx{background:#163a6b;color:#c9d6ea;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.65}
+.enr19 .bx b{color:#fff}.enr19 .bx small{color:#9fb3cf}
+.enr19 .bt{color:#fff;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.enr19 .i19{width:22px;height:22px;border-radius:50%;border:0;background:#ffd84a;color:#0b2545;font-size:13px;font-weight:700;font-style:italic;font-family:Georgia,serif;line-height:1;padding:0;flex:none;cursor:pointer}
+.enr19 .tip19{background:#fff;color:var(--ink);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px;line-height:1.6}
+.enr19 .tip19 small{color:var(--ink-muted);font-size:11.5px}
+.enr19 svg{width:100%;height:auto;display:block;max-width:960px;margin:6px auto 0}
+.enr19 svg.ph{display:none;max-width:480px}
+@media (max-width:560px){.enr19 svg.pc{display:none}.enr19 svg.ph{display:block}}
+.enr19 svg .t{fill:var(--ink);font:700 16px var(--font-body)}.enr19 svg .s{fill:var(--ink-muted);font:13px var(--font-body)}.enr19 svg .v{fill:var(--ink);font:700 20px var(--font-body)}
+.enr19 svg.ph .s{font-size:14px}
+.enr19 .tank{fill:none;stroke:#1f3b63;stroke-width:3}.enr19 .wat{fill:#2F6FE0;opacity:.28}.enr19 .wat2{fill:#2F6FE0;opacity:.16}
+.enr19 .pipe{stroke:#2F6FE0;stroke-width:6;fill:none;stroke-dasharray:10 8;animation:fl19 1.2s linear infinite}
+@keyframes fl19{to{stroke-dashoffset:-18}}
+@media (prefers-reduced-motion:reduce){.enr19 .pipe{animation:none}}
+.enr19 .bt2{font-weight:700;font-size:14.5px;margin:8px 0 4px}
+.enr19 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 4px}
+.enr19 .steps i{display:block;height:12px;border-radius:6px;background:var(--border)}
+.enr19 .steps .on i{background:#2F6FE0}.enr19 .steps .now i{background:#ffd84a}
+.enr19 .steps span{display:block;font-size:12.5px;color:var(--ink-muted);margin-top:3px;line-height:1.35}.enr19 .steps .now span{font-weight:700;color:var(--ink)}
+.enr19 h4{font-size:15px;margin:16px 0 4px;font-weight:700}
+.enr19 .p{font-size:13.5px;line-height:1.7;background:var(--surface-alt);border-radius:10px;padding:9px 12px;margin:8px 0}
+.enr19 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.enr19 table{min-width:680px;font-size:12.5px;margin-top:4px}
+.enr19 th,.enr19 td{border-bottom:1px solid var(--border);padding:6px 5px;text-align:left;vertical-align:top}
+.enr19 th{font-weight:700;color:var(--ink-muted);white-space:normal}
+.enr19 td:first-child{white-space:nowrap;font-weight:700}
+.enr19 .fn{font-size:11.5px;color:var(--ink-muted);margin-top:6px;line-height:1.55}
 </style>
 <style id="mktnav-css">
 .mktnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 12px;background:#F4F7F9;border-bottom:1px solid #DCE3E9;font-size:13px;line-height:1.3}
@@ -685,6 +719,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
     <section class="card anaOnly" id="s-eng" data-chg="수요흐름진단">
       <span class="anc" id="수요흐름진단"></span>
       <h3><span class="dpn">수요 흐름 진단</span> <span class="tag weak">참고</span> <button class="info" data-i="eng" aria-label="설명 보기" aria-expanded="false">i</button></h3>
+      <div class="enr19" id="enr19"></div>
       <div class="chk" id="chk-eng"></div>
       <div class="cap" id="engcap"></div>
       <div id="eng"></div>
@@ -3037,7 +3072,7 @@ function setMode(m){
 const KBW83_ON = true;   // false면 카드 숨김·파일도 안 읽음
 let KBW = null, KBW_ERR = '';
 function loadKbw83(){ if (!KBW83_ON){ const c = $('#s-kbw'); if (c) c.hidden = true; return; }
-  fetch('data/' + encodeURIComponent('kb_주간_시구.json')).then(r => r.ok ? r.json() : Promise.reject('파일 ' + r.status)).then(j => { KBW = j; if (MODE === 'a') renderKbw83(); })
+  fetch('data/' + encodeURIComponent('kb_주간_시구.json')).then(r => r.ok ? r.json() : Promise.reject('파일 ' + r.status)).then(j => { KBW = j; if (MODE === 'a'){ renderKbw83(); if (typeof renderEnr19 === 'function') renderEnr19(); } })
     .catch(e => { KBW_ERR = String(e); if (MODE === 'a') renderKbw83(); }); }
 const kbwP = (v, dp = 2) => v == null || !isFinite(v) ? '—' : (Math.abs(v) < Math.pow(10, -dp) / 2 ? (0).toFixed(dp) : (v > 0 ? '+' : '') + v.toFixed(dp)) + '%';
 const kbwC = v => v == null || !isFinite(v) || Math.abs(v) < .005 ? '' : v > 0 ? 'up' : 'dn';
@@ -3114,12 +3149,156 @@ function kbwBind84(){ const sp = $('#kbwSp'); if (!sp) return;
   svg.addEventListener('pointerdown', kbwTip84); svg.addEventListener('pointermove', kbwTip84);
   svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') kbwTipOff84(); });
   if (!KBW84_DOC){ KBW84_DOC = true; document.addEventListener('pointerdown', ev => { if (!ev.target.closest || !ev.target.closest('#kbwSp .spw')) kbwTipOff84(); }, true); } }
+// ---------- 작업K19(12/20): 수요 흐름 진단 맨 위 '에너지' — 입주물량 + 금리가 만든 에너지가 월세 → 전세 → 매매로 흐르는 그림 · 금리 = 그릇 크기 · 24/12/6개월 브리핑 ----------
+//   자료: 입주 = 공급_시장18(시도, 최근 12개월 합 ÷ 30년 평균) · 금리 = 금융지표(기준금리·주담대) · 월세(KB 월세지수 1년)·전세수급·선도50 1년 = 모음표_화면용.csv(시도) · 전세가율 = KB 시구(구까지, 없으면 모음표)
+//   24·12·6개월 전 = 금리(주담대) 마지막 달에서 셈, 입주는 입주 마지막 달에서 셈. '지금' = 각 지표의 마지막 달. ENR19_ON = false면 칸 숨김·파일도 안 읽음
+const ENR19_ON = true;
+let MO19 = null, MO19_ERR = '';
+const SD19 = {'11':'서울특별시', '41':'경기도', '28':'인천광역시'}, SN19 = {'11':'서울', '41':'경기', '28':'인천', 'SDK':'수도권'};
+function csv19(tx){ const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < tx.length; i++){ const ch = tx[i];
+    if (q){ if (ch === '"'){ if (tx[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === ','){ row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r'){ if (ch === '\r' && tx[i + 1] === '\n') i++; row.push(f); out.push(row); row = []; f = ''; } else f += ch; }
+  if (f !== '' || row.length){ row.push(f); out.push(row); } return out; }
+function loadEnr19(){ const box = $('#enr19'); if (!ENR19_ON){ if (box) box.hidden = true; return; }
+  fetch('data/' + encodeURIComponent('모음표_화면용.csv')).then(r => r.ok ? r.text() : Promise.reject('파일 ' + r.status)).then(tx => {
+    const R = csv19(tx.replace(/^\uFEFF/, '')), H = R.shift() || [], M = {};
+    R.forEach(a => { if (a.length < H.length) return; const o = {}; H.forEach((h, i) => o[h] = a[i]); (M[o['지역']] = M[o['지역']] || {})[o['연월']] = o; });
+    MO19 = M; if (MODE === 'a') renderEnr19(); })
+    .catch(e => { MO19_ERR = String(e); MO19 = {}; if (MODE === 'a') renderEnr19(); }); }
+const ym19 = (t, d) => { let y = Math.floor(t / 100), m = t % 100 + d; while (m < 1){ m += 12; y--; } while (m > 12){ m -= 12; y++; } return y * 100 + m; };
+const yl19 = t => t == null ? '' : String(t).slice(2, 4) + '.' + String(t).slice(4, 6);
+const n19 = v => v === '' || v == null || !isFinite(+v) ? null : +v;
+const sg19 = (v, d = 1) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const lastK19 = o => Object.keys(o || {}).filter(t => o[t] != null && o[t] !== '').map(Number).sort((a, b) => a - b).pop();
+// 입주가 30년 평균보다 모자란 해 / 많은 해 → 그 해 KB 전세지수(12월 → 12월) 변화. 시도 단위
+function supStats19(sd){ const S = ((SUP || {})['지역'] || {})[sd], j = (KB[sd] || {})['전세지수'] || {}, Bq = ((FIN || {})['한국'] || {})['기준금리'] || {};
+  if (!S || !S['연'] || !S['균형선_30년']) return null; const N = S['균형선_30년'], lo = [], hi = []; let y0 = null, y1 = null;
+  Object.keys(S['연']).map(Number).sort((a, b) => a - b).forEach(y => { const a = j[(y - 1) + '12'], b = j[y + '12'], v = S['연'][y];
+    if (v == null || !a || !b || !a[0] || !b[0]) return; const o = {y, ch:(b[0] / a[0] - 1) * 100, r:Bq[y + '12']}; (v < N ? lo : hi).push(o); if (y0 == null) y0 = y; y1 = y; });
+  if (!lo.length && !hi.length) return null; const avg = A => A.length ? A.reduce((p, q) => p + q.ch, 0) / A.length : null;
+  return {lo, hi, loUp:lo.filter(o => o.ch > 0).length, hiDn:hi.filter(o => o.ch < 0).length, aLo:avg(lo), aHi:avg(hi), y0, y1}; }
+function supTip19(sd){ const T = supStats19(sd); if (!T) return '이 지역은 입주·전세 자료가 모자라 계산하지 않았어요.';
+  const out = []; if (T.lo.length) out.push(`입주가 부족했던 ${T.lo.length}년 중 ${T.loUp}년(${Math.round(T.loUp / T.lo.length * 100)}%) 전세가 올랐어요.`);
+  if (T.lo.length && T.hi.length){
+    if (T.aHi < T.aLo) out.push(`입주가 많았던 해에는 전세가 덜 올랐어요 (평균 ${sg19(T.aHi)}% vs 부족한 해 ${sg19(T.aLo)}%).`);
+    else { const L = T.hi.filter(o => o.r != null && o.r <= 1.25 && o.ch > T.aLo).map(o => o.y);   // 기준금리(12월) 1.25% 이하 · 부족한 해 평균보다 더 오른 해
+      if (L.length) out.push(`많았던 해에도 금리가 낮으면 전세가 올랐어요(${L.map((y, i) => i ? String(y).slice(2) : y).join('·')}년).`); } }
+  return out.join(' ') + `<br><small>${T.y0}~${T.y1} · 국토부 입주 vs 30년 평균 · KB 전세지수 12월 기준</small>`; }
+function enrData19(c){
+  const sd = c === 'SDK' ? 'SDK' : String(c).slice(0, 2), S = ((SUP || {})['지역'] || {})[sd], F = (FIN || {})['한국'] || {}, Bq = F['기준금리'] || {}, Mq = F['주택담보대출 금리'] || {};
+  const MO = (MO19 || {})[SD19[sd]] || null, kb = (KB[c] || {})['전세가율'] || {}, kbs = (KB[sd] || {})['전세가율'] || {};
+  const mo = (t, k) => MO && MO[t] ? n19(MO[t][k]) : null, moL = k => MO ? Object.keys(MO).filter(t => n19(MO[t][k]) != null).map(Number).sort((a, b) => a - b).pop() : null;
+  const kbOwn = Object.keys(kb).length > 0, jr = t => { const o = kbOwn ? kb : kbs, v = o[t]; return v && v[0] != null ? v[0] : mo(t, '아파트_매매전세비(%)'); };
+  let sup = null;
+  if (S && S['월'] && S['입주'] && S['균형선_30년']){ const ms = S['월'].map(Number), N = S['균형선_30년'], L = ms[ms.length - 1];
+    const at = t => { const i = ms.indexOf(t); if (i < 11) return null; const s = S['입주'].slice(i - 11, i + 1).reduce((p, q) => p + (+q || 0), 0); return {t, sum:s, pct:s / N * 100}; };
+    const ny = Math.floor(L / 100) + 1, est = (S['연추정'] || {})[ny]; sup = {L, N, at, ny, est:est == null ? null : est, estPct:est == null ? null : est / N * 100}; }
+  const A = lastK19(Mq), K = {w:'KB월세지수_전년동월비(%)', j:'전세수급지수', s:'선도50_전년동월비(%)'};
+  const pt = (ta, ts) => ({t:ta, sup:sup && ts ? sup.at(ts) : null, b:Bq[ta] != null ? Bq[ta] : null, bt:ta, m:Mq[ta] != null ? Mq[ta] : null, mt:ta, w:mo(ta, K.w), j:mo(ta, K.j), r:jr(ta), s:mo(ta, K.s)});
+  const rows = A ? [24, 12, 6].map(n => Object.assign(pt(ym19(A, -n), sup ? ym19(sup.L, -n) : null), {n})) : [];
+  const bL = lastK19(Bq), wL = moL(K.w), jL = moL(K.j), sL = moL(K.s), rL = lastK19(kbOwn ? kb : kbs) || moL('아파트_매매전세비(%)');
+  const now = {n:0, t:Math.max(...[wL, jL, sL, rL, bL].filter(x => x)), sup:sup ? sup.at(sup.L) : null, b:bL ? Bq[bL] : null, bt:bL, m:A ? Mq[A] : null, mt:A,
+    w:wL ? mo(wL, K.w) : null, wt:wL, j:jL ? mo(jL, K.j) : null, jt:jL, r:rL ? jr(rL) : null, rt:rL, s:sL ? mo(sL, K.s) : null, st:sL};
+  if (A) rows.push(now);
+  const b6 = bL ? Bq[ym19(bL, -6)] : null, m6 = A ? Mq[ym19(A, -6)] : null;
+  return {sd, S, sup, rows, now, A, b6, m6, MO:!!MO, kbOwn};
+}
+// 금리 방향: 기준금리가 0.25%p 넘게 움직였으면 그 방향, 아니면 주담대 ±0.15%p
+const rdir19 = (r, pv) => { if (!r || !pv) return 0; if (r.b != null && pv.b != null && Math.abs(r.b - pv.b) >= .245) return r.b > pv.b ? 1 : -1; if (r.m != null && pv.m != null){ const d = r.m - pv.m; return d >= .15 ? 1 : d <= -.15 ? -1 : 0; } return null; };
+const supWord19 = p => p == null ? '' : p < 70 ? '크게 모자람' : p < 90 ? '모자람' : p <= 110 ? '평소 수준' : '평소보다 많이 들어옴';
+function easy19(r, pv){ const o = [], p = r.sup ? r.sup.pct : null;
+  if (p != null) o.push(p < 70 ? '집이 크게 모자람' : p < 90 ? '집이 모자람' : p <= 110 ? '입주는 평소 수준' : '입주가 많음');
+  { const d = rdir19(r, pv); if (d != null && pv) o.push(d > 0 ? '금리 오름' : d < 0 ? '금리 내림' : '금리 그대로'); }
+  if (r.s != null) o.push(r.s >= 10 ? '매매로 흘러감' : r.s < 0 ? '매매는 멈춤' : '매매는 조금씩');
+  if (pv && r.r != null && pv.r != null){ const d = r.r - pv.r; if (Math.abs(d) >= .5) o.push(d > 0 ? '전세가율 오름' : '전세가율 내림'); }
+  if (r.j != null && r.j >= 150) o.push('전세 찾는 사람 많음');
+  return o.join(' · ') || '—'; }
+const fx19 = (v, d = 1, u = '') => v == null ? '—' : (+v).toFixed(d) + u;
+function tankSVG19(D, ph){ const n = D.now, wf = n.w == null ? .1 : Math.max(.08, Math.min(.95, n.w / 11)), jf = n.r == null ? .1 : Math.max(.05, Math.min(.95, n.r / 100)), sf = n.s == null ? .08 : Math.max(.08, Math.min(.95, n.s / 30));
+  const wtxt = n.w == null ? '자료 없음' : n.w >= 7 ? '→ 거의 가득, 아래로 흐르는 중' : n.w >= 3 ? '→ 차오르는 중' : '→ 아직 덜 참';
+  const wk = (typeof KBW !== 'undefined' && KBW && KBW['지역'] && KBW['주']) ? (() => { const e = KBW['지역'][code] || KBW['지역'][D.sd]; if (!e || !e['매매']) return null; for (let i = e['매매'].length - 1; i >= 0; i--) if (e['매매'][i] != null) return {v:e['매매'][i], d:KBW['주'][i]}; return null; })() : null;
+  const stxt = n.s == null ? '' : n.s >= 5 ? '→ 물이 흘러드는 중' : '→ 아직 물이 안 내려옴';
+  const sdn = SN19[D.sd] || '', sub = String(code) !== D.sd ? `(${sdn} 값)` : '';
+  const T = [ {h:'② 월세 칸', f:wf, v:n.w == null ? '—' : sg19(n.w, 2) + '%', l:['월세가 1년 전보다 이만큼 올랐어요', `(KB 월세지수, ${yl19(n.wt)}) ${sub}`, wtxt]},
+    {h:'③ 전세 칸', f:jf, v:n.r == null ? '—' : `전세가율 ${fx19(n.r)}%`, l:[`전세가 매매가의 ${n.r == null ? '—' : Math.round(n.r) + '%'} = 물 높이 (${yl19(n.rt)})`, n.j == null ? '' : `전세 찾는 사람 ${n.j >= 100 ? '많음' : '적음'} ${fx19(n.j)} ${sub}`, '(KB 전세수급, 100보다 크면 부족)']},
+    {h:'④ 매매 칸', f:sf, v:n.s == null ? '—' : sg19(n.s, 2) + '%', l:[`대장 아파트 1년 변화 (${yl19(n.st)})`, '(KB 선도아파트50, 전국)', wk ? `주간 매매 ${sg19(wk.v, 2)}% (${String(wk.d).slice(5).replace('-', '/')} 주)` : '', stxt]} ];
+  const tank = (x, y, w, h, t, tx) => `<text class="t" x="${x}" y="${y - 8}">${t.h}</text><rect class="wat" x="${x}" y="${(y + h * (1 - t.f)).toFixed(1)}" width="${w}" height="${(h * t.f).toFixed(1)}"/><rect class="tank" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`
+    + `<text class="v" x="${x + tx}" y="${y + 34}">${t.v}</text>` + t.l.map((s, i) => s ? `<text class="s" x="${x + tx}" y="${y + 60 + i * 22}">${s}</text>` : '').join('');
+  if (!ph) return `<svg class="pc" viewBox="0 0 960 400" role="img" aria-label="월세 칸에서 전세 칸, 매매 칸으로 물이 흘러가는 도식">
+<path class="pipe" d="M170 0 V26"/>${tank(40, 30, 270, 148, T[0], 14)}<path class="pipe" d="M310 70 H350 V130 H380"/>
+${tank(380, 130, 270, 148, T[1], 14)}<path class="pipe" d="M650 170 H690 V240 H720" style="opacity:.45"/>${tank(720, 240, 230, 148, T[2], 14)}</svg>`;
+  return `<svg class="ph" viewBox="0 0 360 560" role="img" aria-label="월세 칸에서 전세 칸, 매매 칸으로 물이 흘러가는 도식">
+<path class="pipe" d="M120 0 V22"/>${tank(14, 30, 280, 140, T[0], 10)}<path class="pipe" d="M294 130 H330 V230 H294"/>
+${tank(14, 210, 280, 140, T[1], 10)}<path class="pipe" d="M294 310 H330 V410 H294" style="opacity:.45"/>${tank(14, 390, 280, 140, T[2], 10)}</svg>`; }
+function bowlSVG19(ph){
+  const L = `<text class="t" x="20" y="24">금리 ↑ → 그릇이 커져서 담기만 해요</text>
+<rect x="30" y="56" width="190" height="170" rx="6" fill="none" stroke="#1f3b63" stroke-width="2.5" stroke-dasharray="8 6"/>
+<rect x="46" y="130" width="158" height="96" class="wat"/><rect x="46" y="80" width="158" height="146" rx="4" class="tank"/>
+<text class="s" x="58" y="112">월세 칸</text><text class="s" x="232" y="70">↔ 커진 그릇</text>
+<path d="M204 216 H250 V246 H280" fill="none" stroke="#9aa6b2" stroke-width="6"/><text class="s" x="232" y="272">통로 거의 잠김</text>
+<rect x="280" y="176" width="140" height="70" rx="4" class="tank"/><rect x="282" y="226" width="136" height="18" class="wat2"/><text class="s" x="292" y="168">전세 칸</text>`;
+  const R = `<text class="t" x="500" y="24">금리 ↓ → 그릇이 작아져 물이 아래로 흘러가요</text>
+<rect x="510" y="56" width="190" height="170" rx="6" fill="none" stroke="#9aa6b2" stroke-width="1.5" stroke-dasharray="3 5"/>
+<rect x="540" y="130" width="130" height="96" class="wat"/><rect x="540" y="104" width="130" height="122" rx="4" class="tank"/>
+<text class="s" x="550" y="96">월세 칸</text>
+<path d="M520 140 l14 0 m-5 -5 l5 5 l-5 5" stroke="#1f3b63" stroke-width="2" fill="none"/><path d="M690 140 l-14 0 m5 -5 l-5 5 l5 5" stroke="#1f3b63" stroke-width="2" fill="none"/>
+<text class="s" x="706" y="70">줄어든 그릇</text>
+<path class="pipe" d="M670 216 H720 V246 H760"/><path d="M742 238 l10 8 l-10 8" fill="none" stroke="#2F6FE0" stroke-width="3"/>
+<rect x="760" y="156" width="150" height="90" rx="4" class="tank"/><rect x="762" y="190" width="146" height="54" class="wat"/><text class="s" x="770" y="148">전세 칸 (차오름 ↑)</text>
+<path class="pipe" d="M910 236 H936 V262" style="opacity:.5"/><text class="s" x="790" y="282">→ 다음은 매매 칸</text>`;
+  const al = 'aria-label="금리가 오르면 월세 그릇이 커져 물을 담고, 내리면 그릇이 작아져 줄어든 만큼 물이 아래 통로로 전세 칸으로 흘러가는 도식"';
+  if (!ph) return `<svg class="pc" viewBox="0 0 960 290" role="img" ${al}>${L}<line x1="470" y1="30" x2="470" y2="280" stroke="var(--border)"/>${R}</svg>`;
+  return `<svg class="ph" viewBox="0 0 470 590" role="img" ${al}>${L}<line x1="10" y1="296" x2="460" y2="296" stroke="var(--border)"/><g transform="translate(-485 306)">${R}</g></svg>`; }
+function renderEnr19(){ const box = $('#enr19'); if (!box || !ENR19_ON) return;
+  if (MO19 == null){ box.innerHTML = '<div class="fn">에너지 그림 자료를 읽는 중…</div>'; return; }
+  let D; try { D = enrData19(code); } catch (e){ console.error('에너지 그림', e); box.innerHTML = ''; return; }
+  const sdn = SN19[D.sd] || (row(D.sd) || {}).n || '', nm = (row(code) || {}).n || sdn, isSub = String(code) !== D.sd, n = D.now, sp = D.sup, sn = n.sup;
+  // ① 입주 · 금리
+  const supBox = sp && sn ? `최근 12개월 ${sdn} 입주 ${fmtN(Math.round(sn.sum))}세대 (${yl19(sn.t)}까지)<br>= 평소(30년 평균 ${fmtN(Math.round(sp.N))}세대)의 <b>${Math.round(sn.pct)}%</b> → ${supWord19(sn.pct)}`
+    + (sp.estPct != null ? `<br>${sp.ny}년 추정 ${fmtN(Math.round(sp.est))}세대 = 평소의 ${Math.round(sp.estPct)}%` : '') + (isSub ? `<br><small>입주 자료는 시도 단위라 ${sdn} 값이에요</small>` : '') : '입주 자료가 없는 지역이에요.';
+  const rateBox = `기준금리 ${D.b6 != null ? fx19(D.b6, 2) + '% → ' : ''}<b>${fx19(n.b, 2)}%</b> (${yl19(n.bt)})<br>주담대 ${D.m6 != null ? fx19(D.m6, 2) + '% → ' : ''}<b>${fx19(n.m, 2)}%</b> (6개월, ${yl19(n.mt)})<br>→ 오르면 그릇↑ · 내리면 그릇↓ (아래 그림)`;
+  // 지금 어디쯤
+  let pan = null; try { const m = gbModel(code); pan = m && m.e ? m.e['판정'] : null; } catch (e){}
+  let st = -1; if (pan === '매매로 이동 중') st = 3; else if (n.w != null){ st = n.w >= 3 && n.j != null && n.j > 100 ? 2 : n.w >= 3 ? 1 : 0; } else if (pan) st = 2;
+  const SL = ['에너지 쌓임', '월세 참', '전세 차오르는 중', '매매로 흘러감'];
+  const steps = `<div class="steps">${SL.map((s, i) => `<div class="${i < st ? 'on' : i === st ? 'now' : ''}"><i></i><span>${s}${i === st ? ' ◀ 지금' : ''}</span></div>`).join('')}</div>`;
+  // 브리핑 표
+  const R = D.rows, lab = r => r.n ? `${r.n}개월 전<br>(${yl19(r.t)})` : `지금<br>(${yl19(Math.min(...[r.sup && r.sup.t, r.bt, r.mt, r.wt, r.rt, r.st].filter(x => x)))}~${yl19(r.t)})`;
+  const trs = R.map((r, i) => { const pv = i ? R[i - 1] : null, p = r.sup ? r.sup.pct : null;
+    let rt = `기준 ${fx19(r.b, 2)}%, 주담대 ${fx19(r.m, 2)}%`;
+    if (!r.n && D.m6 != null && r.m != null) rt += ` (6개월 ${sg19(r.m - D.m6, 2)}%p)`; else if (pv){ const d = rdir19(r, pv); rt += d > 0 ? ' (오름)' : d < 0 ? ' (내려감)' : ''; }
+    const res = [`월세 ${r.w == null ? '—' : sg19(r.w) + '%'}`, `전세수급 ${r.j == null ? '—' : Math.round(r.j)}`, `전세가율 ${fx19(r.r, 1, '%')}`, `대장 ${r.s == null ? '—' : sg19(r.s) + '%'}`].join(' · ');
+    const su = p == null ? '—' : `${Math.round(p)}% — ${supWord19(p)}${!r.n && sp && sp.estPct != null ? ` (${sp.ny}년 추정 ${Math.round(sp.estPct)}%)` : ''}`;
+    return `<tr><td>${lab(r)}</td><td>${su}</td><td>${rt}</td><td>${res}</td><td>${easy19(r, pv || (r.m != null ? {m:((FIN['한국'] || {})['주택담보대출 금리'] || {})[ym19(r.t, -12)], b:((FIN['한국'] || {})['기준금리'] || {})[ym19(r.t, -12)], r:null} : null))}</td></tr>`; }).join('');
+  // 정리
+  let sum = ''; if (R.length >= 2){ const a = R[0], z = R[R.length - 1], ps = x => x && x.sup ? Math.round(x.sup.pct) + '%' : '—';
+    const dz = rdir19({b:z.b, m:z.m}, {b:D.b6, m:D.m6}), up = dz > 0, dn = dz < 0, short = z.sup && z.sup.pct < 90;
+    const tail = short && up ? '지금은 입주가 모자라고 금리가 올라 있어서, 에너지가 매매로 못 가고 월세·전세 칸에 쌓이는 중이에요. 금리가 멈추거나 내리면 다음 칸(매매)으로 흘러갈 차례예요.'
+      : short && dn ? '지금은 입주가 모자란데 금리까지 내려, 쌓인 에너지가 매매 칸으로 흘러가기 쉬운 때예요.'
+      : short ? '지금은 입주가 모자라 에너지가 쌓이는 중이고, 금리는 크게 움직이지 않았어요.'
+      : up ? '지금은 입주가 넉넉한 편이고 금리도 올라 있어서, 에너지가 크게 쌓이지 않았어요.' : '지금은 입주가 넉넉한 편이라 에너지가 크게 쌓이지 않았어요. 금리가 내리면 그릇이 작아지는 쪽이에요.';
+    sum = `<p class="p"><b>정리:</b> 24개월 동안 입주는 평소의 ${ps(a)} → ${ps(z)}, 주담대는 ${fx19(a.m, 2)}% → ${fx19(z.m, 2)}%, 대장 1년 변화는 ${sg19(a.s)}% → ${sg19(z.s)}%, 전세가율은 ${fx19(a.r)}% → ${fx19(z.r)}%로 움직였어요. ${tail}</p>`; }
+  const noMo = !D.MO ? `<div class="fn">${sdn || nm}은 월세·전세수급·대장 자료(모음표)가 없어 금리·입주·전세가율만 보여요.${MO19_ERR ? ' (' + MO19_ERR + ')' : ''}</div>` : '';
+  box.innerHTML = `<div class="hd">① 에너지를 만드는 두 가지 — 입주물량 + 금리 <small>${nm}</small></div>
+<div class="two"><div class="bx"><div class="bt">입주물량 (집이 얼마나 들어오나) <button type="button" class="i19" aria-expanded="false" aria-label="입주물량과 전세 — 과거 결과 보기">i</button></div>${supBox}<div class="tip19" hidden>${supTip19(D.sd)}</div></div>
+<div class="bx"><div class="bt">금리 = 그릇 크기</div>${rateBox}</div></div>
+<div class="tk19">${tankSVG19(D, false)}${tankSVG19(D, true)}</div>
+<div class="bt2">지금 어디쯤?</div>${steps}
+<h4>금리가 하는 일 = 그릇 크기를 바꾸는 것</h4>${bowlSVG19(false)}${bowlSVG19(true)}
+<p class="p"><b>쉽게:</b> 금리가 오르면 집 사기가 부담스러워 사람들이 빌려 살아요. 그릇(월세 칸)이 커져서 입주 부족으로 생긴 물을 다 받아 주니, 아래 칸으로는 잘 안 내려가요. 금리가 내리면 그릇이 작아지고, 작아진 만큼의 물이 아래 통로를 따라 전세 칸으로, 전세 칸이 차면 다시 매매 칸으로 옮겨가요. 물이 사라지거나 새는 게 아니라 칸 사이에서 옮겨 다니는 거예요.</p>
+<h4>에너지 브리핑 — 최근 24·12·6개월 동안 어떻게 움직였나 (${nm})</h4>${noMo}
+<div class="tw"><table><thead><tr><th style="width:11%">기간</th><th style="width:17%">입주물량 (최근 12개월 입주 ÷ 평소)</th><th style="width:18%">금리</th><th style="width:27%">그 결과 (월세 · 전세수급 · 전세가율 · 대장)</th><th>쉬운 말로</th></tr></thead><tbody>${trs}</tbody></table></div>${sum}
+<div class="fn">값 출처: 입주 = 국토부 주택건설실적(${sdn} 시도, ${sp ? yl19(sp.L) : '—'}까지${sp && sp.estPct != null ? `, ${sp.ny}년은 착공 기반 추정` : ''}) · 평소 = 30년 평균 · 금리 = 한국은행(기준금리 ${yl19(n.bt)}, 주담대 ${yl19(n.mt)}까지) · 월세 = KB 월세지수 1년 변화 · 전세수급 = KB · 전세가율 = KB${isSub && D.kbOwn ? `(${nm})` : ''} · 대장 = KB 선도아파트 50(전국) 1년 변화${isSub ? ` · 월세·전세수급은 ${sdn} 값` : ''}. 24·12·6개월 전은 금리(주담대) 마지막 달에서 셌고, 입주는 입주 마지막 달에서 셌어요. 쉬운 말은 정해진 규칙으로 자동으로 써요(입주 90% 미만 모자람 · 110% 넘으면 많음, 주담대 ±0.15%p, 전세가율 ±0.5%p).</div>`;
+  const ib = box.querySelector('.i19'), tp = box.querySelector('.tip19'); if (ib && tp) ib.onclick = () => { tp.hidden = !tp.hidden; ib.setAttribute('aria-expanded', String(!tp.hidden)); };
+}
 function renderAll(){
   const r = row(code); const path = [...ancestors(code), code].map(c => SHORT[c] || row(c).n).join(' > ');
   $('#title').textContent = path; document.title = path + ' · 지역 분석';
   $('#tsub').innerHTML = r.note ? TIP(r.note) : '';   // 시장 40: 회색 부제 → ⓘ
   $('#treeBtn').textContent = '지역: ' + r.n + ' ▾';
-  renderTree(); renderChips(); renderMulti(); renderKbw83(); renderEng(); renderSig(); renderLd(); renderLead(); renderGrp(); renderJr();   // 작업83: renderKbw83 · 시장 22: 전세가율 셋째 칸이 고른 지역을 따라가게(전에는 처음 지역에 멈춤)
+  renderTree(); renderChips(); renderMulti(); renderKbw83(); renderEng(); renderEnr19(); renderSig(); renderLd(); renderLead(); renderGrp(); renderJr();   // 작업83: renderKbw83 · 시장 22: 전세가율 셋째 칸이 고른 지역을 따라가게(전에는 처음 지역에 멈춤)
 }
 // ---------- 이번에 바뀐 곳: NEW 배지 · 강조 테두리 · 목록(설정 = 위 SHOW_NEW · CHANGES) ----------
 let NEWON = SHOW_NEW;
@@ -3143,6 +3322,7 @@ const LATE = ['매물_아실_시장20.json', '매물_시장22.json', '미분양.
 let LATE_OK = false;
 Promise.all(['지역트리.json', 'kb_시구_시장25.json', '교차상관_2021.json', '유동성.json', '가격대년식.json', '전세가율.json', '공급_시장18.json', '대장_시장20.json', '전세수급_KB.json', '신호등_시장20.json', '에너지판_시장21.json', '유동성_시장21.json', '선행묶음_시장21.json', '매물경보_시장25.json', '유동성_시장22.json', '계기판_시장24.json', '거래량_시장22.json', '보강_시장24.json', '신호등_시장27.json', '회색구간_시장26.json', '회색구간기록_시장27.json', '매매체력_시장45.json', '출발준비_시장47.json', '../금융지표.json', '구입주연_시장48.json', '월세지수_시장48.json']
   .map(n => fetch(n.startsWith('../') ? 'data/' + encodeURIComponent(n.slice(3)) : D(n)).then(r => r.ok ? r.json() : n.startsWith('../') ? null : Promise.reject(n + ' ' + r.status)))).then(([t, k, x, l, g, j, sp, ld, js, sg, eb, l2, lb, lw, l3, gb, vo, bg, s24, gr26, glog, bd28, pr47, fin, gs48j, rent48]) => { PR47 = pr47 || {}; FIN = fin || {}; GS48 = gs48j || {}; RENT48 = rent48 || {};
+  loadEnr19();   // 작업K19: 에너지 그림(모음표 따로 읽음, 못 읽어도 다른 칸은 그대로)
   loadKbw83();   // 작업83: KB 주간(따로 읽음, 못 읽어도 다른 칸은 그대로)
   if (RENT53_SHARE) fetch(D('월세비중_시장53.json')).then(r => r.ok ? r.json() : null).then(j => { RS53 = j || {}; if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});
   if (RENT52_FEEL) fetch(D('월세체감선_시장52.json')).then(r => r.ok ? r.json() : null).then(j => { RF52 = j || {}; if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});
