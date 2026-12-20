@@ -227,6 +227,9 @@ def run(args):
         try:
             vals, bad = f.get(src, start, this_ym)
         except Exception as e:
+            if src.startswith('fred'):   # 미국 FRED 는 Actions 에서 시간 초과가 잦음 → 그 줄만 건너뛰고 기존 값 유지(한국 금리 갱신은 막지 않음)
+                notes.append(f'받기 건너뜀 {src}({SRC[src][1]}): {e} — 기존 값 유지, 다음 날 다시 시도')
+                continue
             problems.append(f'받기 실패 {src}({SRC[src][1]}): {e}')
             continue
         problems += [f'{src}: {b}' for b in bad]
