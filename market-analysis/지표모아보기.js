@@ -510,7 +510,7 @@ function table(ser, I, T2){
     rows.map((r, j) => `<tr><td class="rk">${j + 1}</td><td><i style="background:${r.s.col}"></i>${esc(r.s.name)}</td><td class="num">${fmt(r.v, I)} <small>${ym(r.tl)}</small></td>` +
       (GE ? `<td class="num moxGe">${fmt(r.gv, I)} <small>${ym(r.gt)}</small></td>` : '') +
       (T2 ? `<td class="num moxV2">${r.v2 ? `${fmt(r.v2.v, T2.I)} <small>${ym(r.v2.t)}</small>` : '—'}</td>` : '') +
-      `<td class="num">${r.ch == null ? '—' : (r.ch > 0 ? '+' : '') + r.ch.toFixed(1)}</td><td class="num"><span class="mo-b ${r.pos === '높음' ? 'hi' : r.pos === '낮음' ? 'lo' : 'md'}">${r.pos}</span> <small>평균 ${fmt(r.s.mean, I)} · ${ym(r.first).slice(0, 4)}~</small></td></tr>`).join('') + '</tbody>';
+      `<td class="num">${r.ch == null ? '—' : I.g === '금리' && Math.abs(r.ch) < .005 ? '0.00' : (r.ch > 0 ? '+' : '') + r.ch.toFixed(I.g === '금리' ? 2 : 1)}</td><td class="num"><span class="mo-b ${r.pos === '높음' ? 'hi' : r.pos === '낮음' ? 'lo' : 'md'}">${r.pos}</span> <small>평균 ${fmt(r.s.mean, I)} · ${ym(r.first).slice(0, 4)}~</small></td></tr>`).join('') + '</tbody>';
   $m('#moT').querySelectorAll('th[data-s]').forEach(h => h.onclick = () => { const k = h.dataset.s; if (S.sortK === k) S.sortD = -S.sortD; else { S.sortK = k; S.sortD = k === 'n' ? 1 : -1; } table(ser, I, T2); });
   $m('#moTsub').textContent = `${I.name}${T2 ? ` · ② ${T2.I.name} 칸 같이` : ''} · 칸 머리를 누르면 정렬` +
     (GE ? ' · 지금 값 = 지역 분석과 같은 계산기 지금 값, 그래프 끝값 = 그래프 선의 마지막 값(지역 분석의 계산기 지금 값과 다를 수 있음, 지표 ⓘ 설명 참고), 1년 변화·과거 평균 대비는 그래프 선 기준' : '');
