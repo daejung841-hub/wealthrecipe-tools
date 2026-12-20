@@ -27,6 +27,7 @@ jobs:
         id: fin
         env:
           ECOS_KEY: ${{ secrets.ECOS_KEY }}
+          FRED_KEY: ${{ secrets.FRED_KEY }}
         run: python tools/fin_daily.py market-analysis/data/금융지표.json --alert "$RUNNER_TEMP/fin_alert.md"
       - name: 모음표 전세대출·주담대 금리 빈칸 채우기(새 달만, 기존 값 안 바꿈)
         if: success()

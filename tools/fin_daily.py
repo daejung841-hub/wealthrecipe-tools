@@ -93,10 +93,14 @@ def num(x):
 class Fetcher:
     def __init__(self, key, from_raw=None, save_raw=None):
         self.key, self.from_raw, self.save_raw = key, from_raw, save_raw
+        self.fred_key = os.environ.get('FRED_KEY', '').strip()   # 있으면 FRED 공식 API(json), 없으면 공개 CSV
         self.calls, self._last = 0, 0.0
 
     def _mask(self, s):
-        return s.replace(self.key, '***') if self.key else s
+        for k in (self.key, getattr(self, 'fred_key', '')):
+            if k:
+                s = s.replace(k, '***')
+        return s
 
     def _get(self, url):
         wait = GAP_SEC - (time.monotonic() - self._last)
@@ -121,7 +125,11 @@ class Fetcher:
                     raise RuntimeError('환경변수 ECOS_KEY 가 비어 있음')
                 url = f'https://ecos.bok.or.kr/api/StatisticSearch/{self.key}/json/kr/1/1000/{code}/M/{start}/{end}/{items}'
             else:
-                url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}&cosd={start[:4]}-{start[4:]}-01'
+                if self.fred_key:
+                    url = (f'https://api.stlouisfed.org/fred/series/observations?series_id={code}'
+                           f'&api_key={self.fred_key}&file_type=json&observation_start={start[:4]}-{start[4:]}-01')
+                else:
+                    url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}&cosd={start[:4]}-{start[4:]}-01'
             try:
                 body = self._get(url)
             except Exception as e:   # 오류 글에 주소(키 포함)가 섞이지 않게 가림
@@ -140,6 +148,16 @@ class Fetcher:
                 raise RuntimeError(f"ECOS 응답 오류 {r.get('CODE')} {r.get('MESSAGE')}")
             for r in d['StatisticSearch'].get('row', []):
                 out[str(r.get('TIME'))] = r.get('DATA_VALUE')
+        elif body.lstrip().startswith('{'):   # FRED 공식 API(json)
+            d = json.loads(body)
+            if 'observations' not in d:
+                raise RuntimeError(f"FRED 응답 오류 {d.get('error_code')} {d.get('error_message')}")
+            for r in d['observations']:
+                t = str(r.get('date', ''))
+                if not re.match(r'^\d{4}-\d{2}-\d{2}$', t):
+                    bad.append(f'날짜 형식 이상 {t!r}')
+                    continue
+                out[t[:4] + t[5:7]] = r.get('value')
         else:
             rows = list(csv.reader(io.StringIO(body)))
             if not rows or len(rows[0]) < 2:
