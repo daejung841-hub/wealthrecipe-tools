@@ -28,6 +28,11 @@ jobs:
         env:
           ECOS_KEY: ${{ secrets.ECOS_KEY }}
         run: python tools/fin_daily.py market-analysis/data/금융지표.json --alert "$RUNNER_TEMP/fin_alert.md"
+      - name: 모음표 전세대출·주담대 금리 빈칸 채우기(새 달만, 기존 값 안 바꿈)
+        if: success()
+        env:
+          ECOS_KEY: ${{ secrets.ECOS_KEY }}
+        run: python tools/panel_rates_daily.py market-analysis/data/모음표_화면용.csv
       - name: 멈춘 이유 남기기(실패했을 때만)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -39,10 +44,11 @@ jobs:
         if: success()
         run: |
           F="market-analysis/data/금융지표.json"
-          if git diff --quiet -- "$F"; then echo "변화 없음 — 커밋 안 함"; exit 0; fi
+          P="market-analysis/data/모음표_화면용.csv"
+          if git diff --quiet -- "$F" "$P"; then echo "변화 없음 — 커밋 안 함"; exit 0; fi
           git config user.name "fin-bot"
           git config user.email "fin-bot@users.noreply.github.com"
-          git add -- "$F"
+          git add -- "$F" "$P"
           git commit -m "[시황] 금융지표 자동 갱신"
           for i in 1 2 3; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
