@@ -34,6 +34,13 @@ jobs:
         env:
           ECOS_KEY: ${{ secrets.ECOS_KEY }}
         run: python tools/panel_rates_daily.py market-analysis/data/모음표_화면용.csv
+      - name: 일별 금리(멀티 차트 옆 작은 차트용)
+        # 지역분석.html 멀티 차트 옆 작은 '일별 금리' 차트가 읽는 금리_일별.json 만 씀. 실패·값 이상이면 파일 그대로 두고 0으로 끝남(+continue-on-error) → 위 갱신·커밋에 영향 없음.
+        continue-on-error: true
+        env:
+          ECOS_KEY: ${{ secrets.ECOS_KEY }}
+          FRED_KEY: ${{ secrets.FRED_KEY }}
+        run: python tools/rates_daily.py market-analysis/data/금리_일별.json
       - name: 멈춘 이유 남기기(실패했을 때만)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -46,10 +53,11 @@ jobs:
         run: |
           F="market-analysis/data/금융지표.json"
           P="market-analysis/data/모음표_화면용.csv"
-          if git diff --quiet -- "$F" "$P"; then echo "변화 없음 — 커밋 안 함"; exit 0; fi
+          R="market-analysis/data/금리_일별.json"
+          if git diff --quiet -- "$F" "$P" "$R"; then echo "변화 없음 — 커밋 안 함"; exit 0; fi
           git config user.name "fin-bot"
           git config user.email "fin-bot@users.noreply.github.com"
-          git add -- "$F" "$P"
+          git add -- "$F" "$P" "$R"
           git commit -m "[시황] 금융지표 자동 갱신"
           for i in 1 2 3; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
