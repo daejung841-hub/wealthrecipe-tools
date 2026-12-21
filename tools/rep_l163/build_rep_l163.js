@@ -19,7 +19,7 @@ const list = JSON.parse(vm.runInContext(`JSON.stringify(window.SEED_COMPLEXES.ma
   const L69 = (window.SLOT_AREA_L69 || {})[e.id] || {}; const inR = m => m != null && m >= Math.floor(r.lo) - 0.01 && m <= r.hi + 0.99;
   const m34 = L69['34'] ? L69['34'][1] : (c[4] ? c[4][0] : null), m25 = L69['25'] ? L69['25'][1] : (c[5] ? c[5][0] : null);
   if ((e.text && inR(m34)) || (has25Data(e.id) && inR(m25))) return null;
-  return { id: e.id, name: e.name, cid: e.complexId == null ? null : String(e.complexId), py: r.py || null, n: r.n, lo: r.lo, hi: r.hi, tot: I.tot }; }).filter(Boolean))`, A));
+  return { id: e.id, name: e.name, cid: e.complexId == null ? null : String(e.complexId), py: r.py || null, n: r.n, lo: r.lo, hi: r.hi, tot: I.tot, n34: I.i34 >= 0 ? I.gs[I.i34].n : 0 }; }).filter(Boolean))`, A));
 const csv = p => fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean).map(l => { const o = []; let cur = '', q = false; for (const ch of l){ if (ch == '"'){ q = !q; continue } if (ch == ',' && !q){ o.push(cur); cur = ''; continue } cur += ch } o.push(cur); return o }) : [];
 // 12월 수집 파일(인덱스 CSV: 파일, cid, aid, 이름, 전용㎡, 상태, 갱신일, 최신월, 개월, 헤더타입세대수 …)
 const dec = new Map();
@@ -44,8 +44,10 @@ const toText = rows => '시세기준월,매매하위평균가,매매일반평균
 const inRep = (x, m2) => m2 >= x.lo - 0.01 && m2 <= x.hi + 0.01;
 // 수집 대상인지(typInfo 또는 35단계 목록에 타입 번호가 있는지)
 const hasTyp = x => x.cid && (fs.existsSync(TY + 'typ_' + x.cid + '.json') || c35.some(z => z.cid === x.cid && inRep(x, z.m2)));
+// 판정 시점 맞추기: seed(34·25평 칸) 시세가 끝나는 달(가장 많은 단지의 최신월)까지만 쓴다 — seed가 12월로 갱신되면 자동으로 따라간다
+const CAPYM = (() => { const m = {}; JSON.parse(vm.runInContext('JSON.stringify(window.SEED_COMPLEXES.map(e => (e.text || "").slice(e.text.indexOf("\\n") + 1, e.text.indexOf("\\n") + 7)))', A)).forEach(y => { if (/^\d{6}$/.test(y)) m[y] = (m[y] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]; })();
 const OUT = path.join(DIR, 'rep_l163'); fs.mkdirSync(OUT, { recursive: true });
-const keep = new Set(); const idx = {}; const st = { 대상: list.length, '12월': 0, '10월(35단계)': 0, 받는중: 0, 준비전: 0 };
+const keep = new Set(); const idx = {}; const st = { 대상: list.length, '12월': 0, '10월(35단계)': 0, 받는중: 0, 준비전: 0, 메인: 0 };
 for (const x of list){
   let rows = null, src = null, aid = null, m2 = null;
   const d = (dec.get(x.cid) || []).filter(z => inRep(x, z.m2)).sort((a, b) => b.n - a.n)[0];
@@ -54,13 +56,17 @@ for (const x of list){
     const f = z && (B35 + '_raw/price_' + z.cid + '_' + z.aid + '.xlsx');
     if (f && fs.existsSync(f)){ const r = parseXlsx(fs.readFileSync(f)); if (r.length){ rows = r; src = 'kb35'; aid = z.aid; m2 = z.m2; } } }
   let file = null, ym = null;
+  if (rows) rows = rows.filter(r => String(r[0]) <= CAPYM);
+  if (rows && !rows.length) rows = null;
   if (rows){ file = x.cid + '_' + aid + '.json'; ym = rows.map(r => r[0]).sort().pop(); fs.writeFileSync(path.join(OUT, file), JSON.stringify({ id: x.id, cid: x.cid, areaId: aid, m2, src, text: toText(rows) })); keep.add(file); st[src === 'kb12' ? '12월' : '10월(35단계)']++; }
   else if (hasTyp(x)) st.받는중++; else st.준비전++;
-  // [평형, 세대수, 전용 최소, 전용 최대, 단지 세대수 합, 파일(없으면 null), 원천, 최신월, 수집 대상 여부]
-  idx[x.id] = [x.py, x.n, x.lo, x.hi, x.tot, file, src, ym ? +ym : null, rows ? 1 : (hasTyp(x) ? 1 : 0)];
+  // 메인 평형 규칙(12-21 대표님 결정, D1∩D2): (34평 없음 또는 대표 세대 ≥ 34평 세대 × 1.5) 그리고 대표 세대 ≥ 단지 세대 × 40% → 대표 평형이 메인, 아니면 34평(없으면 25평) 메인
+  const main = ((!x.n34 || x.n >= 1.5 * x.n34) && x.n >= 0.4 * x.tot) ? 1 : 0; if (main) st.메인++;
+  // [평형, 세대수, 전용 최소, 전용 최대, 단지 세대수, 시세 파일|null, 원천, 최신월, 수집 대상 여부, 메인 평형 여부]
+  idx[x.id] = [x.py, x.n, x.lo, x.hi, x.tot, file, src, ym ? +ym : null, rows ? 1 : (hasTyp(x) ? 1 : 0), main];
 }
 for (const f of fs.readdirSync(OUT)) if (!keep.has(f)) fs.unlinkSync(path.join(OUT, f));
-const meta = { 만든때: new Date().toLocaleString('sv-SE'), ...st };
+const meta = { 만든때: new Date().toLocaleString('sv-SE'), 기준월: CAPYM, ...st };
 fs.writeFileSync(path.join(DIR, 'rep_l163_index.js'), '// 묶음 L163 대표 평형 판정(시험) 목록 — tools/rep_l163/build_rep_l163.js가 만듦. 손으로 고치지 말 것.\n' +
   'window.REP_L163 = ' + JSON.stringify({ meta, idx }) + ';\n');
 console.log(JSON.stringify(meta));

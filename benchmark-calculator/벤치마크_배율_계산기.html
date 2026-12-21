@@ -1236,6 +1236,8 @@ body.l44 .tier-seg.current.tier-low, body.l44 .tier-seg.current.tier-veryLow{box
 .rep-l163 .rep163-body{margin-top:8px;}
 .rep-l163 .rep163-body:empty{display:none;}
 .rep-l163 .rep163-wait{color:var(--ink-muted);font-size:12.5px;}
+.rep-l163 .rep163-ref{margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--surface-alt);font-size:12.5px;line-height:1.5;color:var(--ink);}
+.rep-l163 .rep163-ref small{color:var(--ink-muted);}
 .rep163-other{margin:0 0 10px;max-width:640px;border:1px solid var(--border);border-radius:10px;padding:6px 10px;background:var(--surface);}
 .rep163-other > summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);padding:4px 0;}
 .rep163-other > summary .rep163-sum{font-weight:500;color:var(--ink-muted);margin-left:4px;}
@@ -8899,7 +8901,10 @@ function smallBarHtmlL162(slot){
 const _repDataL163 = {}; const _repOpenL163 = {};
 function repEntryL163(id){ const R = window.REP_L163; return (BUNDLES.L163 && id && R && R.idx) ? (R.idx[id] || null) : null; }
 // 대표 평형 시세 파일이 있는 단지는 대표 평형 판정(시험)을 기본 결론으로, 기존 34·25평 칸 결론은 접힌 '다른 평형 판정'으로 (같은 L163 플래그)
-function repDefaultL163(id){ const x = repEntryL163(id); return !!(x && x[5]); }
+// 12-21 대표님 결정: 메인 평형을 대표 평형으로 바꾸는 단지 = 목록의 메인 표시(x[9], D1∩D2: 34평 없음 또는 대표 세대 ≥ 34평 × 1.5, 그리고 대표 세대 ≥ 단지 × 40%)
+// 나머지 단지는 34평(없으면 25평) 결론이 메인이고 대표 평형 칸은 접혀 있다
+function repMainL163(id){ const x = repEntryL163(id); return !!(x && x[9]); }
+function repDefaultL163(id){ const x = repEntryL163(id); return !!(x && x[5] && x[9]); }
 function repOtherOpenHtmlL163(r, slotLabel){
   let sum = ''; try { const v = badgeViewL61(r.diag); sum = (slotLabel ? slotLabel + ' · ' : '') + v.text + (r.curSalePrice ? ' · 현재 ' + wonTextL99A(eokL111(r.curSalePrice / 10000) + '억') : '') + (r.fairSale != null ? ' / 적정 ' + wonTextL99A(eokL111(r.fairSale / 10000) + '억') : ''); } catch (e) {}
   return '<details class="rep163-other"><summary>다른 평형 판정<span class="rep163-sum">' + esc(sum) + '</span></summary>';
@@ -8936,11 +8941,37 @@ function repBodyHtmlL163(id){
   if (d.st === 'err') return '<div class="rep163-wait">' + esc(repLabelL163(x)) + ' 시세 파일을 불러오지 못했어요.</div>';
   let r = null; try { r = repResultL163(id); } catch (er) { r = { error: '계산 오류' }; }
   if (!r || r.error) return '<div class="rep163-wait">' + esc((r && r.error) || '계산할 수 없어요') + '</div>';
-  return buildConclusionBox(r, { label: '선도단지', showBadge: true });
+  let refHtml = ''; try { refHtml = repRefHtmlL163(id, d.text, r); } catch (er) {}
+  return buildConclusionBox(r, { label: '선도단지', showBadge: true }) + refHtml;
+}
+// 참고 적정가(12-21 대표님 결정): 같은 단지 기준평형(34평, 판정이 없으면 25평) 적정가 × 최근 60개월 (대표 평형 ÷ 기준평형) 매매가 비율의 중앙값
+const REP_REF_WIN_L163 = 60, REP_REF_REAL_L163 = /^(저평가|적정|고평가)/;
+function repRefL163(id, repText){
+  const e = seedEntryById(id); if (!e) return null;
+  const plain = stripPyeongSuffix(e.name), bench = getVirtualBenchmarkComplex(pickBenchGroupForTarget(plain).groupKey);
+  const rep = buildComplex(repText, '', ''); const rs = new Map(); rep.rows.forEach(x => { if (x.saleMid != null) rs.set(x.ym, x.saleMid); });
+  const t25 = (typeof seed25State !== 'undefined' && seed25State === 'loaded') ? getSeries(id, 25) : null;
+  for (const [p, t, nm] of [[34, e.text, plain], [25, t25, plain + PYEONG25_SUFFIX]]){
+    if (!t) continue; const c = buildComplex(t, nm, nm); if (!c.rows.length) continue;
+    const r = computeSlot(bench, c); if (!r || r.error || r.fairSale == null) continue;
+    if (!REP_REF_REAL_L163.test(badgeViewL61(r.diag).text || '')) continue;
+    const yms = c.rows.filter(x => x.saleMid != null && rs.has(x.ym)).map(x => x.ym).sort((a, b) => b - a).slice(0, REP_REF_WIN_L163);
+    if (yms.length < 12) continue;
+    const q = yms.map(ym => rs.get(ym) / c.rowMap.get(ym).saleMid).sort((a, b) => a - b); const R = q.length % 2 ? q[q.length >> 1] : (q[q.length / 2 - 1] + q[q.length / 2]) / 2;
+    return { p, refFair: r.fairSale, R, fair: r.fairSale * R, months: yms.length };
+  }
+  return null;
+}
+function repRefHtmlL163(id, repText, r){
+  const x = repEntryL163(id), f = repRefL163(id, repText); if (!x || !f) return '';
+  const eo = v => wonTextL99A(eokL111(v / 10000) + '억');
+  const gap = r && r.curSalePrice ? Math.round((f.fair / r.curSalePrice - 1) * 100) : null;
+  return '<div class="rep163-ref">참고 적정가 <b>약 ' + esc(eo(f.fair)) + '</b>' + (gap != null ? ' (현재가 대비 ' + (gap > 0 ? '+' : '') + gap + '%)' : '') +
+    '<br><small>같은 단지 ' + f.p + '평 적정가 ' + esc(eo(f.refFair)) + ' × ' + esc(repLabelL163(x)) + '/' + f.p + '평 가격비 ' + f.R.toFixed(2) + '(최근 ' + Math.round(f.months / 12) + '년 중앙값)</small></div>';
 }
 function repBlockHtmlL163(slot){
   const ref = slot ? slotRef(slot, true) : null; const id = ref && ref.id; const x = repEntryL163(id); if (!x) return '';
-  if (!(id in _repOpenL163)) _repOpenL163[id] = true;   // 처음엔 펼쳐 둔다(대표 평형이라)
+  if (!(id in _repOpenL163)) _repOpenL163[id] = repMainL163(id);   // 메인 평형 단지만 처음에 펼친다(나머지는 34평 통일 — 칩을 누르면 펼침)
   const open = !!_repOpenL163[id], has = !!x[5];
   const ym = x[7] ? String(x[7]).slice(0, 4) + '.' + String(x[7]).slice(4) : '';
   const meta = has ? 'KB ' + ym + ' 시세 · 전용 ' + (x[2] === x[3] ? x[2] : x[2] + '~' + x[3]) + '㎡ · 단지의 ' + Math.round(x[1] / x[4] * 100) + '%' : (x[8] ? '시세 받는 중' : '시세 준비 전');
