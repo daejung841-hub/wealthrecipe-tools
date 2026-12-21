@@ -1,0 +1,51 @@
+# 미분양 매일 확인·새 달 자동 반영 — 켜짐(12/21, 대표님 요청 "반영 + 매달 자동")
+# 필요한 것: 없음(통계누리 공개 표 JSON, 키 필요 없음)
+# 하는 일: tools/unsold_monthly.py 가 통계누리 미분양 표 2082·5328 을 받아
+#   - 새 달이 나오면 → market-analysis/data/지역/미분양.json 과 지역분석.html 출처 문구(2007-01~YYYY-MM)만 바꿔 커밋
+#   - 새 달이 없으면 → 파일을 쓰지 않으므로 커밋도 없음
+#   - 이미 있는 달 값이 바뀌었거나 값 검사·받기에 걸리면 → 실패 코드로 끝남 → 커밋 단계 건너뜀(파일·라이브 그대로),
+#     이유는 Actions 실행 화면의 'unsold-alert' 묶음 파일과 로그에 남음(실패 메일도 옴).
+name: unsold-monthly
+on:
+  schedule:
+    - cron: '40 22 * * *'   # 매일 한국시간 07:40 (GitHub 사정으로 늦어질 수 있음)
+  workflow_dispatch: {}     # Actions 화면에서 손으로 돌리기
+permissions:
+  contents: write
+concurrency:
+  group: unsold-monthly
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 통계누리 미분양 받아 새 달 반영(기존 달 대조·값 검사 포함)
+        id: un
+        run: python tools/unsold_monthly.py --alert "$RUNNER_TEMP/unsold_alert.md"
+      - name: 멈춘 이유 남기기(실패했을 때만)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsold-alert
+          path: ${{ runner.temp }}/unsold_alert.md
+          if-no-files-found: ignore
+      - name: 바뀌었으면 커밋·push
+        if: success()
+        run: |
+          F="market-analysis/data/지역/미분양.json"
+          H="market-analysis/지역분석.html"
+          if git diff --quiet -- "$F" "$H"; then echo "새 달 없음 — 커밋 안 함"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$F" "$H"
+          git commit -m "[시황] 미분양 ${{ steps.un.outputs.month }} 자동 반영"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            echo "push 실패 — ${i}번째, 10초 뒤 다시"; sleep 10
+          done
+          exit 1
