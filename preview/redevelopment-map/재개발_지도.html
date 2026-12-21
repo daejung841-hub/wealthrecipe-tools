@@ -344,7 +344,7 @@
   .tip.dk .n1{display:block;font-size:12.5px;font-weight:800;color:#fff}.tip.dk .n2{display:block;font-size:10.5px;font-weight:500;color:#D1D5DB}
   .maperr{position:absolute;z-index:960;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:14px;display:none;text-align:center}
   
-  /* 묶음 L170(MAPGAP): 지도에 점이 없는 구역 — 검색 꼬리표·대략 위치 점·정보 카드·'빈 구역만 보기' */
+  /* 묶음 L170(MAPGAP): 지도에 점이 없는 구역 — 검색 꼬리표·대략 위치 점·정보 카드 */
   .gtag{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#495057;background:#E9ECEF;border-radius:999px;padding:1px 7px;white-space:nowrap}
   .sres .it.g{flex-wrap:wrap;row-gap:2px}
   .sres .it.g .sub{margin-left:auto;white-space:normal;text-align:right}
@@ -354,9 +354,6 @@
   .gpl small{color:#C2410C;font-weight:800;font-size:10.5px;margin-left:4px}
   .gcard .s b{font-weight:700}
   .gcard .go{background:var(--navy)}
-  .frow.gaprow{flex-wrap:wrap;overflow:visible}
-  .chip.gap{white-space:normal;text-align:left}
-  .chip.gap small{font-size:11.5px;opacity:.9;margin-left:2px}
   .cxcard{position:absolute;z-index:1000;left:50%;top:12px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.16);padding:12px 14px 14px;min-width:260px;max-width:calc(100% - 150px);display:none}
   .cxcard.on{display:block}
   .cxcard .t{display:flex;align-items:center;gap:6px}
@@ -963,29 +960,11 @@
  chips("rowType", KINDS.map((([k, n, c]) => [ k, n, "", c ])), "kind");
  chips("rowStage", STAGE_CHIP.map(((l, i) => [ String(i), l, STAGE_TIP[i] ])), "stage");
 
- /* 묶음 L170(MAPGAP): 목록표에는 있는데 지도에 점이 없는 구역을 검색에 함께 내고, [빈 구역만 보기]로 모아 본다. 끄려면 false 한 줄 */
+ /* 묶음 L170(MAPGAP): 목록표에는 있는데 지도에 점이 없는 구역을 검색에 함께 내고 '위치 대략' 점·카드로 보여 준다. 끄려면 false 한 줄 */
  const MAPGAP_ON = true;
- let GAP = null, gapCnt = null, gapKey = "";
- const isDotOnly = z => hasBound(z) === false && !subKeys().has(get(z, "k")) && !(CAND && CAND.byKey.has(get(z, "k")));
+ let GAP = null;
  const gapRow = r => ({ n: r[0], sd: r[1], gu: r[2], sheet: r[3], st: r[4], jb: r[5], y: r[6], x: r[7], ap: r[8], k: r[9] });
  const GAPNOTE = { 1: "위치 대략 · 목록표 좌표 기준", 2: "위치 대략 · 같은 동 중심 기준", 0: "위치 자료 없음" };
- function gapCounts() {   // 서울·경기·인천별 = 점은 있으나 선 없음 + 점도 없음
-  const key = [ !!BND, !!SUBZ, !!CAND ].join();
-  if (gapCnt && gapKey === key) return gapCnt;
-  const c = { 서울: 0, 경기: 0, 인천: 0 };
-  if (BND) ALL.forEach((o => { if (isDotOnly(o.z) && c[get(o.z, "sd")] != null) c[get(o.z, "sd")]++; }));
-  (GAP || []).forEach((g => { if (c[g.sd] != null) c[g.sd]++; }));
-  gapKey = key;
-  return gapCnt = c;
- }
- function gapLabel() {
-  const b = document.getElementById("gapChip");
-  if (!b) return;
-  if (!BND) { b.innerHTML = "빈 구역만 보기 <small>(세는 중…)</small>"; return; }
-  const c = gapCounts();
-  b.innerHTML = `빈 구역만 보기 <small>· 서울 ${c.서울} · 경기 ${c.경기} · 인천 ${c.인천}</small>`;
-  b.title = "선(경계)이 아직 없는 구역과 지도에 점이 아직 없는 구역만 모아서 봐요. 점이 없는 곳은 '위치 대략' 표시예요.";
- }
  function gapCard(g) {
   let el = document.getElementById("gapcard");
   if (!el) {
@@ -1018,7 +997,7 @@
  }
  function drawGap() {
   if (!MAPGAP_ON || !GAP || !map) return;
-  const zm = zoom(), list = st.gap ? GAP : st.gapSel ? [ st.gapSel ] : [];
+  const zm = zoom(), list = st.gapSel ? [ st.gapSel ] : [];
   list.forEach((g => {
    if (!g.ap) return;
    const sel = st.gapSel === g, lab = sel || zm >= 15;
@@ -1038,20 +1017,6 @@
  function initGap() {
   if (!MAPGAP_ON || !window.MAP_GAP) return;
   GAP = window.MAP_GAP.z.map(gapRow);
-  const row = document.createElement("div");
-  row.className = "frow gaprow";
-  row.id = "rowGap";
-  row.innerHTML = '<span class="lb">빈 구역</span><button type="button" class="chip gap" id="gapChip" aria-pressed="false"></button>';
-  document.getElementById("rowStage").after(row);
-  const b = document.getElementById("gapChip");
-  b.addEventListener("click", (() => {
-   st.gap = !st.gap;
-   b.setAttribute("aria-pressed", st.gap ? "true" : "false");
-   if (!st.gap && st.gapSel) closeGapQuiet();
-   refresh();
-   setSbh();
-  }));
-  gapLabel();
   setSbh();
  }
  function closeGapQuiet() { st.gapSel = null; gapCard(null); }
@@ -1164,7 +1129,7 @@
   if (g === 1 || g === 2 && !/지정/.test(s)) return "구역 지정 전 · 경계 미정";
   return "경계 자료 준비 중";
  }
- const passF = z => (!st.kind.size || st.kind.has(kindOf(z))) && (!st.stage.size || st.stage.has(String(get(z, "sg")))) && (!st.only || hasBound(z) !== false) && (!st.gap || isDotOnly(z));
+ const passF = z => (!st.kind.size || st.kind.has(kindOf(z))) && (!st.stage.size || st.stage.has(String(get(z, "sg")))) && (!st.only || hasBound(z) !== false);
  const colorOf = z => KCOL[kindOf(z)];
  const sgRank = z => get(z, "sg") === 4 ? -1 : get(z, "sg");
  const lead = zs => zs.reduce(((a, b) => sgRank(b) > sgRank(a) ? b : a));
@@ -2088,8 +2053,7 @@
    placeSubLabels(subLabs, boxes);
   } else placeSubLabels(subLabs, []);
   drawGap();
-  if (MAPGAP_ON && GAP) gapLabel();
-  const total = ALL.filter((o => passF(o.z))).length + (MAPGAP_ON && GAP && st.gap ? GAP.length : 0);
+  const total = ALL.filter((o => passF(o.z))).length;
   document.getElementById("count").innerHTML = `<b>${total.toLocaleString("ko-KR")}</b>곳`;
   document.getElementById("empty").style.display = total ? "none" : "block";
   legend();
