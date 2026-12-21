@@ -10,7 +10,7 @@
 <script src="../gate.js"></script>
 <script>
 (function(){
-  var H = document.documentElement, GO = '../index.html';
+  var H = document.documentElement, GO = location.pathname.replace(/benchmark-calculator\/[^\/]*$/, 'index.html');   // 시험 주소: 로그인은 preview/index.html(<base>와 상관없는 절대 경로) → 로그인 뒤 시험 주소로 돌아옴
   H.classList.add('gate-pending');   // 잠금 확인이 끝나기 전에는 내용을 보여 주지 않음(11-03 잠금 안전장치 — 목록표·재개발 지도와 같은 방식)
   var st = document.createElement('style');
   st.textContent = 'html.gate-pending body > *:not(#gateFail){display:none!important;}#gateFail{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#fff;color:#182430;font:16px/1.5 sans-serif;}#gateFail button{height:44px;padding:0 22px;border:0;border-radius:10px;background:#1E3A8A;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;}';

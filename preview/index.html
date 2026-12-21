@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<base href="../"><!-- 시험 주소 로그인: 자료는 원래 사이트 루트에서, 로그인 뒤 돌아갈 곳(ret)은 preview/ 기준 -->
+<script>/* 시험 주소(미리보기) 표시 — preview 폴더 전용 */document.addEventListener("DOMContentLoaded",function(){if(window.top!==window)return;var d=document.createElement("div");d.id="previewBannerTest";d.textContent="시험 주소(미리보기) — 실제 사이트 아님";d.setAttribute("style","position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483646;background:#b91c1c;color:#fff;font:600 12px/1.5 sans-serif;padding:2px 12px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.92;white-space:nowrap");document.body.appendChild(d);});</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E5C6B" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12181D" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/hub-apple-touch-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="부의 레시피 LAB">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>부의 레시피 LAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script src="config.js"></script>
+<script src="gate.js"></script>
+<script>
+(function(){
+  // 11-04 잠금 안전장치 보충(첫 화면): 두 파일을 다 받았으면 아무것도 바꾸지 않는다(예전과 같음).
+  // 못 받았으면 화면을 가린 채 3번까지 다시 받고, 받은 뒤에 페이지 스크립트(hubWhenGate로 맡긴 것)를 시작한다. 끝내 못 받으면 "다시 불러오기".
+  var H = document.documentElement, queue = [], done = false;
+  var ready = function(){ return typeof isSiteAuthed === 'function' && typeof grantSiteAuth === 'function' && typeof SITE_PASSWORD !== 'undefined'; };
+  window.hubWhenGate = function(f){ if (done) f(); else queue.push(f); };
+  if (ready()) { done = true; return; }
+  H.classList.add('gate-pending');
+  var st = document.createElement('style');
+  st.textContent = 'html.gate-pending body > *:not(#gateFail){display:none!important;}#gateFail{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#fff;color:#182430;font:16px/1.5 sans-serif;}#gateFail button{height:44px;padding:0 22px;border:0;border-radius:10px;background:#1E3A8A;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;}';
+  document.head.appendChild(st);
+  var start = function(){
+    done = true; H.classList.remove('gate-pending');
+    var q = queue; queue = []; q.forEach(function(f){ try { f(); } catch (e) { setTimeout(function(){ throw e; }); } });
+    // hub-auth.js(이 기기에서 기억하기)가 처음 실행 때 두 파일이 없어 조용히 빠졌으면(잊기 단추가 없으면) 한 번 더 불러온다
+    if (!document.querySelector('.hub-forget')) { var s = document.createElement('script'); s.src = 'hub-auth.js?r=' + Date.now(); document.body.appendChild(s); }
+  };
+  var fail = function(){
+    var mk = function(){ if (document.getElementById('gateFail')) return; var d = document.createElement('div'); d.id = 'gateFail'; d.setAttribute('role', 'alert');
+      d.innerHTML = '<div>잠금 확인 파일을 불러오지 못했어요.<br>잠시 뒤 다시 불러와 주세요.</div><button type="button" id="gateRetry">다시 불러오기</button>'; document.body.appendChild(d);
+      document.getElementById('gateRetry').addEventListener('click', function(){ location.reload(); }); };
+    if (document.body) mk(); else document.addEventListener('DOMContentLoaded', mk);
+  };
+  var tries = 0, need = function(){ return typeof SITE_PASSWORD === 'undefined' ? 'config.js' : 'gate.js'; };
+  var again = function(){
+    if (ready()) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); return; }
+    if (tries >= 3) { fail(); return; }
+    tries++; var sc = document.createElement('script'); sc.src = need() + '?r=' + Date.now() + tries;
+    sc.onload = function(){ setTimeout(again, 0); }; sc.onerror = function(){ setTimeout(again, 400 * tries); };
+    document.head.appendChild(sc);
+  };
+  again();
+})();
+</script>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F4F6F8; --surface:#FFFFFF; --surface-alt:#EDF2F4;
+  --border:#DCE3E9; --border-strong:#C6D0D7;
+  --ink:#182430; --ink-muted:#61707D; --ink-faint:#93A1AC;
+  --accent:#0E5C6B; --accent-soft:#E4F0F1; --accent-ink:#FFFFFF;
+  --good:#1E8E5A; --good-bg:#E5F5EC;
+  --bad:#C63F3F; --bad-bg:#FBEAEA;
+  --neutral-bg:#EDF1F4;
+  --shadow:0 1px 2px rgba(24,36,48,.06), 0 6px 16px -10px rgba(24,36,48,.18);
+  --font-display:'Noto Serif KR', ui-serif, 'Nanum Myeongjo', serif;
+  --font-body:'Noto Sans KR', ui-sans-serif, -apple-system, 'Malgun Gothic', sans-serif;
+  --font-mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#12181D; --surface:#1A2229; --surface-alt:#1F2830;
+    --border:#2B3841; --border-strong:#3A4750;
+    --ink:#E7ECEF; --ink-muted:#9AAAB4; --ink-faint:#657580;
+    --accent:#4FBAC6; --accent-soft:#193338; --accent-ink:#0B1418;
+    --good:#3FD495; --good-bg:#123328;
+    --bad:#FF7A7A; --bad-bg:#3A1D1D;
+    --neutral-bg:#232D35;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 24px -14px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#12181D; --surface:#1A2229; --surface-alt:#1F2830;
+  --border:#2B3841; --border-strong:#3A4750;
+  --ink:#E7ECEF; --ink-muted:#9AAAB4; --ink-faint:#657580;
+  --accent:#4FBAC6; --accent-soft:#193338; --accent-ink:#0B1418;
+  --good:#3FD495; --good-bg:#123328;
+  --bad:#FF7A7A; --bad-bg:#3A1D1D;
+  --neutral-bg:#232D35;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 24px -14px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14.5px;line-height:1.55;}
+.wrap{max-width:960px;margin:0 auto;padding:22px clamp(16px,2vw,28px) 60px;}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;}
+button,input{font-family:inherit;font-size:inherit;color:inherit;}
+button{cursor:pointer;}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:28px;flex-wrap:wrap;}
+.topbar h1{font-size:clamp(20px,2.6vw,27px);font-weight:700;letter-spacing:-.01em;}
+.topbar .sub{color:var(--ink-muted);font-size:13px;margin-top:4px;}
+.btn{border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-muted);padding:9px 16px;border-radius:8px;font-size:13px;font-weight:500;transition:border-color .15s, color .15s, background .15s;}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* 비밀번호 게이트 */
+#gateScreen{max-width:380px;margin:80px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:28px 26px;text-align:center;}
+#gateScreen h2{font-size:17px;margin-bottom:6px;}
+#gateScreen p{color:var(--ink-muted);font-size:12.5px;margin:0 0 18px;}
+#gateForm{display:flex;flex-direction:column;gap:10px;}
+#gatePassword{border:1px solid var(--border-strong);background:var(--surface-alt);color:var(--ink);border-radius:8px;padding:10px 12px;font-family:var(--font-mono);font-size:14px;text-align:center;}
+#gateSubmit{border:none;background:var(--accent);color:var(--accent-ink);padding:10px 12px;border-radius:8px;font-weight:700;font-size:13.5px;}
+#gateError{color:var(--bad);font-size:12px;min-height:16px;margin-top:4px;}
+
+/* 카드 그리드 */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:16px;}
+.tool-card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:22px 20px;text-decoration:none;color:inherit;transition:transform .12s, border-color .12s;position:relative;}
+.tool-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.tool-card h3{font-size:16px;font-weight:700;margin-bottom:8px;}
+.tool-card p{color:var(--ink-muted);font-size:12.5px;margin:0;line-height:1.6;}
+.tool-card .badge{display:inline-block;margin-top:12px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--good-bg);color:var(--good);}
+.tool-card.disabled{opacity:.5;cursor:not-allowed;pointer-events:none;}
+.tool-card.disabled .badge{background:var(--neutral-bg);color:var(--ink-faint);}
+
+body{background:var(--bg);}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:40px clamp(22px,4vw,44px) 34px;margin:6px 0 28px;color:#fff;
+  background:radial-gradient(900px 300px at 85% -20%, rgba(255,255,255,.18), transparent 60%),linear-gradient(135deg,#0A3F4A 0%,#0E5C6B 55%,#1B8A86 100%);box-shadow:var(--shadow);}
+:root[data-theme="dark"] .hero{background:radial-gradient(900px 300px at 85% -20%, rgba(79,186,198,.18), transparent 60%),linear-gradient(135deg,#0F2A31 0%,#14424B 55%,#1B5F62 100%);}
+.hero .eyebrow{display:inline-block;font-size:11.5px;letter-spacing:.14em;font-weight:700;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.16);margin-bottom:14px;}
+.hero h1{font-size:clamp(30px,5.2vw,46px);line-height:1.15;font-weight:700;letter-spacing:-.02em;}
+.hero h1 small{display:block;font-family:var(--font-body);font-size:clamp(14px,2vw,17px);font-weight:500;opacity:.88;letter-spacing:0;margin-top:10px;}
+.hero .tagline{margin:16px 0 0;font-size:13.5px;opacity:.82;max-width:520px;}
+.hero .theme{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 13px;border-radius:8px;font-size:12px;}
+.hero .theme:hover{background:rgba(255,255,255,.26);}
+.hero .deco{position:absolute;right:-30px;bottom:-40px;font-size:150px;opacity:.09;transform:rotate(-12deg);pointer-events:none;user-select:none;}
+.sec-title{font-family:var(--font-display);font-size:15px;color:var(--ink-muted);margin:0 0 12px;letter-spacing:.02em;}
+.tool-card{--c:var(--accent);--cs:var(--accent-soft);padding:22px 20px 18px;border-top:3px solid var(--c);}
+.tool-card .ico{width:42px;height:42px;border-radius:11px;background:var(--cs);display:grid;place-items:center;font-size:21px;margin-bottom:14px;}
+.tool-card:hover{box-shadow:0 10px 24px -12px var(--c);}
+.tool-card .go{float:right;margin-top:12px;color:var(--c);font-weight:700;font-size:13px;transition:transform .12s;}
+.tool-card:hover .go{transform:translateX(3px);}
+.tool-card .badge{background:var(--cs);color:var(--c);}
+.tool-card.c1{--c:#0E5C6B;--cs:#E4F0F1;} .tool-card.c2{--c:#B7791F;--cs:#FBF0DC;}
+.tool-card.c3{--c:#2F6FB5;--cs:#E6EFFA;} .tool-card.c4{--c:#7A4FB0;--cs:#F0E9F8;}
+.tool-card.c5{--c:#1B2D5B;--cs:#E7EBF5;}
+:root[data-theme="dark"] .tool-card.c1{--c:#4FBAC6;--cs:#193338;} :root[data-theme="dark"] .tool-card.c2{--c:#E3B25A;--cs:#3A2E15;}
+:root[data-theme="dark"] .tool-card.c3{--c:#79AEEA;--cs:#1B2B40;} :root[data-theme="dark"] .tool-card.c4{--c:#B995E3;--cs:#2A2038;}
+:root[data-theme="dark"] .tool-card.c5{--c:#E3A93B;--cs:#2B2A1E;}
+.tool-card.disabled{border-top-color:var(--border-strong);}
+.tool-card.c6{--c:#1E8E5A;--cs:#E5F5EC;}
+:root[data-theme="dark"] .tool-card.c6{--c:#3FD495;--cs:#123328;}
+/* 11-25 시황 분석·지역 분석 카드(맨 앞 두 칸) */
+.tool-card.c7{--c:#C2410C;--cs:#FDEEE6;} .tool-card.c8{--c:#0B7285;--cs:#E3F4F7;}
+:root[data-theme="dark"] .tool-card.c7{--c:#F08C5A;--cs:#3A2418;} :root[data-theme="dark"] .tool-card.c8{--c:#4FC3D6;--cs:#14323A;}
+.footer{margin-top:34px;text-align:center;color:var(--ink-faint);font-size:12px;}
+[hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="gateScreen">
+    <h2>🔒 접속 확인</h2>
+    <p>비밀번호를 입력하면 도구 목록을 볼 수 있습니다.</p>
+    <form id="gateForm">
+      <input type="password" id="gatePassword" placeholder="비밀번호" autocomplete="off">
+      <button type="submit" id="gateSubmit">입장하기</button>
+      <div id="gateError"></div>
+    </form>
+  </div>
+
+  <div id="mainScreen" hidden>
+    <section class="hero">
+      <button class="btn theme" id="themeToggle" type="button">다크모드</button>
+      <span class="eyebrow">WEALTH RECIPE LAB</span>
+      <h1 id="hTitle">부의 레시피 LAB<small id="hSub">데이터로 읽는 저평가</small></h1>
+      <p class="tagline">재개발·아파트 저평가 단지를 숫자로 찾고, 급지와 사업성까지 한 곳에서 확인하세요.</p>
+      <div class="deco">🍳</div>
+    </section>
+    <h2 class="sec-title">도구 바로가기</h2>
+    <div class="card-grid">
+      <a class="tool-card c7" href="preview/market-analysis/index.html"><div class="ico">📊</div>
+        <h3>시황 분석</h3><p>지금 수도권 시장 한 줄 진단 — 전세 흐름·매수 부담과 과거에 검증된 규칙을 한 화면에서 봅니다.</p>
+        <span class="badge">바로가기</span><span class="go">→</span></a>
+      <a class="tool-card c8" href="preview/market-analysis/지역분석.html"><div class="ico">📍</div>
+        <h3>지역 분석</h3><p>구·시별 저평가·매매·전세 신호를 지역마다 한눈에 봅니다.</p>
+        <span class="badge">바로가기</span><span class="go">→</span></a>
+      <a class="tool-card c1" href="preview/benchmark-calculator/벤치마크_배율_계산기.html"><div class="ico">📈</div>
+        <h3>저평가 단지 계산기</h3><p>대장 단지 대비 매매·전세 배율로 이론적 성장가를 역산해 저평가·고평가 단지를 진단합니다.</p>
+        <span class="badge">바로가기</span><span class="go">→</span></a>
+      <a class="tool-card c3" href="benchmark-calculator/급지표.html"><div class="ico">🗂️</div>
+        <h3>급지표</h3><p>가격대별 단지를 지역·구간별로 한눈에 훑어보고, 계산기로 바로 넘길 수 있습니다.</p>
+        <span class="badge">바로가기</span><span class="go">→</span></a>
+      <a class="tool-card c4" href="redevelopment-list/재개발_목록표.html"><div class="ico">🏗️</div>
+        <h3>재개발 목록표</h3><p>서울 재개발 구역의 단계·일반분양비율·사업성등급을 한눈에 볼 수 있습니다.</p>
+        <span class="badge">바로가기</span><span class="go">→</span></a>
+      <a class="tool-card c2" href="rate-simulator/비례율_시뮬레이터.html"><div class="ico">🧮</div>
+        <h3>추가분담금 / 비례율 계산기</h3><p>공사비·분양가 변경이 비례율과 추가분담금에 미치는 영향을 계산합니다.</p>
+        <span class="badge">바로가기</span><span class="go">→</span></a>
+      <a class="tool-card c5" href="imjang/"><div class="ico">🧭</div>
+        <h3>임장 체크리스트</h3><p>재개발 구역을 걸으며 확인할 항목을 폰으로 체크하고, 결론을 카톡으로 보내세요.</p>
+        <span class="badge">바로가기</span><span class="go">→</span></a>
+      <div class="tool-card disabled"><div class="ico">🛠️</div>
+        <h3>시세보정 계산기</h3><p>시점·층·향 등 개별 요인을 반영해 시세를 보정하는 도구를 준비 중입니다.</p>
+        <span class="badge">준비중</span></div>
+    </div>
+    <script>
+    /* 시세보정 카드(5단계 후보, LS4): 켜면 위 "준비중" 카드를 다른 도구 카드와 같은 모양의 링크로 바꾼다. 끄면 원래 준비중 카드 그대로. */
+    (function () {
+      var LS4 = true, PRICE_CORRECTION_URL = 'price-correction/';
+      if (!LS4) return;
+      var old = [].slice.call(document.querySelectorAll('.tool-card.disabled')).filter(function (c) { var h = c.querySelector('h3'); return h && h.textContent === '시세보정 계산기'; })[0];
+      if (!old) return;
+      var a = document.createElement('a');
+      a.className = 'tool-card c6'; a.href = PRICE_CORRECTION_URL; a.id = 'cardPriceCorrection';
+      a.innerHTML = '<div class="ico">🛠️</div><h3>시세보정 계산기</h3><p>비교 아파트 시세에 건설사·세대수·연식 등을 반영해 구역의 준공 시 가치와 안전마진을 추정합니다.</p><span class="badge">바로가기</span><span class="go">→</span>';
+      old.parentNode.replaceChild(a, old);
+    })();
+    </script>
+    <div class="footer">부의 레시피 LAB · 투자 판단의 참고용 도구이며 결과에 대한 책임은 본인에게 있습니다</div>
+  </div>
+
+</div>
+
+<script>
+hubWhenGate(function(){   // 잠금 파일을 받은 뒤 시작(위 머리 블록 — 이미 받았으면 바로)
+  const themeToggle = document.getElementById('themeToggle');
+  if (themeToggle){
+    themeToggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    });
+  }
+
+  function showMain(){
+    document.getElementById('gateScreen').hidden = true;
+    document.getElementById('mainScreen').hidden = false;
+  }
+
+  if (isSiteAuthed()){
+    showMain();
+  }
+
+  document.getElementById('gateForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('gatePassword');
+    const errorEl = document.getElementById('gateError');
+    if (input.value === SITE_PASSWORD){
+      grantSiteAuth();
+      errorEl.textContent = '';
+      showMain();
+    } else {
+      errorEl.textContent = '비밀번호가 올바르지 않습니다.';
+      input.value = '';
+      input.focus();
+    }
+  });
+
+});
+</script>
+<script src="hub-auth.js"></script>
+<script src="hub-install.js"></script>
+</body>
+</html>
