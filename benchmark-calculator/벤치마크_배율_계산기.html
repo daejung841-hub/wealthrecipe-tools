@@ -1622,6 +1622,8 @@ html body.l59-favbar .wrap{padding-bottom:calc(150px + env(safe-area-inset-botto
 .fold-l97b button{font:inherit;font-size:13px;font-weight:600;padding:7px 16px;border-radius:8px;border:1px solid var(--border-strong, #CBD5E1);background:var(--surface);color:var(--ink);cursor:pointer;}
 .pyeong-chip.g90{opacity:.62;cursor:default;}
 .pyeong-chip.g90.tp-k30{opacity:1;border-style:dashed;}
+button.pyeong-chip.tp-k30{border-style:dashed;}
+.tp30-note{margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:var(--info-bg);color:var(--ink);font-size:12.5px;line-height:1.5;}
 .pyeong-chip .tp30{margin-left:5px;font-size:11px;font-weight:600;color:var(--ink-muted, #555);}
 .rep163-rng{font-size:.8em;font-weight:600;color:var(--ink-muted);margin-left:4px;white-space:nowrap;}
 .rep-l163 .rep163-ref{margin:6px 0 8px;}
@@ -8873,6 +8875,54 @@ function typePriceK30(id, t){
   const T = window.TYPE_PRICE_K30, L = (id && T && T.idx) ? T.idx[id] : null; if (!L || !t) return null;
   return L.find(x => x[1] >= t.lo - 0.01 && x[1] <= t.hi + 0.01 && x[6] != null) || null;
 }
+// 묶음 K30-3(12-21, 대표님 "31평은 숫자만 나왔네. 데이터도 들어오게"): 칩을 누르면 그 평형 월별 KB 시세(typeprice_k30/<cid>_<aid>.json)로
+// 단일 진단 그래프(시세 추이·통합 비교 등)를 본다. 판정은 하지 않는다(결론·진단 카드 대신 '시세만' 안내). 이름 = 단지 이름 + '(N평)'(25·34 아님).
+// 라이브러리에 직접 넣은 데이터처럼 state.library에 { id:'tp30:<cid>_<aid>', name, text }로 넣어 그래프·[비교 단지 추가]가 그대로 동작한다.
+function tpInfoByNameK30(name){
+  const m = /^(.*)\((\d+)평\)$/.exec(String(name || '')); if (!m || m[2] === '25' || m[2] === '34') return null;
+  const T = window.TYPE_PRICE_K30; if (!T || !T.idx) return null;
+  seedIndexes(); const ids = _seedIdsByName.get(m[1]) || [];
+  for (const id of ids){ const x = (T.idx[id] || []).find(z => String(z[0]) === m[2] && z[9]); if (x) return { id, plain: m[1], x }; }
+  return null;
+}
+function tpNameK30(id, x){ const e = seedEntryById(id); return (e ? e.name : id) + '(' + x[0] + '평)'; }
+const _tpLoadK30 = {};
+function tpEnsureK30(id, x){   // 월별 시세를 라이브러리에 넣는다(이미 있으면 그대로). Promise<boolean>
+  const name = tpNameK30(id, x);
+  if (state.library.some(z => z.name === name && z.text)) return Promise.resolve(true);
+  const k = x[3] + '_' + x[4];
+  if (!_tpLoadK30[k]) _tpLoadK30[k] = fetch('typeprice_k30/' + encodeURIComponent(x[9])).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => { if (!j.text) return false; state.library = state.library.filter(z => z.name !== name); state.library.push({ id: 'tp30:' + k, name, text: j.text, savedAt: new Date().toISOString() }); return true; })
+    .catch(() => false).finally(() => { delete _tpLoadK30[k]; });
+  return _tpLoadK30[k];
+}
+function openTypePriceK30(id, aid){
+  const x = ((window.TYPE_PRICE_K30 || {}).idx || {})[id], t = x && x.find(z => String(z[4]) === String(aid)); if (!t) return;
+  const name = tpNameK30(id, t);
+  tpEnsureK30(id, t).then(ok => { if (!ok) return; state.singleTargetName = name; state.singleTargetId = ''; saveState(); renderSingleDiag(name); });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-tp-k30-open]'); if (b){ const [id, aid] = b.dataset.tpK30Open.split('|'); openTypePriceK30(id, aid); return; }
+  const k = e.target.closest && e.target.closest('[data-tp-k30-back]');
+  if (k){ const id = k.dataset.tpK30Back, en = seedEntryById(id); if (!en) return; state.singleTargetName = en.name; state.singleTargetId = id; saveState(); renderSingleDiag(en.name); }
+});
+// 단일 진단: 시세만 보는 평형 화면(판정 없음) — 제목·평형 칩(판정 칸으로 돌아가기)·안내 + 시세 그래프
+function renderTpSingleK30(name, target, tp, headEl, resultEl, chartSectionEl){
+  const x = tp.x, seed = seedEntryById(tp.id), c = chipDataOf(tp.id);
+  const seedPy = c && c[4] && c[4][0] != null ? (c[0] === 34 ? '34평' : Math.floor(c[4][0]) + '㎡') : '34평';
+  const ym = String(x[5]), when = ym.slice(0, 4) + '.' + ym.slice(4);
+  headEl.innerHTML = '<div class="single-target-head"><span class="name">' + esc(name) + '</span>' +
+    '<div class="pyeong-chips g90w"><button type="button" class="pyeong-chip switchable" data-tp-k30-back="' + esc(tp.id) + '" title="판정 칸 평형으로 돌아가기"><b>' + esc(seedPy) + '</b>판정 보기</button>' +
+    '<span class="pyeong-chip current tp-k30" title="KB 타입 ' + esc(x[3] + '_' + x[4]) + '"><b>' + x[0] + '평</b>' + x[2] + '세대<span class="tp30">시세만</span></span></div>' +
+    '<button class="btn small single-add-compare-btn" id="singleAddCompareBtn">➕ 비교 단지 추가</button></div>' +
+    '<div class="tp30-note" role="note">ⓘ 이 평형(전용 ' + x[1] + '㎡, ' + x[2] + '세대)은 <b>시세만</b> 봐요 — KB 월별 시세 ' + x[10] + '개월(~' + when + '). ' +
+    '지금 ' + when + ' 매매 ' + fmtEok(x[6]) + (x[7] ? ' · 전세 ' + fmtEok(x[7]) + ' · 전세가율 ' + (x[7] / x[6] * 100).toFixed(1) + '%' : '') + '. 적정가·판정은 ' + esc(seedPy) + ' 칸에서 봐요.</div>';
+  resultEl.innerHTML = '';
+  const bench = getVirtualBenchmarkComplex(pickBenchGroupForTarget(tp.plain).groupKey);
+  if (chartSectionEl) chartSectionEl.style.display = '';
+  const ab = document.getElementById('singleAddCompareBtn'); if (ab) ab.addEventListener('click', () => addCompareFromSingleDiag(name));
+  renderSingleActiveChart(bench, target);
+}
 function gChipsL90G(ref, c, cur, target, btnAttrs, seedBasisText, basis25Text){
   const [s, a, b, o, x, q] = c, gs = gMergeL164(ref && ref.id, gGroupsL90G(c[7])); if (!gs.length) return null;
   const i34 = x && x[0] != null ? gFindL90G(gs, x[0], x[1]) : -1, i25 = q ? gFindL90G(gs, q[0], q[1] === 0 ? q[2] : null) : -1;   // 묶음 L126: 세대수로 같은 전용 칩 가림
@@ -8903,7 +8953,12 @@ function gChipsL90G(ref, c, cur, target, btnAttrs, seedBasisText, basis25Text){
     }
     if (i === i34 && cur === 25) return '<button type="button" class="pyeong-chip switchable" title="' + esc(tip + '\n클릭하면 이 평형 시세로 바꿉니다') + '"' + btnAttrs(34) + '>' + lab + '</button>';
     const tp = typePriceK30(ref && ref.id, t);   // 묶음 K30: 판정 칸 밖 평형인데 KB 시세를 받아 둔 평형(예: 은마 31평) — 시세만
-    if (tp) return '<span class="pyeong-chip g90 tp-k30" title="' + esc(tip + '\nKB 시세 ' + String(tp[5]).slice(0, 4) + '.' + String(tp[5]).slice(4) + ' 일반평균 — 매매 ' + fmtEok(tp[6]) + (tp[7] ? ' · 전세 ' + fmtEok(tp[7]) : '') + '\n이 평형은 시세만 보여 드려요(판정 칸은 25평·34평)') + '">' + lab + '<span class="tp30">매매 ' + fmtEok(tp[6]) + (tp[7] ? ' · 전세 ' + fmtEok(tp[7]) : '') + '</span></span>';
+    if (tp){
+      const tt = esc(tip + '\nKB 시세 ' + String(tp[5]).slice(0, 4) + '.' + String(tp[5]).slice(4) + ' 일반평균 — 매매 ' + fmtEok(tp[6]) + (tp[7] ? ' · 전세 ' + fmtEok(tp[7]) : '') + '\n이 평형은 시세만 보여 드려요(판정 칸은 25평·34평)' + (target === 'single' && tp[9] ? '\n클릭하면 이 평형 시세 그래프를 봅니다' : ''));
+      const body = lab + '<span class="tp30">매매 ' + fmtEok(tp[6]) + (tp[7] ? ' · 전세 ' + fmtEok(tp[7]) : '') + '</span>';
+      if (target === 'single' && tp[9] && ref && ref.id) return '<button type="button" class="pyeong-chip switchable tp-k30" data-tp-k30-open="' + esc(ref.id + '|' + tp[4]) + '" title="' + tt + '">' + body + '</button>';
+      return '<span class="pyeong-chip g90 tp-k30" title="' + tt + '">' + body + '</span>';
+    }
     return '<span class="pyeong-chip g90" title="' + esc(tip + '\n이 평형은 세대수만 보여 드려요(계산기 시세는 25평·34평 칸)') + '">' + lab + '</span>';
   });
   return '<div class="pyeong-chips g90w">' + out.join('') + '</div>';
@@ -11338,7 +11393,15 @@ function renderSingleDiag(name){
     }
     return;
   }
+  const tpK30 = tpInfoByNameK30(name);   // 묶음 K30-3: 시세만 보는 평형(예: 은마(31평))
+  if (tpK30 && !state.library.some(z => z.name === name && z.text)){
+    headEl.innerHTML = '<div class="empty-state">"' + esc(name) + '" 시세를 불러오는 중입니다…</div>'; resultEl.innerHTML = '';
+    if (chartSectionEl) chartSectionEl.style.display = 'none';
+    tpEnsureK30(tpK30.id, tpK30.x).then(ok => { if (state.singleTargetName !== name) return; if (!ok){ state.singleTargetName = tpK30.plain; state.singleTargetId = tpK30.id; } saveState(); renderSingleDiag(state.singleTargetName); });
+    return;
+  }
   const target = findSingleTarget(name);
+  if (tpK30 && target && target.rows.length){ renderTpSingleK30(name, target, tpK30, headEl, resultEl, chartSectionEl); return; }
   if (!target || !target.rows.length){
     if (is25){
       // 25평 시세가 없는 단지(저장된 값이 예전 것 등) — 34평으로 되돌리고 알린다
