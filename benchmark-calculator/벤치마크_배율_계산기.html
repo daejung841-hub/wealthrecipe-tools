@@ -95,6 +95,7 @@ function assetUrlL52(path, enabled){
 <script>if (!DEFER_SEED_L86){ SEED_BLOB_USED_L88 = seedBlobFromParentL88(); document.write(SEED_BLOB_USED_L88['seedComplexes.js'] ? '<script src="' + SEED_BLOB_USED_L88['seedComplexes.js'] + '"><\/script>' : '<script src="seedComplexes.js?v=52d800e3"><\/script>'); document.write(SEED_BLOB_USED_L88['seedChips.js'] ? '<script src="' + SEED_BLOB_USED_L88['seedChips.js'] + '"><\/script>' : '<script src="seedChips.js?v=4019362c"><\/script>'); }   // 묶음 L86: 미루면 지도가 뜬 뒤 loadSeedsL86()이 받음(주소의 ?v=는 build_l52_versions.py가 그대로 채움)</script>
 <script src="m2Series.js?v=acc3bcaa"></script>
 <script src="rtAdjust.js?v=b4e4f0a9"></script>
+<script src="rep_l163_index.js"></script><!-- 묶음 L163: 대표 평형 판정(시험) 목록 -->
 <style>
 :root{
   color-scheme: light;
@@ -1225,6 +1226,16 @@ body.l44 .tier-seg.current.tier-low, body.l44 .tier-seg.current.tier-veryLow{box
 .card-head .name .ext-l74{margin-left:6px;}
 .card-head-l74{flex-wrap:wrap;row-gap:4px;}
 .cx-note-l64{margin:0 0 8px;padding:7px 10px;border-radius:8px;background:var(--info-bg);color:var(--ink);font-size:12.5px;line-height:1.5;}
+/* 묶음 L163: 대표 평형 판정(시험) 칸 */
+.rep-l163{margin:0 0 10px;max-width:640px;border:1px dashed var(--accent);border-radius:10px;padding:8px 10px;background:var(--surface);}
+.rep-l163 .rep163-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px;line-height:1.45;}
+.rep-l163 .rep163-chip{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}
+.rep-l163 .rep163-chip[aria-expanded="false"]{background:var(--surface);}
+.rep-l163 .rep163-test{display:inline-block;padding:1px 7px;border-radius:6px;background:#fff4e5;color:#8a5300;font-size:11.5px;font-weight:700;}
+.rep-l163 .rep163-meta{color:var(--ink-muted);font-size:12px;}
+.rep-l163 .rep163-body{margin-top:8px;}
+.rep-l163 .rep163-body:empty{display:none;}
+.rep-l163 .rep163-wait{color:var(--ink-muted);font-size:12.5px;}
 /* 묶음 L162: 평형 구성 막대 + 판정 기준 안내 */
 .small-bar-l162{margin:-4px 0 10px;max-width:640px;}
 .small-bar-l162 .sb162-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:12px;line-height:1.45;color:var(--ink);margin-bottom:3px;}
@@ -3230,7 +3241,7 @@ function seoulHistoricalAvg(){
 // 라이브는 주소 플래그를 읽지 않으므로 이 기본값이 그대로 동작한다.
 const BUNDLES = { A:false, B:false, C:false, D1:false, D2:false, D3:false, D4:false, E1:true, E2:false, E3:true, F1:true, F2:true, F3:true, F4:true, F5:true, F6:true,
   H1:false, H2:true, H3:true, H4:true, H5:true, H6:true, H7:true,
-  L1:true, L2:true, L3:true, L4:true, L5:true, L6:false, L7:true, L8:true, L9:true, L10:true, L11:true, L12:true, L13:true, L14:true, L15:true, L16:true, L17:true, L18:true, L19:true, L19B:true, L20:true, L22:true, L23:true, L24:true, L25:true, L26:true, L27:!!window.POOL_EXCLUDE_ON, L31:!!window.NEW_NAME_RULE_ON, L32:true, L33:true, L34:true, L37:true, L28:true, L38:true, L40:true, L39:true, L41:true, L42:true, L43:true, L44:true, L45:true, L46:true, L47:true, L49:true, L48:true, L50:true, L51:true, L52:true, L53:true, L54:true, L55:true, L56:true, L57:true, L58:true, L59:true, L59_DND:true, L59_INFOCARD:true, L59_STATION:true, L59_SCHOOL:true, L59_FAVSEARCH:true, L60:true, L60_REL:false, L60_WHY:false, L60_NOTE:true, L61:true, L64:true, L64_LINK:true, L64_NEWBUILD:false, L65:true, L69:true, L70:true, L71:true, L74:true, L75:true, L76:true, L77:true, L78:true, L79:true, L80:true, L81:true, L82:true, L84:true, L85:true, L85_CROSS:true, L85_LEFT:true, L85_INFO:true, L85_LBL:true, L85_FULL:true, L86:(typeof EARLY_FLAGS_L52 === 'undefined' || !!EARLY_FLAGS_L52.L86), L87:true, L88:true, L88_EMBED:true, L88_SHARE:true, L89:true, L84_RT:true, L84_SC:true, L91:true, L92:true, L93:true, L94:true, L95:true, L96:true, L97:true, L97B:true, L98:true, L98H:true, L98B:true, L35:true, L36:true, L30:true, L29:true, L29R:false, L90N:true, L90G:true, L98J:true, L99A:true, L99C:true, L99B:true, L101:true, L102:true, L102C:true, L103:true, L105:true, L105C:true, L105D:true, L105E:true, L106:true, L107:true, L108:true, L109:true, L111:true, L112:true, L113:true, L114:true, L115:true, L116:true, L117:true, L118:true, L119:false, L120:true, L121:true, L122:true, L123:true, L124:true, L124B:false, L125:true, L126:true, L127:true, L128:true, L129:true, L130:true, L131:true, L133:true, L145:true, L146:true, L147:true, L148:true, L150:true, L159:true, L160:true, L161:true, L162:true, L127SY_EST:true, K1:false, K2:true, K4:false };
+  L1:true, L2:true, L3:true, L4:true, L5:true, L6:false, L7:true, L8:true, L9:true, L10:true, L11:true, L12:true, L13:true, L14:true, L15:true, L16:true, L17:true, L18:true, L19:true, L19B:true, L20:true, L22:true, L23:true, L24:true, L25:true, L26:true, L27:!!window.POOL_EXCLUDE_ON, L31:!!window.NEW_NAME_RULE_ON, L32:true, L33:true, L34:true, L37:true, L28:true, L38:true, L40:true, L39:true, L41:true, L42:true, L43:true, L44:true, L45:true, L46:true, L47:true, L49:true, L48:true, L50:true, L51:true, L52:true, L53:true, L54:true, L55:true, L56:true, L57:true, L58:true, L59:true, L59_DND:true, L59_INFOCARD:true, L59_STATION:true, L59_SCHOOL:true, L59_FAVSEARCH:true, L60:true, L60_REL:false, L60_WHY:false, L60_NOTE:true, L61:true, L64:true, L64_LINK:true, L64_NEWBUILD:false, L65:true, L69:true, L70:true, L71:true, L74:true, L75:true, L76:true, L77:true, L78:true, L79:true, L80:true, L81:true, L82:true, L84:true, L85:true, L85_CROSS:true, L85_LEFT:true, L85_INFO:true, L85_LBL:true, L85_FULL:true, L86:(typeof EARLY_FLAGS_L52 === 'undefined' || !!EARLY_FLAGS_L52.L86), L87:true, L88:true, L88_EMBED:true, L88_SHARE:true, L89:true, L84_RT:true, L84_SC:true, L91:true, L92:true, L93:true, L94:true, L95:true, L96:true, L97:true, L97B:true, L98:true, L98H:true, L98B:true, L35:true, L36:true, L30:true, L29:true, L29R:false, L90N:true, L90G:true, L98J:true, L99A:true, L99C:true, L99B:true, L101:true, L102:true, L102C:true, L103:true, L105:true, L105C:true, L105D:true, L105E:true, L106:true, L107:true, L108:true, L109:true, L111:true, L112:true, L113:true, L114:true, L115:true, L116:true, L117:true, L118:true, L119:false, L120:true, L121:true, L122:true, L123:true, L124:true, L124B:false, L125:true, L126:true, L127:true, L128:true, L129:true, L130:true, L131:true, L133:true, L145:true, L146:true, L147:true, L148:true, L150:true, L159:true, L160:true, L161:true, L162:true, L163:true, L127SY_EST:true, K1:false, K2:true, K4:false };
 const BUNDLE_GROUPS = { D:['D1','D2','D3','D4'], E:['E1','E2','E3'], F:['F1','F2','F3','F4','F5','F6'], H:['H1','H2','H3','H4','H5','H6','H7'],
   L:['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12','L13','L14','L15','L16','L17','L18','L19','L19B','L20','L22','L23','L24','L25','L26','L27','L29','L30','L31','L32','L33','L34','L37','L35','L36','L28','L38','L40','L39','L41','L42','L43','L44','L45','L46','L47','L49','L48','L50','L51','L52','L53','L54','L55','L56','L57','L58','L59','L60','L61','L64','L65','L69','L70','L71','L74','L75','L76','L77','L78','L79','L80','L81','L82','L84','L85','L86','L87','L88','L89','L91','L92','L93','L94','L95','L96','L97','L97B','L98','L98H','L98B','L90N','L90G','L98J','L99A','L99C','L99B','L101','L102','L102C','L103','L105','L105C','L105D','L105E','L106','L107','L108','L109','L111','L112','L113','L114','L115','L116','L117','L118','L119','L120','L121','L122','L123','L124','L124B','L125','L126','L127','L127SY_EST','L128','L129','L130','L131','L133','L145','L146','L147','L148','L150','L159','L160','L161'], K:['K1','K2','K4'] };
 // 묶음 L46(69단계): 그래프 점선 모양 통일 — 모든 점선을 "선도단지 대비 적정가" 선(FAIR_LINE_STYLE.borderDash)과 같은 긴 점선으로.
@@ -4279,6 +4290,7 @@ const L75_DRIFT_MAX = 0.03;
 // 반환: null(L75 꺼짐·선도단지 기준 아님·seed 밖 단지) 또는 { code, l71Ratio, target(null이면 그대로), partnerName }
 function fairAdjustL75(base, comp, ratioNow){
   if (!BUNDLES.L75 || !base || !base.isVirtualBenchmark || ratioNow == null || !comp) return null;
+  if (isRepNameL163(comp.name)) return null;   // 묶음 L163: 대표 평형 칸은 보정 표가 아직 없다
   const seed = seedEntryByName(stripPyeongSuffix(comp.name));
   if (!seed) return null;
   const p = (comp._pyeong === 25 || isPyeong25Name(comp.name)) ? 25 : 34;
@@ -4466,6 +4478,7 @@ function rtOffStateL101(){
 // 반환: null(켜지 않음·자료 밖·선도단지 기준 아님·KB 값 또는 기준월이 자료와 다름) 또는 { applied, old, off, med, n, mean, kb, gapPct, from, to }
 function rtAdjustL100(base, comp, curSale){
   if (!BUNDLES.L101 || !curSale || !base || !base.isVirtualBenchmark || !comp) return null;
+  if (isRepNameL163(comp.name)) return null;   // 묶음 L163: 대표 평형 칸은 실거래 보정 자료가 아직 없다
   const T = window.RT_ADJUST_L100; if (!T || !T.cells) return null;
   const seed = seedEntryByName(stripPyeongSuffix(comp.name)); if (!seed) return null;
   const p = (comp._pyeong === 25 || isPyeong25Name(comp.name)) ? 25 : 34;
@@ -5137,6 +5150,7 @@ const SYNC_ESTIMATE_MIN_REF_COUNT = 3; // 단계적 완화로 확보를 시도�
 let _syncEstimateCache = {};
 function findSyncRateEstimate(comp){
   if (isPyeong25Name(comp.name)) return null; // 25평 준거단지 풀은 다음 단계 — 34평 풀로 계산하지 않는다(2026-09-30)
+  if (isRepNameL163(comp.name)) return null;   // 묶음 L163: 대표 평형 칸도 25평 칸처럼 34평 풀 추정을 쓰지 않는다(백테스트: 켜면 일치율 92.4→90.8%)
   if (Object.prototype.hasOwnProperty.call(_syncEstimateCache, comp.name)) return _syncEstimateCache[comp.name];
   const result = computeSyncRateEstimateUncached(comp);
   _syncEstimateCache[comp.name] = result;
@@ -8392,7 +8406,9 @@ function renderBaseFairSummary(base){
 //    "(25평)"을 붙여 34평과 섞이지 않게 한다. 34평 슬롯 이름은 바꾸지 않는다. 메타 조회는 접미사를 떼고 찾는다.
 // 칩 데이터는 seedChips.js(build_seed_chips.py 생성) — 배열 형식 [s, a, b, o, x, q, d]는 그 파일 머리말 참고.
 const PYEONG25_SUFFIX = '(25평)';
-function stripPyeongSuffix(name){ return String(name == null ? '' : name).replace(/\((25|34)평\)$/, ''); }
+function stripPyeongSuffix(name){ return String(name == null ? '' : name).replace(/\((25|34)평\)$/, '').replace(/\(대표\d*평\)$/, ''); }   // 묶음 L163: '(대표21평)'도 떼어 seed 이름으로
+// 묶음 L163(대표 평형 판정 시험, 12-21): 대표 평형 칸 이름 = 단지 이름 + '(대표N평)'. 이 이름의 칸은 판정 칸 보정(L75 표·L101 실거래)과 34평 풀 동조율 추정을 쓰지 않는다
+function isRepNameL163(name){ return /\(대표\d*평\)$/.test(String(name == null ? '' : name)); }
 function isPyeong25Name(name){ return /\(25평\)$/.test(String(name == null ? '' : name)); }
 
 let _seedById = null, _seedIdByText = null, _seedIdsByName = null;
@@ -8844,8 +8860,10 @@ function smallInfoL162(id, cur){
   const curI = cur === 25 ? i25 : i34;
   const pyLab = (t) => t.ex != null ? '전용 ' + t.ex + '㎡' : t.py + '평';
   const rep = gs[repI];
+  const repOnL163 = !!(BUNDLES.L163 && repEntryL163(id));   // 묶음 L163: 대표 평형 판정(시험) 칸이 있으면 안내 문구를 바꾼다
   const notice = (rep.hi <= SMALL_M2_L162 && repI !== i34 && repI !== i25 && curI >= 0 && curI !== repI)
-    ? '이 단지 판정은 ' + pyLab(gs[curI]) + ' 기준이에요 (대표 평형 ' + pyLab(rep) + '은 아직 판정 칸 밖)' : '';
+    ? (repOnL163 ? '아래 결론은 ' + pyLab(gs[curI]) + ' 기준이에요. 대표 평형 ' + pyLab(rep) + ' 판정(시험)은 바로 아래 칸에서 보세요.'
+      : '이 단지 판정은 ' + pyLab(gs[curI]) + ' 기준이에요 (대표 평형 ' + pyLab(rep) + '은 아직 판정 칸 밖)') : '';
   return { gs, tot, small, repI, i34, i25, curI, notice, pyLab };
 }
 function smallBarHtmlL162(slot){
@@ -8866,6 +8884,58 @@ function smallBarHtmlL162(slot){
   return '<div class="small-bar-l162" aria-label="평형 구성"><div class="sb162-row">' + label + '</div><div class="sb162-bar">' + segs + '</div>' +
     (notice ? '<div class="sb162-note" role="note">ⓘ ' + esc(notice) + '</div>' : '') + '</div>';
 }
+// ---- 묶음 L163(대표 평형 판정 시험, 12-21): 대표 평형(세대수 최다 무리, 전용 60㎡ 이하)이 34·25 판정 칸 밖인 단지(824곳)에
+// 대표 평형 시세로 같은 계산(computeSlot, 서울 선도단지 배율)을 돌린 판정 칸을 단일 진단에 하나 더 둔다. 표시 전용 — 기존 34·25 칸 판정·비교·지도는 그대로.
+// 자료: rep_l163_index.js(window.REP_L163.idx[seed id] = [평형, 세대수, 전용 최소, 전용 최대, 단지 세대수, 시세 파일|null, 원천 kb12|kb35, 최신월, 수집 대상 1/0])
+//       rep_l163/<KB번호>_<타입번호>.json({ text }) — 단지를 열 때 그 단지 것만 받는다. tools/rep_l163/build_rep_l163.js가 만든다.
+// 백테스트(대표 평형이 이미 25평 칸인 1,042곳): 같은 시세로 이 칸 규칙을 돌리면 배지 일치 92.4%, 칸 보정(L75·L101)이 없는 555칸은 100% 일치.
+const _repDataL163 = {}; const _repOpenL163 = {};
+function repEntryL163(id){ const R = window.REP_L163; return (BUNDLES.L163 && id && R && R.idx) ? (R.idx[id] || null) : null; }
+function repLabelL163(x){ return x[0] ? x[0] + '평' : '전용 ' + Math.round(x[2]) + '㎡'; }
+function repLoadL163(id){
+  const x = repEntryL163(id); if (!x || !x[5]) return;
+  const d = _repDataL163[id]; if (d && (d.st === 'loading' || d.st === 'ok')) return;
+  _repDataL163[id] = { st: 'loading' };
+  fetch('rep_l163/' + encodeURIComponent(x[5])).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => { _repDataL163[id] = { st: 'ok', text: j.text, m2: j.m2 }; repRefreshL163(id); })
+    .catch(() => { _repDataL163[id] = { st: 'err' }; repRefreshL163(id); });
+}
+function repRefreshL163(id){ const el = document.getElementById('rep163Body'); if (el && el.getAttribute('data-rep-id') === id) el.innerHTML = repBodyHtmlL163(id); }
+function repResultL163(id){
+  const x = repEntryL163(id), d = _repDataL163[id], e = seedEntryById(id); if (!x || !d || d.st !== 'ok' || !e) return null;
+  const nm = stripPyeongSuffix(e.name) + '(대표' + (x[0] || '') + '평)';
+  const comp = buildComplex(d.text, nm, nm); if (!comp.rows.length) return { error: '데이터 없음' };
+  const bench = getVirtualBenchmarkComplex(pickBenchGroupForTarget(stripPyeongSuffix(e.name)).groupKey);
+  return computeSlot(bench, comp);
+}
+function repBodyHtmlL163(id){
+  const x = repEntryL163(id); if (!x) return '';
+  if (!_repOpenL163[id]) return '';
+  if (!x[5]) return '<div class="rep163-wait">' + (x[8] ? '시세 받는 중 — KB에서 이 평형 시세를 받는 대로 판정이 나와요.' : '시세 준비 전 — 이 평형의 KB 타입 번호를 먼저 확인해야 해요.') + '</div>';
+  const d = _repDataL163[id];
+  if (!d || d.st === 'loading'){ repLoadL163(id); return '<div class="rep163-wait">' + esc(repLabelL163(x)) + ' 시세를 불러오는 중…</div>'; }
+  if (d.st === 'err') return '<div class="rep163-wait">' + esc(repLabelL163(x)) + ' 시세 파일을 불러오지 못했어요.</div>';
+  let r = null; try { r = repResultL163(id); } catch (er) { r = { error: '계산 오류' }; }
+  if (!r || r.error) return '<div class="rep163-wait">' + esc((r && r.error) || '계산할 수 없어요') + '</div>';
+  return buildConclusionBox(r, { label: '선도단지', showBadge: true });
+}
+function repBlockHtmlL163(slot){
+  const ref = slot ? slotRef(slot, true) : null; const id = ref && ref.id; const x = repEntryL163(id); if (!x) return '';
+  if (!(id in _repOpenL163)) _repOpenL163[id] = true;   // 처음엔 펼쳐 둔다(대표 평형이라)
+  const open = !!_repOpenL163[id], has = !!x[5];
+  const ym = x[7] ? String(x[7]).slice(0, 4) + '.' + String(x[7]).slice(4) : '';
+  const meta = has ? 'KB ' + ym + ' 시세 · 전용 ' + (x[2] === x[3] ? x[2] : x[2] + '~' + x[3]) + '㎡ · 단지의 ' + Math.round(x[1] / x[4] * 100) + '%' : (x[8] ? '시세 받는 중' : '시세 준비 전');
+  return '<div class="rep-l163" aria-label="대표 평형 판정(시험)"><div class="rep163-top">' +
+    '<button type="button" class="rep163-chip" data-rep-l163="' + esc(id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + esc(repLabelL163(x)) + ' ' + x[1].toLocaleString() + '세대 (대표)</button>' +
+    '<span class="rep163-test">대표 평형 판정(시험)</span><span class="rep163-meta">' + esc(meta) + '</span></div>' +
+    '<div class="rep163-body" id="rep163Body" data-rep-id="' + esc(id) + '">' + repBodyHtmlL163(id) + '</div></div>';
+}
+try {
+  document.addEventListener('click', (ev) => {
+    const t = ev.target && ev.target.closest && ev.target.closest('[data-rep-l163]'); if (!t || !BUNDLES.L163) return;
+    const id = t.getAttribute('data-rep-l163'); _repOpenL163[id] = !_repOpenL163[id]; t.setAttribute('aria-expanded', _repOpenL163[id] ? 'true' : 'false'); repRefreshL163(id);
+  });
+} catch (e) { /* DOM이 없는 환경(테스트 하네스) */ }
 function pyeongChipsHtml(slot, target){
   const chips = window.SEED_CHIPS;
   if (!chips || !slot || !(slot.text || slot.pending25)) return '';
@@ -11184,13 +11254,13 @@ function renderSingleDiag(name){
   // 묶음 E1: 회색 요약 박스 + 초록 적정가 카드를 결론 박스 하나로 합친다. 예전 요약 문장,
   // 적정가 카드의 사유·경고, 수도권 안내, 전고점 참고는 상세보기 안으로.
   headEl.innerHTML = BUNDLES.E1
-    ? headTopHtml + smallBarHtmlL162(singleSlot()) + pyeongNotice + (is25 ? PYEONG25_CALIB_BADGE + pyeong25NoteHtml() : '') + buildConclusionBox(r, { label:'선도단지', showBadge:true, ageNoteName: name,
+    ? headTopHtml + smallBarHtmlL162(singleSlot()) + repBlockHtmlL163(singleSlot()) + pyeongNotice + (is25 ? PYEONG25_CALIB_BADGE + pyeong25NoteHtml() : '') + buildConclusionBox(r, { label:'선도단지', showBadge:true, ageNoteName: name,
         detailHtml: (BUNDLES.H7
           ? easyDetailItems(r, { label:'선도단지', isRebuild: isRebuildDisplayTarget(name), caveat: !!caveat, hedgeUnmet: !!(hedge && hedge.tier==='unmet') })
           : conclusionDetailItem(conclusion) + fairCardDetailItems(r) +
             (caveat ? conclusionDetailItem('이 단지는 수도권(서울 외) 소재라 '+(groupKey==='rebuild'?'재건축':'서울')+' 선도단지 비교는 참고용입니다.') : '')) +
           buildPrevAthReferenceHtml(r, target) })
-    : headTopHtml + smallBarHtmlL162(singleSlot()) + pyeongNotice +
+    : headTopHtml + smallBarHtmlL162(singleSlot()) + repBlockHtmlL163(singleSlot()) + pyeongNotice +
       caveatHtml+
       '<div class="single-conclusion">'+esc(conclusion)+'</div>'+
       (is25 ? PYEONG25_CALIB_BADGE + pyeong25NoteHtml() : '')+
