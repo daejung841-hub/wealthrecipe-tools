@@ -192,12 +192,6 @@
   .cm84-search .tb.flt[aria-pressed="true"]{border-color:var(--cm-navy)}
   .cm84-fp{position:absolute;left:0;top:46px;z-index:270;width:min(360px,calc(100vw - 32px));background:#fff;border:1px solid var(--cm-line);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.18);padding:12px 14px;font-size:13px}
   .cm84-fp[hidden]{display:none}
-  /* 묶음 L88: 폰 검색 줄 [⋯ 더보기](⭐ 즐겨찾기·📂 엑셀을 하나로) — PC는 그대로 두 버튼 */
-  .cm84-search .tb.more{display:none}
-  .cm84-mm{position:absolute;right:0;top:46px;z-index:270;min-width:190px;background:#fff;border:1px solid var(--cm-line);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.18);padding:6px 0}
-  .cm84-mm[hidden]{display:none}
-  .cm84-mm button{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit;font-size:14px;padding:11px 16px;cursor:pointer;color:var(--cm-ink)}
-  .cm84-mm button:hover{background:var(--cm-navy-soft)}
   .cm84-fp .fh{font-weight:800;margin:2px 0 6px;font-size:13.5px}
   .cm84-fp .fh small{font-weight:600;color:var(--cm-faint);margin-left:6px;font-size:11.5px}
   .cm84-fp .ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -807,8 +801,6 @@
     .cm84-search{width:calc(100% - 86px)}
     .cm84-search .tb{padding:0 8px}
     .cm84-search .tb .tx{display:none}
-    .cm84.l88 .cm84-search .tb.more{display:block}
-    .cm84.l88 .cm84-search #cm84Fav,.cm84.l88 .cm84-search #cm84Xls{display:none}
     .l85-map .cm84-legend{font-size:10.5px;gap:2px 8px}
     .l85-map .cm84-bar{padding:4px 10px;gap:2px 8px}
     .l85-map .cm84-basis{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -857,9 +849,8 @@
       <div class="cm84-main${leftPanelOn() ? ' left84' : ''}">
         <div class="cm84-search" id="cm84Search"><div class="qbox"><input id="cm84Q" type="search" placeholder="단지명·동 이름으로 찾기" autocomplete="off" aria-label="단지 검색"><button type="button" class="qx" id="cm84Qx" aria-label="지우기" hidden>✕</button></div>
           ${l85 ? '<button type="button" class="tb flt" id="cm84Flt" aria-pressed="false" aria-haspopup="dialog" hidden>필터<b></b></button>' : ''}
-          ${l85 ? '<button type="button" class="tb" id="cm84Fav" title="즐겨찾기 목록">⭐<span class="tx"> 즐겨찾기</span></button><button type="button" class="tb" id="cm84Xls" title="엑셀 파일로 단지 넣기">📂<span class="tx"> 엑셀</span></button>'
-            + '<button type="button" class="tb more" id="cm84More" aria-haspopup="menu" aria-expanded="false" aria-label="더보기">⋯</button>' : ''}
-          <div class="cm84-ac" id="cm84Ac" role="listbox" hidden></div>${l85 ? '<div class="cm84-mm" id="cm84Mm" role="menu" hidden><button type="button" role="menuitem" data-mm="cm84Fav">⭐ 즐겨찾기</button><button type="button" role="menuitem" data-mm="cm84Xls">📂 엑셀로 단지 넣기</button></div>' : ''}<div class="cm84-fp" id="cm84Fp" role="dialog" aria-label="필터" hidden></div></div>
+          ${l85 ? '<button type="button" class="tb" id="cm84Fav" title="즐겨찾기 목록" aria-label="즐겨찾기">⭐<span class="tx"> 즐겨찾기</span></button>' : ''}
+          <div class="cm84-ac" id="cm84Ac" role="listbox" hidden></div><div class="cm84-fp" id="cm84Fp" role="dialog" aria-label="필터" hidden></div></div>
         <div class="cm84-rc" id="cm84Rc" aria-label="최근 본 단지" hidden></div><div class="cm84-frow" id="cm84Frow" role="group" aria-label="지도 필터" hidden></div><div class="cm84-fd" id="cm84Fd" role="listbox" aria-label="필터 고르기" hidden></div>
         <div class="cm84-map" id="cm84Map"><div class="cm84-hint" id="cm84Hint" hidden></div>
         <div class="cm84-vbtns" aria-label="지도 위 버튼"><button type="button" id="cm84Zone" aria-pressed="false" hidden>재개발<br>구역</button>${SC.on() ? '<button type="button" id="cm84ScE" aria-pressed="false">초등<br>학구도</button><button type="button" id="cm84ScM" aria-pressed="false">중학교<br>학군</button>' : '<button type="button" disabled>학구도<small>준비 중</small></button><button type="button" disabled>학군<small>준비 중</small></button>'}${l92() ? '<button type="button" id="cm84Hide" aria-pressed="false" title="단지 가격 말풍선 숨기기">단지<br>숨기기</button>' : ''}</div></div>
@@ -871,22 +862,12 @@
     try { const w = +localStorage.getItem(PANEL_W_KEY); if (w >= PANEL_W_MIN) mainEl.style.setProperty('--pw', w + 'px'); } catch (e) {}
     wireSearch(); wireResize(); wireFilter(); wireFrow();
     const fav = sec.querySelector('#cm84Fav'); if (fav) fav.addEventListener('click', () => { saveState(); setTopMode('favorites'); });
-    const xls = sec.querySelector('#cm84Xls'); if (xls) xls.addEventListener('click', () => { if (typeof openClassicL85 === 'function') openClassicL85(); setTimeout(() => { const b = document.getElementById('singleUploadBtn'); if (b && !b.closest('[hidden]')) b.click(); }, 60); });
     sec.querySelector('#cm84Zone').addEventListener('click', toggleZones);
     const se = sec.querySelector('#cm84ScE'), sm = sec.querySelector('#cm84ScM'); if (se) se.addEventListener('click', () => toggleSchool('elem')); if (sm) sm.addEventListener('click', () => toggleSchool('mid'));   // 지도 1-3
     const hb = sec.querySelector('#cm84Hide'); if (hb) hb.addEventListener('click', toggleHideCx);   // 묶음 L92
     if (l98b()) svWire98b(sec);   // 묶음 L98B: [거리뷰] [지적도]
     if (l99b()) vbWire99b(sec);   // 묶음 L99B: [개발 호재] [경사도]
     if (l99a()) vbWire99a(sec);   // 묶음 L99A: [경계] [학원가] · [거리 재기]
-    wireMore();
-  }
-  // 묶음 L88: 폰 [⋯ 더보기] — 고르면 숨겨 둔 원래 버튼(⭐ 즐겨찾기·📂 엑셀)을 그대로 누름
-  function wireMore(){
-    const b = root.querySelector('#cm84More'), mm = root.querySelector('#cm84Mm'); if (!b || !mm) return;
-    const shut = () => { mm.hidden = true; b.setAttribute('aria-expanded', 'false'); };
-    b.addEventListener('click', (ev) => { ev.stopPropagation(); const fp = root.querySelector('#cm84Fp'); if (fp) fp.hidden = true; if (mm.hidden){ mm.hidden = false; b.setAttribute('aria-expanded', 'true'); } else shut(); });
-    mm.addEventListener('click', (ev) => { const it = ev.target.closest('[data-mm]'); if (!it) return; ev.stopPropagation(); shut(); const o = root.querySelector('#' + it.dataset.mm); if (o) o.click(); });
-    document.addEventListener('click', (ev) => { if (!mm.hidden && !(ev.target.closest && ev.target.closest('#cm84Mm'))) shut(); });
   }
   function err(msg){ const e = document.createElement('div'); e.className = 'cm84-err'; e.innerHTML = msg; mapEl.appendChild(e); }
   // 지도를 못 띄우면: 지도 중심 화면(L85)은 진단 화면으로 바꾸고, 지도 탭(L84)은 안내만
