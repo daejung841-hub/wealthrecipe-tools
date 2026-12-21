@@ -348,6 +348,7 @@ details.more2 td,details.more2 th{border-top:1px solid var(--surface-alt);paddin
 .drchips button{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--border);background:var(--surface-alt);color:var(--ink-muted);white-space:nowrap}
 .drchips button .c{width:10px;height:3px;border-radius:2px;opacity:.45}
 .drchips button[aria-pressed=true]{background:var(--surface);border-color:var(--accent);color:var(--ink)}.drchips button[aria-pressed=true] .c{opacity:1}
+.drchips button .cs{flex:none;opacity:.4}.drchips button[aria-pressed=true] .cs{opacity:1}
 .drus{font-size:11px;color:var(--ink-faint);margin-left:2px}
 #drc{max-width:860px;touch-action:pan-y}#drc svg{display:block}
 .drsrc{font-size:11px;color:var(--ink-faint);padding:2px 4px 0}
@@ -1733,23 +1734,25 @@ function readChartsURL(P){ const v = P.get('charts'); if (!v) return; const ok =
 let DR = null, DRP = 92, DRSPR = false;   // DRP = 보는 기간(달력 일수) 31·92·183·366·1096·1827·3653. 3년 이상은 주마다 마지막 영업일 값만 그림(툴팁 값은 그날 실제 값)
 const DRON0 = ['ktb3', 'ktb10', 'DGS10', 'mo', 'ln'];   // 처음에 켠 선(나머지는 꺼 둠)
 const DRS = [
-  {k:'ktb3', sh:'국고 3년', g:'한국 금리', name:'국고채 3년', col:COL.kr3, w:1.8},
-  {k:'ktb5', sh:'국고 5년', g:'한국 금리', name:'국고채 5년', col:COL.kr5, w:1.6},
-  {k:'ktb10', sh:'국고 10년', g:'한국 금리', name:'국고채 10년', col:COL.kr10, w:1.8},
-  {k:'cd91', sh:'CD', g:'한국 금리', name:'CD 91일', col:'#e8590c', w:1.6, ls:'4 2'},
-  {k:'base', sh:'기준', g:'한국 금리', name:'기준금리', col:COL.kbr, w:2, ls:'8 3', step:true},
-  {k:'DGS3', sh:'미 3년', g:'미국 금리', name:'미국 국채 3년', col:COL.us3, w:1.4, ls:'5 3', us:true},
-  {k:'DGS5', sh:'미 5년', g:'미국 금리', name:'미국 국채 5년', col:COL.us5, w:1.4, ls:'5 3', us:true},
-  {k:'DGS10', sh:'미 10년', g:'미국 금리', name:'미국 국채 10년', col:COL.us10, w:1.6, ls:'5 3', us:true},
-  {k:'mo', sh:'주담대', g:'대출·전세', name:'주담대 금리', col:COL.mo, w:1.8, mon:true, get:() => finS('한국', '주택담보대출 금리')},
-  {k:'ln', sh:'전세대출', g:'대출·전세', name:'전세대출 금리', col:COL.ln, w:1.8, ls:LS_DASH.ln, mon:true, sido:true, get:c => rateS(c, '대출')},
-  {k:'cv', sh:'전환율', g:'대출·전세', name:'전월세 전환율', col:COL.cv, w:1.8, mon:true, sido:true, get:c => rateS(c, '전환율')},
-  {k:'kcpi', sh:'한 물가', g:'물가·고용', name:'한국 물가 상승률', col:COL.kcpi, w:1.6, mon:true, px:true, get:() => finS('물가·고용', '한국 소비자물가 상승률')},
-  {k:'ucpi', sh:'미 물가', g:'물가·고용', name:'미국 물가 상승률', col:COL.ucpi, w:1.4, ls:'5 3', mon:true, px:true, get:() => finS('물가·고용', '미국 소비자물가 상승률')},
-  {k:'kun', sh:'한 실업률', g:'물가·고용', name:'한국 실업률', col:COL.kun, w:1.4, ls:'4 2', mon:true, px:true, get:() => finS('물가·고용', '한국 실업률')},
-  {k:'uun', sh:'미 실업률', g:'물가·고용', name:'미국 실업률', col:COL.uun, w:1.4, ls:'2 2', mon:true, px:true, get:() => finS('물가·고용', '미국 실업률')}];
+  {k:'ktb3', sh:'국고 3년', g:'한국 금리', name:'국고채 3년', col:"#1971C2", w:1.8},
+  {k:'ktb5', sh:'국고 5년', g:'한국 금리', name:'국고채 5년', col:"#339AF0", w:1.8},
+  {k:'ktb10', sh:'국고 10년', g:'한국 금리', name:'국고채 10년', col:"#0B3D91", w:2.0},
+  {k:'cd91', sh:'CD', g:'한국 금리', name:'CD 91일', col:"#4263EB", w:1.6, ls:'4 2'},
+  {k:'base', sh:'기준', g:'한국 금리', name:'기준금리', col:"#1098AD", w:2.0, ls:'8 3', step:true},
+  {k:'DGS3', sh:'미 3년', g:'미국 금리', name:'미국 국채 3년', col:"#F03E3E", w:1.5, ls:'5 3', us:true},
+  {k:'DGS5', sh:'미 5년', g:'미국 금리', name:'미국 국채 5년', col:"#FF6B6B", w:1.7, ls:'2 2', us:true},
+  {k:'DGS10', sh:'미 10년', g:'미국 금리', name:'미국 국채 10년', col:"#A61E1E", w:1.8, us:true},
+  {k:'mo', sh:'주담대', g:'대출·전세', name:'주담대 금리', col:"#1B6E34", w:1.8, mon:true, get:() => finS('한국', '주택담보대출 금리')},
+  {k:'ln', sh:'전세대출', g:'대출·전세', name:'전세대출 금리', col:"#37B24D", w:1.8, ls:LS_DASH.ln, mon:true, sido:true, get:c => rateS(c, '대출')},
+  {k:'cv', sh:'전환율', g:'대출·전세', name:'전월세 전환율', col:"#0CA678", w:1.8, ls:'2 2', mon:true, sido:true, get:c => rateS(c, '전환율')},
+  {k:'kcpi', sh:'한 물가', g:'물가·고용', name:'한국 물가 상승률', col:"#6741D9", w:1.8, mon:true, px:true, get:() => finS('물가·고용', '한국 소비자물가 상승률')},
+  {k:'ucpi', sh:'미 물가', g:'물가·고용', name:'미국 물가 상승률', col:"#9775FA", w:1.6, ls:'5 3', mon:true, px:true, get:() => finS('물가·고용', '미국 소비자물가 상승률')},
+  {k:'kun', sh:'한 실업률', g:'물가·고용', name:'한국 실업률', col:"#AE3EC9", w:1.5, ls:'4 2', mon:true, px:true, get:() => finS('물가·고용', '한국 실업률')},
+  {k:'uun', sh:'미 실업률', g:'물가·고용', name:'미국 실업률', col:"#CC5DE8", w:1.6, ls:'2 2', mon:true, px:true, get:() => finS('물가·고용', '미국 실업률')}];
 const DROFF = new Set(DRS.map(s => s.k).filter(k => !DRON0.includes(k)));
-const DRSPC = '#7048e8';   // 장단기 금리차(10년−3년) 아래 작은 칸
+const DRSPC = '#5C677D';   // 장단기 금리차(10년−3년) 아래 작은 칸 — 작업K28: 물가·고용(보라)과 겹치지 않게 회청색
+// 작업K28(12-21, 대표님 "가시성이 안 좋거든? 그냥 색상을 다르게"): 선 색 = 단추 묶음 색 계열(한국 금리 파랑 · 미국 금리 빨강 · 대출·전세 초록 · 물가·고용 보라), 같은 묶음 안은 진하기 + 선 모양. 단추 견본도 선 모양 그대로
+const drSw = (col, ls, w) => `<svg class="cs" width="16" height="6" aria-hidden="true"><line x1="0" y1="3" x2="16" y2="3" stroke="${col}" stroke-width="${Math.max(2.2, w || 2)}"${ls ? ` stroke-dasharray="${ls}"` : ''}/></svg>`;
 const drMD = t => +t.slice(4, 6) + '/' + +t.slice(6);
 const drD = t => `${t.slice(2, 4)}.${t.slice(4, 6)}.${t.slice(6)}(${'일월화수목금토'[new Date(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6)).getDay()]})`;
 const drSido = () => { const sd = code === 'SDK' ? 'SDK' : String(code).slice(0, 2); return {sd, nm:SHORT[sd] || cname(sd)}; };
@@ -1776,9 +1779,9 @@ function renderDR(){ const box = $('#drWrap'); if (!box) return; if (!DR || !DR.
   const hasUS = S.some(s => s.us), sn = drSido().nm;
   $('#drPer').innerHTML = [[31, '1개월'], [92, '3개월'], [183, '6개월'], [366, '1년'], [1096, '3년'], [1827, '5년'], [3653, '10년']].map(([d, n]) => `<button data-d="${d}" aria-pressed="${DRP === d}">${n}</button>`).join('');
   const cm = innerWidth < 560;   // 휴대폰: 단추 이름 줄임(전체 이름은 title·툴팁에)
-  const chip = s => `<button data-k="${s.k}" aria-pressed="${!DROFF.has(s.k)}" title="${s.name}${s.mon ? ` (${s.sido ? sn + ' ' : ''}월 값)` : ''}"><span class="c" style="background:${s.col}"></span>${cm ? s.sh : s.name}${s.mon ? ` <small>${s.sido && !cm ? sn + '·' : ''}월</small>` : ''}</button>`;
+  const chip = s => `<button data-k="${s.k}" aria-pressed="${!DROFF.has(s.k)}" title="${s.name}${s.mon ? ` (${s.sido ? sn + ' ' : ''}월 값)` : ''}">${drSw(s.col, s.ls, s.w)}${cm ? s.sh : s.name}${s.mon ? ` <small>${s.sido && !cm ? sn + '·' : ''}월</small>` : ''}</button>`;
   $('#drChips').innerHTML = ['한국 금리', '미국 금리', '대출·전세', '물가·고용'].map(g => { const L = S.filter(s => s.g === g);
-    const extra = g === '한국 금리' ? `<button data-k="spr" aria-pressed="${DRSPR}"><span class="c" style="background:${DRSPC}"></span>${cm ? '금리차' : '장단기 금리차'}</button>` : g === '미국 금리' && !hasUS ? `<small class="drus">${cm ? '다음 자동 갱신부터' : '미국 국채 일별은 다음 자동 갱신부터'}</small>` : '';
+    const extra = g === '한국 금리' ? `<button data-k="spr" aria-pressed="${DRSPR}">${drSw(DRSPC, null, 1.6)}${cm ? '금리차' : '장단기 금리차'}</button>` : g === '미국 금리' && !hasUS ? `<small class="drus">${cm ? '다음 자동 갱신부터' : '미국 국채 일별은 다음 자동 갱신부터'}</small>` : '';
     return L.length || extra ? `<span class="drg"><b>${g}</b>${L.map(chip).join('')}${extra}</span>` : ''; }).join('');
   const W = Math.max(280, el.clientWidth), mob = W < 560, H = mob ? 180 : 200, FS = mob ? 10.5 : 11.5;
   const on = S.filter(s => !DROFF.has(s.k) && s.v.some(x => x != null)), lastD = ts[N - 1];
