@@ -3414,6 +3414,21 @@ function jsqSVG31(Q, x, y, w, sdn, own){   // 전세수급 칸: 제목·값·26�
 <text class="v" x="${x}" y="${y + 34}">${Q.v.toFixed(1)}</text><text class="s" x="${x + 64}" y="${y + 33}">${Q.v > 100 ? '100보다 큼 = 전세 부족' : '100 이하 = 전세 넉넉'}</text>${sp}
 <text class="s k" x="${x}" y="${y2}">${Q.wk ? `4주 ${sg(Q.d4)} · 13주 ${sg(Q.d13)}` : `3개월 ${sg(Q.d13)}`} (${Q.at}${own ? '' : `, ${sdn} 값`})</text>
 <text class="s q31${Q.c}" x="${x}" y="${y2 + 22}">${Q.l1}</text><text class="s q31${Q.c}" x="${x}" y="${y2 + 44}">${Q.l2}</text>`; }
+// 작업K36(12/21 대표님 "월세 판단 옆에는 전월세 전환율을 같이"): 월세 칸 바로 아래에 전월세 전환율 = 지금 값 · 6개월 변화 · 장기 평균 · 전세대출 금리와 비교한 한 줄. 자료 = 월 값 시도(KB, 보강_시장24.json '금리' — 멀티 차트의 [전월세 전환율]·[전세대출 금리]와 같은 자료). CVR32_ON = false면 예전 그림
+const CVR32_ON = true, CVR32_TH = 0.3;
+const CVR32_RULE = '전월세 전환율(KB, 연 %)은 전세를 월세로 바꿀 때 적용하는 이율입니다. 이 값을 전세대출 금리와 견줍니다. ① 전환율이 전세대출 금리보다 0.3%p 넘게 높음 → 월세가 전세 이자보다 비싸서, 사람들이 월세를 피해 전세로 몰려 "물이 전세 칸으로 흐름" ② 전환율이 대출 금리보다 0.3%p 넘게 낮음 → 전세 이자가 월세보다 비싸서 월세에 머무는 쪽 ③ 차이가 ±0.3%p 이내 → 비슷해서 한쪽으로 쏠리지 않음. 6개월 변화는 6개월 전 달과의 차이, 장기 평균은 자료 전체 기간(2012.08~)의 평균입니다. KB가 시도 단위로만 내서 구·시를 고르면 그 시도 값입니다.';
+function cv32(D){ const o = ((BG['금리'] || {})[D.sd]) || null; if (!o || !o['전환율'] || !o['대출']) return null;
+  const ks = Object.keys(o['전환율']).filter(t => o['전환율'][t] != null).map(Number).sort((a, b) => a - b), t = ks.slice().reverse().find(k => o['대출'][k] != null); if (ks.length < 12 || t == null) return null;
+  const v = +o['전환율'][t], ln = +o['대출'][t], p6 = o['전환율'][ym19(t, -6)], av = ks.reduce((q, k) => q + +o['전환율'][k], 0) / ks.length, gap = v - ln, d6 = p6 == null ? null : v - p6;
+  const r = gap >= CVR32_TH ? {c:'a', l2:'→ 월세가 비싸서 전세로 물이 흘러요', cmp:'>'} : gap <= -CVR32_TH ? {c:'c', l2:'→ 전세 이자가 더 비싸 월세에 머물러요', cmp:'<'} : {c:'b', l2:'→ 비슷해서 한쪽으로 안 쏠려요', cmp:'≈'};
+  return Object.assign({t, v, ln, d6, av, gap, t0:ks[0]}, r); }
+function cvSVG32(C, x, y, sdn, own){   // 월세 칸 아래: 제목 · 값 · 6개월 변화 · 장기 평균 · 전세대출 금리와 비교 두 줄
+  const sg = (v, d) => v == null ? '—' : (v > .005 ? '+' : v < -.005 ? '−' : '') + Math.abs(v).toFixed(d), dw = C.d6 == null ? '' : C.d6 > .05 ? ' 올라 월세 부담↑' : C.d6 < -.05 ? ' 내려 월세 부담↓' : ' 거의 그대로';
+  return `<text class="t" x="${x}" y="${y}">전월세 전환율 <tspan class="h2">— 월세가 전세보다 비싼가?</tspan></text>
+<text class="v" x="${x}" y="${y + 34}">${C.v.toFixed(2)}%</text><text class="s" x="${x + 98}" y="${y + 33}">${yl19(C.t)} 기준${own ? '' : ` (${sdn} 값)`}</text>
+<text class="s k" x="${x}" y="${y + 58}">6개월 전보다 ${sg(C.d6, 2)}%p${dw}</text>
+<text class="s k" x="${x}" y="${y + 80}">장기 평균 ${C.av.toFixed(2)}% (${yl19(C.t0)}~) · 지금 ${sg(C.v - C.av, 2)}%p</text>
+<text class="s q31${C.c}" x="${x}" y="${y + 102}">전환율 ${C.v.toFixed(2)}% ${C.cmp} 전세대출 ${C.ln.toFixed(2)}%</text><text class="s q31${C.c}" x="${x}" y="${y + 124}">${C.l2}</text>`; }
 function tankSVG19(D, ph){ const n = D.now, wf = n.w == null ? .1 : Math.max(.08, Math.min(.95, n.w / 11)), jf = n.r == null ? .1 : Math.max(.05, Math.min(.95, n.r / 100)), sf = n.s == null ? .08 : Math.max(.08, Math.min(.95, n.s / 30));
   const wtxt = n.w == null ? '자료 없음' : n.w >= 7 ? '→ 거의 가득, 아래로 흐르는 중' : n.w >= 3 ? '→ 차오르는 중' : '→ 아직 덜 참';
   const wk = (typeof KBW !== 'undefined' && KBW && KBW['지역'] && KBW['주']) ? (() => { const e = KBW['지역'][code] || KBW['지역'][D.sd]; if (!e || !e['매매']) return null; for (let i = e['매매'].length - 1; i >= 0; i--) if (e['매매'][i] != null) return {v:e['매매'][i], d:KBW['주'][i]}; return null; })() : null;
@@ -3424,7 +3439,7 @@ function tankSVG19(D, ph){ const n = D.now, wf = n.w == null ? .1 : Math.max(.08
     {h:'④ 매매 칸', f:sf, v:n.s == null ? '—' : sg19(n.s, 2) + '%', l:[`대장 아파트 1년 변화 (${yl19(n.st)})`, '(KB 선도아파트50, 전국)', wk ? `주간 매매 ${sg19(wk.v, 2)}% (${String(wk.d).slice(5).replace('-', '/')} 주)` : '', stxt]} ];
   const tank = (x, y, w, h, t, tx) => `<text class="t" x="${x}" y="${y - 8}">${t.h}</text><rect class="wat" x="${x}" y="${(y + h * (1 - t.f)).toFixed(1)}" width="${w}" height="${(h * t.f).toFixed(1)}"/><rect class="tank" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`
     + `<text class="v" x="${x + tx}" y="${y + 34}">${t.v}</text>` + t.l.map((s, i) => s ? `<text class="s" x="${x + tx}" y="${y + 60 + i * 22}">${s}</text>` : '').join('');
-  const B = JR29_ON ? jrBar29(D) : null, Q = B && JSQ31_ON ? jsq31(D) : null, qOwn = !!(Q && Q.wk && KBW['지역'][code] && KBW['지역'][code]['전세수급']);   // 작업K31
+  const B = JR29_ON ? jrBar29(D) : null, Q = B && JSQ31_ON ? jsq31(D) : null, qOwn = !!(Q && Q.wk && KBW['지역'][code] && KBW['지역'][code]['전세수급']), C = B && CVR32_ON ? cv32(D) : null, dy = C ? 140 : 0, dyH = C ? 162 : 0;   // 작업K31 · 작업K36(C = 전월세 전환율 칸, dy = 아래 칸을 내리는 높이)
   if (B){   // ③ + ④ 합친 칸: 왼쪽 물높이 막대(최고·평균·지금·최저), 글 = 전세 줄 → "넘치면 매매로" → 대장·주간 매매 줄
     const d = B.now - B.av, lvT = Math.abs(d) <= 1 ? `평균 수준 (차이 ${sg19(d)}%p)` : d > 0 ? `평균보다 ${Math.abs(d).toFixed(1)}%p 높음 → 많이 참` : `평균까지 ${Math.abs(d).toFixed(1)}%p 남음 → 아직 차오르는 중`;
     const L1 = [{c:'s', t:`전세가 매매가의 ${Math.round(n.r)}% = 물 높이 (${yl19(n.rt)})`}, {c:'s b', t:lvT}, Q || n.j == null ? null : {c:'s', t:`전세 찾는 사람 ${n.j >= 100 ? '많음' : '적음'} ${fx19(n.j)} ${sub}`}, Q || n.j == null ? null : {c:'s', t:'(KB 전세수급, 100보다 크면 부족)'},
@@ -3439,12 +3454,12 @@ function tankSVG19(D, ph){ const n = D.now, wf = n.w == null ? .1 : Math.max(.08
 <text class="s k" x="${lx}" y="${by + 5}">▲ 최고 ${fx19(B.hi)}% (${yl19(B.hiT)})</text><text class="s k" x="${lx}" y="${by + bh + 4}">▼ 최저 ${fx19(B.lo)}% (${yl19(B.loT)})</text>
 ${M.map(m => `<text class="s ${m.k === 'nw' ? 'b nw' : 'k'}" x="${lx}" y="${m.ly.toFixed(1)}">${m.t}</text>`).join('')}
 ${L1.map((r, i) => `<text class="${r.c}" x="${tx}" y="${ty + i * lh}">${r.t}</text>`).join('')}`; };
-    if (!ph) return `<svg class="pc" viewBox="0 0 960 400" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%${Q ? `. 전세수급지수 ${Q.v.toFixed(1)}, ${Q.l1} ${Q.l2}` : ''}">
-<path class="pipe" d="M170 0 V26"/>${tank(40, 30, 270, 148, T[0], 14)}<path class="pipe" d="M310 70 H350 V160 H380"/>
-${merged(380, 130, 570, 258, 396, 184, 40, 184, 446, 640, 186, 22)}${Q ? jsqSVG31(Q, 40, 214, 300, sdn, qOwn) + `<path class="pipe${Q.c === 'a' ? '' : Q.c === 'b' ? ' q31w' : ' q31n'}" d="M${Q.sp ? 300 : 330} ${Q.sp ? 271 : 252} H380"/>` : ''}</svg>`;
-    return `<svg class="ph" viewBox="0 0 360 ${Q ? 870 : 660}" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%${Q ? `. 전세수급지수 ${Q.v.toFixed(1)}, ${Q.l1} ${Q.l2}` : ''}">
-<path class="pipe" d="M120 0 V22"/>${tank(14, 30, 280, 140, T[0], 10)}<path class="pipe" d="M294 130 H330 V230 H294"/>
-${merged(14, 210, 280, 440, 26, 266, 36, 140, 72, 24, 448, 22)}${Q ? `<path class="pipe${Q.c === 'a' ? '' : Q.c === 'b' ? ' q31w' : ' q31n'}" d="M310 ${Q.sp ? 762 : 740} H336 V600 H294"/>` + jsqSVG31(Q, 14, 690, 290, sdn, qOwn) : ''}</svg>`; }
+    if (!ph) return `<svg class="pc" viewBox="0 0 960 ${400 + (Q ? dy : 0)}" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%${C ? `. 전월세 전환율 ${C.v.toFixed(2)}%, 전세대출 금리 ${C.ln.toFixed(2)}%, ${C.l2}` : ''}${Q ? `. 전세수급지수 ${Q.v.toFixed(1)}, ${Q.l1} ${Q.l2}` : ''}">
+<path class="pipe" d="M170 0 V26"/>${tank(40, 30, 270, 148, T[0], 14)}<path class="pipe" d="M310 70 H350 V160 H380"/>${C ? cvSVG32(C, 40, 206, sdn, !!(((BG['금리'] || {})[D.sd]) && String(code) === D.sd)) : ''}
+${merged(380, 130, 570, 258, 396, 184, 40, 184, 446, 640, 186, 22)}${Q ? `<g transform="translate(0 ${dy})">${jsqSVG31(Q, 40, 214, 300, sdn, qOwn)}</g>` + `<path class="pipe${Q.c === 'a' ? '' : Q.c === 'b' ? ' q31w' : ' q31n'}" d="M${Q.sp ? 300 : 330} ${(Q.sp ? 271 : 252) + dy}${dy ? ` H345 V${Q.sp ? 271 : 252}` : ''} H380"/>` : ''}</svg>`;
+    return `<svg class="ph" viewBox="0 0 360 ${(Q ? 870 : 660) + dyH}" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%${C ? `. 전월세 전환율 ${C.v.toFixed(2)}%, 전세대출 금리 ${C.ln.toFixed(2)}%, ${C.l2}` : ''}${Q ? `. 전세수급지수 ${Q.v.toFixed(1)}, ${Q.l1} ${Q.l2}` : ''}">
+<path class="pipe" d="M120 0 V22"/>${tank(14, 30, 280, 140, T[0], 10)}<path class="pipe" d="M294 130 H330 V${230 + dyH} H294"/>${C ? cvSVG32(C, 14, 200, sdn, !!(((BG['금리'] || {})[D.sd]) && String(code) === D.sd)) : ''}
+<g transform="translate(0 ${dyH})">${merged(14, 210, 280, 440, 26, 266, 36, 140, 72, 24, 448, 22)}${Q ? `<path class="pipe${Q.c === 'a' ? '' : Q.c === 'b' ? ' q31w' : ' q31n'}" d="M310 ${Q.sp ? 762 : 740} H336 V600 H294"/>` + jsqSVG31(Q, 14, 690, 290, sdn, qOwn) : ''}</g></svg>`; }
   if (!ph) return `<svg class="pc" viewBox="0 0 960 400" role="img" aria-label="월세 칸에서 전세 칸, 매매 칸으로 물이 흘러가는 도식">
 <path class="pipe" d="M170 0 V26"/>${tank(40, 30, 270, 148, T[0], 14)}<path class="pipe" d="M310 70 H350 V130 H380"/>
 ${tank(380, 130, 270, 148, T[1], 14)}<path class="pipe" d="M650 170 H690 V240 H720" style="opacity:.45"/>${tank(720, 240, 230, 148, T[2], 14)}</svg>`;
@@ -3503,7 +3518,7 @@ function renderEnr19(){ const box = $('#enr19'); if (!box || !ENR19_ON) return;
   box.innerHTML = `<div class="hd">① 에너지를 만드는 두 가지 — 입주물량 + 금리 <small>${nm}</small></div>
 <div class="two"><div class="bx"><div class="bt">입주물량 (집이 얼마나 들어오나) <button type="button" class="i19" aria-expanded="false" aria-label="입주물량과 전세 — 과거 결과 보기">i</button></div>${supBox}<div class="tip19" hidden>${supTip19(D.sd)}</div></div>
 <div class="bx"><div class="bt">금리 = 그릇 크기</div>${rateBox}</div></div>
-<div class="tk19">${tankSVG19(D, false)}${tankSVG19(D, true)}</div>${JSQ31_ON && JR29_ON && jrBar29(D) && jsq31(D) ? `<div class="q31cap">전세수급지수 = KB ${jsq31(D).wk ? '주간' : '월간'}(시도 값) · '물 들어오는 중?' 판정 규칙 ${TIP(JSQ31_RULE)}</div>` : ''}
+<div class="tk19">${tankSVG19(D, false)}${tankSVG19(D, true)}</div>${JSQ31_ON && JR29_ON && jrBar29(D) && jsq31(D) ? `<div class="q31cap">전세수급지수 = KB ${jsq31(D).wk ? '주간' : '월간'}(시도 값) · '물 들어오는 중?' 판정 규칙 ${TIP(JSQ31_RULE)}</div>` : ''}${CVR32_ON && JR29_ON && jrBar29(D) && cv32(D) ? `<div class="q31cap">전월세 전환율 = KB(${sdn} 값) · '월세가 비싼가?' 규칙 ${TIP(CVR32_RULE)}</div>` : ''}
 <div class="bt2">지금 어디쯤?</div>${steps}
 <h4>금리가 하는 일 = 그릇 크기를 바꾸는 것</h4>${bowlSVG19(false)}${bowlSVG19(true)}
 <p class="p"><b>쉽게:</b> 금리가 오르면 집 사기가 부담스러워 사람들이 빌려 살아요. 그릇(월세 칸)이 커져서 입주 부족으로 생긴 물을 다 받아 주니, 아래 칸으로는 잘 안 내려가요. 금리가 내리면 그릇이 작아지고, 작아진 만큼의 물이 아래 통로를 따라 전세 칸으로, 전세 칸이 차면 다시 매매 칸으로 옮겨가요. 물이 사라지거나 새는 게 아니라 칸 사이에서 옮겨 다니는 거예요.</p>
