@@ -341,6 +341,16 @@
   .tip.dk .n1{display:block;font-size:12.5px;font-weight:800;color:#fff}.tip.dk .n2{display:block;font-size:10.5px;font-weight:500;color:#D1D5DB}
   .maperr{position:absolute;z-index:960;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:14px;display:none;text-align:center}
   
+  /* 묶음 L170(MAPGAP): 지도에 점이 없는 구역 — 검색 꼬리표·대략 위치 점·정보 카드 */
+  .gtag{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#495057;background:#E9ECEF;border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .sres .it.g{flex-wrap:wrap;row-gap:2px}
+  .sres .it.g .sub{margin-left:auto;white-space:normal;text-align:right}
+  .gpt{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:#E9ECEF;border:2px dashed #868E96;cursor:pointer}
+  .gpt.sel{width:20px;height:20px;border:2.5px solid #C2410C;background:#FFEDD5}
+  .gpl{position:absolute;left:12px;top:-10px;white-space:nowrap;font-size:11px;font-weight:700;color:#343A40;background:rgba(255,255,255,.94);border:1px solid #CED4DA;border-radius:6px;padding:1px 6px;pointer-events:none}
+  .gpl small{color:#C2410C;font-weight:800;font-size:10.5px;margin-left:4px}
+  .gcard .s b{font-weight:700}
+  .gcard .go{background:var(--navy)}
   .cxcard{position:absolute;z-index:1000;left:50%;top:12px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.16);padding:12px 14px 14px;min-width:260px;max-width:calc(100% - 150px);display:none}
   .cxcard.on{display:block}
   .cxcard .t{display:flex;align-items:center;gap:6px}
@@ -489,6 +499,7 @@
     .bb b{font-size:11px}
     .bb span{font-size:11px}
     .cxcard{max-width:calc(100% - 80px);left:10px;transform:none;min-width:0;right:72px}
+    .cxcard.gcard{top:62px}   /* L170: 폰에선 검색창 아래로 */
     .main{--svtop:58%}
     .sv{left:0;right:0;top:0;bottom:auto;height:var(--svtop)}
     .main.svmode .mapbox{left:0;right:0;top:var(--svtop);width:auto;border-left:0;border-top:2px solid #fff;box-shadow:0 -2px 10px rgba(0,0,0,.25)}
@@ -945,6 +956,68 @@
  }
  chips("rowType", KINDS.map((([k, n, c]) => [ k, n, "", c ])), "kind");
  chips("rowStage", STAGE_CHIP.map(((l, i) => [ String(i), l, STAGE_TIP[i] ])), "stage");
+
+ /* 묶음 L170(MAPGAP): 목록표에는 있는데 지도에 점이 없는 구역을 검색에 함께 내고 '위치 대략' 점·카드로 보여 준다. 끄려면 false 한 줄 */
+ const MAPGAP_ON = true;
+ let GAP = null;
+ const gapRow = r => ({ n: r[0], sd: r[1], gu: r[2], sheet: r[3], st: r[4], jb: r[5], y: r[6], x: r[7], ap: r[8], k: r[9] });
+ const GAPNOTE = { 1: "위치 대략 · 목록표 좌표 기준", 2: "위치 대략 · 같은 동 중심 기준", 0: "위치 자료 없음" };
+ function gapCard(g) {
+  let el = document.getElementById("gapcard");
+  if (!el) {
+   el = document.createElement("div");
+   el.id = "gapcard";
+   el.className = "cxcard gcard";
+   el.setAttribute("role", "dialog");
+   el.setAttribute("aria-label", "지도에 아직 없는 구역");
+   document.getElementById("main").appendChild(el);
+   el.addEventListener("click", (e => { if (e.target.closest(".x")) closeGap(); }));
+  }
+  if (!g) { el.classList.remove("on"); return; }
+  const addr = g.jb ? esc(g.jb) : "지번 정보 없음";
+  el.innerHTML = `<div class="t"><b>${esc(g.n)}</b><span class="gtag">지도에 아직 없음</span><button type="button" class="x" aria-label="닫기">×</button></div>`
+   + `<div class="s">${esc(g.st || "단계 확인 중")} · ${esc(g.sd)} ${esc(g.gu)}</div><div class="s">주소·지번: ${addr}</div>`
+   + `<div class="nt"><b>경계 준비 중</b> · ${esc(GAPNOTE[g.ap])}${g.ap ? "" : " — 그래서 지도에는 점을 못 찍었어요"}</div>`
+   + `<a class="go" href="${esc(LIST_PAGE + "#zone=" + encodeURIComponent(g.k))}" target="_blank" rel="noopener">재개발 목록표에서 보기 ↗</a>`;
+  el.classList.add("on");
+ }
+ function closeGap() {
+  st.gapSel = null;
+  gapCard(null);
+  if (map) draw();
+ }
+ function showGap(g, fly) {
+  st.gapSel = g;
+  gapCard(g);
+  if (fly && g.ap && map) centerOn(g.y, g.x, 16);
+  if (map) draw();
+ }
+ function drawGap() {
+  if (!MAPGAP_ON || !GAP || !map) return;
+  const zm = zoom(), list = st.gapSel ? [ st.gapSel ] : [];
+  list.forEach((g => {
+   if (!g.ap) return;
+   const sel = st.gapSel === g, lab = sel || zm >= 15;
+   const m = new NV.Marker({
+    map,
+    position: LL(g.y, g.x),
+    zIndex: sel ? 160 : 95,
+    icon: {
+     content: `<div class="gpt${sel ? " sel" : ""}"></div>` + (lab ? `<div class="gpl">${esc(g.n)}<small>위치 대략</small></div>` : ""),
+     anchor: new NV.Point(0, 0)
+    }
+   });
+   onClick(m, (() => showGap(g, false)));
+   markers.push(m);
+  }));
+ }
+ function initGap() {
+  if (!MAPGAP_ON || !window.MAP_GAP) return;
+  GAP = window.MAP_GAP.z.map(gapRow);
+  setSbh();
+ }
+ function closeGapQuiet() { st.gapSel = null; gapCard(null); }
+ const loadGap = () => { if (MAPGAP_ON) loadScript("지도_빈구역.js").then((() => { initGap(); if (map) draw(); })); };
  const mq = window.matchMedia("(max-width: 767px)");
  function setSbh() {
   const sb = document.getElementById("sbox"), mn = document.getElementById("main");
@@ -1976,6 +2049,7 @@
    }));
    placeSubLabels(subLabs, boxes);
   } else placeSubLabels(subLabs, []);
+  drawGap();
   const total = ALL.filter((o => passF(o.z))).length;
   document.getElementById("count").innerHTML = `<b>${total.toLocaleString("ko-KR")}</b>곳`;
   document.getElementById("empty").style.display = total ? "none" : "block";
@@ -3671,7 +3745,8 @@
   sItems = [];
   let h = "";
   h += `<div class="gh">구역 ${zs.length}곳</div>`;
-  if (!zs.length) h += '<div class="none">맞는 구역이 없어요.</div>';
+  const gs = MAPGAP_ON && GAP ? GAP.filter((g => norm(g.n + g.gu + g.jb + g.sd).includes(t))) : [];
+  if (!zs.length && !gs.length) h += '<div class="none">맞는 구역이 없어요.</div>';
   zs.slice(0, 40).forEach((o => {
    sItems.push({
     k: get(o.z, "k")
@@ -3679,6 +3754,14 @@
    h += `<div class="it" data-n="${sItems.length - 1}"><span class="d" style="background:${colorOf(o.z)}"></span><span class="nm">${esc(get(o.z, "n"))}</span><span class="sub">${esc(KNAME[kindOf(o.z)])} · ${esc(STAGES[get(o.z, "sg")])}</span></div>`;
   }));
   if (zs.length > 40) h += `<div class="none">${zs.length - 40}곳 더 있어요. 더 자세히 쳐 보세요.</div>`;
+  if (gs.length) {
+   h += `<div class="gh">지도에 아직 없는 구역 ${gs.length}곳</div>`;
+   gs.slice(0, 20).forEach((g => {
+    sItems.push({ gap: g });
+    h += `<div class="it g" data-n="${sItems.length - 1}"><span class="d" style="background:#ADB5BD"></span><span class="nm">${esc(g.n)}</span><span class="gtag">지도에 아직 없음</span><span class="sub">${esc(g.st || "")} · ${esc(g.gu)}${g.jb ? " · " + esc(g.jb) : ""}</span></div>`;
+   }));
+   if (gs.length > 20) h += `<div class="none">${gs.length - 20}곳 더 있어요. 더 자세히 쳐 보세요.</div>`;
+  }
   h += `<div class="gh">단지 ${cs.length}${cs.length >= 20 ? "+" : ""}곳</div>`;
   if (!CXD) h += '<div class="none">단지 자료를 불러오는 중이에요.</div>'; else if (!cs.length) h += '<div class="none">맞는 단지가 없어요.</div>';
   cs.forEach((([c, i]) => {
@@ -3696,7 +3779,7 @@
   if (!it) return;
   sres.classList.remove("on");
   q.blur();
-  if (it.k) goZone(it.k, "search"); else {
+  if (it.gap) showGap(it.gap, true); else if (it.k) goZone(it.k, "search"); else {
    const c = CXD.cx[it.cx];
    openComplex(it.cx);
    centerOn(cxv(c, "lat"), cxv(c, "lng"));
@@ -4357,6 +4440,7 @@
   const later = () => {
    loadBounds();
    loadComplex();
+   loadGap();
   };
   if (window.requestIdleCallback) requestIdleCallback(later, {
    timeout: 300
