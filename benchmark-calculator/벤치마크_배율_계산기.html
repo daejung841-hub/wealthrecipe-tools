@@ -129,6 +129,7 @@ function assetUrlL52(path, enabled){
   --shadow:0 1px 2px rgba(24,36,48,.06), 0 6px 16px -10px rgba(24,36,48,.18);
   --chart-tooltip-bg:rgba(255,255,255,.92);
   --series-base:#182430;
+  --view-k38:#0B8FA8; /* 묶음 K38: 통합 비교에서 보는 단지의 색(검정은 선도단지 몫) */
   --series-1:#C6433D;
   --series-2:#2F6FE0;
   --series-3:#1E8E5A;
@@ -180,6 +181,7 @@ function assetUrlL52(path, enabled){
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 24px -14px rgba(0,0,0,.6);
     --chart-tooltip-bg:rgba(26,34,41,.92);
     --series-base:#F2F5F7;
+    --view-k38:#4CC4DB;
     --series-1:#FF8A7A;
     --series-2:#7EB0FF;
     --series-3:#4CD9A6;
@@ -224,6 +226,7 @@ function assetUrlL52(path, enabled){
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 24px -14px rgba(0,0,0,.6);
   --chart-tooltip-bg:rgba(26,34,41,.92);
   --series-base:#F2F5F7;
+  --view-k38:#4CC4DB;
   --series-1:#FF8A7A;
   --series-2:#7EB0FF;
   --series-3:#4CD9A6;
@@ -3884,6 +3887,7 @@ const state = {
   singleBenchmarkOverlayOn: false,
   singleBenchmarkOverlayGroup: 'seoul',
   tongbiViewK25: null,   // 묶음 K25: [통합 비교] 'one'(한 그래프) / 'split'(따로 보기) / null(단지 수로 자동)
+  leadK38: true,   // 묶음 K38: [통합 비교] 선도단지 같이 보기(기본 켜짐)
   tongbiViewK30: null,   // 묶음 K30: 같은 뜻, 새 기본(1~2단지 한 그래프 · 3개 이상 따로 보기)을 위해 새 이름
   singleBenchLineOn: null, // 묶음 L12: 단일 진단 선도단지 선 보이기(null = 사용자 선택 없음 → 켜짐). L12를 끄면 쓰지 않는다
   library: [],
@@ -11954,7 +11958,7 @@ function renderSingleActiveChart(bench, target){
   ['strioSaleK20', 'strioJeonseK20', 'strioRatioK20'].forEach(destroyChart);   // 묶음 K21
   if (singleDragCleanup){ singleDragCleanup(); singleDragCleanup = null; }
 
-  if (state.singleActiveChart==='multi'){ singleDragCleanup = renderSingleTongbiK21(area, target); return; }   // 묶음 K21: [통합 비교] 한 단지
+  if (state.singleActiveChart==='multi'){ singleDragCleanup = renderSingleTongbiK21(area, target, bench); return; }   // 묶음 K21: [통합 비교] 한 단지
 
   if (state.singleActiveChart==='sale' || state.singleActiveChart==='jeonse'){
     const field = state.singleActiveChart==='sale' ? 'saleMid' : 'jeonseMid';
@@ -16804,7 +16808,7 @@ function trioChartConfigK20(kind, d, reservedTop, showLegend, ext){
   const flat = (v) => d.yms.map(() => v);
   if (isRatio){
     d.entries.forEach(e => {
-      if (e.avg == null || !trioAvgShownK20(e.key)) return;
+      if (e.avg == null || e.isLead || !trioAvgShownK20(e.key)) return;
       datasets.push({ label: e.name + ' ' + trioPerLabelK21() + ' 평균(' + e.avg.toFixed(1) + '%)', _avgK20: true,
         data: flat(e.avg), borderColor: e.color, backgroundColor: e.color,
         borderWidth: 1.6, borderDash: dashL46([6, 5]), pointRadius: 0, tension: 0 });
@@ -16899,7 +16903,7 @@ function trioSyncPluginK20(getOthers){
 }
 function trioGapTableK20(d){
   const per = trioPerLabelK21();
-  const rows = d.entries.map(e => {
+  const rows = d.entries.filter(e => !e.isLead).map(e => {   // 묶음 K38: 선도 줄은 안 넣음
     const name = '<td><span class="swatch" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + (e.dotK30 || e.color) + ';margin-right:5px"></span><b>' + esc(e.name) + '</b></td>';
     if (e.cur == null || e.avg == null || e.curS == null || e.curJ == null || !(e.cur > 0) || !(e.avg > 0))
       return '<tr>' + name + '<td colspan="5">이 기간 전세가율 자료 부족</td></tr>';
@@ -16967,7 +16971,13 @@ function hexK30(c){
   const m = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(c);
   return m ? '#' + m[1] + m[1] + m[2] + m[2] + m[3] + m[3] : c;
 }
-function manyK30(entries){ return entries.filter(e => e.key !== 'bench-seoul').length >= 3; }
+function manyK30(entries){ return entries.filter(e => e.key !== 'bench-seoul' && !e.isLead).length >= 3; }
+// 묶음 K38(12-21, 대표님 "통합 비교에서도 선도단지랑 같이 · 검정은 선도단지 색 · 보는 단지는 다른 색"): 보는 단지(첫 단지)의 선도단지를 같은 그래프에 얹는다. 판정·계산과 무관(그래프만).
+function leadEntryK38(bench, viewed){
+  if (!bench || !bench.rows || !bench.rows.length || (viewed && viewed.isVirtualBenchmark)) return null;
+  return { key: 'lead', name: '선도: ' + (bench.name || '선도단지'), endName: '선도단지', complex: bench, color: cssVar('--series-base'), width: 2.5, isLead: true };
+}
+function leadOnK38(){ return state.leadK38 !== false; }
 function tongbiViewK25(entries){
   if (state.tongbiViewK30 === 'one' || state.tongbiViewK30 === 'split') return state.tongbiViewK30;
   return manyK30(entries) ? 'split' : 'one';
@@ -16983,7 +16993,7 @@ function focusKeyK30(d){
 function lineStyleK30(d){
   const solo = d.entries.length === 1, many = manyK30(d.entries);
   return d.entries.map((e, i) => {
-    const h = hexK30(solo ? (cssVar('--series-base') || e.color) : e.color);
+    const h = hexK30(e.color);
     const ws = many ? 2.2 : (i === 0 ? 2.6 : 2.2);
     return { hex: { sale: h, jeonse: h, ratio: h }, a: { sale: 1, jeonse: 1, ratio: 1 }, w: { sale: ws, jeonse: ws - .2, ratio: ws }, dash: { sale: null, jeonse: JEONSE_DASH_K30, ratio: null }, dot: h };
   });
@@ -17058,7 +17068,7 @@ function tongbiOneConfigK25(d, reservedTop, ext, part){
   ext = ext || {};
   const isR = part === 'ratio';
   const narrow = oneNarrowK25();
-  const many = manyK30(d.entries), endOn = many;
+  const many = manyK30(d.entries), endOn = many || d.entries.some(e => e.isLead);
   const ls = ext.ls || lineStyleK30(d);
   const datasets = [];
   const solo = d.entries.length === 1;
@@ -17071,7 +17081,7 @@ function tongbiOneConfigK25(d, reservedTop, ext, part){
       const a = L.a[m] * (dim ? .25 : 1), w = focus ? L.w[m] + .6 : L.w[m];
       const col = trioAlphaK20(L.hex[m], a);
       datasets.push({ label: pre + t, _keyK20: e.key, _metricK25: m, _kind: m === 'ratio' ? 'ratio' : 'comp', _color: L.hex[m], data: e[m],
-        _hexK30: L.hex[m], _aK30: a, _wK30: w, _endK30: endOn && mi === 0 ? e.name : null,
+        _hexK30: L.hex[m], _aK30: a, _wK30: w, _endK30: endOn && mi === 0 ? (e.endName || e.name) : null,
         borderColor: col, backgroundColor: col, borderWidth: w, borderDash: L.dash[m] ? L.dash[m].slice() : undefined,
         pointRadius: 0, tension: .15, spanGaps: false, hidden: off || (!isR && oneHideMetricK25.has(m)) });
     });
@@ -17080,7 +17090,7 @@ function tongbiOneConfigK25(d, reservedTop, ext, part){
   if (isR){
     // 기간 평균: 그 단지 전세가율 색(옅게), 촘촘한 점선 — 굵은 긴 점선(전세가율)과 구분
     d.entries.forEach((e, i) => {
-      if (e.avg == null || !trioAvgShownK20(e.key)) return;
+      if (e.avg == null || e.isLead || !trioAvgShownK20(e.key)) return;
       const ac = trioAlphaK20(ls[i].hex.ratio, .7);
       datasets.push({ label: e.name + ' ' + trioPerLabelK21() + ' 평균(' + e.avg.toFixed(1) + '%)', _avgK20: true,
         data: flat(e.avg), borderColor: ac, backgroundColor: ac, borderWidth: 1.4, borderDash: [2, 3], pointRadius: 0, tension: 0, hidden: oneHideKeyK25.has(e.key) });
@@ -17199,12 +17209,17 @@ function oneRowHtmlK28(d, dp, ls){
 // 끌어서 구간 보기 정리 함수를 돌려준다.
 function renderTongbiK21(area, opt){
   const entries = opt.entries.filter(e => e.complex && e.complex.rows && e.complex.rows.length);
+  // 묶음 K38: 선도단지가 같이 오르면 선도 = 기준 남색(검정), 보는 단지 = 새 색. 선도 없이 한 단지만 봐도 검정은 쓰지 않는다.
+  { const nonLead = entries.filter(e => !e.isLead), sb = cssVar('--series-base'), vc = cssVar('--view-k38') || '#0B8FA8';
+    if (nonLead.length === 1 && (entries.some(e => e.isLead) || nonLead[0].key === 'single' || nonLead[0].color === sb)) nonLead[0].color = vc;
+    else if (entries.some(e => e.isLead)) nonLead.forEach(e => { if (e.color === sb) e.color = vc; }); }
   const d = trioDataK20(entries);
   if (trioAvgK20 !== 'off' && trioAvgK20 !== 'all' && !d.entries.some(e => e.key === trioAvgK20)) trioAvgK20 = 'off';
   if (!d.yms.length){ area.innerHTML = '<div class="empty-state">시세 데이터가 있는 단지를 고르면 그래프가 표시됩니다.</div>'; return null; }
   const P = opt.prefix, solo = d.entries.length === 1;
   const focus = d.entries.find(e => e.key === opt.focusKey) || d.entries[0];
-  const band = solo ? tongbiBandK21(d.entries[0].complex) : null;
+  const mainEntries = d.entries.filter(e => !e.isLead);
+  const band = mainEntries.length === 1 ? tongbiBandK21(mainEntries[0].complex) : null;
   const periods = TRIO_PERIODS_K20.concat([TRIO_ALL_K21]);
   const view = tongbiViewK25(d.entries);   // 한 그래프 / 따로 보기
   const many = manyK30(d.entries);
@@ -17213,12 +17228,13 @@ function renderTongbiK21(area, opt){
   const bar = '<div class="trio-k20-bar"><div class="seg one-k25-view" id="' + P + 'ViewK25" role="group" aria-label="그래프 보기">' +
       '<button type="button" data-v="one"' + (view === 'one' ? ' class="active"' : '') + ' title="위: 매매·전세 한 그래프 / 아래: 전세가율">한 그래프</button>' +
       '<button type="button" data-v="split"' + (view === 'split' ? ' class="active"' : '') + ' title="매매·전세·전세가율을 위아래 세 그래프로">따로 보기</button></div>' +
+    (opt.leadAvail ? '<button type="button" class="one-k25-chip lead-k38" id="' + P + 'LeadK38" aria-pressed="' + leadOnK38() + '" title="보는 단지와 선도단지의 매매·전세·전세가율을 같은 그래프에서 비교">' + oneSwatchK28([cssVar('--series-base')], null, 3) + '선도단지 같이 보기<small>' + (leadOnK38() ? '켬' : '끔') + '</small></button>' : '') +
     '<span class="grp-label">기간</span><div class="seg" id="' + P + 'PeriodK20">' +
     periods.map(y => '<button type="button" data-y="' + y + '"' + (y === trioPeriodK20 ? ' class="active"' : '') + '>' + (y === TRIO_ALL_K21 ? '전체' : y + '년') + '</button>').join('') + '</div>' +
     '<select class="btn small" id="' + P + 'AvgK20" aria-label="기간 평균선">' +
       '<option value="off"' + (trioAvgK20 === 'off' ? ' selected' : '') + '>기간 평균 끄기</option>' +
-      (solo ? '' : '<option value="all"' + (trioAvgK20 === 'all' ? ' selected' : '') + '>기간 평균: 모든 단지</option>') +
-      d.entries.map(e => '<option value="' + esc(e.key) + '"' + (trioAvgK20 === e.key ? ' selected' : '') + '>기간 평균: ' + esc(e.name) + (solo ? '' : '만') + '</option>').join('') +
+      (mainEntries.length === 1 ? '' : '<option value="all"' + (trioAvgK20 === 'all' ? ' selected' : '') + '>기간 평균: 모든 단지</option>') +
+      d.entries.filter(e => !e.isLead).map(e => '<option value="' + esc(e.key) + '"' + (trioAvgK20 === e.key ? ' selected' : '') + '>기간 평균: ' + esc(e.name) + (mainEntries.length === 1 ? '' : '만') + '</option>').join('') +
     '</select>' +
     (opt.focusSel ? '<span class="grp-label" title="그래프 위 [평균선·최고점·최저점 표시(전세가율)]와 선도단지 대비 디커플링을 이 단지로 봅니다. 서울 선도단지를 고르면 세 그래프에 함께 그립니다.">자세히 볼 단지</span><select class="btn small" id="multiSelect">' +
       opt.focusSel.map(e => '<option value="' + esc(e.key) + '"' + (e.key === opt.focusKey ? ' selected' : '') + '>' + esc(e.name) + '</option>').join('') + '</select>' : '') +
@@ -17271,6 +17287,8 @@ function renderTongbiK21(area, opt){
       try { cleanups.push(wireDragSelect(ch, document.getElementById(id + 'Wrap'), document.getElementById(id + 'DragBox'), document.getElementById(id + 'DragResult'), { showRange:true })); } catch (e) {}
     });
   }
+  const leadBtn = document.getElementById(P + 'LeadK38');
+  if (leadBtn) leadBtn.addEventListener('click', () => { state.leadK38 = !leadOnK38(); saveState(); opt.rerender(); });
   area.querySelectorAll('[data-one-metric]').forEach(b => b.addEventListener('click', () => {
     const m = b.dataset.oneMetric; if (oneHideMetricK25.has(m)) oneHideMetricK25.delete(m);
     else { oneHideMetricK25.add(m); if (ONE_PRICE_K30.every(([x]) => oneHideMetricK25.has(x))) oneHideMetricK25.delete(m); }   // 둘 다 끄지는 않게
@@ -17304,15 +17322,22 @@ function renderTrioK20(area, base, comps){
   const focusSel = entries.map(e => ({ key: e.key, name: e.name })).concat(bench.complex ? [{ key: bench.key, name: bench.name }] : []);
   if (state.multiSlot == null || !focusSel.find(x => x.key === state.multiSlot)) state.multiSlot = 'base';
   if (state.multiSlot === 'bench-seoul' && bench.complex) entries.push(bench);
-  return renderTongbiK21(area, { prefix: 'trio', entries, focusSel, focusKey: state.multiSlot, decouple: true,
+  // 묶음 K38: 기준단지(첫 단지)의 선도단지를 같이 — 서울 선도단지를 이미 자세히 볼 단지로 골랐으면 겹치므로 생략
+  let leadE = null;
+  try { const gk = pickBenchGroupForTarget(stripPyeongSuffix(base.name || '')).groupKey;
+    if (!base.isVirtualBenchmark && !(state.multiSlot === 'bench-seoul' && gk === 'seoul')) leadE = leadEntryK38(getVirtualBenchmarkComplex(gk), base); } catch (e) {}
+  if (leadE && leadOnK38()) entries.push(leadE);
+  return renderTongbiK21(area, { prefix: 'trio', entries, focusSel, focusKey: state.multiSlot, decouple: true, leadAvail: !!leadE,
     flags: { avg: state.ratioAvgOn, peak: state.ratioPeakOn, trough: state.ratioTroughOn },
     rerender: () => renderActiveChart(getBaseComplex()) });
 }
 // 단일 진단 화면: 고른 단지 하나
-function renderSingleTongbiK21(area, target){
+function renderSingleTongbiK21(area, target, bench){
   if (!target){ area.innerHTML = '<div class="empty-state">단지를 고르면 그래프가 표시됩니다.</div>'; return null; }
   const entries = [{ key:'single', name: pyeongDisplayName(target) || target.name || '이 단지', complex: target, color: cssVar(SLOT_COLORS[0]), width: 2.5 }];
-  return renderTongbiK21(area, { prefix: 'strio', entries, focusKey: 'single', decouple: false,
+  const leadE = leadEntryK38(bench, target);   // 묶음 K38
+  if (leadE && leadOnK38()) entries.push(leadE);
+  return renderTongbiK21(area, { prefix: 'strio', entries, focusKey: 'single', decouple: false, leadAvail: !!leadE,
     flags: { avg: state.singleRatioAvgOn, peak: state.singleRatioPeakOn, trough: state.singleRatioTroughOn },
     rerender: () => { saveState(); if (state.singleTargetName) renderSingleDiag(state.singleTargetName); } });
 }
