@@ -349,7 +349,12 @@ details.more2 td,details.more2 th{border-top:1px solid var(--surface-alt);paddin
 .drchips button .c{width:10px;height:3px;border-radius:2px;opacity:.45}
 .drchips button[aria-pressed=true]{background:var(--surface);border-color:var(--accent);color:var(--ink)}.drchips button[aria-pressed=true] .c{opacity:1}
 .drchips button .cs{flex:none;opacity:.4}.drchips button[aria-pressed=true] .cs{opacity:1}
-.dravgw{display:inline-flex;align-items:center;gap:4px}.drw .dravg{height:26px;padding:0 10px;font-size:12px;border-radius:999px}.drw .dravg[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dravgw{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ink-faint)}
+/* 작업K31: 지표마다 [평균] 작은 단추(켠 선 오른쪽에 붙음) */
+.drchips .drcw{display:inline-flex;align-items:center}.drchips .drcw>button[data-k]{border-top-right-radius:0;border-bottom-right-radius:0}
+.drchips button.dra{height:24px;padding:0 6px 0 5px;margin-left:-1px;border-radius:0 999px 999px 0;font-size:10.5px;font-weight:700;gap:0;color:var(--ink-faint);background:var(--surface-alt)}
+.drchips button.dra[aria-pressed=true]{background:var(--dac,var(--accent));border-color:var(--dac,var(--accent));color:#fff}
+@media (max-width:560px){.drchips button.dra{height:22px;padding:0 5px 0 4px;font-size:10px}}
 #tip .r b small.dav{font-weight:500;color:var(--ink-muted);margin-left:5px}
 .drus{font-size:11px;color:var(--ink-faint);margin-left:2px}
 #drc{max-width:860px;touch-action:pan-y}#drc svg{display:block}
@@ -633,6 +638,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 @media (max-width:560px){.enr19 svg.pc{display:none}.enr19 svg.ph{display:block}}
 .enr19 svg .t{fill:var(--ink);font:700 16px var(--font-body)}.enr19 svg .s{fill:var(--ink-muted);font:13px var(--font-body)}.enr19 svg .v{fill:var(--ink);font:700 20px var(--font-body)}
 .enr19 svg.ph .s{font-size:14px}
+.enr19 svg .q31a{fill:#1f5fd6;font-weight:700}.enr19 svg .q31b{fill:#b35c00;font-weight:700}.enr19 svg .q31c{fill:#6b7785;font-weight:700}.enr19 .pipe.q31w{opacity:.5;animation-duration:2.6s}.enr19 .pipe.q31n{stroke:#9aa6b2;animation:none}.enr19 .q31cap{font-size:11.5px;color:var(--ink-muted);margin:2px 2px 0;display:flex;align-items:center;gap:4px;flex-wrap:wrap}   /* 작업K31 */
 .enr19 svg .s.b{fill:var(--ink);font-weight:700}.enr19 svg .s.k{fill:var(--ink)}.enr19 svg .s.nw{fill:#1f5fd6}.enr19 svg .m{fill:#1f3b63;font:700 14.5px var(--font-body)}.enr19 svg .h2{font-weight:500;font-size:14px;fill:var(--ink-muted)}   /* 작업K29 */
 .enr19 .tank{fill:none;stroke:#1f3b63;stroke-width:3}.enr19 .wat{fill:#2F6FE0;opacity:.28}.enr19 .wat2{fill:#2F6FE0;opacity:.16}
 .enr19 .pipe{stroke:#2F6FE0;stroke-width:6;fill:none;stroke-dasharray:10 8;animation:fl19 1.2s linear infinite}
@@ -1022,6 +1028,9 @@ const IND = [
   {k:'kcpm', g:'비율', fin:'물가·고용', name:'한국 소비자물가 월별 상승률', col:'#c2185b', ls:'2 2', w:1.6, type:'line', ax:'cpm', pct:true, nat:true, get:() => finS('물가·고용', '한국 소비자물가 월별 상승률'), desc:'한국 소비자물가 월별 상승률(전월 대비 %) — 작업77(8차 검토). 월별 상승률이 12개월 쌓이면 대략 1년 상승률이 됩니다(정확히는 더하지 않고 곱해서 쌓임). 한 달 값은 계절(명절·날씨) 영향이 커서 들쭉날쭉합니다'},   // 작업77(8차): 전월 대비 — 연간(kcpi)은 그대로
   {k:'kun',  g:'비율', fin:'물가·고용', name:'한국 실업률', col:COL.kun, ls:'4 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '한국 실업률'), desc:'한국 실업률(월 %)'},
   {k:'ucpi', g:'비율', fin:'물가·고용', name:'미국 소비자물가 상승률', col:COL.ucpi, ls:'5 3', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 소비자물가 상승률'), desc:'미국 소비자물가 상승률(전년 동월 대비 %)'},
+  // 작업K31: 근원물가(한국 ECOS 901Y010 농산물및석유류제외 · 미국 FRED CPILFENS 식료품·에너지 제외) 전년 동월 대비 % — FINX53_ON 묶음
+  {k:'kcore', g:'비율', fin:'물가·고용', name:'한국 근원물가 상승률', col:'#3F1F99', ls:'7 2 1.5 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '한국 근원물가 상승률'), desc:'한국 근원물가 상승률(농산물·석유류 제외 소비자물가, 전년 동월 대비 %)'},
+  {k:'ucore', g:'비율', fin:'물가·고용', name:'미국 근원물가 상승률', col:'#B07CF0', ls:'7 2 1.5 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 근원물가 상승률'), desc:'미국 근원물가 상승률(식료품·에너지 제외 CPI, 전년 동월 대비 %)'},
   {k:'uun',  g:'비율', fin:'물가·고용', name:'미국 실업률', col:COL.uun, ls:'2 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 실업률'), desc:'미국 실업률(월 %)'},
   {k:'fx',   g:'비율', fin:'환율', name:'원/달러 환율(월평균, 원)', col:COL.fx, type:'line', ax:'fx', nat:true, get:() => finS('환율', '원/달러'), desc:'원/달러 환율(월평균, 원)'},
   {k:'m12',  g:'비율', fin:'돈', name:'M1/M2',           col:COL.m12,  ls:LS_DASH.m12, type:'line', ax:'m', pct:true, nat:true, get:() => lqS(0), desc:'바로 쓸 수 있는 돈(M1) ÷ 넓은 통화(M2), 전국'},
@@ -1488,7 +1497,7 @@ function setupSearch(){
 let XCH = [];   // 추가 차트(최대 2개)의 켜진 지표(Set, 켠 순서 = 축 순서)
 const PRESET = {jeon:{name:'전세 흐름', top:['jsu', 'cv', 'ln'], bot:['cmp', 'dem', 'jeon']}, sale:{name:'매매 흐름', top:['buy', 'lead'], bot:['vol', 'lst']}, rate:{name:'금리·물가 한눈에', top:['ln', 'mo', 'kbr', 'cv', 'kcpi'], bot:[]}};   // 작업K22: 금리·물가 한눈에 = 전세대출·주담대·기준금리·전환율(금리 축) + 한국 물가(물가·고용 축), 차트 1개
 function chipsHTML(set, fk = 'm'){ const su = supUnit(code); let html = '', g0 = null;
-  IND.forEach(I => { if (I.fin && !(I.k === 'm12' && !FIN48_ON)) return; if (!FIN48_ON && ['kbr', 'mo', 'm2t', 'm2y', 'cfn', 'cfb'].includes(I.k)) return; if (!FINX53_ON && ['kcpi', 'kcpm', 'kun', 'ucpi', 'uun', 'fx'].includes(I.k)) return; if (!RENT48_ON && (I.k === 'rkb' || I.k === 'rro')) return; if (I.k === 'rown' && !RENTOWN49_ON) return; if (I.k === 'rfeel' && !RENT52_FEEL) return; if (I.k === 'rshare' && !RENT53_SHARE) return; const on = set.has(I.k), dl = I.type === 'yline' || I.type === 'hl';
+  IND.forEach(I => { if (I.fin && !(I.k === 'm12' && !FIN48_ON)) return; if (!FIN48_ON && ['kbr', 'mo', 'm2t', 'm2y', 'cfn', 'cfb'].includes(I.k)) return; if (!FINX53_ON && ['kcpi', 'kcpm', 'kun', 'ucpi', 'uun', 'fx', 'kcore', 'ucore'].includes(I.k)) return; if (!RENT48_ON && (I.k === 'rkb' || I.k === 'rro')) return; if (I.k === 'rown' && !RENTOWN49_ON) return; if (I.k === 'rfeel' && !RENT52_FEEL) return; if (I.k === 'rshare' && !RENT53_SHARE) return; const on = set.has(I.k), dl = I.type === 'yline' || I.type === 'hl';
     if (I.g !== g0){ html += (g0 ? '</span><span class="sep"></span>' : '') + `<span class="grp">`; g0 = I.g; }
     const t48 = supTag48(I.k, code), rp = I.k === 'rro' ? rentPick(code, '부동산원') : null;
     const op = I.k === 'rown' ? rownPick(code) : null;
@@ -1499,9 +1508,9 @@ function chipsHTML(set, fk = 'm'){ const su = supUnit(code); let html = '', g0 =
   return html + '</span>'; }
 // 시장 47(4): [금융지표] 단추 + 팝업(한국 / 미국 두 칸, 각 지표 켜고 끔, 기존 전세대출 금리도 함께)
 // 작업48: 새 지표 ⓘ = 출처 · 기준 · 최신 자료 월(금융지표.json 설명 칸)
-const FINX_KEYS = ['kcpi', 'kun', 'ucpi', 'uun', 'fx'];
-function finxInfo(I){ const M = (FIN['_설명'] || {})['작업48 물가·고용·환율']; if (!M) return I.desc; const nm = {kcpi:'한국 소비자물가 상승률', kun:'한국 실업률', ucpi:'미국 소비자물가 상승률', uun:'미국 실업률', fx:'원/달러 환율'}[I.k], bs = {kcpi:'소비자물가 상승률', kun:'실업률', ucpi:'소비자물가 상승률', uun:'실업률', fx:'환율'}[I.k], p = (M['기간'] || {})[nm], t = p ? p[1] : null;
-  return `${I.name} — 출처: ${(M['출처'] || {})[nm] || (M['출처'] || {})['원/달러 환율']} · 기준: ${(M['기준'] || {})[bs]} · 최신 자료 ${t ? String(t).slice(0, 4) + '-' + String(t).slice(4) : '—'}(받은 날 ${M['받은날']})${I.k === 'ucpi' ? ' · 2025-10은 미국 정부 업무 중단으로 발표가 없어 그 달과 전년 같은 달인 2026-10의 상승률은 빈칸' : I.k === 'uun' ? ' · 2025-10은 미국 정부 업무 중단으로 발표가 없어 빈칸' : ''}`; }
+const FINX_KEYS = ['kcpi', 'kun', 'ucpi', 'uun', 'fx', 'kcore', 'ucore'];   // 작업K31: 근원물가
+function finxInfo(I){ const M = (FIN['_설명'] || {})['작업48 물가·고용·환율']; if (!M) return I.desc; const nm = {kcpi:'한국 소비자물가 상승률', kun:'한국 실업률', ucpi:'미국 소비자물가 상승률', uun:'미국 실업률', fx:'원/달러 환율', kcore:'한국 근원물가 상승률', ucore:'미국 근원물가 상승률'}[I.k], bs = {kcpi:'소비자물가 상승률', kun:'실업률', ucpi:'소비자물가 상승률', uun:'실업률', fx:'환율', kcore:'소비자물가 상승률', ucore:'소비자물가 상승률'}[I.k], p = (M['기간'] || {})[nm], t = p ? p[1] : null;
+  return `${I.name} — 출처: ${(M['출처'] || {})[nm] || (M['출처'] || {})['원/달러 환율']} · 기준: ${(M['기준'] || {})[bs]} · 최신 자료 ${t ? String(t).slice(0, 4) + '-' + String(t).slice(4) : '—'}(받은 날 ${M['받은날']})${I.k === 'ucore' && !t ? ' · 미국 근원물가는 다음 자동 갱신(GitHub fin_daily)부터 채워짐' : ''}${I.k === 'ucpi' || I.k === 'ucore' ? ' · 2025-10은 미국 정부 업무 중단으로 발표가 없어 그 달과 전년 같은 달인 2026-10의 상승률은 빈칸' : I.k === 'uun' ? ' · 2025-10은 미국 정부 업무 중단으로 발표가 없어 빈칸' : ''}`; }
 function finHTML(set, fk = 'm'){ const FO = finOpen(fk), F = IND.filter(I => I.fin && (FINX53_ON || !FINX_KEYS.includes(I.k))), ok = !!(FIN['한국'] || FIN['미국']); /* 시장 50: 코픽스 꺼짐이면 47판 팝업에도 안 나오게 */ if (!COFIX50_ON) F.splice(0, F.length, ...F.filter(I => I.k !== 'cfn' && I.k !== 'cfb'));
   if (FIN48_ON){ const n = F.filter(I => set.has(I.k)).length + (set.has('ln') ? 1 : 0);
     const has = I => I.k === 'm12' || I.k === 'ln' || I.get(code).v.some(x => x != null);
@@ -1514,7 +1523,7 @@ function finHTML(set, fk = 'm'){ const FO = finOpen(fk), F = IND.filter(I => I.f
       return ex ? `<span class="frow">${b0(I)}${ex}</span>` : b0(I); };
     const K = k => bx(IND.find(I => I.k === k));
     return `<span class="fin47"><button type="button" class="finb" data-fk="${fk}" aria-expanded="${FO}" title="금리·돈의 양 선을 켜고 끕니다">금융지표${n ? ` <small>${n}</small>` : ''} ▾</button>` +
-    (FO ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금리</b>${['kbr', 'kr3', 'kr5', 'kr10'].map(K).join('')}${COFIX50_ON ? K('cfn') + K('cfb') : ''}${K('mo')}${K('ln')}</span>${FINSPR64_ON ? `<span class="fcol"><b>대출 가산금리</b>${K('spm')}${K('spj')}${sprNow()}</span>` : ''}<span class="fcol"><b>미국 금리</b>${['us3', 'us5', 'us10'].map(K).join('')}</span><span class="fcol"><b>돈의 양</b>${['m2t', 'm2y', 'm12'].map(K).join('')}</span>${FINX53_ON ? `<span class="fcol"><b>물가·고용</b>${K('kcpi')}${K('kcpm')}${TIP(CPM77_INFO)}${['ucpi', 'kun', 'uun'].map(K).join('')}</span><span class="fcol"><b>환율</b>${K('fx')}</span>` : ''}<small class="fsrc">월 값 · 금리는 연 % · 한국은행 ECOS, 미국 FRED${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}${FINAVG56_ON ? ` · [평균] ${TIP(FAV_INFO)}` : ''}</small></span>` : '') + '</span>'; }
+    (FO ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금리</b>${['kbr', 'kr3', 'kr5', 'kr10'].map(K).join('')}${COFIX50_ON ? K('cfn') + K('cfb') : ''}${K('mo')}${K('ln')}</span>${FINSPR64_ON ? `<span class="fcol"><b>대출 가산금리</b>${K('spm')}${K('spj')}${sprNow()}</span>` : ''}<span class="fcol"><b>미국 금리</b>${['us3', 'us5', 'us10'].map(K).join('')}</span><span class="fcol"><b>돈의 양</b>${['m2t', 'm2y', 'm12'].map(K).join('')}</span>${FINX53_ON ? `<span class="fcol"><b>물가·고용</b>${K('kcpi')}${K('kcpm')}${TIP(CPM77_INFO)}${K('kcore')}${['ucpi', 'ucore', 'kun', 'uun'].map(K).join('')}</span><span class="fcol"><b>환율</b>${K('fx')}</span>` : ''}<small class="fsrc">월 값 · 금리는 연 % · 한국은행 ECOS, 미국 FRED${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}${FINAVG56_ON ? ` · [평균] ${TIP(FAV_INFO)}` : ''}</small></span>` : '') + '</span>'; }
   const n = F.filter(I => set.has(I.k)).length;
   const b = I => `<button data-k="${I.k}" aria-pressed="${set.has(I.k)}"${ok ? '' : ' disabled'} title="${I.desc}"><span class="c" style="background:${I.col}"></span>${I.name}</button>`;
   return `<span class="fin47"><button type="button" class="finb" data-fk="${fk}" aria-expanded="${FO}" title="한국·미국 국채 금리 선을 켜고 끕니다">금융지표${n ? ` <small>${n}</small>` : ''} ▾</button>` +
@@ -1538,7 +1547,7 @@ const avxClean = set => { if (!set.has('jr')) set.delete('jrx'); if (!set.has('c
 // 작업51(시장 57): 금융지표 팝업 [평균] 칩 — 켠 지표 오른쪽에 작은 칩, 누를 때마다 기간 평균 → 전체 평균 → 끔. 차트마다 따로(set 안 토큰 'ap_'+k = 기간, 'af_'+k = 전체)
 //  전세대출 금리(ln)는 기존 [기간 평균]/[전체 평균] 상태(lny/lnx)를 그대로 돌림. M2 총량은 계속 늘어나는 값이라 뺌, M1/M2는 평균선이 이미 늘 그려져 뺌. false면 칩·선 모두 없음
 const FINAVG56_ON = true;
-const FAV_KEYS = ['kbr', 'kr3', 'kr5', 'kr10', 'cfn', 'cfb', 'mo', 'ln', 'us3', 'us5', 'us10', 'm2y', 'kcpi', 'kcpm', 'kun', 'ucpi', 'uun', 'fx'];
+const FAV_KEYS = ['kbr', 'kr3', 'kr5', 'kr10', 'cfn', 'cfb', 'mo', 'ln', 'us3', 'us5', 'us10', 'm2y', 'kcpi', 'kcpm', 'kun', 'ucpi', 'uun', 'fx', 'kcore', 'ucore'];   // 작업K31: 근원물가도
 const CPM77_INFO = '소비자물가 월별 상승률 = 지난달보다 물가가 몇 % 올랐는지(전월 대비)입니다. 월별 상승률이 12개월 쌓이면 대략 1년 상승률(전년 동월 대비, 진한 선)이 됩니다. 정확히는 더하지 않고 곱해서 쌓입니다. 한 달 값은 명절·날씨 같은 계절 영향이 커서 들쭉날쭉하니 몇 달 흐름으로 보세요. 자료: 한국은행 ECOS 소비자물가지수(2020=100)';
 if (FINSPR64_ON) FAV_KEYS.push('spm', 'spj');   // 작업57: 가산금리도 [평균] 칩
 const FAV_INFO ='기간 평균 = 지금 보이는 기간 · 전체 평균 = 자료 시작 이후 전부. 코픽스는 2010-01, 한국 · 미국 물가 · 실업률 · 환율은 2010-01 시작';
@@ -1725,7 +1734,7 @@ function renderExtras(h){
 function setupExtras(){
   $('#xadd').onclick = () => { if (XCH.length < 2){ XCH.push(new Set(['buy'])); renderMulti(); } };
   document.querySelectorAll('#xpre button').forEach(b => b.onclick = () => { const p = PRESET[b.dataset.p];
-    ON = new Set(p.top.filter(k => FINX53_ON || !['kcpi', 'kun', 'ucpi', 'uun'].includes(k))); const bot = p.bot.map(k => k === 'lst' && !lstS(code).v.some(x => x != null) ? 'un' : k); XCH = bot.length ? [new Set(bot)] : []; OFF.multi = new Set(); OFF.x0 = new Set(); PRE = b.dataset.p; renderChips(); renderMulti(); });
+    ON = new Set(p.top.filter(k => FINX53_ON || !['kcpi', 'kun', 'ucpi', 'uun', 'kcore', 'ucore'].includes(k))); const bot = p.bot.map(k => k === 'lst' && !lstS(code).v.some(x => x != null) ? 'un' : k); XCH = bot.length ? [new Set(bot)] : []; OFF.multi = new Set(); OFF.x0 = new Set(); PRE = b.dataset.p; renderChips(); renderMulti(); });
 }
 // 바로가기 주소에 차트 구성 남기기: ?charts=본차트|차트2|차트3 (지표 키를 . 로)
 function syncChartsURL(){ try { const P = new URLSearchParams(location.search); const v = [ON, ...XCH].map(s => [...s].join('.')).join('|');
@@ -1734,8 +1743,11 @@ function syncChartsURL(){ try { const P = new URLSearchParams(location.search); 
 function readChartsURL(P){ const v = P.get('charts'); if (!v) return; const ok = k => IND.some(I => I.k === k); const parts = v.split('|').map(x => x.split('.').filter(ok));
   if (parts[0]) ON = new Set(parts[0]); XCH = parts.slice(1, 3).map(x => new Set(x)); const pr = P.get('pre'); if (pr && PRESET[pr]) PRE = pr; }
 // ---------- 작업K22: 멀티 차트 옆 작은 '금리·거시지표 한눈에' 차트 — 일별 = data/금리_일별.json(tools/rates_daily.py, 매일 07:30 자동 갱신), 월 값(주담대·전세대출·전환율·물가·고용) = 멀티 차트와 같은 자료(FIN·BG)를 그 달 내내 같은 값(계단)으로. 일별 파일이 없으면 칸을 숨김 ----------
-let DR = null, DRP = 92, DRSPR = false, DRAVG = false;   // 작업K28: DRAVG = [평균](기간 평균선) 켬, 처음엔 끔
-const DRAVG_INFO = '기간 평균 = 지금 보이는 기간(위에서 고른 1개월~10년)의 평균입니다. 켠 선마다 같은 색 점선으로 긋고 오른쪽 끝에 "평균 3.12%"로 적습니다. 일별 금리는 그 기간 그림에 쓴 값(3년 이상은 주마다 마지막 영업일 값)의 평균, 월 값(주담대·전세대출·전환율·물가·고용)은 그 기간에 든 달들의 평균입니다.';   // DRP = 보는 기간(달력 일수) 31·92·183·366·1096·1827·3653. 3년 이상은 주마다 마지막 영업일 값만 그림(툴팁 값은 그날 실제 값)
+let DR = null, DRP = 92, DRSPR = false;
+// 작업K31(12-21 대표님 "평균은 한번에 끄고 켜는게 아니고 각 지표 옆에"): 한꺼번에 켜던 [평균] 단추(K28) 대신 선마다 옆에 작은 [평균] 단추. 켠 선의 key 묶음을 브라우저에 기억(drAvgK_v1)
+const DRAVGK = (() => { try { return new Set(JSON.parse(localStorage.getItem('drAvgK_v1') || '[]')); } catch (e){ return new Set(); } })();
+const drAvgSave = () => { try { localStorage.setItem('drAvgK_v1', JSON.stringify([...DRAVGK])); } catch (e){} };
+const DRAVG_INFO = '선 단추 오른쪽의 작은 [평균](휴대폰은 [평])을 누르면 그 선만 기간 평균을 켜고 끕니다. 선을 켠 단추에만 보이고, 고른 것은 이 브라우저에 기억합니다. 기간 평균 = 지금 보이는 기간(위에서 고른 1개월~10년)의 평균입니다. 같은 색 점선으로 긋고 그래프 오른쪽 끝에 "평균 3.12%"로 적습니다. 일별 금리는 그 기간 그림에 쓴 값(3년 이상은 주마다 마지막 영업일 값)의 평균, 월 값(주담대·전세대출·전환율·물가·고용)은 그 기간에 든 달들의 평균입니다.';   // DRP = 보는 기간(달력 일수) 31·92·183·366·1096·1827·3653. 3년 이상은 주마다 마지막 영업일 값만 그림(툴팁 값은 그날 실제 값)
 const DRON0 = ['ktb3', 'ktb10', 'DGS10', 'mo', 'ln'];   // 처음에 켠 선(나머지는 꺼 둠)
 const DRS = [
   {k:'ktb3', sh:'국고 3년', g:'한국 금리', name:'국고채 3년', col:"#1971C2", w:1.8},
@@ -1752,7 +1764,10 @@ const DRS = [
   {k:'kcpi', sh:'한 물가', g:'물가·고용', name:'한국 물가 상승률', col:"#6741D9", w:1.8, mon:true, px:true, get:() => finS('물가·고용', '한국 소비자물가 상승률')},
   {k:'ucpi', sh:'미 물가', g:'물가·고용', name:'미국 물가 상승률', col:"#9775FA", w:1.6, ls:'5 3', mon:true, px:true, get:() => finS('물가·고용', '미국 소비자물가 상승률')},
   {k:'kun', sh:'한 실업률', g:'물가·고용', name:'한국 실업률', col:"#AE3EC9", w:1.5, ls:'4 2', mon:true, px:true, get:() => finS('물가·고용', '한국 실업률')},
-  {k:'uun', sh:'미 실업률', g:'물가·고용', name:'미국 실업률', col:"#CC5DE8", w:1.6, ls:'2 2', mon:true, px:true, get:() => finS('물가·고용', '미국 실업률')}];
+  {k:'uun', sh:'미 실업률', g:'물가·고용', name:'미국 실업률', col:"#CC5DE8", w:1.6, ls:'2 2', mon:true, px:true, get:() => finS('물가·고용', '미국 실업률')},
+  // 작업K31: 근원물가(한국 = 농산물·석유류 제외 ECOS 901Y010, 미국 = 식료품·에너지 제외 FRED CPILFENS) — 보라 계열, 점-선 모양으로 총지수와 구분. 미국은 fin_daily 다음 자동 갱신부터
+  {k:'kcore', sh:'한 근원', g:'물가·고용', name:'한국 근원물가 상승률', col:"#3F1F99", w:1.8, ls:'7 2 1.5 2', mon:true, px:true, fk:'한국 근원물가 상승률', get:() => finS('물가·고용', '한국 근원물가 상승률')},
+  {k:'ucore', sh:'미 근원', g:'물가·고용', name:'미국 근원물가 상승률', col:"#B07CF0", w:1.8, ls:'7 2 1.5 2', mon:true, px:true, fk:'미국 근원물가 상승률', get:() => finS('물가·고용', '미국 근원물가 상승률')}];
 const DROFF = new Set(DRS.map(s => s.k).filter(k => !DRON0.includes(k)));
 const DRSPC = '#5C677D';   // 장단기 금리차(10년−3년) 아래 작은 칸 — 작업K28: 물가·고용(보라)과 겹치지 않게 회청색
 // 작업K28(12-21, 대표님 "가시성이 안 좋거든? 그냥 색상을 다르게"): 선 색 = 단추 묶음 색 계열(한국 금리 파랑 · 미국 금리 빨강 · 대출·전세 초록 · 물가·고용 보라), 같은 묶음 안은 진하기 + 선 모양. 단추 견본도 선 모양 그대로
@@ -1782,9 +1797,12 @@ function renderDR(){ const box = $('#drWrap'); if (!box) return; if (!DR || !DR.
   const {ts, S, sp} = drSeries(), N = ts.length; if (N < 2){ el.innerHTML = ''; return; }
   const hasUS = S.some(s => s.us), sn = drSido().nm;
   $('#drPer').innerHTML = [[31, '1개월'], [92, '3개월'], [183, '6개월'], [366, '1년'], [1096, '3년'], [1827, '5년'], [3653, '10년']].map(([d, n]) => `<button data-d="${d}" aria-pressed="${DRP === d}">${n}</button>`).join('');
-  $('#drAvgW').innerHTML = `<button type="button" class="tbtn dravg" data-avg="1" aria-pressed="${DRAVG}" title="켠 선마다 고른 기간의 평균을 점선으로">평균</button>${TIP(DRAVG_INFO)}`;   // 작업K28
+  $('#drAvgW').innerHTML = `${innerWidth < 560 ? '평 = 평균선' : '선 옆 [평균] = 기간 평균선'}${TIP(DRAVG_INFO)}`;   // 작업K31: 지표마다 [평균]
   const cm = innerWidth < 560;   // 휴대폰: 단추 이름 줄임(전체 이름은 title·툴팁에)
-  const chip = s => `<button data-k="${s.k}" aria-pressed="${!DROFF.has(s.k)}" title="${s.name}${s.mon ? ` (${s.sido ? sn + ' ' : ''}월 값)` : ''}">${drSw(s.col, s.ls, s.w)}${cm ? s.sh : s.name}${s.mon ? ` <small>${s.sido && !cm ? sn + '·' : ''}월</small>` : ''}</button>`;
+  const chip0 = s => `<button data-k="${s.k}" aria-pressed="${!DROFF.has(s.k)}" title="${s.name}${s.mon ? ` (${s.sido ? sn + ' ' : ''}월 값)` : ''}">${drSw(s.col, s.ls, s.w)}${cm ? s.sh : s.name}${s.mon ? ` <small>${s.sido && !cm ? sn + '·' : ''}월</small>` : ''}</button>`;
+  const drNoData = s => s.fk && !Object.keys(((FIN || {})['물가·고용'] || {})[s.fk] || {}).length;   // 작업K31: 파일에 아직 없는 지표(미국 근원물가)
+  const chip = s => drNoData(s) ? `<small class="drus" title="${s.name}: GitHub 자동 갱신(fin_daily)이 처음 받는 날부터 보입니다">${cm ? s.sh + ' 다음 갱신부터' : s.name.replace(' 상승률', '') + '는 다음 자동 갱신부터'}</small>`
+    : DROFF.has(s.k) ? chip0(s) : `<span class="drcw">${chip0(s)}<button type="button" class="dra" data-a="${s.k}" aria-pressed="${DRAVGK.has(s.k)}" style="--dac:${s.col}" title="${s.name} 기간 평균선 켜기·끄기">${cm ? '평' : '평균'}</button></span>`;   // 작업K31: 켠 선만 옆에 [평균]
   $('#drChips').innerHTML = ['한국 금리', '미국 금리', '대출·전세', '물가·고용'].map(g => { const L = S.filter(s => s.g === g);
     const extra = g === '한국 금리' ? `<button data-k="spr" aria-pressed="${DRSPR}">${drSw(DRSPC, null, 1.6)}${cm ? '금리차' : '장단기 금리차'}</button>` : g === '미국 금리' && !hasUS ? `<small class="drus">${cm ? '다음 자동 갱신부터' : '미국 국채 일별은 다음 자동 갱신부터'}</small>` : '';
     return L.length || extra ? `<span class="drg"><b>${g}</b>${L.map(chip).join('')}${extra}</span>` : ''; }).join('');
@@ -1807,11 +1825,11 @@ function renderDR(){ const box = $('#drWrap'); if (!box) return; if (!DR || !DR.
     d += pen ? (step ? `H${px}V${y}` : `L${px},${y}`) : `M${px},${y}`; pen = true; }); return d; };
   on.forEach(q => s += `<path d="${path(q.v, Y, q.step)}" fill="none" stroke="${q.col}" stroke-width="${q.w}"${q.ls ? ` stroke-dasharray="${q.ls}"` : ''} stroke-linejoin="round"/>`);
   // 작업K28: [평균] — 켠 선마다 고른 기간 평균(월 값은 그 기간에 든 달들의 평균) 점선 + 그래프 안 오른쪽 끝 "평균 3.12%"(겹치면 위아래로 밀어냄)
-  on.forEach(q => { q.avg = null; if (!DRAVG) return; let a = [];
+  on.forEach(q => { q.avg = null; if (!DRAVGK.has(q.k)) return; let a = [];   // 작업K31: 선마다
     if (q.mon){ const mm = new Map(); ts.forEach((t, i) => { const m = t.slice(0, 6); if (!mm.has(m) && q.v[i] != null) mm.set(m, q.v[i]); }); a = [...mm.values()]; }
     else a = q.v.filter(x => x != null);
     if (a.length) q.avg = a.reduce((p, x) => p + x, 0) / a.length; });
-  if (DRAVG){ const av = on.filter(q => q.avg != null);
+  { const av = on.filter(q => q.avg != null);
     av.forEach(q => s += `<line x1="${ML}" x2="${W - MR}" y1="${Y(q.avg).toFixed(1)}" y2="${Y(q.avg).toFixed(1)}" stroke="${q.col}" stroke-width="1.3" stroke-dasharray="5 4" stroke-opacity=".9"/>`);
     const ag = mob ? 10.5 : 12, AL = av.map(q => ({q, y:Y(q.avg) - 3})).sort((a, b) => a.y - b.y);
     AL.forEach((l, i) => { if (i && l.y - AL[i - 1].y < ag) l.y = AL[i - 1].y + ag; });
@@ -1851,8 +1869,8 @@ function renderDR(){ const box = $('#drWrap'); if (!box) return; if (!DR || !DR.
 function setupDR(){ const box = $('#drWrap'); if (!box) return;
   box.addEventListener('toggle', renderDR);
   $('#drPer').onclick = e => { const b = e.target.closest('button'); if (!b) return; DRP = +b.dataset.d; renderDR(); };
-  $('#drAvgW').onclick = e => { const b = e.target.closest('button[data-avg]'); if (!b) return; DRAVG = !DRAVG; renderDR(); };   // 작업K28
-  $('#drChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (k === 'spr') DRSPR = !DRSPR; else DROFF.has(k) ? DROFF.delete(k) : DROFF.add(k); renderDR(); };
+  $('#drChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a){ const a = b.dataset.a; DRAVGK.has(a) ? DRAVGK.delete(a) : DRAVGK.add(a); drAvgSave(); renderDR(); return; }   // 작업K31
+    const k = b.dataset.k; if (k === 'spr') DRSPR = !DRSPR; else DROFF.has(k) ? DROFF.delete(k) : DROFF.add(k); renderDR(); };
   fetch('data/' + encodeURIComponent('금리_일별.json')).then(r => r.ok ? r.json() : null).then(j => { DR = j; renderDR(); }).catch(() => { DR = null; renderDR(); }); }
 const DEMBADGE = '<span class="tag weak">아래 = 상승 신호 강함 · 위 = 1.2배 넘을 때만 하락 · 서울은 신호 없음</span>';
 // ---------- 매물(아실) 보조 칸: 매매·전세·월세 쌓은 면적(월 평균), 지역 연동, 메인 차트와 같은 시간축·기간·기준점 ----------
@@ -3351,7 +3369,7 @@ function enrData19(c){
     w:wL ? mo(wL, K.w) : null, wt:wL, j:jL ? mo(jL, K.j) : null, jt:jL, r:rL ? jr(rL) : null, rt:rL, s:sL ? mo(sL, K.s) : null, st:sL};
   if (A) rows.push(now);
   const b6 = bL ? Bq[ym19(bL, -6)] : null, m6 = A ? Mq[ym19(A, -6)] : null;
-  return {sd, S, sup, rows, now, A, b6, m6, MO:!!MO, kbOwn};
+  return {sd, S, sup, rows, now, A, b6, m6, MO:!!MO, kbOwn, j3:jL ? mo(ym19(jL, -3), K.j) : null};   // 작업K31: 전세수급 3개월 전(주간 없을 때)
 }
 // 금리 방향: 기준금리가 0.25%p 넘게 움직였으면 그 방향, 아니면 주담대 ±0.15%p
 const rdir19 = (r, pv) => { if (!r || !pv) return 0; if (r.b != null && pv.b != null && Math.abs(r.b - pv.b) >= .245) return r.b > pv.b ? 1 : -1; if (r.m != null && pv.m != null){ const d = r.m - pv.m; return d >= .15 ? 1 : d <= -.15 ? -1 : 0; } return null; };
@@ -3371,6 +3389,31 @@ function jrBar29(D){ const sc = D.kbOwn ? code : D.sd, o = (KB[sc] || {})['전�
   const [gc, ge] = gbOf(sc), gav = gc === sc && ge && ge['게이지'] && ge['게이지']['전세'] ? +ge['게이지']['전세']['평균%'] : null, av = gav != null && isFinite(gav) ? gav : ks.reduce((p, t) => p + o[t][0], 0) / ks.length;
   const H = o[hi][0], L = o[lo][0]; if (!(H > L)) return null; const fr = v => Math.max(0, Math.min(1, (v - L) / (H - L)));
   return {hi:H, hiT:+hi, lo:L, loT:+lo, av, now:D.now.r, a:+ks[0], b:+ks[ks.length - 1], f:fr(D.now.r), fa:fr(av), gb:gav != null}; }
+// 작업K31(12/21 대표님 "전세가율 옆에 전세수급지수 — 지금도 물이 들어오고 있는 중인지"): KB 주간 전세수급지수(시도, data/kb_주간_시구.json) 지금 값·4주·13주(약 3개월) 변화로 '물 들어오는 중?' 한 줄. 주간이 없으면 월간(모음표) 값·3개월 변화. JSQ31_ON = false면 예전 그림
+const JSQ31_ON = true;
+const JSQ31_RULE = '전세수급지수(KB, 0~200)는 100보다 크면 전세 구하는 사람이 공급보다 많다는 뜻입니다. 물 판정: ① 100 초과 + 4주 전보다 1 넘게 오름 → "지금도 물이 세게 들어오는 중" ② 100 초과 + 4주 변화 ±1 이내 → "아직 물이 들어오는 중" ③ 100 초과 + 4주 전보다 1 넘게 내림 → "물은 들어오지만 힘이 약해지는 중" ④ 100 이하 + 1 넘게 오름 → "물은 거의 안 들어옴, 다만 수요가 다시 느는 중" ⑤ 100 이하 + 그 밖 → "물이 들어오지 않는 중". KB가 수급지수를 시도 단위로만 내서 구·시를 고르면 그 시도 값입니다. 주간 자료가 없으면 월간 값과 3개월 변화(±2)로 같은 규칙을 씁니다.';
+function jsq31(D){ const sd = D.sd, n = D.now;
+  if (typeof KBW !== 'undefined' && KBW && KBW['지역'] && KBW['주']){ const e = KBW['지역'][code] && KBW['지역'][code]['전세수급'] ? KBW['지역'][code] : KBW['지역'][sd], a = e && e['전세수급'];
+    if (a){ let j = -1; for (let i = a.length - 1; i >= 0; i--) if (a[i] != null){ j = i; break; }
+      if (j >= 4 && a[j - 4] != null){ const d4 = a[j] - a[j - 4], d13 = j >= 13 && a[j - 13] != null ? a[j] - a[j - 13] : null, sp = a.slice(Math.max(0, j - 25), j + 1);
+        return Object.assign({v:a[j], d4, d13, sp, wk:true, at:String(KBW['주'][j]).slice(5).replace('-', '/') + ' 주'}, jsqRule31(a[j], d4, 1)); } } }
+  if (n.j != null && D.j3 != null){ const d3 = n.j - D.j3; return Object.assign({v:n.j, d4:null, d13:d3, sp:null, wk:false, at:yl19(n.jt)}, jsqRule31(n.j, d3, 2)); }
+  return null; }
+function jsqRule31(v, d, th){ const up = d > th, dn = d < -th;
+  if (v > 100) return up ? {c:'a', l1:'전세 수요가 공급보다 많고 더 느는 중', l2:'→ 지금도 물이 세게 들어오는 중'} : !dn ? {c:'a', l1:'전세 수요가 공급보다 많은 상태 그대로', l2:'→ 아직 물이 들어오는 중'}
+    : {c:'b', l1:'아직 전세 수요가 공급보다 많아 물은 들어옴', l2:'→ 다만 들어오는 힘은 약해지는 중'};
+  return up ? {c:'b', l1:'전세 공급이 수요보다 많아 물은 거의 안 들어옴', l2:'→ 다만 수요가 다시 느는 중(지켜볼 때)'} : {c:'c', l1:'전세 공급이 수요보다 많음', l2:'→ 물이 들어오지 않는 중'}; }
+function jsqSVG31(Q, x, y, w, sdn, own){   // 전세수급 칸: 제목·값·26주 작은 선(100 기준 점선)·4주/13주 변화·판정 두 줄
+  const sg = v => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+  let sp = ''; if (Q.sp && Q.sp.length > 2){ const L = Q.sp, m0 = Math.min(...L), m1 = Math.max(...L), pd = Math.max(1.5, (m1 - m0) * .12), lo = m0 - pd, hi = m1 + pd, sx = x + 2, sw = w - 80, sy = y + 52, sh = 40, Y = v => sy + sh * (1 - (v - lo) / (hi - lo)), X = i => sx + sw * i / (L.length - 1);
+    sp = (lo < 100 && hi > 100 ? `<line x1="${sx}" x2="${sx + sw}" y1="${Y(100).toFixed(1)}" y2="${Y(100).toFixed(1)}" stroke="#9aa6b2" stroke-dasharray="3 3"/><text class="s" x="${sx + sw + 6}" y="${(Y(100) + 4).toFixed(1)}" style="font-size:11px">100</text>` : '')   // 100 기준선은 범위 안일 때만
+      + `<text class="s" x="${sx}" y="${sy + sh + 14}" style="font-size:11px">${L.length - 1}주 전 ${L[0].toFixed(1)}</text><text class="s" x="${sx + sw + 6}" y="${(Y(L[L.length - 1]) + 4).toFixed(1)}" style="font-size:11px;font-weight:700">${L[L.length - 1].toFixed(1)}</text>`
+      + `<path d="${L.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join('')}" fill="none" stroke="#0b7285" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(L.length - 1).toFixed(1)}" cy="${Y(L[L.length - 1]).toFixed(1)}" r="3.2" fill="#0b7285"/>`; }
+  const y2 = Q.sp ? y + 132 : y + 62;
+  return `<text class="t" x="${x}" y="${y}">전세수급지수 <tspan class="h2">— 지금도 물이 들어오나?</tspan></text>
+<text class="v" x="${x}" y="${y + 34}">${Q.v.toFixed(1)}</text><text class="s" x="${x + 64}" y="${y + 33}">${Q.v > 100 ? '100보다 큼 = 전세 부족' : '100 이하 = 전세 넉넉'}</text>${sp}
+<text class="s k" x="${x}" y="${y2}">${Q.wk ? `4주 ${sg(Q.d4)} · 13주 ${sg(Q.d13)}` : `3개월 ${sg(Q.d13)}`} (${Q.at}${own ? '' : `, ${sdn} 값`})</text>
+<text class="s q31${Q.c}" x="${x}" y="${y2 + 22}">${Q.l1}</text><text class="s q31${Q.c}" x="${x}" y="${y2 + 44}">${Q.l2}</text>`; }
 function tankSVG19(D, ph){ const n = D.now, wf = n.w == null ? .1 : Math.max(.08, Math.min(.95, n.w / 11)), jf = n.r == null ? .1 : Math.max(.05, Math.min(.95, n.r / 100)), sf = n.s == null ? .08 : Math.max(.08, Math.min(.95, n.s / 30));
   const wtxt = n.w == null ? '자료 없음' : n.w >= 7 ? '→ 거의 가득, 아래로 흐르는 중' : n.w >= 3 ? '→ 차오르는 중' : '→ 아직 덜 참';
   const wk = (typeof KBW !== 'undefined' && KBW && KBW['지역'] && KBW['주']) ? (() => { const e = KBW['지역'][code] || KBW['지역'][D.sd]; if (!e || !e['매매']) return null; for (let i = e['매매'].length - 1; i >= 0; i--) if (e['매매'][i] != null) return {v:e['매매'][i], d:KBW['주'][i]}; return null; })() : null;
@@ -3381,10 +3424,10 @@ function tankSVG19(D, ph){ const n = D.now, wf = n.w == null ? .1 : Math.max(.08
     {h:'④ 매매 칸', f:sf, v:n.s == null ? '—' : sg19(n.s, 2) + '%', l:[`대장 아파트 1년 변화 (${yl19(n.st)})`, '(KB 선도아파트50, 전국)', wk ? `주간 매매 ${sg19(wk.v, 2)}% (${String(wk.d).slice(5).replace('-', '/')} 주)` : '', stxt]} ];
   const tank = (x, y, w, h, t, tx) => `<text class="t" x="${x}" y="${y - 8}">${t.h}</text><rect class="wat" x="${x}" y="${(y + h * (1 - t.f)).toFixed(1)}" width="${w}" height="${(h * t.f).toFixed(1)}"/><rect class="tank" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`
     + `<text class="v" x="${x + tx}" y="${y + 34}">${t.v}</text>` + t.l.map((s, i) => s ? `<text class="s" x="${x + tx}" y="${y + 60 + i * 22}">${s}</text>` : '').join('');
-  const B = JR29_ON ? jrBar29(D) : null;
+  const B = JR29_ON ? jrBar29(D) : null, Q = B && JSQ31_ON ? jsq31(D) : null, qOwn = !!(Q && Q.wk && KBW['지역'][code] && KBW['지역'][code]['전세수급']);   // 작업K31
   if (B){   // ③ + ④ 합친 칸: 왼쪽 물높이 막대(최고·평균·지금·최저), 글 = 전세 줄 → "넘치면 매매로" → 대장·주간 매매 줄
     const d = B.now - B.av, lvT = Math.abs(d) <= 1 ? `평균 수준 (차이 ${sg19(d)}%p)` : d > 0 ? `평균보다 ${Math.abs(d).toFixed(1)}%p 높음 → 많이 참` : `평균까지 ${Math.abs(d).toFixed(1)}%p 남음 → 아직 차오르는 중`;
-    const L1 = [{c:'s', t:`전세가 매매가의 ${Math.round(n.r)}% = 물 높이 (${yl19(n.rt)})`}, {c:'s b', t:lvT}, n.j == null ? null : {c:'s', t:`전세 찾는 사람 ${n.j >= 100 ? '많음' : '적음'} ${fx19(n.j)} ${sub}`}, {c:'s', t:'(KB 전세수급, 100보다 크면 부족)'},
+    const L1 = [{c:'s', t:`전세가 매매가의 ${Math.round(n.r)}% = 물 높이 (${yl19(n.rt)})`}, {c:'s b', t:lvT}, Q || n.j == null ? null : {c:'s', t:`전세 찾는 사람 ${n.j >= 100 ? '많음' : '적음'} ${fx19(n.j)} ${sub}`}, Q || n.j == null ? null : {c:'s', t:'(KB 전세수급, 100보다 크면 부족)'},
       {c:'m', t:'가득 차면 넘침 ⇒ 매매'}, {c:'s', t:`대장 아파트 1년 ${n.s == null ? '—' : sg19(n.s, 2) + '%'} (${yl19(n.st)})`}, {c:'s', t:'(KB 선도아파트50, 전국)'}, wk ? {c:'s', t:`주간 매매 ${sg19(wk.v, 2)}% (${String(wk.d).slice(5).replace('-', '/')} 주)`} : null, stxt ? {c:'s', t:stxt} : null].filter(Boolean);
     const merged = (x, y, w, h, bx, by, bw, bh, lx, tx, ty, lh) => {
       const yv = f => by + bh * (1 - f), M = [{k:'av', y:yv(B.fa), t:`평균 ${fx19(B.av)}%`}, {k:'nw', y:yv(B.f), t:`◀ 지금 ${fx19(B.now)}%`}].sort((p, q) => p.y - q.y);
@@ -3396,12 +3439,12 @@ function tankSVG19(D, ph){ const n = D.now, wf = n.w == null ? .1 : Math.max(.08
 <text class="s k" x="${lx}" y="${by + 5}">▲ 최고 ${fx19(B.hi)}% (${yl19(B.hiT)})</text><text class="s k" x="${lx}" y="${by + bh + 4}">▼ 최저 ${fx19(B.lo)}% (${yl19(B.loT)})</text>
 ${M.map(m => `<text class="s ${m.k === 'nw' ? 'b nw' : 'k'}" x="${lx}" y="${m.ly.toFixed(1)}">${m.t}</text>`).join('')}
 ${L1.map((r, i) => `<text class="${r.c}" x="${tx}" y="${ty + i * lh}">${r.t}</text>`).join('')}`; };
-    if (!ph) return `<svg class="pc" viewBox="0 0 960 400" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%">
+    if (!ph) return `<svg class="pc" viewBox="0 0 960 400" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%${Q ? `. 전세수급지수 ${Q.v.toFixed(1)}, ${Q.l1} ${Q.l2}` : ''}">
 <path class="pipe" d="M170 0 V26"/>${tank(40, 30, 270, 148, T[0], 14)}<path class="pipe" d="M310 70 H350 V160 H380"/>
-${merged(380, 130, 570, 258, 396, 184, 40, 184, 446, 640, 186, 22)}</svg>`;
-    return `<svg class="ph" viewBox="0 0 360 660" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%">
+${merged(380, 130, 570, 258, 396, 184, 40, 184, 446, 640, 186, 22)}${Q ? jsqSVG31(Q, 40, 214, 300, sdn, qOwn) + `<path class="pipe${Q.c === 'a' ? '' : Q.c === 'b' ? ' q31w' : ' q31n'}" d="M${Q.sp ? 300 : 330} ${Q.sp ? 271 : 252} H380"/>` : ''}</svg>`;
+    return `<svg class="ph" viewBox="0 0 360 ${Q ? 870 : 660}" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%${Q ? `. 전세수급지수 ${Q.v.toFixed(1)}, ${Q.l1} ${Q.l2}` : ''}">
 <path class="pipe" d="M120 0 V22"/>${tank(14, 30, 280, 140, T[0], 10)}<path class="pipe" d="M294 130 H330 V230 H294"/>
-${merged(14, 210, 280, 440, 26, 266, 36, 140, 72, 24, 448, 22)}</svg>`; }
+${merged(14, 210, 280, 440, 26, 266, 36, 140, 72, 24, 448, 22)}${Q ? `<path class="pipe${Q.c === 'a' ? '' : Q.c === 'b' ? ' q31w' : ' q31n'}" d="M310 ${Q.sp ? 762 : 740} H336 V600 H294"/>` + jsqSVG31(Q, 14, 690, 290, sdn, qOwn) : ''}</svg>`; }
   if (!ph) return `<svg class="pc" viewBox="0 0 960 400" role="img" aria-label="월세 칸에서 전세 칸, 매매 칸으로 물이 흘러가는 도식">
 <path class="pipe" d="M170 0 V26"/>${tank(40, 30, 270, 148, T[0], 14)}<path class="pipe" d="M310 70 H350 V130 H380"/>
 ${tank(380, 130, 270, 148, T[1], 14)}<path class="pipe" d="M650 170 H690 V240 H720" style="opacity:.45"/>${tank(720, 240, 230, 148, T[2], 14)}</svg>`;
@@ -3460,7 +3503,7 @@ function renderEnr19(){ const box = $('#enr19'); if (!box || !ENR19_ON) return;
   box.innerHTML = `<div class="hd">① 에너지를 만드는 두 가지 — 입주물량 + 금리 <small>${nm}</small></div>
 <div class="two"><div class="bx"><div class="bt">입주물량 (집이 얼마나 들어오나) <button type="button" class="i19" aria-expanded="false" aria-label="입주물량과 전세 — 과거 결과 보기">i</button></div>${supBox}<div class="tip19" hidden>${supTip19(D.sd)}</div></div>
 <div class="bx"><div class="bt">금리 = 그릇 크기</div>${rateBox}</div></div>
-<div class="tk19">${tankSVG19(D, false)}${tankSVG19(D, true)}</div>
+<div class="tk19">${tankSVG19(D, false)}${tankSVG19(D, true)}</div>${JSQ31_ON && JR29_ON && jrBar29(D) && jsq31(D) ? `<div class="q31cap">전세수급지수 = KB ${jsq31(D).wk ? '주간' : '월간'}(시도 값) · '물 들어오는 중?' 판정 규칙 ${TIP(JSQ31_RULE)}</div>` : ''}
 <div class="bt2">지금 어디쯤?</div>${steps}
 <h4>금리가 하는 일 = 그릇 크기를 바꾸는 것</h4>${bowlSVG19(false)}${bowlSVG19(true)}
 <p class="p"><b>쉽게:</b> 금리가 오르면 집 사기가 부담스러워 사람들이 빌려 살아요. 그릇(월세 칸)이 커져서 입주 부족으로 생긴 물을 다 받아 주니, 아래 칸으로는 잘 안 내려가요. 금리가 내리면 그릇이 작아지고, 작아진 만큼의 물이 아래 통로를 따라 전세 칸으로, 전세 칸이 차면 다시 매매 칸으로 옮겨가요. 물이 사라지거나 새는 게 아니라 칸 사이에서 옮겨 다니는 거예요.</p>
