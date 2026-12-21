@@ -25,6 +25,8 @@ const csv = p => fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/^\uFEFF/
 const dec = new Map();
 for (const d of ['대표평형', '새칸', '추가', '25평', '34평']) for (const r of csv(MON + '인덱스_' + d + '.csv')) { if (r[5] !== 'ok') continue; const k = r[1]; if (!dec.has(k)) dec.set(k, []); dec.get(k).push({ f: MON + d + '/' + r[0], aid: +r[2], m2: +r[4], n: +r[9] || 0, ym: r[7] }); }
 const c35 = [...csv(B35 + '목록/새칸_수집대상.csv').slice(1), ...csv(B35 + '목록/새칸_193단지.csv').slice(1)].map(r => ({ cid: r[1], aid: +r[3], m2: +r[4], n: +r[6] }));
+// 35단계 검증 목록(헤더 전용㎡·타입 세대수)도 후보로 — 목록 CSV에 없는 타입(예: 상계주공4단지 41.30㎡)
+for (const r of csv(B35 + '로그/검증_시세파일.csv').slice(1)) if (r[2] === '시세 있음' && !c35.some(z => z.cid === r[0] && z.aid === +r[1])) c35.push({ cid: r[0], aid: +r[1], m2: +r[6], n: +r[7] || 0 });
 const ok35 = new Set(csv(B35 + '로그/검증_시세파일.csv').slice(1).filter(r => r[2] === '시세 있음').map(r => r[0] + '_' + r[1]));
 function parseXlsx(buf){
   let e = buf.length - 22; while (buf.readUInt32LE(e) !== 0x06054b50) e--;
