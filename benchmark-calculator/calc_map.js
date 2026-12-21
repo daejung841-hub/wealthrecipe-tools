@@ -2218,7 +2218,7 @@
   const RT = { base: '지도자료_202610/', idx: 'map_trade_idx.js', recent: '단지별/', old: '단지별_이전/', kbless: 'KB없는단지_실거래요약.json',
     src: '국토교통부 실거래가 공개 자료', listN: 20, boxMonths: 3, boxMin: 3, same: 3, band: { 34: [81, 86], 25: [56, 62] }, bandPad: 3,
     on: () => { try { return !!(BUNDLES.L84_RT && l87()); } catch (e) { return false; } } };
-  try { if (BUNDLES.L126) RT.base = '지도자료_202611/'; } catch (e) {}   // 묶음 L126(구현24): 국토부 11-19 수집·끝 달 202611(v5, 라이브 seed) — 전세 파일은 202610 것 그대로 복사
+  try { if (BUNDLES.L126) RT.base = '지도자료_202612/'; } catch (e) {}   // 묶음 L126(구현24): 국토부 11-19 수집·끝 달 202611(v5, 라이브 seed) — 전세 파일은 202610 것 그대로 복사
   let RTX = null, rtIdxLoad = null, KBL = null, kblLoad = null;
   const rtCache = new Map();
   const assetU = (f) => typeof assetUrlL52 === 'function' ? assetUrlL52(f) : f;

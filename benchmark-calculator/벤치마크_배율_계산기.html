@@ -35,7 +35,7 @@
 // 묶음 L52·L53(83단계): 아래 정적 스크립트 주소의 ?v=와 이 표는 build_l52_versions.py가 빌드 때 실제 파일 해시로 채운다(손으로 쓰지 않음).
 // 표는 25평 seed 지연 로딩(loadSeed25)이 실행 중에 쓴다. EARLY_FLAGS_L52는 xlsx 태그(L53)를 쓸지 정하려고 주소 플래그를 먼저 읽는다
 // (applyBundlesFromUrl과 같은 규칙, 로컬 주소에서만: 값이 없으면 모두 켬, 있으면 적힌 묶음만 — 묶음 이름 'L' 포함).
-var ASSET_VERSIONS_L52 = /*L52_VERSIONS*/{"shared.js":"8e8ee813","seedComplexes.js":"52d800e3","seedChips.js":"4019362c","m2Series.js":"acc3bcaa","seedComplexes25.js":"81cd0614","feedback-widget.js":"52cf1fae","rtAdjust.js":"c2bbe264","station_walk.js":"4625ebc8","school_elem.js":"37360966","calc_map.js":"221a0f47","map_light.js":"73040ae6","map_trade_idx.js":"6194cf57"}/*END_L52_VERSIONS*/;
+var ASSET_VERSIONS_L52 = /*L52_VERSIONS*/{"shared.js":"8e8ee813","seedComplexes.js":"52d800e3","seedChips.js":"4019362c","m2Series.js":"acc3bcaa","seedComplexes25.js":"81cd0614","feedback-widget.js":"52cf1fae","rtAdjust.js":"b4e4f0a9","station_walk.js":"4625ebc8","school_elem.js":"37360966","calc_map.js":"e3d71cf9","map_light.js":"73040ae6","map_trade_idx.js":"e1955be3"}/*END_L52_VERSIONS*/;
 var EARLY_FLAGS_L52 = (function(){
   var on = { L52: true, L53: true, L86: true, L88: true };   // L86(시세 이력 미루기)은 지도 중심 화면(L85)이 켜져 있을 때만 — L85를 끄면 여기 L86도 false
   try {
@@ -94,7 +94,7 @@ function assetUrlL52(path, enabled){
 <script src="shared.js?v=8e8ee813"></script>
 <script>if (!DEFER_SEED_L86){ SEED_BLOB_USED_L88 = seedBlobFromParentL88(); document.write(SEED_BLOB_USED_L88['seedComplexes.js'] ? '<script src="' + SEED_BLOB_USED_L88['seedComplexes.js'] + '"><\/script>' : '<script src="seedComplexes.js?v=52d800e3"><\/script>'); document.write(SEED_BLOB_USED_L88['seedChips.js'] ? '<script src="' + SEED_BLOB_USED_L88['seedChips.js'] + '"><\/script>' : '<script src="seedChips.js?v=4019362c"><\/script>'); }   // 묶음 L86: 미루면 지도가 뜬 뒤 loadSeedsL86()이 받음(주소의 ?v=는 build_l52_versions.py가 그대로 채움)</script>
 <script src="m2Series.js?v=acc3bcaa"></script>
-<script src="rtAdjust.js?v=c2bbe264"></script>
+<script src="rtAdjust.js?v=b4e4f0a9"></script>
 <style>
 :root{
   color-scheme: light;
