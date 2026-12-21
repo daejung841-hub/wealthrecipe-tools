@@ -35,7 +35,7 @@
 // 묶음 L52·L53(83단계): 아래 정적 스크립트 주소의 ?v=와 이 표는 build_l52_versions.py가 빌드 때 실제 파일 해시로 채운다(손으로 쓰지 않음).
 // 표는 25평 seed 지연 로딩(loadSeed25)이 실행 중에 쓴다. EARLY_FLAGS_L52는 xlsx 태그(L53)를 쓸지 정하려고 주소 플래그를 먼저 읽는다
 // (applyBundlesFromUrl과 같은 규칙, 로컬 주소에서만: 값이 없으면 모두 켬, 있으면 적힌 묶음만 — 묶음 이름 'L' 포함).
-var ASSET_VERSIONS_L52 = /*L52_VERSIONS*/{"shared.js":"8e8ee813","seedComplexes.js":"52d800e3","seedChips.js":"4019362c","m2Series.js":"acc3bcaa","seedComplexes25.js":"81cd0614","feedback-widget.js":"52cf1fae","rtAdjust.js":"b4e4f0a9","station_walk.js":"4625ebc8","school_elem.js":"37360966","calc_map.js":"e3d71cf9","map_light.js":"73040ae6","map_trade_idx.js":"e1955be3"}/*END_L52_VERSIONS*/;
+var ASSET_VERSIONS_L52 = /*L52_VERSIONS*/{"shared.js":"8e8ee813","seedComplexes.js":"52d800e3","seedChips.js":"4019362c","m2Series.js":"acc3bcaa","seedComplexes25.js":"81cd0614","feedback-widget.js":"52cf1fae","rtAdjust.js":"b4e4f0a9","station_walk.js":"4625ebc8","school_elem.js":"37360966","calc_map.js":"434e42df","map_light.js":"73040ae6","map_trade_idx.js":"e1955be3"}/*END_L52_VERSIONS*/;
 var EARLY_FLAGS_L52 = (function(){
   var on = { L52: true, L53: true, L86: true, L88: true };   // L86(시세 이력 미루기)은 지도 중심 화면(L85)이 켜져 있을 때만 — L85를 끄면 여기 L86도 false
   try {
@@ -8828,9 +8828,9 @@ function gChipsL90G(ref, c, cur, target, btnAttrs, seedBasisText, basis25Text){
   return '<div class="pyeong-chips g90w">' + out.join('') + '</div>';
 }
 // 묶음 L162(소형 평형 최소 버전 시안, 12-21): 단지 화면 평형 칩 아래 '평형 구성' 막대 + 대표 평형이 판정 칸 밖이면 한 줄 안내.
-// 자료는 seedChips g칸(KB 평형별 세대수)만 쓴다. 대표 평형 = 세대수 합이 가장 큰 평형 무리(동률이면 전용이 큰 쪽). 소형 = 전용 최대 60㎡ 이하.
+// 자료는 seedChips g칸(KB 평형별 세대수)만 쓴다. 대표 평형 = 세대수 합이 가장 큰 평형 무리(동률이면 전용이 큰 쪽). 소형 = 전용 최대 55㎡ 이하(12-21 대표님: 59~84㎡는 국평 라인, 55㎡ 이하가 소형).
 // 판정 계산·칸 고르기는 그대로(표시만).
-const SMALL_M2_L162 = 60;
+const SMALL_M2_L162 = 55;   // 12-21: 60 → 55(59㎡는 국평 라인 — 25평 칸 판정 그대로)
 function smallInfoL162(id, cur){
   if (!BUNDLES.L162 || !BUNDLES.L90G || !id) return null;
   const c = chipDataOf(id); if (!c || !Array.isArray(c[7]) || !c[7].length) return null;
@@ -8862,7 +8862,7 @@ function smallBarHtmlL162(slot){
     return '<span class="sb162-seg' + (sm ? ' sm' : '') + (i === repI ? ' rep' : '') + '" style="flex:' + p.toFixed(2) + ' 1 0" title="' + esc(tip) + '">' + (p >= 11 ? '<i>' + esc(pyLab(t)) + ' ' + pct(t.n) + '%</i>' : '') + '</span>';
   }).join('');
   const rep = gs[repI];
-  const label = '<span class="sb162-k">평형 구성</span><span class="sb162-v"><b>소형(60㎡ 이하) ' + pct(small) + '%</b> · 대표 평형 ' + esc(pyLab(rep)) + '(' + rep.n.toLocaleString() + '세대)</span>';
+  const label = '<span class="sb162-k">평형 구성</span><span class="sb162-v"><b>소형(' + SMALL_M2_L162 + '㎡ 이하) ' + pct(small) + '%</b> · 대표 평형 ' + esc(pyLab(rep)) + '(' + rep.n.toLocaleString() + '세대)</span>';
   return '<div class="small-bar-l162" aria-label="평형 구성"><div class="sb162-row">' + label + '</div><div class="sb162-bar">' + segs + '</div>' +
     (notice ? '<div class="sb162-note" role="note">ⓘ ' + esc(notice) + '</div>' : '') + '</div>';
 }
