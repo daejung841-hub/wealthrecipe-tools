@@ -141,6 +141,10 @@ function assetUrlL52(path, enabled){
   --series-8:#9C8A1E;
   --series-9:#8B5E34;
   --series-10:#5C6B8A;
+  /* 묶음 K28(12-21, 대표님 "가시성이 안 좋거든? 색상을 다르게"): 통합 비교 한 그래프 — 지표별 색 계열(매매 남색·전세 초록·전세가율 주황), 단지는 진하기+선 모양 */
+  --one-sale-1:#1D3F86; --one-sale-2:#6E9CEB; --one-sale-3:#3C74D6;
+  --one-jeonse-1:#179060; --one-jeonse-2:#7CCBA6; --one-jeonse-3:#0C5E42;
+  --one-ratio-1:#E07A16; --one-ratio-2:#F3B06A; --one-ratio-3:#A9480B;
   --bench-line:#8A93A0;
   --fair-base-line:#1D4ED8; /* 묶음 L14: 기준단지 대비 적정가 선(다크는 배경 대비 4.16:1) */
   --font-display:'Noto Serif KR', ui-serif, 'Nanum Myeongjo', serif;
@@ -187,7 +191,7 @@ function assetUrlL52(path, enabled){
     --series-7:#FF8AC4;
     --series-8:#D9C84D;
     --series-9:#C99A6B;
-    --series-10:#9AAAD9;
+    --series-10:#9AAAD9; --one-sale-1:#8DB4FF; --one-sale-2:#4F86E8; --one-sale-3:#C4D7FF; --one-jeonse-1:#4CD9A6; --one-jeonse-2:#1FA97A; --one-jeonse-3:#A3ECCF; --one-ratio-1:#F5A657; --one-ratio-2:#D97A1F; --one-ratio-3:#FFD29E;
     --bench-line:#7D8894;
     --fair-base-line:#2F80ED; /* 묶음 L14: 기준단지 대비 적정가 선(다크는 배경 대비 4.16:1) */
   }
@@ -231,7 +235,7 @@ function assetUrlL52(path, enabled){
   --series-7:#FF8AC4;
   --series-8:#D9C84D;
   --series-9:#C99A6B;
-  --series-10:#9AAAD9;
+  --series-10:#9AAAD9; --one-sale-1:#8DB4FF; --one-sale-2:#4F86E8; --one-sale-3:#C4D7FF; --one-jeonse-1:#4CD9A6; --one-jeonse-2:#1FA97A; --one-jeonse-3:#A3ECCF; --one-ratio-1:#F5A657; --one-ratio-2:#D97A1F; --one-ratio-3:#FFD29E;
   --bench-line:#7D8894;
   --fair-base-line:#2F80ED; /* 묶음 L14: 기준단지 대비 적정가 선(다크는 배경 대비 4.16:1) */
 }
@@ -1702,6 +1706,10 @@ tr.diag-detail-row td{white-space:normal;background:var(--surface-alt);padding:1
 .one-k25-chip svg{flex:none;color:var(--ink-muted, #555);}
 .one-k25-dot{flex:none;width:9px;height:9px;border-radius:50%;}
 .one-k25-box h4 small{display:inline;}
+.one-k28-v{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+.one-k28-v + .one-k28-v{margin-left:7px;}
+.one-k28-v i{display:inline-block;width:8px;height:8px;border-radius:2px;flex:none;}
+.cross-row-l85 > svg{flex:none;}
 @media (max-width:600px){.one-k25-chip{padding:4px 7px;font-size:11.5px;}.one-k25-box h4 small{display:block;margin:2px 0 0;}.one-k25-box .cross-l85 .cross-name-l85{max-width:6.5em;}}
 .drag-select-box{position:absolute;top:0;bottom:0;background:var(--accent-soft);opacity:.65;border-left:1px dashed var(--accent);border-right:1px dashed var(--accent);pointer-events:none;}
 .recent-box{
@@ -2379,13 +2387,15 @@ function crossTooltipL85(context){
     const dashed = typeof BUNDLES !== 'undefined' && BUNDLES.L46 && lc && Array.isArray(lc.borderDash) && lc.borderDash.length;
     const dot = lc ? (dashed ? '<span class="chart-ext-dot dash-l46" style="--dash-c:'+lc.borderColor+'"></span>' : '<span class="chart-ext-dot" style="background:'+lc.borderColor+'"></span>') : '';
     const t = crossLineTextL85(b.lines.join(' '), dps[i]);
+    const hk = typeof chart.$rowHtmlK28 === 'function' ? chart.$rowHtmlK28(dps[i]) : null;   // 묶음 K28: 통합 비교 한 그래프(여러 단지)만
+    if (hk) return { dot: hk.dot, name: hk.name, val: '', valHtml: hk.valHtml };
     return { dot, name: t.name, val: t.val };
   });
   // 11-02: 선이 여럿인 그래프는 값이 있는 선이 하나뿐인 달에도 이름을 붙인다(선이 하나뿐인 그래프만 "시점 · 값" 한 줄)
   const oneLine = rows.length === 1 && ((chart.data && chart.data.datasets) || []).filter((d, i) => !chart.isDatasetVisible || chart.isDatasetVisible(i)).length <= 1;
   box.innerHTML = oneLine
     ? '<div class="cross-one-l85">'+rows[0].dot+'<b>'+esc(title)+'</b> · '+esc(rows[0].val)+'</div>'
-    : '<div class="cross-title-l85">'+esc(title)+'</div>'+rows.map(r => '<div class="cross-row-l85">'+r.dot+'<span class="cross-name-l85">'+esc(r.name)+'</span><span class="cross-val-l85">'+esc(r.val)+'</span></div>').join('');
+    : '<div class="cross-title-l85">'+esc(title)+'</div>'+rows.map(r => '<div class="cross-row-l85">'+r.dot+'<span class="cross-name-l85">'+esc(r.name)+'</span><span class="cross-val-l85">'+(r.valHtml != null ? r.valHtml : esc(r.val))+'</span></div>').join('');
   crossPlaceL85(chart, box, idx);
   // 처음 그릴 때는 상자 크기가 아직 0일 수 있어(글꼴·배치 전) 한 번 더 맞춘다 — 가장자리에서 잘리지 않게
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (chart.$crossIdxL85 === idx) crossPlaceL85(chart, box, idx); });
@@ -16860,6 +16870,18 @@ function tongbiDecoupleHtmlK21(complex){
 // 따로 보기 = K21 세 그래프 그대로. 판정·계산과 무관(그래프만).
 const ONE_METRICS_K25 = [['sale', '매매'], ['jeonse', '전세'], ['ratio', '전세가율']];
 const oneHideMetricK25 = new Set(), oneHideKeyK25 = new Set();   // 범례로 끈 것(이 창에서만)
+// 묶음 K28(12-21, 대표님 "가시성이 안 좋거든? 그냥 색상을 다르게 해주면 좋을 것 같아"): 지표 = 색 계열(매매 남색·전세 초록·전세가율 주황),
+// 단지 = 같은 계열 안의 진하기 + 선 모양(첫 단지 실선, 둘째 긴 점선, 셋째 잔점선). 범례·툴팁·끌어서 보기 목록도 같은 색. 따로 보기(4개 이상 기본)는 그대로.
+const ONE_DASH_K28 = [[], [8, 4], [2, 3], [10, 3, 2, 3]];
+function oneColorK28(m, i){ return cssVar('--one-' + m + '-' + (i % 3 + 1)) || '#888'; }
+function oneDashK28(i){ return ONE_DASH_K28[i % ONE_DASH_K28.length]; }
+function oneSwatchK28(cols, dash, w){   // 짧은 선 견본(svg) — 색이 여럿이면 위아래로
+  const h = cols.length > 1 ? 4 * cols.length + 2 : 8;
+  return '<svg width="24" height="' + h + '" aria-hidden="true">' + cols.map((c, k) => {
+    const y = cols.length > 1 ? 3 + 4 * k : 4;
+    return '<line x1="1" y1="' + y + '" x2="23" y2="' + y + '" stroke="' + c + '" stroke-width="' + (w || 2.4) + '"' + (dash && dash.length ? ' stroke-dasharray="' + dash.join(' ') + '"' : '') + '/>';
+  }).join('') + '</svg>';
+}
 function tongbiViewK25(entries){
   if (state.tongbiViewK25 === 'one' || state.tongbiViewK25 === 'split') return state.tongbiViewK25;
   return entries.filter(e => e.key !== 'bench-seoul').length >= 4 ? 'split' : 'one';
@@ -16872,28 +16894,25 @@ function tongbiOneConfigK25(d, reservedTop, ext){
   const narrow = oneNarrowK25();
   const datasets = [];
   const ratioOn = !oneHideMetricK25.has('ratio');
-  d.entries.forEach(e => {
+  const solo = d.entries.length === 1;
+  d.entries.forEach((e, i) => {   // 묶음 K28: 지표 = 색 계열, 단지 = 진하기 + 선 모양
     const off = oneHideKeyK25.has(e.key);
     const dim = trioDimK20(e.key), focus = trioAvgK20 !== 'off' && trioAvgK20 !== 'all' && trioAvgK20 === e.key;
-    const col = dim ? trioAlphaK20(e.color, .25) : e.color;
-    const pre = e.name + ' ';
-    datasets.push({ label: pre + '매매', _keyK20: e.key, _metricK25: 'sale', _kind: 'comp', _color: e.color, data: e.sale, yAxisID: 'y',
-      borderColor: col, backgroundColor: col, borderWidth: focus ? 2.75 : 2, pointRadius: 0, tension: .15, spanGaps: false,
-      hidden: off || oneHideMetricK25.has('sale') });
-    datasets.push({ label: pre + '전세', _keyK20: e.key, _metricK25: 'jeonse', _kind: 'comp', _color: e.color, data: e.jeonse, yAxisID: 'y',
-      borderColor: col, backgroundColor: col, borderWidth: focus ? 2.75 : 2, borderDash: dashL46([6, 4]), pointRadius: 0, tension: .15, spanGaps: false,
-      hidden: off || oneHideMetricK25.has('jeonse') });
-    const rc = trioAlphaK20(e.color, dim ? .2 : .8);
-    datasets.push({ label: pre + '전세가율', _keyK20: e.key, _metricK25: 'ratio', _kind: 'ratio', _color: e.color, data: e.ratio, yAxisID: 'y1',
-      borderColor: rc, backgroundColor: rc, borderWidth: focus ? 2 : 1.25, borderDash: [1.5, 2.5], pointRadius: 0, tension: .15, spanGaps: false,
-      hidden: off || !ratioOn });
+    const dash = oneDashK28(i), pre = solo ? '' : e.name + ' ';
+    ONE_METRICS_K25.forEach(([m, t]) => {
+      const c = oneColorK28(m, i), col = dim ? trioAlphaK20(c, .25) : c, isR = m === 'ratio';
+      datasets.push({ label: pre + t, _keyK20: e.key, _metricK25: m, _kind: isR ? 'ratio' : 'comp', _color: c, data: e[m], yAxisID: isR ? 'y1' : 'y',
+        borderColor: col, backgroundColor: col, borderWidth: focus ? 3 : (isR ? 2 : 2.25), borderDash: dash.length ? dashL46(dash) : undefined,
+        pointRadius: 0, tension: .15, spanGaps: false, hidden: off || (isR ? !ratioOn : oneHideMetricK25.has(m)) });
+    });
   });
   const flat = (v) => d.yms.map(() => v);
   // 기간 평균(오른쪽 축)
-  d.entries.forEach(e => {
+  d.entries.forEach((e, i) => {
     if (e.avg == null || !trioAvgShownK20(e.key)) return;
+    const ac = trioAlphaK20(oneColorK28('ratio', i), .75);   // 묶음 K28: 그 단지 전세가율 색(옅게) — 평평한 선이라 전세가율 선과 구분
     datasets.push({ label: e.name + ' ' + trioPerLabelK21() + ' 평균(' + e.avg.toFixed(1) + '%)', _avgK20: true, yAxisID: 'y1',
-      data: flat(e.avg), borderColor: e.color, backgroundColor: e.color, borderWidth: 1.6, borderDash: dashL46([6, 5]), pointRadius: 0, tension: 0,
+      data: flat(e.avg), borderColor: ac, backgroundColor: ac, borderWidth: 1.6, borderDash: dashL46([6, 5]), pointRadius: 0, tension: 0,
       hidden: !ratioOn || oneHideKeyK25.has(e.key) });
   });
   // 자세히 볼 단지의 전세가율 역사상 평균·최고·최저(오른쪽 축)
@@ -16901,8 +16920,9 @@ function tongbiOneConfigK25(d, reservedTop, ext){
   const st = fe ? computeSelfRatioStats(fe.complex) : null;
   if (st){
     const pre = d.entries.length > 1 ? fe.name + ' ' : '';
+    const rfc = cssVar('--l47-ref') || '#8A949C';   // 묶음 K28: 역사상 선은 회색(세 지표 색과 겹치지 않게)
     const ref = (label, v, dash) => datasets.push({ label: pre + label + '(' + v.toFixed(1) + '%)', _refK21: true, yAxisID: 'y1', data: flat(v),
-      borderColor: fe.color, backgroundColor: fe.color, borderWidth: 1.25, borderDash: dashL46(dash), pointRadius: 0, tension: 0, hidden: !ratioOn });
+      borderColor: rfc, backgroundColor: rfc, borderWidth: 1.4, borderDash: dashL46(dash), pointRadius: 0, tension: 0, hidden: !ratioOn });
     if (fl.avg && st.avg != null) ref('전세가율 역사상 평균', st.avg, [3, 3]);
     if (fl.peak && st.maxVal != null) ref('전세가율 역사상 최고', st.maxVal, [1, 2]);
     if (fl.trough && st.minVal != null) ref('전세가율 역사상 최저', st.minVal, [5, 2, 1, 2]);
@@ -16926,12 +16946,14 @@ function tongbiOneConfigK25(d, reservedTop, ext){
     // 단지마다 한 줄: 보이는 첫 선(매매→전세→전세가율)만 남기고 그 줄에 세 값을 같이
     filter: (ctx) => {
       const ds = ctx.dataset; if (!ds._metricK25) return false;
+      if (solo) return true;   // 묶음 K28: 한 단지 = 지표마다 한 줄(점 색 = 선 색)
       const ch = ctx.chart, i = ctx.dataIndex;
       const first = ch.data.datasets.findIndex((x, j) => x._keyK20 === ds._keyK20 && x._metricK25 && ch.isDatasetVisible(j) && x.data[i] != null);
       return first === ctx.datasetIndex;
     },
     callbacks: { label: (ctx) => {
       const e = byKey.get(ctx.dataset._keyK20), i = ctx.dataIndex; if (!e) return '';
+      if (solo){ const m = ctx.dataset._metricK25, v = e[m][i]; return ONE_METRICS_K25.find(x => x[0] === m)[1] + ': ' + (v == null ? '—' : m === 'ratio' ? v.toFixed(1) + '%' : fmtEok(v)); }
       const parts = [];
       if (!oneHideMetricK25.has('sale')) parts.push('매매 ' + fmtEok(e.sale[i]));
       if (!oneHideMetricK25.has('jeonse')) parts.push('전세 ' + fmtEok(e.jeonse[i]));
@@ -16961,7 +16983,7 @@ function tongbiOneConfigK25(d, reservedTop, ext){
     if (e && e.avg != null) plugins.push({ id: 'trioAvgLabelK25', afterDatasetsDraw(chart){
       const ca = chart.chartArea, sy = chart.scales.y1; if (!ca || !sy) return;
       const y = sy.getPixelForValue(e.avg), c = chart.ctx;
-      c.save(); c.font = "700 " + (narrow ? 11 : 12) + "px 'Noto Sans KR', sans-serif"; c.fillStyle = e.color; c.textBaseline = 'bottom';
+      c.save(); c.font = "700 " + (narrow ? 11 : 12) + "px 'Noto Sans KR', sans-serif"; c.fillStyle = oneColorK28('ratio', d.entries.indexOf(e)); c.textBaseline = 'bottom';
       const t = (narrow ? '' : e.name + ' ') + trioPerLabelK21() + ' 평균 전세가율 ' + e.avg.toFixed(1) + '% · 지금 ' + (e.cur != null ? e.cur.toFixed(1) + '%' : '—'), ty = Math.max(ca.top + 14, y - 4);
       c.lineWidth = 3; c.strokeStyle = cssVar('--surface') || '#fff'; c.strokeText(t, ca.left + 6, ty);
       c.fillText(t, ca.left + 6, ty);
@@ -16972,13 +16994,26 @@ function tongbiOneConfigK25(d, reservedTop, ext){
 }
 // 한 그래프 위 범례(누르면 끄고 켬): 선 모양 3개 + 단지(2개 이상일 때)
 function tongbiOneLegendK25(d, P){
-  const sw = (m) => '<svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="currentColor" stroke-width="' + (m === 'ratio' ? 1.6 : 2.2) + '"' +
-    (m === 'jeonse' ? ' stroke-dasharray="5 3"' : m === 'ratio' ? ' stroke-dasharray="1.5 2.5" stroke-linecap="round"' : '') + '/></svg>';
+  // 묶음 K28: 지표 칩 = 그 지표 색(단지 여럿이면 단지별 진하기를 위아래로), 단지 칩 = 그 단지의 선 모양으로 세 색
+  const n = Math.min(d.entries.length, 3);
+  const sw = (m) => oneSwatchK28(Array.from({ length: n }, (_, i) => oneColorK28(m, i)), null, n > 1 ? 2.4 : 3);
   const mt = ONE_METRICS_K25.map(([m, t]) => '<button type="button" class="one-k25-chip' + (oneHideMetricK25.has(m) ? ' off' : '') + '" data-one-metric="' + m + '" aria-pressed="' + !oneHideMetricK25.has(m) + '">' + sw(m) + t +
     (m === 'ratio' ? '<small>오른쪽 축</small>' : '') + '</button>').join('');
   const cx = d.entries.length > 1 ? d.entries.map(e => '<button type="button" class="one-k25-chip' + (oneHideKeyK25.has(e.key) ? ' off' : '') + '" data-one-key="' + esc(e.key) + '" aria-pressed="' + !oneHideKeyK25.has(e.key) + '">' +
-    '<span class="one-k25-dot" style="background:' + e.color + '"></span>' + esc(e.name) + '</button>').join('') : '';
+    oneSwatchK28(ONE_METRICS_K25.map(([m]) => oneColorK28(m, d.entries.indexOf(e))), oneDashK28(d.entries.indexOf(e)), 2.2) + esc(e.name) + '</button>').join('') : '';
   return '<div class="one-k25-legend" id="' + P + 'OneLegendK25"><div class="one-k25-row">' + mt + '</div>' + (cx ? '<div class="one-k25-row">' + cx + '</div>' : '') + '</div>';
+}
+// 묶음 K28: 여러 단지 툴팁 한 줄 — 앞 견본 = 그 단지 선 모양(세 색), 값마다 그 선 색 네모
+function oneRowHtmlK28(d, dp){
+  const ds = dp && dp.dataset, i = dp ? dp.dataIndex : -1; if (!ds || !ds._keyK20) return null;
+  const k = d.entries.findIndex(e => e.key === ds._keyK20), e = d.entries[k]; if (!e) return null;
+  const narrow = oneNarrowK25(), parts = [];
+  ONE_METRICS_K25.forEach(([m, t]) => {
+    if (oneHideMetricK25.has(m)) return;
+    const v = e[m][i], txt = v == null ? '—' : m === 'ratio' ? v.toFixed(1) + '%' : fmtEok(v);
+    parts.push('<span class="one-k28-v"><i style="background:' + oneColorK28(m, k) + '"></i>' + (narrow ? '' : t + ' ') + esc(txt) + '</span>');
+  });
+  return { dot: oneSwatchK28(ONE_METRICS_K25.map(([m]) => oneColorK28(m, k)), oneDashK28(k), 2), name: e.name, valHtml: parts.join('') };
 }
 // 합친 [통합 비교] 그리기. opt: { prefix, entries, focusSel(여러 단지: [{key,name}]·없으면 숨김), focusKey, flags, rerender, decouple }
 // 끌어서 구간 보기 정리 함수를 돌려준다.
@@ -17019,7 +17054,8 @@ function renderTongbiK21(area, opt){
       tongbiOneLegendK25(d, P) +
       wrap(id, narrow ? 290 : 380) + '</div>' +
       trioGapTableK20(d) + (opt.decouple ? tongbiDecoupleHtmlK21(focus.complex) : '') + '</div>';
-    const ch = new Chart(document.getElementById(id), tongbiOneConfigK25(d, reservedTop, { focus, flags: opt.flags, band, bandColor: d.entries[0].color }));
+    const ch = new Chart(document.getElementById(id), tongbiOneConfigK25(d, reservedTop, { focus, flags: opt.flags, band, bandColor: oneColorK28('ratio', 0) }));
+    if (!solo) ch.$rowHtmlK28 = (dp) => oneRowHtmlK28(d, dp);   // 묶음 K28: 툴팁 값마다 그 선 색 표시
     charts[id] = ch; made.push(ch);
     try { cleanups.push(wireDragSelect(ch, document.getElementById(id + 'Wrap'), document.getElementById(id + 'DragBox'), document.getElementById(id + 'DragResult'), { showRange:true, skipHiddenK25:true })); } catch (e) {}
     area.querySelectorAll('[data-one-metric]').forEach(b => b.addEventListener('click', () => {
