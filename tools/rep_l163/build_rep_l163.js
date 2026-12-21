@@ -43,7 +43,8 @@ const toText = rows => '시세기준월,매매하위평균가,매매일반평균
   rows.slice().sort((a, b) => a[0] < b[0] ? 1 : -1).map(r => [r[0], ...r.slice(1, 7).map(fmt)].join(',')).join('\n') + '\n';
 const inRep = (x, m2) => m2 >= x.lo - 0.01 && m2 <= x.hi + 0.01;
 // 수집 대상인지(typInfo 또는 35단계 목록에 타입 번호가 있는지)
-const hasTyp = x => x.cid && (fs.existsSync(TY + 'typ_' + x.cid + '.json') || c35.some(z => z.cid === x.cid && inRep(x, z.m2)));
+const TY2 = 'D:/repos/월간갱신수집/2026-12/typ_rep1221/'; // 12-21 typInfo 15곳 추가분
+const hasTyp = x => x.cid && (fs.existsSync(TY + 'typ_' + x.cid + '.json') || fs.existsSync(TY2 + 'typ_' + x.cid + '.json') || c35.some(z => z.cid === x.cid && inRep(x, z.m2)));
 // 판정 시점 맞추기: seed(34·25평 칸) 시세가 끝나는 달(가장 많은 단지의 최신월)까지만 쓴다 — seed가 12월로 갱신되면 자동으로 따라간다
 const CAPYM = (() => { const m = {}; JSON.parse(vm.runInContext('JSON.stringify(window.SEED_COMPLEXES.map(e => (e.text || "").slice(e.text.indexOf("\\n") + 1, e.text.indexOf("\\n") + 7)))', A)).forEach(y => { if (/^\d{6}$/.test(y)) m[y] = (m[y] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]; })();
 const OUT = path.join(DIR, 'rep_l163'); fs.mkdirSync(OUT, { recursive: true });
