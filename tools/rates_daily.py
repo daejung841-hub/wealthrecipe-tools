@@ -11,7 +11,9 @@
   · 파일의 마지막 5영업일 값은 ECOS 가 고칠 수 있어 새 값으로 바꾸고 로그에 남긴다.
   · 그보다 앞선 날 값이 다르면(0.0005 넘게) → 검사 실패.
 - 새 값 검사: 범위(한국 −1~30 %, 미국 0~25 %), 전 영업일 대비 1.0%p 넘게 뛰면 실패.
-- 약 3년(1,100일)만 남긴다. 기준금리는 바뀐 날 목록(2008~)으로 남긴다.
+- 약 10.5년(3,850일)만 남긴다. 파일 첫날이 보관 시작일보다 30일 넘게 늦으면(예: 3년치 → 10년치로 늘릴 때)
+  보관 시작일부터 한 번에 다시 받아 앞쪽을 채운다(파일 첫날보다 앞선 날 = 새로 채움, 겹치는 날은 그대로 대조).
+- 기준금리는 바뀐 날 목록(2008~)으로 남긴다.
 - 검사 실패·받기 실패면 파일을 그대로 두고 이유를 찍고 종료 코드 0 으로 끝난다
   (다른 갱신 커밋을 막지 않음). 바뀐 것이 없으면 파일을 쓰지 않는다.
 - FRED_KEY 가 없으면 미국 부분은 파일에 있던 값을 그대로 둔다(없으면 빈칸 → 화면은 '다음 자동 갱신부터 표시').
@@ -31,7 +33,8 @@ except Exception:
 
 KST = timezone(timedelta(hours=9))
 GAP_SEC = 1.1
-KEEP_DAYS = 1100          # 약 3년
+KEEP_DAYS = 3850          # 약 10.5년(화면 [10년] 단추)
+BACKFILL_SLACK = 30       # 파일 첫날이 보관 시작일보다 이만큼 넘게 늦으면 앞쪽 채우기
 OVERLAP_DAYS = 45         # 갱신 때 겹쳐 받는 기간
 REVISE_N = 5              # 마지막 5영업일은 출처 수정 허용
 TOL = 0.0005
@@ -144,6 +147,9 @@ def merge(name, old, new, problems, revs, lo, hi):
                 else:
                     problems.append(f'{name} {t} 예전 값 {old[t]} 과 새로 받은 값 {v} 이 다름(마지막 {REVISE_N}영업일 밖)')
         else:
+            if od and t < od[0]:
+                out[t] = v   # 앞쪽 채우기(파일 첫날보다 앞선 날)
+                continue
             if od and t < od[max(0, len(od) - REVISE_N)]:
                 problems.append(f'{name} {t} 예전 기간에 없던 날짜가 새로 생김')
                 continue
@@ -188,10 +194,12 @@ def main():
     us_old = (old or {}).get('us')
     end = ymd(now)
     try:
-        if kr_old:
+        if kr_old and kr_old['dates'][0] <= ymd(pdate(cut) + timedelta(days=BACKFILL_SLACK)):
             start = ymd(pdate(kr_old['dates'][-1]) - timedelta(days=OVERLAP_DAYS))
         else:
-            start = cut
+            start = cut   # 처음이거나 앞쪽 채우기
+            if kr_old:
+                print(f"[rates_daily] 앞쪽 채우기: 파일 첫날 {kr_old['dates'][0]} → {cut} 부터 다시 받음")
         kr_maps = {}
         for k, nm, code in KR:
             new = ecos('817Y002', code, start, end)
@@ -220,24 +228,32 @@ def main():
                         cur = c[2]
                 if cur is not None and abs(cur - braw[bd[0]]) > TOL:
                     problems.append(f'기준금리 {bd[0]} 값 {braw[bd[0]]} 이 파일의 그날 값 {cur} 과 다름')
-                for c in changes:
-                    if c[0] > bd[0]:
-                        problems.append(f'기준금리 변경 {c[0]} 이 겹치는 구간 안에 있음 — 다시 대조 필요')
+                # 겹치는 구간 안의 기존 변경일은 빼 두었다가, 새로 받은 값으로 다시 만든 변경일과 대조(같으면 통과)
+                inside = [c for c in changes if c[0] > bd[0]]
+                changes = [c for c in changes if c[0] <= bd[0]]
+            else:
+                inside = []
             prev = braw[bd[0]] if bo else None
+            redo = []
             for t in bd:
                 v = braw[t]
                 if prev is not None and abs(v - prev) > TOL:
                     if abs(v - prev) > 1.0:
                         problems.append(f'기준금리 {t} {prev}→{v} 한 번에 1%p 넘게 바뀜')
-                    if not any(c[0] == t for c in changes):
-                        changes.append([t, prev, v])
+                    redo.append([t, prev, v])
                 prev = v
+            for c in inside:
+                if not any(r[0] == c[0] and abs(r[1] - c[1]) <= TOL and abs(r[2] - c[2]) <= TOL for r in redo):
+                    problems.append(f'기준금리 변경 {c[0]} {c[1]}→{c[2]} 이 새로 받은 값에 없음')
+            changes += redo
+            changes.sort(key=lambda c: c[0])
             base = {'changes': changes, 'last': [bd[-1], braw[bd[-1]]]}
 
         us_maps, us_note = None, None
         if FRED_KEY:
             us_maps = {}
-            ustart = ymd(pdate(us_old['dates'][-1]) - timedelta(days=OVERLAP_DAYS)) if us_old else cut
+            ustart = (ymd(pdate(us_old['dates'][-1]) - timedelta(days=OVERLAP_DAYS))
+                      if us_old and us_old['dates'][0] <= ymd(pdate(cut) + timedelta(days=BACKFILL_SLACK)) else cut)
             for sid, nm in US:
                 new = fred(sid, ustart)
                 if not new:
