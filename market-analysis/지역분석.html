@@ -633,6 +633,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 @media (max-width:560px){.enr19 svg.pc{display:none}.enr19 svg.ph{display:block}}
 .enr19 svg .t{fill:var(--ink);font:700 16px var(--font-body)}.enr19 svg .s{fill:var(--ink-muted);font:13px var(--font-body)}.enr19 svg .v{fill:var(--ink);font:700 20px var(--font-body)}
 .enr19 svg.ph .s{font-size:14px}
+.enr19 svg .s.b{fill:var(--ink);font-weight:700}.enr19 svg .s.k{fill:var(--ink)}.enr19 svg .s.nw{fill:#1f5fd6}.enr19 svg .m{fill:#1f3b63;font:700 14.5px var(--font-body)}.enr19 svg .h2{font-weight:500;font-size:14px;fill:var(--ink-muted)}   /* 작업K29 */
 .enr19 .tank{fill:none;stroke:#1f3b63;stroke-width:3}.enr19 .wat{fill:#2F6FE0;opacity:.28}.enr19 .wat2{fill:#2F6FE0;opacity:.16}
 .enr19 .pipe{stroke:#2F6FE0;stroke-width:6;fill:none;stroke-dasharray:10 8;animation:fl19 1.2s linear infinite}
 @keyframes fl19{to{stroke-dashoffset:-18}}
@@ -3363,6 +3364,13 @@ function easy19(r, pv){ const o = [], p = r.sup ? r.sup.pct : null;
   if (r.j != null && r.j >= 150) o.push('전세 찾는 사람 많음');
   return o.join(' · ') || '—'; }
 const fx19 = (v, d = 1, u = '') => v == null ? '—' : (+v).toFixed(d) + u;
+// 작업K29(12/21): ③ 전세 칸에 전세가율 물높이 막대(위 끝 = 과거 최고, 아래 끝 = 과거 최저, 점선 = 장기 평균 = 판정과 같은 평균, 지금) + ④ 매매 칸을 ③ 안으로 합침(숫자는 그대로, 칸만 하나). JR29_ON = false면 예전 세 칸
+const JR29_ON = true;
+function jrBar29(D){ const sc = D.kbOwn ? code : D.sd, o = (KB[sc] || {})['전세가율'] || {}, ks = Object.keys(o).filter(t => o[t] && o[t][0] != null && isFinite(o[t][0])).sort(); if (!ks.length || D.now.r == null) return null;
+  let hi = ks[0], lo = ks[0]; ks.forEach(t => { if (o[t][0] > o[hi][0]) hi = t; if (o[t][0] < o[lo][0]) lo = t; });
+  const [gc, ge] = gbOf(sc), gav = gc === sc && ge && ge['게이지'] && ge['게이지']['전세'] ? +ge['게이지']['전세']['평균%'] : null, av = gav != null && isFinite(gav) ? gav : ks.reduce((p, t) => p + o[t][0], 0) / ks.length;
+  const H = o[hi][0], L = o[lo][0]; if (!(H > L)) return null; const fr = v => Math.max(0, Math.min(1, (v - L) / (H - L)));
+  return {hi:H, hiT:+hi, lo:L, loT:+lo, av, now:D.now.r, a:+ks[0], b:+ks[ks.length - 1], f:fr(D.now.r), fa:fr(av), gb:gav != null}; }
 function tankSVG19(D, ph){ const n = D.now, wf = n.w == null ? .1 : Math.max(.08, Math.min(.95, n.w / 11)), jf = n.r == null ? .1 : Math.max(.05, Math.min(.95, n.r / 100)), sf = n.s == null ? .08 : Math.max(.08, Math.min(.95, n.s / 30));
   const wtxt = n.w == null ? '자료 없음' : n.w >= 7 ? '→ 거의 가득, 아래로 흐르는 중' : n.w >= 3 ? '→ 차오르는 중' : '→ 아직 덜 참';
   const wk = (typeof KBW !== 'undefined' && KBW && KBW['지역'] && KBW['주']) ? (() => { const e = KBW['지역'][code] || KBW['지역'][D.sd]; if (!e || !e['매매']) return null; for (let i = e['매매'].length - 1; i >= 0; i--) if (e['매매'][i] != null) return {v:e['매매'][i], d:KBW['주'][i]}; return null; })() : null;
@@ -3373,6 +3381,27 @@ function tankSVG19(D, ph){ const n = D.now, wf = n.w == null ? .1 : Math.max(.08
     {h:'④ 매매 칸', f:sf, v:n.s == null ? '—' : sg19(n.s, 2) + '%', l:[`대장 아파트 1년 변화 (${yl19(n.st)})`, '(KB 선도아파트50, 전국)', wk ? `주간 매매 ${sg19(wk.v, 2)}% (${String(wk.d).slice(5).replace('-', '/')} 주)` : '', stxt]} ];
   const tank = (x, y, w, h, t, tx) => `<text class="t" x="${x}" y="${y - 8}">${t.h}</text><rect class="wat" x="${x}" y="${(y + h * (1 - t.f)).toFixed(1)}" width="${w}" height="${(h * t.f).toFixed(1)}"/><rect class="tank" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`
     + `<text class="v" x="${x + tx}" y="${y + 34}">${t.v}</text>` + t.l.map((s, i) => s ? `<text class="s" x="${x + tx}" y="${y + 60 + i * 22}">${s}</text>` : '').join('');
+  const B = JR29_ON ? jrBar29(D) : null;
+  if (B){   // ③ + ④ 합친 칸: 왼쪽 물높이 막대(최고·평균·지금·최저), 글 = 전세 줄 → "넘치면 매매로" → 대장·주간 매매 줄
+    const d = B.now - B.av, lvT = Math.abs(d) <= 1 ? `평균 수준 (차이 ${sg19(d)}%p)` : d > 0 ? `평균보다 ${Math.abs(d).toFixed(1)}%p 높음 → 많이 참` : `평균까지 ${Math.abs(d).toFixed(1)}%p 남음 → 아직 차오르는 중`;
+    const L1 = [{c:'s', t:`전세가 매매가의 ${Math.round(n.r)}% = 물 높이 (${yl19(n.rt)})`}, {c:'s b', t:lvT}, n.j == null ? null : {c:'s', t:`전세 찾는 사람 ${n.j >= 100 ? '많음' : '적음'} ${fx19(n.j)} ${sub}`}, {c:'s', t:'(KB 전세수급, 100보다 크면 부족)'},
+      {c:'m', t:'가득 차면 넘침 ⇒ 매매'}, {c:'s', t:`대장 아파트 1년 ${n.s == null ? '—' : sg19(n.s, 2) + '%'} (${yl19(n.st)})`}, {c:'s', t:'(KB 선도아파트50, 전국)'}, wk ? {c:'s', t:`주간 매매 ${sg19(wk.v, 2)}% (${String(wk.d).slice(5).replace('-', '/')} 주)`} : null, stxt ? {c:'s', t:stxt} : null].filter(Boolean);
+    const merged = (x, y, w, h, bx, by, bw, bh, lx, tx, ty, lh) => {
+      const yv = f => by + bh * (1 - f), M = [{k:'av', y:yv(B.fa), t:`평균 ${fx19(B.av)}%`}, {k:'nw', y:yv(B.f), t:`◀ 지금 ${fx19(B.now)}%`}].sort((p, q) => p.y - q.y);
+      let prev = by + 16; M.forEach(m => { m.ly = Math.max(m.y + 4, prev + 15); prev = m.ly; }); for (let i = M.length - 1, lim = by + bh - 14; i >= 0; i--){ M[i].ly = Math.min(M[i].ly, lim); lim = M[i].ly - 15; }
+      return `<text class="t" x="${x}" y="${y - 8}">③ 전세 칸 <tspan class="h2">+ ④ 매매로 넘침</tspan></text><rect class="wat2" x="${x}" y="${(y + h * (1 - B.f)).toFixed(1)}" width="${w}" height="${(h * B.f).toFixed(1)}"/><rect class="tank" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>
+<text class="v" x="${x + 14}" y="${y + 34}">전세가율 ${fx19(n.r)}%</text>
+<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="#fff" stroke="#1f3b63" stroke-width="2"/><rect class="wat" style="opacity:.55" x="${bx + 1}" y="${yv(B.f).toFixed(1)}" width="${bw - 2}" height="${(bh * B.f - 1).toFixed(1)}"/>
+<line x1="${bx - 4}" x2="${lx - 4}" y1="${yv(B.fa).toFixed(1)}" y2="${yv(B.fa).toFixed(1)}" stroke="#1f2a33" stroke-width="2" stroke-dasharray="5 4"/>
+<text class="s k" x="${lx}" y="${by + 5}">▲ 최고 ${fx19(B.hi)}% (${yl19(B.hiT)})</text><text class="s k" x="${lx}" y="${by + bh + 4}">▼ 최저 ${fx19(B.lo)}% (${yl19(B.loT)})</text>
+${M.map(m => `<text class="s ${m.k === 'nw' ? 'b nw' : 'k'}" x="${lx}" y="${m.ly.toFixed(1)}">${m.t}</text>`).join('')}
+${L1.map((r, i) => `<text class="${r.c}" x="${tx}" y="${ty + i * lh}">${r.t}</text>`).join('')}`; };
+    if (!ph) return `<svg class="pc" viewBox="0 0 960 400" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%">
+<path class="pipe" d="M170 0 V26"/>${tank(40, 30, 270, 148, T[0], 14)}<path class="pipe" d="M310 70 H350 V160 H380"/>
+${merged(380, 130, 570, 258, 396, 184, 40, 184, 446, 640, 186, 22)}</svg>`;
+    return `<svg class="ph" viewBox="0 0 360 660" role="img" aria-label="월세 칸에서 전세 칸으로 물이 흐르고, 전세 칸이 가득 차면 매매로 넘치는 도식. 전세가율 지금 ${fx19(B.now)}%, 평균 ${fx19(B.av)}%, 과거 최고 ${fx19(B.hi)}%, 최저 ${fx19(B.lo)}%">
+<path class="pipe" d="M120 0 V22"/>${tank(14, 30, 280, 140, T[0], 10)}<path class="pipe" d="M294 130 H330 V230 H294"/>
+${merged(14, 210, 280, 440, 26, 266, 36, 140, 72, 24, 448, 22)}</svg>`; }
   if (!ph) return `<svg class="pc" viewBox="0 0 960 400" role="img" aria-label="월세 칸에서 전세 칸, 매매 칸으로 물이 흘러가는 도식">
 <path class="pipe" d="M170 0 V26"/>${tank(40, 30, 270, 148, T[0], 14)}<path class="pipe" d="M310 70 H350 V130 H380"/>
 ${tank(380, 130, 270, 148, T[1], 14)}<path class="pipe" d="M650 170 H690 V240 H720" style="opacity:.45"/>${tank(720, 240, 230, 148, T[2], 14)}</svg>`;
@@ -3437,7 +3466,7 @@ function renderEnr19(){ const box = $('#enr19'); if (!box || !ENR19_ON) return;
 <p class="p"><b>쉽게:</b> 금리가 오르면 집 사기가 부담스러워 사람들이 빌려 살아요. 그릇(월세 칸)이 커져서 입주 부족으로 생긴 물을 다 받아 주니, 아래 칸으로는 잘 안 내려가요. 금리가 내리면 그릇이 작아지고, 작아진 만큼의 물이 아래 통로를 따라 전세 칸으로, 전세 칸이 차면 다시 매매 칸으로 옮겨가요. 물이 사라지거나 새는 게 아니라 칸 사이에서 옮겨 다니는 거예요.</p>
 <h4>에너지 브리핑 — 최근 24·12·6개월 동안 어떻게 움직였나 (${nm})</h4>${noMo}
 <div class="tw"><table><thead><tr><th style="width:11%">기간</th><th style="width:17%">입주물량 (최근 12개월 입주 ÷ 평소)</th><th style="width:18%">금리</th><th style="width:27%">그 결과 (월세 · 전세수급 · 전세가율 · 대장)</th><th>쉬운 말로</th></tr></thead><tbody>${trs}</tbody></table></div>${sum}
-<div class="fn">값 출처: 입주 = 국토부 주택건설실적(${sdn} 시도, ${sp ? yl19(sp.L) : '—'}까지${sp && sp.estPct != null ? `, ${sp.ny}년은 착공 기반 추정` : ''}) · 평소 = 30년 평균 · 금리 = 한국은행(기준금리 ${yl19(n.bt)}, 주담대 ${yl19(n.mt)}까지) · 월세 = KB 월세지수 1년 변화 · 전세수급 = KB · 전세가율 = KB${isSub && D.kbOwn ? `(${nm})` : ''} · 대장 = KB 선도아파트 50(전국) 1년 변화${isSub ? ` · 월세·전세수급은 ${sdn} 값` : ''}. 24·12·6개월 전은 금리(주담대) 마지막 달에서 셌고, 입주는 입주 마지막 달에서 셌어요. 쉬운 말은 정해진 규칙으로 자동으로 써요(입주 90% 미만 모자람 · 110% 넘으면 많음, 주담대 ±0.15%p, 전세가율 ±0.5%p).</div>`;
+<div class="fn">값 출처: 입주 = 국토부 주택건설실적(${sdn} 시도, ${sp ? yl19(sp.L) : '—'}까지${sp && sp.estPct != null ? `, ${sp.ny}년은 착공 기반 추정` : ''}) · 평소 = 30년 평균 · 금리 = 한국은행(기준금리 ${yl19(n.bt)}, 주담대 ${yl19(n.mt)}까지) · 월세 = KB 월세지수 1년 변화 · 전세수급 = KB · 전세가율 = KB${isSub && D.kbOwn ? `(${nm})` : ''} · 대장 = KB 선도아파트 50(전국) 1년 변화${isSub ? ` · 월세·전세수급은 ${sdn} 값` : ''}. 24·12·6개월 전은 금리(주담대) 마지막 달에서 셌고, 입주는 입주 마지막 달에서 셌어요. 쉬운 말은 정해진 규칙으로 자동으로 써요(입주 90% 미만 모자람 · 110% 넘으면 많음, 주담대 ±0.15%p, 전세가율 ±0.5%p).${(() => { const B = JR29_ON ? jrBar29(D) : null; return B ? ` ③ 전세 칸 막대: 위 끝 = 이 지역 전세가율 과거 최고, 아래 끝 = 과거 최저, 점선 = ${B.gb ? '장기 평균(아래 그릇 판정과 같은 평균)' : '장기 평균'} — KB ${yl19(B.a)}~${yl19(B.b)} 전체 기간${D.kbOwn ? '' : `, ${sdn} 값`}. ④ 매매 칸(대장·주간 매매)은 ③ 칸 아래쪽에 합쳤어요.` : ''; })()}</div>`;
   const ib = box.querySelector('.i19'), tp = box.querySelector('.tip19'); if (ib && tp) ib.onclick = () => { tp.hidden = !tp.hidden; ib.setAttribute('aria-expanded', String(!tp.hidden)); };
 }
 function renderAll(){
