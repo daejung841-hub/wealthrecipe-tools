@@ -8891,7 +8891,7 @@ function smallBarHtmlL162(slot){
   return '<div class="small-bar-l162" aria-label="평형 구성"><div class="sb162-row">' + label + '</div><div class="sb162-bar">' + segs + '</div>' +
     (notice ? '<div class="sb162-note" role="note">ⓘ ' + esc(notice) + '</div>' : '') + '</div>';
 }
-// ---- 묶음 L163(대표 평형 판정 시험, 12-21): 대표 평형(세대수 최다 무리, 전용 60㎡ 이하)이 34·25 판정 칸 밖인 단지(824곳)에
+// ---- 묶음 L163(대표 평형 판정 시험, 12-21): 대표 평형(세대수 최다 무리, 전용 55㎡ 이하 = SMALL_M2_L162)이 34·25 판정 칸 밖인 단지(278곳, 60㎡ 기준이면 824곳)에
 // 대표 평형 시세로 같은 계산(computeSlot, 서울 선도단지 배율)을 돌린 판정 칸을 단일 진단에 하나 더 둔다. 표시 전용 — 기존 34·25 칸 판정·비교·지도는 그대로.
 // 자료: rep_l163_index.js(window.REP_L163.idx[seed id] = [평형, 세대수, 전용 최소, 전용 최대, 단지 세대수, 시세 파일|null, 원천 kb12|kb35, 최신월, 수집 대상 1/0])
 //       rep_l163/<KB번호>_<타입번호>.json({ text }) — 단지를 열 때 그 단지 것만 받는다. tools/rep_l163/build_rep_l163.js가 만든다.
