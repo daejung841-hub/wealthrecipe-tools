@@ -11,7 +11,7 @@ const MON = 'D:/repos/월간갱신수집/2026-12/';
 const B35 = 'D:/repos/단지추가/35단계_전평형/';
 const TY = 'D:/repos/단지추가/커버리지확충_1111/수집/typ/';
 const A = loadApp(DIR);
-for (const f of ['seedComplexes25.js', 'seedChips.js', 'nopy34_l146.js']) if (fs.existsSync(path.join(DIR, f))) vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), A);
+for (const f of ['seedComplexes25.js', 'seedChips.js', 'nopy34_l146.js', 'grp_l164.js']) if (fs.existsSync(path.join(DIR, f))) vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), A);
 vm.runInContext('SEED25_BY_ID = new Map(window.SEED_COMPLEXES_25.map(e => [e.id, e])); seed25State = "loaded";', A);
 const list = JSON.parse(vm.runInContext(`JSON.stringify(window.SEED_COMPLEXES.map(e => { const c = chipDataOf(e.id); const cur = (c && c[0] === 25) ? 25 : 34;
   const I = smallInfoL162(e.id, cur); if (!I) return null; const r = I.gs[I.repI]; if (!(r.hi <= SMALL_M2_L162) || I.repI === I.i34 || I.repI === I.i25) return null;
@@ -19,7 +19,7 @@ const list = JSON.parse(vm.runInContext(`JSON.stringify(window.SEED_COMPLEXES.ma
   const L69 = (window.SLOT_AREA_L69 || {})[e.id] || {}; const inR = m => m != null && m >= Math.floor(r.lo) - 0.01 && m <= r.hi + 0.99;
   const m34 = L69['34'] ? L69['34'][1] : (c[4] ? c[4][0] : null), m25 = L69['25'] ? L69['25'][1] : (c[5] ? c[5][0] : null);
   if ((e.text && inR(m34)) || (has25Data(e.id) && inR(m25))) return null;
-  return { id: e.id, name: e.name, cid: e.complexId == null ? null : String(e.complexId), py: r.py || null, n: r.n, lo: r.lo, hi: r.hi, tot: I.tot, n34: I.i34 >= 0 ? I.gs[I.i34].n : 0 }; }).filter(Boolean))`, A));
+  return { id: e.id, name: e.name, cid: e.complexId == null ? null : String(e.complexId), py: r.py || null, n: r.n, lo: r.lo, hi: r.hi, blo: (r.big || r).lo, bhi: (r.big || r).hi, lab: r.lab || null, tot: I.tot, n34: I.i34 >= 0 ? I.gs[I.i34].n : 0 }; }).filter(Boolean))`, A));
 const csv = p => fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean).map(l => { const o = []; let cur = '', q = false; for (const ch of l){ if (ch == '"'){ q = !q; continue } if (ch == ',' && !q){ o.push(cur); cur = ''; continue } cur += ch } o.push(cur); return o }) : [];
 // 12월 수집 파일(인덱스 CSV: 파일, cid, aid, 이름, 전용㎡, 상태, 갱신일, 최신월, 개월, 헤더타입세대수 …)
 const dec = new Map();
@@ -51,9 +51,11 @@ const OUT = path.join(DIR, 'rep_l163'); fs.mkdirSync(OUT, { recursive: true });
 const keep = new Set(); const idx = {}; const st = { 대상: list.length, '12월': 0, '10월(35단계)': 0, 받는중: 0, 준비전: 0, 메인: 0 };
 for (const x of list){
   let rows = null, src = null, aid = null, m2 = null;
-  const d = (dec.get(x.cid) || []).filter(z => inRep(x, z.m2)).sort((a, b) => b.n - a.n)[0];
+  // 묶음 L164: 합친 무리면 세대가 가장 많은 평형(big)의 타입 시세를 먼저 쓴다
+  const inB = m2 => m2 >= x.blo - 0.01 && m2 <= x.bhi + 0.01;
+  const d = (dec.get(x.cid) || []).filter(z => inRep(x, z.m2)).sort((a, b) => (inB(b.m2) - inB(a.m2)) || (b.n - a.n))[0];
   if (d && fs.existsSync(d.f)){ const j = JSON.parse(fs.readFileSync(d.f, 'utf8')); if (j.rows && j.rows.length){ rows = j.rows; src = 'kb12'; aid = d.aid; m2 = d.m2; } }
-  if (!rows){ const z = c35.filter(z => z.cid === x.cid && inRep(x, z.m2) && ok35.has(z.cid + '_' + z.aid)).sort((a, b) => b.n - a.n)[0];
+  if (!rows){ const z = c35.filter(z => z.cid === x.cid && inRep(x, z.m2) && ok35.has(z.cid + '_' + z.aid)).sort((a, b) => (inB(b.m2) - inB(a.m2)) || (b.n - a.n))[0];
     const f = z && (B35 + '_raw/price_' + z.cid + '_' + z.aid + '.xlsx');
     if (f && fs.existsSync(f)){ const r = parseXlsx(fs.readFileSync(f)); if (r.length){ rows = r; src = 'kb35'; aid = z.aid; m2 = z.m2; } } }
   let file = null, ym = null;
@@ -63,8 +65,8 @@ for (const x of list){
   else if (hasTyp(x)) st.받는중++; else st.준비전++;
   // 메인 평형 규칙(12-21 대표님 결정, D1∩D2): (34평 없음 또는 대표 세대 ≥ 34평 세대 × 1.5) 그리고 대표 세대 ≥ 단지 세대 × 40% → 대표 평형이 메인, 아니면 34평(없으면 25평) 메인
   const main = ((!x.n34 || x.n >= 1.5 * x.n34) && x.n >= 0.4 * x.tot) ? 1 : 0; if (main) st.메인++;
-  // [평형, 세대수, 전용 최소, 전용 최대, 단지 세대수, 시세 파일|null, 원천, 최신월, 수집 대상 여부, 메인 평형 여부]
-  idx[x.id] = [x.py, x.n, x.lo, x.hi, x.tot, file, src, ym ? +ym : null, rows ? 1 : (hasTyp(x) ? 1 : 0), main];
+  // [평형, 세대수, 전용 최소, 전용 최대, 단지 세대수, 시세 파일|null, 원천, 최신월, 수집 대상 여부, 메인 평형 여부, 합친 평형 이름(L164)|null]
+  idx[x.id] = [x.py, x.n, x.lo, x.hi, x.tot, file, src, ym ? +ym : null, rows ? 1 : (hasTyp(x) ? 1 : 0), main, x.lab];
 }
 for (const f of fs.readdirSync(OUT)) if (!keep.has(f)) fs.unlinkSync(path.join(OUT, f));
 const meta = { 만든때: new Date().toLocaleString('sv-SE'), 기준월: CAPYM, ...st };
