@@ -336,13 +336,15 @@ details.more2 td,details.more2 th{border-top:1px solid var(--surface-alt);paddin
 @media (max-width:560px){.sig{grid-template-columns:1fr}}
 .subh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:var(--ink);padding-left:4px}
 .subh small{font-weight:400;color:var(--ink-muted)}
-/* 작업K22: 작은 '일별 금리' 칸 */
+/* 작업K22: 작은 '금리·거시지표 한눈에' 칸 */
 .drw>summary{cursor:pointer;list-style:none;user-select:none}.drw>summary::-webkit-details-marker{display:none}
 .drw>summary::before{content:'▸';color:var(--ink-muted);font-size:11px;margin-right:-2px;transition:transform .15s}.drw[open]>summary::before{transform:rotate(90deg)}
 .drbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 4px 4px}
 .drw .seg button{height:26px;padding:0 9px;font-size:12px}
-@media (max-width:560px){.drw .seg button{padding:0 6.5px;font-size:11.5px}}
-.drchips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+@media (max-width:560px){.drw .seg button{padding:0 6.5px;font-size:11.5px}.drchips{gap:3px 8px}.drchips button{height:22px;padding:0 6px;font-size:11px;gap:4px}.drchips .drg>b{font-size:10.5px}}
+.drchips{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.drchips .drg{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}.drchips .drg>b{font-size:11px;color:var(--ink-muted);font-weight:700;white-space:nowrap;margin-right:1px}
+.drchips button small{font-size:10px;font-weight:500;color:var(--ink-faint)}
 .drchips button{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--border);background:var(--surface-alt);color:var(--ink-muted);white-space:nowrap}
 .drchips button .c{width:10px;height:3px;border-radius:2px;opacity:.45}
 .drchips button[aria-pressed=true]{background:var(--surface);border-color:var(--accent);color:var(--ink)}.drchips button[aria-pressed=true] .c{opacity:1}
@@ -694,12 +696,12 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
         <div id="multi"></div><div class="rd4w" id="rd_m"></div></div>
         <div id="xcharts"></div>
       </div>
-      <!-- 작업K22: 멀티 차트 옆 작은 '일별 금리' 차트(전국, 영업일 값). data/금리_일별.json 이 없으면 칸이 숨음 -->
+      <!-- 작업K22: 멀티 차트 옆 작은 '금리·거시지표 한눈에' 차트(일별 금리 + 월 값 대출·전환율·물가·고용). data/금리_일별.json 이 없으면 칸이 숨음 -->
       <details class="subp drw" id="drWrap" open hidden>
-        <summary class="subh">일별 금리 <small>(최근 · 전국)</small> <small id="drlast"></small></summary>
+        <summary class="subh">금리·거시지표 한눈에 <small id="drlast"></small></summary>
         <div class="drbar"><div class="seg" id="drPer" role="group" aria-label="기간"></div><div class="drchips" id="drChips" role="group" aria-label="선 켜고 끄기"></div></div>
         <div id="drc"></div>
-        <div class="drsrc">국고채·CD 91일·기준금리 = 한국은행 ECOS(일별) · 미국 국채 = FRED · 매일 아침 7시 30분 자동 갱신 · 대출·전환율·물가는 위 멀티 차트(월)에서</div>
+        <div class="drsrc">국고채·CD 91일·기준금리 = 한국은행 ECOS(일별) · 미국 국채 = FRED(일별) · 매일 아침 7시 30분 자동 갱신 · 주담대 금리·물가·고용 = 전국 월 값, 전세대출 금리·전월세 전환율 = 고른 지역의 시도 월 값(멀티 차트와 같은 자료, 그 달 내내 같은 값으로 계단 모양)</div>
       </details>
       <div class="subp" id="lsWrap" data-chg="매물">
         <span class="anc" id="매물"></span>
@@ -1727,21 +1729,30 @@ function syncChartsURL(){ try { const P = new URLSearchParams(location.search); 
   const q = P.toString(); history.replaceState(null, '', (q ? '?' + q : location.pathname) + location.hash); } catch (e){} }
 function readChartsURL(P){ const v = P.get('charts'); if (!v) return; const ok = k => IND.some(I => I.k === k); const parts = v.split('|').map(x => x.split('.').filter(ok));
   if (parts[0]) ON = new Set(parts[0]); XCH = parts.slice(1, 3).map(x => new Set(x)); const pr = P.get('pre'); if (pr && PRESET[pr]) PRE = pr; }
-// ---------- 작업K22: 멀티 차트 옆 작은 '일별 금리' 차트 — data/금리_일별.json(tools/rates_daily.py, 매일 07:30 자동 갱신). 파일이 없으면 칸을 숨김 ----------
-let DR = null, DRP = 92, DRSPR = true;   // DRP = 보는 기간(달력 일수) 31·92·183·366·1096·1827·3653. 3년 이상은 주마다 마지막 영업일 값만 그림(툴팁 값은 그날 실제 값)
-const DROFF = new Set(['DGS3', 'DGS5']);   // 처음에 꺼 둔 선
+// ---------- 작업K22: 멀티 차트 옆 작은 '금리·거시지표 한눈에' 차트 — 일별 = data/금리_일별.json(tools/rates_daily.py, 매일 07:30 자동 갱신), 월 값(주담대·전세대출·전환율·물가·고용) = 멀티 차트와 같은 자료(FIN·BG)를 그 달 내내 같은 값(계단)으로. 일별 파일이 없으면 칸을 숨김 ----------
+let DR = null, DRP = 92, DRSPR = false;   // DRP = 보는 기간(달력 일수) 31·92·183·366·1096·1827·3653. 3년 이상은 주마다 마지막 영업일 값만 그림(툴팁 값은 그날 실제 값)
+const DRON0 = ['ktb3', 'ktb10', 'DGS10', 'mo', 'ln'];   // 처음에 켠 선(나머지는 꺼 둠)
 const DRS = [
-  {k:'ktb3', name:'국고채 3년', col:COL.kr3, w:1.8},
-  {k:'ktb5', name:'국고채 5년', col:COL.kr5, w:1.6},
-  {k:'ktb10', name:'국고채 10년', col:COL.kr10, w:1.8},
-  {k:'cd91', name:'CD 91일', col:'#e8590c', w:1.6, ls:'4 2'},
-  {k:'base', name:'기준금리', col:COL.kbr, w:2, ls:'8 3', step:true},
-  {k:'DGS3', name:'미국 국채 3년', col:COL.us3, w:1.4, ls:'5 3', us:true},
-  {k:'DGS5', name:'미국 국채 5년', col:COL.us5, w:1.4, ls:'5 3', us:true},
-  {k:'DGS10', name:'미국 국채 10년', col:COL.us10, w:1.6, ls:'5 3', us:true}];
+  {k:'ktb3', sh:'국고 3년', g:'한국 금리', name:'국고채 3년', col:COL.kr3, w:1.8},
+  {k:'ktb5', sh:'국고 5년', g:'한국 금리', name:'국고채 5년', col:COL.kr5, w:1.6},
+  {k:'ktb10', sh:'국고 10년', g:'한국 금리', name:'국고채 10년', col:COL.kr10, w:1.8},
+  {k:'cd91', sh:'CD', g:'한국 금리', name:'CD 91일', col:'#e8590c', w:1.6, ls:'4 2'},
+  {k:'base', sh:'기준', g:'한국 금리', name:'기준금리', col:COL.kbr, w:2, ls:'8 3', step:true},
+  {k:'DGS3', sh:'미 3년', g:'미국 금리', name:'미국 국채 3년', col:COL.us3, w:1.4, ls:'5 3', us:true},
+  {k:'DGS5', sh:'미 5년', g:'미국 금리', name:'미국 국채 5년', col:COL.us5, w:1.4, ls:'5 3', us:true},
+  {k:'DGS10', sh:'미 10년', g:'미국 금리', name:'미국 국채 10년', col:COL.us10, w:1.6, ls:'5 3', us:true},
+  {k:'mo', sh:'주담대', g:'대출·전세', name:'주담대 금리', col:COL.mo, w:1.8, mon:true, get:() => finS('한국', '주택담보대출 금리')},
+  {k:'ln', sh:'전세대출', g:'대출·전세', name:'전세대출 금리', col:COL.ln, w:1.8, ls:LS_DASH.ln, mon:true, sido:true, get:c => rateS(c, '대출')},
+  {k:'cv', sh:'전환율', g:'대출·전세', name:'전월세 전환율', col:COL.cv, w:1.8, mon:true, sido:true, get:c => rateS(c, '전환율')},
+  {k:'kcpi', sh:'한 물가', g:'물가·고용', name:'한국 물가 상승률', col:COL.kcpi, w:1.6, mon:true, px:true, get:() => finS('물가·고용', '한국 소비자물가 상승률')},
+  {k:'ucpi', sh:'미 물가', g:'물가·고용', name:'미국 물가 상승률', col:COL.ucpi, w:1.4, ls:'5 3', mon:true, px:true, get:() => finS('물가·고용', '미국 소비자물가 상승률')},
+  {k:'kun', sh:'한 실업률', g:'물가·고용', name:'한국 실업률', col:COL.kun, w:1.4, ls:'4 2', mon:true, px:true, get:() => finS('물가·고용', '한국 실업률')},
+  {k:'uun', sh:'미 실업률', g:'물가·고용', name:'미국 실업률', col:COL.uun, w:1.4, ls:'2 2', mon:true, px:true, get:() => finS('물가·고용', '미국 실업률')}];
+const DROFF = new Set(DRS.map(s => s.k).filter(k => !DRON0.includes(k)));
 const DRSPC = '#7048e8';   // 장단기 금리차(10년−3년) 아래 작은 칸
 const drMD = t => +t.slice(4, 6) + '/' + +t.slice(6);
 const drD = t => `${t.slice(2, 4)}.${t.slice(4, 6)}.${t.slice(6)}(${'일월화수목금토'[new Date(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6)).getDay()]})`;
+const drSido = () => { const sd = code === 'SDK' ? 'SDK' : String(code).slice(0, 2); return {sd, nm:SHORT[sd] || cname(sd)}; };
 function drBase(t){ const ch = DR.base && DR.base.changes || []; let v = null; for (const c of ch){ if (c[0] <= t) v = c[2]; else { if (v == null) v = c[1]; break; } } return v != null ? v : DR.base && DR.base.last ? DR.base.last[1] : null; }
 function drSeries(){ const kr = DR.kr, us = DR.us; const last = kr.dates[kr.dates.length - 1];
   const d0 = new Date(+last.slice(0, 4), +last.slice(4, 6) - 1, +last.slice(6) - DRP), cut = `${d0.getFullYear()}${String(d0.getMonth() + 1).padStart(2, '0')}${String(d0.getDate()).padStart(2, '0')}`;
@@ -1749,43 +1760,52 @@ function drSeries(){ const kr = DR.kr, us = DR.us; const last = kr.dates[kr.date
   if (DRP > 366){ const wk = t => Math.floor((Date.UTC(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6)) / 864e5 + 3) / 7);   // 월요일 시작 주 번호
     ts = ts.filter((t, i) => i === ts.length - 1 || wk(ts[i + 1]) !== wk(t)); }
   const um = {}; if (us) us.dates.forEach((t, i) => { um[t] = i; });
-  const S = DRS.filter(s => !s.us || (us && us.v[s.k] && us.v[s.k].some(x => x != null))).map(s => {
+  const yi = new Map(YM.map((m, i) => [m, i])), sd = drSido().sd;
+  const S = DRS.filter(s => (!s.us || (us && us.v[s.k] && us.v[s.k].some(x => x != null))) && (!s.px || FINX53_ON)).map(s => {
     let v; if (s.k === 'base') v = ts.map(drBase);
-    else if (s.us){ v = ts.map(t => { const j = um[t]; return j != null ? us.v[s.k][j] : null; }); }
+    else if (s.us) v = ts.map(t => { const j = um[t]; return j != null ? us.v[s.k][j] : null; });
+    else if (s.mon){ let src = []; try { src = s.get(sd).v || []; } catch (e){}
+      v = ts.map(t => { const j = yi.get(+t.slice(0, 6)); return j == null ? null : src[j] ?? null; }); }
     else v = ts.map(t => kr.v[s.k][ix.get(t)]);
-    return {...s, v}; });
+    return {...s, step:s.step || s.mon, v}; });
   const a = kr.v.ktb3, b = kr.v.ktb10, sp = ts.map(t => { const i = ix.get(t); return a[i] != null && b[i] != null ? Math.round((b[i] - a[i]) * 100) : null; });
   return {ts, S, sp}; }
 function renderDR(){ const box = $('#drWrap'); if (!box) return; if (!DR || !DR.kr){ box.hidden = true; return; } box.hidden = false;
   const el = $('#drc'); if (!box.open || !el.clientWidth) return;
   const {ts, S, sp} = drSeries(), N = ts.length; if (N < 2){ el.innerHTML = ''; return; }
-  const hasUS = S.some(s => s.us);
+  const hasUS = S.some(s => s.us), sn = drSido().nm;
   $('#drPer').innerHTML = [[31, '1개월'], [92, '3개월'], [183, '6개월'], [366, '1년'], [1096, '3년'], [1827, '5년'], [3653, '10년']].map(([d, n]) => `<button data-d="${d}" aria-pressed="${DRP === d}">${n}</button>`).join('');
-  $('#drChips').innerHTML = S.map(s => `<button data-k="${s.k}" aria-pressed="${!DROFF.has(s.k)}"><span class="c" style="background:${s.col}"></span>${s.name}</button>`).join('')
-    + `<button data-k="spr" aria-pressed="${DRSPR}"><span class="c" style="background:${DRSPC}"></span>장단기 금리차</button>`
-    + (hasUS ? '' : '<small class="drus">미국 국채 일별은 다음 자동 갱신부터</small>');
-  const W = Math.max(280, el.clientWidth), mob = W < 560, H = mob ? 160 : 180, FS = mob ? 10.5 : 11.5;
+  const cm = innerWidth < 560;   // 휴대폰: 단추 이름 줄임(전체 이름은 title·툴팁에)
+  const chip = s => `<button data-k="${s.k}" aria-pressed="${!DROFF.has(s.k)}" title="${s.name}${s.mon ? ` (${s.sido ? sn + ' ' : ''}월 값)` : ''}"><span class="c" style="background:${s.col}"></span>${cm ? s.sh : s.name}${s.mon ? ` <small>${s.sido && !cm ? sn + '·' : ''}월</small>` : ''}</button>`;
+  $('#drChips').innerHTML = ['한국 금리', '미국 금리', '대출·전세', '물가·고용'].map(g => { const L = S.filter(s => s.g === g);
+    const extra = g === '한국 금리' ? `<button data-k="spr" aria-pressed="${DRSPR}"><span class="c" style="background:${DRSPC}"></span>${cm ? '금리차' : '장단기 금리차'}</button>` : g === '미국 금리' && !hasUS ? `<small class="drus">${cm ? '다음 자동 갱신부터' : '미국 국채 일별은 다음 자동 갱신부터'}</small>` : '';
+    return L.length || extra ? `<span class="drg"><b>${g}</b>${L.map(chip).join('')}${extra}</span>` : ''; }).join('');
+  const W = Math.max(280, el.clientWidth), mob = W < 560, H = mob ? 180 : 200, FS = mob ? 10.5 : 11.5;
   const on = S.filter(s => !DROFF.has(s.k) && s.v.some(x => x != null)), lastD = ts[N - 1];
   const SPH = DRSPR ? (mob ? 34 : 40) : 0, MT = 8, MB = 18, ML = mob ? 34 : 40, MR = mob ? 50 : 92;
   const B1 = H - MB - (SPH ? SPH + 8 : 0), PW = W - ML - MR, X = i => ML + PW * i / (N - 1);
   const vals = on.flatMap(s => s.v.filter(x => x != null)); const tk = vals.length ? niceTicks(Math.min(...vals), Math.max(...vals), mob ? 3 : 4) : [0, 1];
   const Y = v => MT + (B1 - MT) * (1 - (v - tk[0]) / (tk[tk.length - 1] - tk[0])), stp = tk[1] - tk[0], dec = Number.isInteger(+stp.toFixed(6)) ? 0 : Number.isInteger(+(stp * 10).toFixed(6)) ? 1 : 2;
-  let s = `<svg width="${W}" height="${H}" role="img" aria-label="일별 금리 차트"><rect width="${W}" height="${H}" fill="#fff"/>`;
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="금리·거시지표 차트"><rect width="${W}" height="${H}" fill="#fff"/>`;
   tk.forEach(v => s += `<line x1="${ML}" x2="${W - MR}" y1="${Y(v)}" y2="${Y(v)}" stroke="${GRID}"/><text x="${ML - 5}" y="${Y(v) + 4}" text-anchor="end" font-size="${FS}" fill="${TXC}">${v.toFixed(dec)}</text>`);
-  // 가로축 날짜: 1개월 = 주마다, 3개월 = 달마다, 1년 = 3달마다
+  if (tk[0] < 0) s += `<line x1="${ML}" x2="${W - MR}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c6d0d7"/>`;
+  // 가로축 날짜: 1개월 = 주마다, 3개월 = 달마다, 6개월 = 달마다(휴대폰 2달), 1년 = 3달마다, 3·5년 = 해마다, 10년 = 2해(휴대폰 3해)
   const xl = []; ts.forEach((t, i) => { const p = ts[i - 1]; if (DRP <= 31){ if (i === 0 || new Date(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6)).getDay() < new Date(+p.slice(0, 4), +p.slice(4, 6) - 1, +p.slice(6)).getDay()) xl.push([i, drMD(t)]); }
     else if (DRP > 366){ if (p && t.slice(0, 4) !== p.slice(0, 4)){ const y = +t.slice(0, 4), ys = DRP > 1827 ? (mob ? 3 : 2) : 1; if (y % ys === 0) xl.push([i, String(y)]); } }
     else if (p && t.slice(4, 6) !== p.slice(4, 6)){ const m = +t.slice(4, 6); if (DRP <= 92 || (DRP <= 183 && (!mob || m % 2 === 0)) || (m - 1) % 3 === 0) xl.push([i, m === 1 ? t.slice(2, 4) + '.1' : m + '월']); } });
   xl.forEach(([i, lb]) => { if (X(i) > W - MR - 14 || X(i) < ML + 12) return; s += `<line x1="${X(i)}" x2="${X(i)}" y1="${MT}" y2="${H - MB}" stroke="${GRID}"/><text x="${X(i)}" y="${H - 5}" text-anchor="middle" font-size="${FS}" fill="${TXC}">${lb}</text>`; });
   s += `<line x1="${ML}" x2="${W - MR}" y1="${B1}" y2="${B1}" stroke="#c6d0d7"/>`;
-  const path = (v, Yf, step) => { let d = '', pen = false, py = null; v.forEach((x, i) => { if (x == null){ pen = false; return; } const px = X(i).toFixed(1), y = Yf(x).toFixed(1);
-    d += pen ? (step ? `H${px}V${y}` : `L${px},${y}`) : `M${px},${y}`; pen = true; py = y; }); return d; };
+  const path = (v, Yf, step) => { let d = '', pen = false; v.forEach((x, i) => { if (x == null){ pen = false; return; } const px = X(i).toFixed(1), y = Yf(x).toFixed(1);
+    d += pen ? (step ? `H${px}V${y}` : `L${px},${y}`) : `M${px},${y}`; pen = true; }); return d; };
   on.forEach(q => s += `<path d="${path(q.v, Y, q.step)}" fill="none" stroke="${q.col}" stroke-width="${q.w}"${q.ls ? ` stroke-dasharray="${q.ls}"` : ''} stroke-linejoin="round"/>`);
-  // 끝 값 이름표: "3.61% (12/18)" — 겹치면 위아래로 밀어냄
-  const labs = on.map(q => { let j = q.v.length - 1; while (j >= 0 && q.v[j] == null) j--; return j < 0 ? null : {q, j, y:Y(q.v[j]), t:`${q.v[j].toFixed(2)}%${mob ? '' : ` (${drMD(ts[j])})`}`}; }).filter(Boolean).sort((a, b) => a.y - b.y);
-  const gap = mob ? 11 : 12.5; labs.forEach((l, i) => { if (i && l.y - labs[i - 1].y < gap) l.y = labs[i - 1].y + gap; });
+  // 끝 값 이름표: 일별 "3.61% (12/18)" · 월 값 "4.98% (10월)" — 겹치면 위아래로 밀어냄, 칸이 모자라면 켠 순서(위 단추 순서) 앞쪽만
+  const gap = mob ? 11 : 12.5, cap = Math.max(1, Math.floor((B1 - MT + 6) / gap));
+  const lab0 = on.map(q => { let j = q.v.length - 1; while (j >= 0 && q.v[j] == null) j--; return j < 0 ? null : {q, j, y:Y(q.v[j]), t:`${q.v[j].toFixed(2)}%${mob ? '' : q.mon ? ` (${+ts[j].slice(4, 6)}월)` : ` (${drMD(ts[j])})`}`}; }).filter(Boolean);
+  const labs = lab0.slice(0, cap).sort((a, b) => a.y - b.y);
+  labs.forEach((l, i) => { if (i && l.y - labs[i - 1].y < gap) l.y = labs[i - 1].y + gap; });
   const over = labs.length ? labs[labs.length - 1].y - (B1 + 3) : 0; if (over > 0) labs.forEach(l => l.y -= over);
-  labs.forEach(l => s += `<circle cx="${X(l.j)}" cy="${Y(l.q.v[l.j])}" r="2.4" fill="${l.q.col}"/><text x="${W - MR + 5}" y="${l.y + 4}" font-size="${FS}" fill="${l.q.col}" font-weight="700">${l.t}</text>`);
+  lab0.forEach(l => s += `<circle cx="${X(l.j)}" cy="${Y(l.q.v[l.j])}" r="2.4" fill="${l.q.col}"/>`);
+  labs.forEach(l => s += `<text x="${W - MR + 5}" y="${l.y + 4}" font-size="${FS}" fill="${l.q.col}" font-weight="700">${l.t}</text>`);
   // 아래 작은 칸: 장단기 금리차(국고채 10년 − 3년, bp)
   let YS = null;
   if (SPH){ const top = B1 + 8, bot = H - MB, sv = sp.filter(x => x != null), lo = Math.min(0, ...sv), hi = Math.max(0, ...sv), pad = Math.max(2, (hi - lo) * .12);
@@ -1795,12 +1815,13 @@ function renderDR(){ const box = $('#drWrap'); if (!box) return; if (!DR || !DR.
     s += `<path d="${path(sp, YS)}" fill="none" stroke="${DRSPC}" stroke-width="1.3"/>`;
     let j = sp.length - 1; while (j >= 0 && sp[j] == null) j--; if (j >= 0) s += `<circle cx="${X(j)}" cy="${YS(sp[j])}" r="2.2" fill="${DRSPC}"/><text x="${W - MR + 5}" y="${Math.min(YS(sp[j]) + 4, bot - 11)}" font-size="${FS}" fill="${DRSPC}" font-weight="700">${sp[j] > 0 ? '+' : ''}${sp[j]}bp</text>`; }
   s += `<line class="drx" x1="0" x2="0" y1="${MT}" y2="${H - MB}" stroke="${INK}" stroke-opacity=".35" style="display:none"/><g class="drdots"></g><rect class="drhit" x="${ML}" y="0" width="${PW}" height="${H}" fill="transparent"/></svg>`;
-  el.innerHTML = s; $('#drlast').textContent = `${drMD(lastD)} 기준 · 영업일 값`;
+  el.innerHTML = s; $('#drlast').textContent = `${drMD(lastD)} 기준 · 금리 = 영업일 값, 대출·전환율·물가 = 월 값`;
   const svg = el.querySelector('svg'), xh = svg.querySelector('.drx'), dots = svg.querySelector('.drdots'), tip = $('#tip');
   const at = e => { const r = svg.getBoundingClientRect(); return Math.max(0, Math.min(N - 1, Math.round((e.clientX - r.left - ML) / PW * (N - 1)))); };
-  const show = e => { const i = at(e); xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.style.display = '';
+  const show = e => { const i = at(e), ym = `${ts[i].slice(2, 4)}.${ts[i].slice(4, 6)}`; xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.style.display = '';
     dots.innerHTML = on.filter(q => q.v[i] != null).map(q => `<circle cx="${X(i)}" cy="${Y(q.v[i])}" r="3.2" fill="${q.col}" stroke="#fff" stroke-width="1.2"/>`).join('') + (YS && sp[i] != null ? `<circle cx="${X(i)}" cy="${YS(sp[i])}" r="2.8" fill="${DRSPC}" stroke="#fff" stroke-width="1"/>` : '');
-    tip.innerHTML = `<div class="d">${drD(ts[i])}${DRP > 366 ? ' <small>· 주간(그 주 마지막 영업일)</small>' : ''}</div>` + on.map(q => `<div class="r"><span class="k"><i style="background:${q.col}"></i>${q.name}</span><b>${q.v[i] == null ? '—' : q.v[i].toFixed(2) + '%'}</b></div>`).join('')
+    tip.innerHTML = `<div class="d">${drD(ts[i])}${DRP > 366 ? ' <small>· 주간(그 주 마지막 영업일)</small>' : ''}</div>`
+      + on.map(q => `<div class="r"><span class="k"><i style="background:${q.col}"></i>${q.mon ? `${q.name} <small>(${q.sido ? sn + ' · ' : ''}${ym} 월 값)</small>` : q.name}</span><b>${q.v[i] == null ? (q.mon ? '<small>아직 안 나옴</small>' : '—') : q.v[i].toFixed(2) + '%'}</b></div>`).join('')
       + (DRSPR ? `<div class="r"><span class="k"><i style="background:${DRSPC}"></i>장단기 금리차(10년−3년)</span><b>${sp[i] == null ? '—' : (sp[i] > 0 ? '+' : '') + sp[i] + 'bp'}</b></div>` : '')
       + (on.some(q => q.us && q.v[i] == null) ? '<div class="r"><small>미국은 휴장이거나 아직 안 나온 날</small></div>' : '');
     tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px';

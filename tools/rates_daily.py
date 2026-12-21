@@ -4,7 +4,8 @@
 사용: python tools/rates_daily.py [market-analysis/data/금리_일별.json] [--now YYYY-MM-DD]
 
 - 한국은행 ECOS 817Y002(시장금리 일별) 국고채 3·5·10년, CD 91일 4개 + 722Y001(기준금리 일별) 1개,
-  FRED_KEY 가 있으면 미국 국채 DGS3·DGS5·DGS10(FRED 공식 API) 3개를 받는다.
+  FRED_KEY 가 있으면 미국 국채 DGS3·DGS5·DGS10(FRED 공식 API) 3개를 받는다(처음이면 10.5년치 한 번에).
+  FRED_KEY 가 없거나 미국 받기만 실패하면 미국 부분은 파일에 있던 값 그대로 두고 한국 부분은 그대로 갱신한다.
   요청은 한 번 돌 때 최대 8번(ECOS 5 + FRED 3), 요청 사이 1.1초 쉰다.
 - 키는 환경변수 ECOS_KEY / FRED_KEY 에서만 읽는다. 화면·로그·파일에 키 값을 쓰지 않는다(오류 글도 가림).
 - 파일이 있으면 '마지막 날 − 45일'부터만 받아 겹치는 날을 대조한다.
@@ -16,7 +17,7 @@
 - 기준금리는 바뀐 날 목록(2008~)으로 남긴다.
 - 검사 실패·받기 실패면 파일을 그대로 두고 이유를 찍고 종료 코드 0 으로 끝난다
   (다른 갱신 커밋을 막지 않음). 바뀐 것이 없으면 파일을 쓰지 않는다.
-- FRED_KEY 가 없으면 미국 부분은 파일에 있던 값을 그대로 둔다(없으면 빈칸 → 화면은 '다음 자동 갱신부터 표시').
+- 미국 값 검사: 범위 0~10 %, 전 영업일 대비 1.0%p 넘게 뛰면 그 회차 미국 값은 버림(한국은 그대로 갱신).
 """
 import argparse
 import json
@@ -251,14 +252,21 @@ def main():
 
         us_maps, us_note = None, None
         if FRED_KEY:
-            us_maps = {}
             ustart = (ymd(pdate(us_old['dates'][-1]) - timedelta(days=OVERLAP_DAYS))
                       if us_old and us_old['dates'][0] <= ymd(pdate(cut) + timedelta(days=BACKFILL_SLACK)) else cut)
-            for sid, nm in US:
-                new = fred(sid, ustart)
-                if not new:
-                    problems.append(f'{nm} 받은 값이 0개')
-                us_maps[sid] = merge(nm, to_map(us_old, sid), new, problems, revs, 0.0, 25.0)
+            try:
+                um, up = {}, []
+                for sid, nm in US:
+                    new = fred(sid, ustart)
+                    if not new:
+                        up.append(f'{nm} 받은 값이 0개')
+                    um[sid] = merge(nm, to_map(us_old, sid), new, up, revs, 0.0, 10.0)
+                if up:
+                    us_note = f'미국 값 검사 {len(up)}건 걸림 — 미국만 파일 값 그대로: ' + ' / '.join(up[:5])
+                else:
+                    us_maps = um
+            except Exception as e:
+                us_note = '미국 받기 실패 — 미국만 파일 값 그대로: ' + mask(e)
         else:
             us_note = 'FRED_KEY 없음 — 미국 일별은 파일에 있던 값 그대로'
     except Exception as e:
