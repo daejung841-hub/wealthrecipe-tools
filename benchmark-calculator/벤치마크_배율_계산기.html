@@ -1236,6 +1236,11 @@ body.l44 .tier-seg.current.tier-low, body.l44 .tier-seg.current.tier-veryLow{box
 .rep-l163 .rep163-body{margin-top:8px;}
 .rep-l163 .rep163-body:empty{display:none;}
 .rep-l163 .rep163-wait{color:var(--ink-muted);font-size:12.5px;}
+.rep163-other{margin:0 0 10px;max-width:640px;border:1px solid var(--border);border-radius:10px;padding:6px 10px;background:var(--surface);}
+.rep163-other > summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);padding:4px 0;}
+.rep163-other > summary .rep163-sum{font-weight:500;color:var(--ink-muted);margin-left:4px;}
+.rep163-other[open] > summary{margin-bottom:8px;}
+.diag-top-l59 > .rep-l163{margin-bottom:0;}
 /* 묶음 L162: 평형 구성 막대 + 판정 기준 안내 */
 .small-bar-l162{margin:-4px 0 10px;max-width:640px;}
 .small-bar-l162 .sb162-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:12px;line-height:1.45;color:var(--ink);margin-bottom:3px;}
@@ -4290,11 +4295,12 @@ const L75_DRIFT_MAX = 0.03;
 // 반환: null(L75 꺼짐·선도단지 기준 아님·seed 밖 단지) 또는 { code, l71Ratio, target(null이면 그대로), partnerName }
 function fairAdjustL75(base, comp, ratioNow){
   if (!BUNDLES.L75 || !base || !base.isVirtualBenchmark || ratioNow == null || !comp) return null;
-  if (isRepNameL163(comp.name)) return null;   // 묶음 L163: 대표 평형 칸은 보정 표가 아직 없다
+  const repL163 = isRepNameL163(comp.name);   // 묶음 L163: 대표 평형 칸은 대표 평형용 보정 표(rep_l163_index.js의 l75, tools/rep_l163/build_rep_l75.js)
+  if (repL163 && !(BUNDLES.L163 && window.REP_L163 && window.REP_L163.l75)) return null;
   const seed = seedEntryByName(stripPyeongSuffix(comp.name));
   if (!seed) return null;
   const p = (comp._pyeong === 25 || isPyeong25Name(comp.name)) ? 25 : 34;
-  const e = FAIR_L75[p + '|' + seed.id];
+  const e = repL163 ? window.REP_L163.l75['R|' + seed.id] : FAIR_L75[p + '|' + seed.id];
   if (!e || Math.abs(ratioNow / e[0] - 1) > L75_DRIFT_MAX) return { code: 0, l71Ratio: ratioNow, target: null, partnerName: null };
   const partner = e[3] ? seedEntryById(e[3]) : null;
   return { code: e[2], l71Ratio: ratioNow, target: ratioNow * e[1], partnerName: partner ? partner.name : null };
@@ -8862,7 +8868,8 @@ function smallInfoL162(id, cur){
   const rep = gs[repI];
   const repOnL163 = !!(BUNDLES.L163 && repEntryL163(id));   // 묶음 L163: 대표 평형 판정(시험) 칸이 있으면 안내 문구를 바꾼다
   const notice = (rep.hi <= SMALL_M2_L162 && repI !== i34 && repI !== i25 && curI >= 0 && curI !== repI)
-    ? (repOnL163 ? '아래 결론은 ' + pyLab(gs[curI]) + ' 기준이에요. 대표 평형 ' + pyLab(rep) + ' 판정(시험)은 바로 아래 칸에서 보세요.'
+    ? (repDefaultL163(id) ? '결론은 대표 평형 ' + pyLab(rep) + ' 기준(시험)이에요. ' + pyLab(gs[curI]) + ' 판정은 아래 \'다른 평형 판정\'을 펼쳐 보세요.'
+      : repOnL163 ? '아래 결론은 ' + pyLab(gs[curI]) + ' 기준이에요. 대표 평형 ' + pyLab(rep) + ' 판정(시험)은 바로 아래 칸에서 보세요.'
       : '이 단지 판정은 ' + pyLab(gs[curI]) + ' 기준이에요 (대표 평형 ' + pyLab(rep) + '은 아직 판정 칸 밖)') : '';
   return { gs, tot, small, repI, i34, i25, curI, notice, pyLab };
 }
@@ -8888,9 +8895,21 @@ function smallBarHtmlL162(slot){
 // 대표 평형 시세로 같은 계산(computeSlot, 서울 선도단지 배율)을 돌린 판정 칸을 단일 진단에 하나 더 둔다. 표시 전용 — 기존 34·25 칸 판정·비교·지도는 그대로.
 // 자료: rep_l163_index.js(window.REP_L163.idx[seed id] = [평형, 세대수, 전용 최소, 전용 최대, 단지 세대수, 시세 파일|null, 원천 kb12|kb35, 최신월, 수집 대상 1/0])
 //       rep_l163/<KB번호>_<타입번호>.json({ text }) — 단지를 열 때 그 단지 것만 받는다. tools/rep_l163/build_rep_l163.js가 만든다.
-// 백테스트(대표 평형이 이미 25평 칸인 1,042곳): 같은 시세로 이 칸 규칙을 돌리면 배지 일치 92.4%, 칸 보정(L75·L101)이 없는 555칸은 100% 일치.
+// 백테스트(대표 평형이 이미 25평 칸인 1,042곳): 같은 시세로 이 칸 규칙을 돌리면 배지 일치 92.4%(보정표 없이) → 대표 평형용 L75 표를 쓰면 99.8%(실거래 보정 2칸만 다름).
 const _repDataL163 = {}; const _repOpenL163 = {};
 function repEntryL163(id){ const R = window.REP_L163; return (BUNDLES.L163 && id && R && R.idx) ? (R.idx[id] || null) : null; }
+// 대표 평형 시세 파일이 있는 단지는 대표 평형 판정(시험)을 기본 결론으로, 기존 34·25평 칸 결론은 접힌 '다른 평형 판정'으로 (같은 L163 플래그)
+function repDefaultL163(id){ const x = repEntryL163(id); return !!(x && x[5]); }
+function repOtherOpenHtmlL163(r, slotLabel){
+  let sum = ''; try { const v = badgeViewL61(r.diag); sum = (slotLabel ? slotLabel + ' · ' : '') + v.text + (r.curSalePrice ? ' · 현재 ' + wonTextL99A(eokL111(r.curSalePrice / 10000) + '억') : '') + (r.fairSale != null ? ' / 적정 ' + wonTextL99A(eokL111(r.fairSale / 10000) + '억') : ''); } catch (e) {}
+  return '<details class="rep163-other"><summary>다른 평형 판정<span class="rep163-sum">' + esc(sum) + '</span></summary>';
+}
+// 정보 카드(L59)가 결론 상자 옆에 붙도록 — 기본 결론이 대표 평형 칸이면 그 칸을 정보 카드 묶음 안으로 옮긴다
+function repWrapInfoL163(headEl){
+  if (!headEl || !headEl.querySelector) return;
+  const rep = headEl.querySelector(':scope > .rep-l163'), wrap = headEl.querySelector(':scope > .diag-top-l59');
+  if (rep && wrap && !wrap.querySelector(':scope > .concl-box')){ rep.parentNode.insertBefore(wrap, rep); wrap.insertBefore(rep, wrap.firstChild); }
+}
 function repLabelL163(x){ return x[0] ? x[0] + '평' : '전용 ' + Math.round(x[2]) + '㎡'; }
 function repLoadL163(id){
   const x = repEntryL163(id); if (!x || !x[5]) return;
@@ -11253,13 +11272,15 @@ function renderSingleDiag(name){
       '<button class="btn small single-add-compare-btn" id="singleAddCompareBtn">➕ 비교 단지 추가</button></div>';
   // 묶음 E1: 회색 요약 박스 + 초록 적정가 카드를 결론 박스 하나로 합친다. 예전 요약 문장,
   // 적정가 카드의 사유·경고, 수도권 안내, 전고점 참고는 상세보기 안으로.
+  const repSlotL163 = singleSlot(), repRefL163 = repSlotL163 ? slotRef(repSlotL163, true) : null, repDefL163 = !!(BUNDLES.L163 && repRefL163 && repDefaultL163(repRefL163.id));   // 묶음 L163
+  const repOtherL163 = repDefL163 ? repOtherOpenHtmlL163(r, is25 ? '25평 칸' : '34평 칸') : '';
   headEl.innerHTML = BUNDLES.E1
-    ? headTopHtml + smallBarHtmlL162(singleSlot()) + repBlockHtmlL163(singleSlot()) + pyeongNotice + (is25 ? PYEONG25_CALIB_BADGE + pyeong25NoteHtml() : '') + buildConclusionBox(r, { label:'선도단지', showBadge:true, ageNoteName: name,
+    ? headTopHtml + smallBarHtmlL162(repSlotL163) + repBlockHtmlL163(repSlotL163) + repOtherL163 + pyeongNotice + (is25 ? PYEONG25_CALIB_BADGE + pyeong25NoteHtml() : '') + buildConclusionBox(r, { label:'선도단지', showBadge:true, ageNoteName: name,
         detailHtml: (BUNDLES.H7
           ? easyDetailItems(r, { label:'선도단지', isRebuild: isRebuildDisplayTarget(name), caveat: !!caveat, hedgeUnmet: !!(hedge && hedge.tier==='unmet') })
           : conclusionDetailItem(conclusion) + fairCardDetailItems(r) +
             (caveat ? conclusionDetailItem('이 단지는 수도권(서울 외) 소재라 '+(groupKey==='rebuild'?'재건축':'서울')+' 선도단지 비교는 참고용입니다.') : '')) +
-          buildPrevAthReferenceHtml(r, target) })
+          buildPrevAthReferenceHtml(r, target) }) + (repDefL163 ? '</details>' : '')
     : headTopHtml + smallBarHtmlL162(singleSlot()) + repBlockHtmlL163(singleSlot()) + pyeongNotice +
       caveatHtml+
       '<div class="single-conclusion">'+esc(conclusion)+'</div>'+
@@ -11270,6 +11291,7 @@ function renderSingleDiag(name){
   try { decorateHeadL87(headEl, groupKey); } catch (e) {}   // 묶음 L87
   try { fillRecentEmbedL88(); signalReadyL88(); } catch (e) {}   // 묶음 L88_EMBED(#4·#5)
   if (infoOnL59){ try { mountDiagInfoCardL59(headEl, infoRefL59); } catch (e) {} }   // 묶음 L59(106단계): 단지 정보 카드
+  if (repDefL163){ try { repWrapInfoL163(headEl); } catch (e) {} }   // 묶음 L163
   try { mountJeonseL148(headEl, target, is25); } catch (e) {}   // 묶음 L148(구현42 ②, 시안)
   // 항목(2026-09 세션, "단일진단 레이아웃 재구성" 최종 확정) — 진단분석/
   // 동조율/쌍둥이 단지 3칸이 각자 자기 .card 박스를 갖게 되므로, 이걸 담는
