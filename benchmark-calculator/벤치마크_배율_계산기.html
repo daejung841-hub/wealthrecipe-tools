@@ -16975,7 +16975,7 @@ function manyK30(entries){ return entries.filter(e => e.key !== 'bench-seoul' &&
 // 묶음 K38(12-21, 대표님 "통합 비교에서도 선도단지랑 같이 · 검정은 선도단지 색 · 보는 단지는 다른 색"): 보는 단지(첫 단지)의 선도단지를 같은 그래프에 얹는다. 판정·계산과 무관(그래프만).
 function leadEntryK38(bench, viewed){
   if (!bench || !bench.rows || !bench.rows.length || (viewed && viewed.isVirtualBenchmark)) return null;
-  return { key: 'lead', name: '선도: ' + (bench.name || '선도단지'), endName: '선도단지', complex: bench, color: cssVar('--series-base'), width: 2.5, isLead: true };
+  return { key: 'lead', name: '선도: ' + String(bench.name || '선도단지').replace('서울 선도단지', '서울'), endName: '선도단지', complex: bench, color: cssVar('--series-base'), width: 2.5, isLead: true };
 }
 function leadOnK38(){ return state.leadK38 !== false; }
 function tongbiViewK25(entries){
