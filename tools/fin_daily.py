@@ -5,7 +5,8 @@
 
 - 키는 환경변수 ECOS_KEY 에서만 읽는다. 화면·로그·파일에 키 값을 쓰지 않는다.
 - FRED 는 키가 필요 없는 공개 CSV(fredgraph.csv)를 받는다.
-- 요청은 출처 1개당 1번(ECOS 9 + FRED 5 = 14번), 요청 사이 1.1초 이상 쉰다.
+- 요청은 출처 1개당 1번(ECOS 10 + FRED 6 = 16번), 요청 사이 1.1초 이상 쉰다.
+- 작업K31: 파일에 아직 없는 새 지표(NEW_OK)는 BOOT_FROM 달부터 통째로 채운다(첫 성공 때 1번만).
 - 지표마다 '파일의 마지막 달 다음 달'부터 새 값만 덧붙인다. 과거 값은 바꾸지 않는다
   (출처 수정치는 표에만 적음).
 - 새 달이 하나도 없으면 파일을 아예 쓰지 않는다(갱신일만 바뀌는 커밋 방지).
@@ -44,12 +45,14 @@ SRC = {
     'ecos_m2':   ('ecos', '161Y006', 'BBHA00'),            # M2 평잔 원계열(십억 원)
     'ecos_cpi':  ('ecos', '901Y009', '0'),                 # 소비자물가지수 총지수(2020=100)
     'ecos_un':   ('ecos', '901Y027', 'I61BC/I28A'),        # 실업률(원계열)
+    'ecos_kcore': ('ecos', '901Y010', 'QB'),               # 작업K31: 소비자물가지수(특수분류) 농산물및석유류제외지수(2020=100) = 한국 근원물가
     'ecos_fx':   ('ecos', '731Y004', '0000001/0000100'),   # 원/달러 매매기준율 월평균
     'fred_GS3':  ('fred', 'GS3', None),
     'fred_GS5':  ('fred', 'GS5', None),
     'fred_GS10': ('fred', 'GS10', None),
     'fred_CPI':  ('fred', 'CPIAUCNS', None),
     'fred_UN':   ('fred', 'UNRATE', None),
+    'fred_CORE': ('fred', 'CPILFENS', None),               # 작업K31: 근원 CPI(식료품·에너지 제외, 계절조정 안 함 — 총지수 CPIAUCNS 와 같은 기준)
 }
 
 # 지표: (묶음, 이름, 출처, 만드는 법, 소수자리, 상한(종류, 값), 허용 범위, 0 허용, 기간 칸 이름)
@@ -72,11 +75,17 @@ SERIES = [
     ('물가·고용', '한국 실업률', 'ecos_un', 'raw', 1, ('p', 2.5), (0.1, 30), False, ('w48', '한국 실업률')),
     ('물가·고용', '미국 소비자물가 상승률', 'fred_CPI', 'yoy', 2, ('p', 2.0), (-10, 30), True, ('w48', '미국 소비자물가 상승률')),
     ('물가·고용', '미국 실업률', 'fred_UN', 'raw', 1, ('p', 2.0), (0.1, 30), False, ('w48', '미국 실업률')),
+    ('물가·고용', '한국 근원물가 상승률', 'ecos_kcore', 'yoy', 2, ('p', 1.5), (-10, 30), True, ('w48', '한국 근원물가 상승률')),
+    ('물가·고용', '미국 근원물가 상승률', 'fred_CORE', 'yoy', 2, ('p', 1.5), (-10, 30), True, ('w48', '미국 근원물가 상승률')),
     ('환율', '원/달러', 'ecos_fx', 'raw', 2, ('r', 8.0), (500, 3000), False, ('w48', '원/달러 환율')),
 ]
 MANUAL = [('한국', '코픽스 신규취급액'), ('한국', '코픽스 잔액')]   # 공개 API 없음(은행연합회 공시 화면) → 수동 유지
 # 원래 발표가 없는 달(건너뜀 검사에서 뺌): 2025-10 미국 정부 업무 중단으로 CPI·실업률 발표 없음 → 그 달과 1년 뒤 CPI 상승률 빈칸
-KNOWN_GAPS = {('물가·고용', '미국 소비자물가 상승률'): {'202510', '202610'}, ('물가·고용', '미국 실업률'): {'202510'}}
+KNOWN_GAPS = {('물가·고용', '미국 소비자물가 상승률'): {'202510', '202610'}, ('물가·고용', '미국 실업률'): {'202510'},
+              ('물가·고용', '미국 근원물가 상승률'): {'202510', '202610'}}
+# 작업K31: 파일에 아직 없어도 되는 새 지표 → 처음 받는 날 BOOT_FROM 달부터 통째로 채움(그 전엔 화면에 '다음 자동 갱신부터')
+NEW_OK = {('물가·고용', '미국 근원물가 상승률'): '미국 FRED CPILFENS 근원 소비자물가지수(식료품·에너지 제외, 계절조정 안 함) 전년 같은 달 대비 % 계산'}
+BOOT_FROM = '201001'
 W48 = '작업48 물가·고용·환율'
 YM_RE = re.compile(r'^\d{4}(0[1-9]|1[0-2])$')
 
@@ -201,6 +210,8 @@ def check_format(d, label):
     p = []
     for g, k, *_ in SERIES + [(g, k) for g, k in MANUAL]:
         s = d.get(g, {}).get(k)
+        if s is None and (g, k) in NEW_OK:   # 작업K31: 아직 처음 받기 전
+            continue
         if not isinstance(s, dict) or not s:
             p.append(f'[{label}] {g}/{k}: 지표가 없거나 비어 있음')
             continue
@@ -237,7 +248,8 @@ def run(args):
     # 출처별 받을 기간: 그 출처를 쓰는 지표들의 마지막 달 중 가장 이른 달 - 15달 ~ 이번 달
     need = {}
     for g, k, src, *_ in SERIES:
-        need[src] = min(need.get(src, '999999'), max(d[g][k]))
+        last0 = max(d[g][k]) if d[g].get(k) else ym_add(BOOT_FROM, BACK_MONTHS - 12)   # 새 지표: BOOT_FROM 12달 전부터(전년비)
+        need[src] = min(need.get(src, '999999'), last0)
     f = Fetcher(os.environ.get('ECOS_KEY', '').strip(), args.from_raw, args.save_raw)
     got = {}
     for src in SRC:
@@ -271,12 +283,21 @@ def run(args):
     for g, k, src, how, nd, (lt, lv), (lo, hi), zero_ok, _ in SERIES:
         if src not in got:
             continue
-        old = d[g][k]
-        last = max(old)
+        boot = not d[g].get(k)   # 작업K31: 새 지표 처음 채우기 — 겹치는 달 대조 없이 BOOT_FROM 부터
+        old = d[g].get(k) or {}
         new = build(how, nd, got[src])
+        if boot:
+            new = {t: v for t, v in new.items() if t >= BOOT_FROM}
+            if not new:
+                notes.append(f'{g}/{k}: 새 지표인데 받은 값이 없음 — 다음 날 다시 시도')
+                continue
+            last = ym_add(min(new), -1)
+            old = {last: new[min(new)]}   # 변화폭 검사 기준점(첫 달 자기 자신 = 변화 0)
+        else:
+            last = max(old)
         # 겹치는 달 대조: 출처가 바뀌었는지(코드·단위) 확인. 값은 바꾸지 않음
         ov = [t for t in new if t in old]
-        if not ov:
+        if not ov and not boot:
             problems.append(f'{g}/{k}: 출처 자료가 파일과 겹치는 달이 0개(통계 코드·단위가 바뀌었는지 확인)')
             continue
         for t in ov:
@@ -326,7 +347,7 @@ def run(args):
 
     # 반영(메모리에서): 새 달만 덧붙이고, 기간 칸 끝 달을 실제 마지막 달로 맞춤
     for g, k, adds in plan:
-        s = d[g][k]
+        s = d[g].setdefault(k, {})
         s.update(adds)
         d[g][k] = dict(sorted(s.items()))
         added[f'{g}/{k}'] = sorted(adds)
@@ -335,6 +356,9 @@ def run(args):
         if not per:
             continue
         box = ex.get('기간', {}) if per[0] == 'top' else ex.get(W48, {}).get('기간', {})
+        if per[1] not in box and f'{g}/{k}' in added and (g, k) in NEW_OK:   # 작업K31: 새 지표 기간·출처 칸
+            box[per[1]] = [min(d[g][k]), max(d[g][k])]
+            ex.setdefault(W48, {}).setdefault('출처', {})[per[1]] = NEW_OK[(g, k)]
         if per[1] in box:
             end = max(d[g][k])
             box[per[1]][1] = int(end) if per[0] == 'top' else end
