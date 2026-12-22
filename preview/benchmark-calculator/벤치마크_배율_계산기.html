@@ -16629,16 +16629,18 @@ try { if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(lo
 // ---- 구현(12-17) 묶음 L161: 단지 정보 표 중학교 줄 = 배정 초교에서 가까운 중학교 "이름 · 시도 상위 N%"(남·여 첫 학교가 다르면 둘 다), 학군 이름은 아래 작게. 상위 % = 진학률_지도_<시도>.json 시도 상위 %(카드 말풍선과 같은 값). 표시만. 끄면(&L161=0) L159 학군 이름 ----
 try { if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname) && /[?&]L161=(0|off|끔)(&|$)/.test(decodeURIComponent(location.search))) BUNDLES.L161 = false; } catch (e) {}
 const CXI_ROWS_L159 = [['reg', '지역'], ['age', '준공(연차)'], ['units', '세대수'], ['rent', '임대'], ['far', '용적률'], ['bcr', '건폐율'], ['fl', '최고 층수'], ['st', '지하철역(호선·도보 거리)'], ['el', '초등학교(도보)'], ['mid', BUNDLES.L161 ? '중학교(가까운 3곳·상위 %)' : '중학교 학군'], ['area', '평형']];
+// 12-22 대표님 "경기도와 서울 단지들을 비교할 때는 수도권 몇 %인지 함께 적어줘": 표 안 단지들의 시도(서울·경기·인천)가 섞이면 중학교마다 '· 수도권 상위 N%'(진학률 파일 값[3], 카드 L103과 같은 값)를 덧붙임. 시도 상위 %는 그대로. 끄기 MIDM41_ON=false
+const MIDM41_ON = true; let cxiMixL41 = false; const cxiSdL41 = new Set();
 function cxiMidL161(id){   // 단지 → 배정 초교(school_elem.js) → 학교 위치(elemPtL95) → 가까운 중학교 남·여 첫 곳(elemNearL94와 같은 자료)
   const S = window.SCHOOL_ELEM_L59, ev = S && id && String(id)[0] !== '_' && Object.prototype.hasOwnProperty.call(S, id) ? S[id] : null;
   if (!Array.isArray(ev) || !ev[0] || schoolPtsStateL92 !== 'loaded') return '';
   const pt = elemPtL95(ev[0], midSidoL92(seedEntryById(id)), id); if (!pt || pt.amb) return '';
-  const sd = pt[3]; if (rateStateL94(sd) !== 'loaded'){ loadRateL94(sd); return ''; }
+  const sd = pt[3]; if (MIDM41_ON && /^(서울|경기|인천)$/.test(sd)) cxiSdL41.add(sd); if (rateStateL94(sd) !== 'loaded'){ loadRateL94(sd); return ''; }
   const d = RATE_L94[sd].d, eid = d.nm.elem[pt[0] + '|' + pt[1] + '|' + pt[2]], e = eid ? d.near.get(eid) : null; if (!e) return '';
   // 12-17 수정(3개): 단지 정보 카드 말풍선(elemNearL94)과 같은 목록 — 같은 학군 안 초교에서 직선거리 가까운 순 3곳, 남학생(공학+남중)·여학생(공학+여중) 따로. 두 목록이 같으면 한 번만(3줄), 다르면 남 3·여 3. 1순위(가장 가까운 곳)만 굵게
   const one = (c, i, tag) => { const n = String(d.code2name[c] || c).replace(/대학교사범대학부[속설]/, '대부').replace(/여자중학교$/, '여중').replace(/중학교$/, '중'), v = d.rate.중학교[c];   // 좁은 칸: 단국대학교사범대학부속중학교 → 단국대부중
     const bt = v ? RATE_BITS_L94.filter(([k]) => v[4] & k).map(([, t]) => t) : [];
-    return '<span class="cxi-m3' + (i ? '' : ' cxi-m1') + '">' + (i ? esc(n) : '<b>' + esc(n) + '</b>') + (tag ? '<span class="cxi-mt">(' + tag + ')</span>' : '') + '<span class="cxi-dp"> · </span><span class="cxi-dm">·</span>' + (v && v[2] != null ? '<span class="cxi-sd">' + esc(sd) + ' </span><span class="cxi-pc">상위 ' + (v[2] < 1 ? '1% 안' : Math.round(v[2]) + '%') + '</span>' : '<span class="cxi-na">' + esc(bt.length ? bt.join('·') : '자료 없음') + '</span>') + '</span>'; };   // 12-17 폰 줄이기: 폰(≤699px)에서는 시도 이름(cxi-sd)을 숨겨 "상위 N%"만
+    return '<span class="cxi-m3' + (i ? '' : ' cxi-m1') + '">' + (i ? esc(n) : '<b>' + esc(n) + '</b>') + (tag ? '<span class="cxi-mt">(' + tag + ')</span>' : '') + '<span class="cxi-dp"> · </span><span class="cxi-dm">·</span>' + (v && v[2] != null ? '<span class="cxi-sd">' + esc(sd) + ' </span><span class="cxi-pc">상위 ' + (v[2] < 1 ? '1% 안' : Math.round(v[2]) + '%') + '</span>' + (cxiMixL41 && v[3] != null ? '<span class="cxi-mp"> · 수도권 상위 ' + (v[3] < 1 ? '1% 안' : Math.round(v[3]) + '%') + '</span>' : '') : '<span class="cxi-na">' + esc(bt.length ? bt.join('·') : '자료 없음') + '</span>') + '</span>'; };   // 12-17 폰 줄이기: 폰(≤699px)에서는 시도 이름(cxi-sd)을 숨겨 "상위 N%"만
   const B = (e[0] || []).slice(0, 3), G = (e[1] || []).slice(0, 3); if (!B.length && !G.length) return '';
   const list = (xs) => xs.map((c, i) => one(c, i)).join('');
   if (!B.length || !G.length || B.join() === G.join()) return list(B.length ? B : G);
@@ -16693,8 +16695,10 @@ function cxInfoTableL157(base){
   const lay = area.querySelector('.chart-layout'); if (!lay) return;
   try { loadFavStationL59(); loadFavSchoolL59(); } catch (e) {}
   try { cxiLoadL159(); } catch (e) {}   // 구현61 묶음 L159: 건물 줄·중학교 학군 자료(처음 한 번)
-  const cols = [cxiColL157(base.name || '기준단지', cssVar('--series-base'), baseIsVirtualPreset() ? null : cxiRefL157(baseSlot()), true)]
+  cxiSdL41.clear(); cxiMixL41 = false;
+  const mkColsL41 = () => [cxiColL157(base.name || '기준단지', cssVar('--series-base'), baseIsVirtualPreset() ? null : cxiRefL157(baseSlot()), true)]
     .concat(comps.map(({ i, c, color }) => cxiColL157(c.name, color, cxiRefL157(state.compares[i]), false)));
+  let cols = mkColsL41(); if (MIDM41_ON && cxiSdL41.size > 1){ cxiMixL41 = true; cols = mkColsL41(); cxiMixL41 = false; }   // 12-22: 시도가 섞이면 수도권 상위 %도
   const n = cxiChunkSizeL157(), parts = [];
   if (!n || cols.length <= n) parts.push(cols); else for (let k = 0; k < cols.length; k += n) parts.push(cols.slice(k, k + n));
   const el = document.createElement('div'); el.className = 'cxi-l157'; el.dataset.chunk = String(n);
@@ -16728,7 +16732,7 @@ try { const st = document.createElement('style'); st.textContent =
   + '.cxi-l157 .cxi-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0;}'
   + '.cxi-l157 .cxi-b{display:inline-block;font-size:10.5px;font-weight:700;padding:0 5px;margin-right:4px;border-radius:4px;background:var(--ink);color:var(--surface);vertical-align:1px;}'
   + '.cxi-l157 .cxi-na{color:var(--ink-faint);}.cxi-l157 .fav-st-badges-l59{display:inline-flex;flex-wrap:wrap;white-space:normal;}.cxi-l157 .fav-st-name-l59{white-space:normal;}'
-  + '.cxi-l157 .cxi-note{font-size:11px;color:var(--ink-faint);margin-top:2px;}.cxi-l157 .cxi-mz{display:block;font-size:11px;color:var(--ink-faint);}.cxi-l157 .cxi-m3{display:block;}.cxi-l157 .cxi-mg{display:block;font-size:11px;color:var(--ink-faint);margin-top:2px;}.cxi-l157 .cxi-mg:first-child{margin-top:0;}.cxi-l157 .cxi-mt{font-size:10.5px;color:var(--ink-faint);margin-left:1px;}.cxi-l157 .cxi-pc{white-space:nowrap;}.cxi-l157 .cxi-dm{display:none;}'
+  + '.cxi-l157 .cxi-mp{font-size:11px;color:var(--ink-faint);white-space:nowrap;}' + '.cxi-l157 .cxi-note{font-size:11px;color:var(--ink-faint);margin-top:2px;}.cxi-l157 .cxi-mz{display:block;font-size:11px;color:var(--ink-faint);}.cxi-l157 .cxi-m3{display:block;}.cxi-l157 .cxi-mg{display:block;font-size:11px;color:var(--ink-faint);margin-top:2px;}.cxi-l157 .cxi-mg:first-child{margin-top:0;}.cxi-l157 .cxi-mt{font-size:10.5px;color:var(--ink-faint);margin-left:1px;}.cxi-l157 .cxi-pc{white-space:nowrap;}.cxi-l157 .cxi-dm{display:none;}'
   + '@media (max-width:699px){.cxi-l157 .cxi-sd,.cxi-l157 .cxi-dp{display:none;}.cxi-l157 .cxi-dm{display:inline;margin:0 1px;}.cxi-l157 .cxi-mt{font-size:9.5px;margin-left:0;}.cxi-l157 .cxi-m3{letter-spacing:-0.5px;}.cxi-l157 col.cxi-kc{width:74px;}.cxi-l157 th,.cxi-l157 td{padding:5px 5px;font-size:11.5px;}.cxi-l157 th.cxi-k{font-size:11px;}}';
   document.head.appendChild(st); } catch (e) {}
 // ---- 묶음 K20(12-20, 대표님 "이대로"): 여러 단지 비교 [세 개 한 번에] → K21에서 [통합 비교]로 합침 ----
