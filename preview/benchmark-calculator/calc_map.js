@@ -3164,11 +3164,12 @@
     host.querySelectorAll('[data-md98]').forEach(b => b.onclick = () => show(b.dataset.md98));
     if (rtMode98 === 'jeon'){ jv.dataset.done = '1'; renderJ98(jv, it, p); }
   }
+  const JEON_BASE_PV = '../preview/benchmark-calculator/지도자료_202612/';   // 시험 주소(preview): 전세 실거래·전세 4지표만 이 폴더(12월까지)에서 읽음, 나머지는 원래 폴더
   const mq98 = () => RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '';
-  function getJeon98(id){ const k = 'j|' + id; if (!rtCache.has(k)) rtCache.set(k, fetchTrades97(k, RT.base + L98CFG.jDir + encodeURIComponent(id) + '.json' + mq98(), false)); return rtCache.get(k); }
+  function getJeon98(id){ const k = 'j|' + id; if (!rtCache.has(k)) rtCache.set(k, fetchTrades97(k, JEON_BASE_PV + L98CFG.jDir + encodeURIComponent(id) + '.json' + mq98(), false)); return rtCache.get(k); }
   function loadJ4(){   // 못 받으면 4지표 줄만 빼고(다음에 다시 받음)
     if (j4Load) return j4Load;
-    j4Load = fetch(RT.base + L98CFG.j4 + mq98()).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { J4 = j; if (!j) j4Load = null; return j; });
+    j4Load = fetch(JEON_BASE_PV + L98CFG.j4 + mq98()).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { J4 = j; if (!j) j4Load = null; return j; });
     return j4Load;
   }
   const jcols98 = (d) => { const c = d.열 || [], ix = (n, i) => { const j = c.indexOf(n); return j >= 0 ? j : i; };
