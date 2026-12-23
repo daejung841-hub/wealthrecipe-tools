@@ -2433,11 +2433,15 @@
       NV.Event.addListener(c, 'click', say); SH.marks.push(c); nz++;
       if (zm >= 14){ const mk = new NV.Marker({ map, position: new NV.LatLng(la - .0017, lo), zIndex: 7, clickable: true, icon: { content: `<div class="cm84-shz">${esc(nm)} · ${n.toLocaleString('ko-KR')}곳</div>`, anchor: new NV.Point(0, 0) } }); NV.Event.addListener(mk, 'click', say); SH.marks.push(mk); }
     });
-    SH.d.a.forEach(a => {
+    const pr = map.getProjection(), placed = [];   // 이름표가 겹치면 기호만(백화점 → 몰 → 마트 순)
+    SH.d.a.slice().sort((a, b) => 'dom'.indexOf(a[1]) - 'dom'.indexOf(b[1])).forEach(a => {
       const [nm, t, la, lo] = a; if ((zm < 11 && t === 'm') || !inV(la, lo)) return;
       const px = zm >= 13 ? 24 : 18;
+      let lab = false;
+      if (zm >= 14){ const o = pr.fromCoordToOffset(new NV.LatLng(la, lo)), r = { x1: o.x - px / 2, x2: o.x + px / 2 + nm.length * 11 + 12, y1: o.y - 11, y2: o.y + 11 };
+        lab = !placed.some(q => !(r.x2 < q.x1 || r.x1 > q.x2 || r.y2 < q.y1 || r.y1 > q.y2)); if (lab) placed.push(r); }
       const mk = new NV.Marker({ map, position: new NV.LatLng(la, lo), zIndex: 8, clickable: true, title: nm + ' · ' + SH_T[t][0],
-        icon: { content: `<div class="cm84-sha" data-t="${t}">${shIcon(t, px)}${zm >= 14 ? '<b>' + esc(nm) + '</b>' : ''}</div>`, anchor: new NV.Point(px / 2, px / 2) } });
+        icon: { content: `<div class="cm84-sha" data-t="${t}">${shIcon(t, px)}${lab ? '<b>' + esc(nm) + '</b>' : ''}</div>`, anchor: new NV.Point(px / 2, px / 2) } });
       NV.Event.addListener(mk, 'click', () => toast99(nm + ' · ' + SH_T[t][0])); SH.marks.push(mk); na++;
     });
     window.CALC_MAP_L84.shop1224 = { on: true, zoom: zm, anchors: na, areas: nz };
