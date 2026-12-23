@@ -521,6 +521,13 @@
   .cm84-bsrc99 .i99{border:0;background:none;font:inherit;font-size:11px;color:var(--cm-faint);cursor:pointer;padding:0 2px}
   .cm84-azlg99{position:absolute;right:56px;bottom:24px;z-index:262;width:min(250px,calc(100% - 120px));background:rgba(255,255,255,.96);border:1px solid var(--cm-line);border-radius:10px;padding:7px 10px;font-size:11.5px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
   .cm84-azlg99[hidden]{display:none}
+  .cm84.vb98b #cm84Sh[aria-pressed="true"]{background:#087F5B;border-color:#087F5B;color:#fff}
+  .cm84-azlg99.cm84-shlg{right:auto;left:10px;bottom:44px;width:auto;max-width:min(230px,calc(100% - 130px))}
+  .cm84-shlg .sw .cm84-shic,.cm84-sha .cm84-shic{flex:none;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);box-sizing:border-box}
+  .cm84-shdot{flex:none;width:17px;height:17px;border-radius:50%;background:rgba(12,166,120,.25);border:1px solid #087F5B;box-sizing:border-box}
+  .cm84-sha{display:flex;align-items:center;gap:3px;white-space:nowrap;cursor:pointer}
+  .cm84-sha b{font-size:11.5px;color:#1F2937;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 5px}
+  .cm84-shz{transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;color:#087F5B;background:rgba(255,255,255,.92);border:1px solid #63E6BE;border-radius:999px;padding:1px 8px;cursor:pointer}
   .cm84-azlg99 .t{font-weight:700;font-size:12px}.cm84-azlg99 .t small{font-weight:500;color:var(--cm-faint)}
   .cm84-azlg99 .sw{display:flex;align-items:center;gap:6px;margin-top:3px}.cm84-azlg99 .sw i{flex:none;width:18px;height:11px;border-radius:3px;background:rgba(230,119,0,.2);border:1px solid rgba(230,119,0,.6)}.cm84-azlg99 .sw i.big{background:rgba(230,119,0,.5);border-color:#E67700}.cm84-azlg99 .sw small{color:var(--cm-faint)}
   .cm84-azlg99 .inf{margin-top:5px;font-size:10.5px;color:var(--cm-sub);background:#F8F9FA;border-radius:6px;padding:5px 7px}
@@ -1040,7 +1047,7 @@
     }
     window.CALC_MAP_L84.last = { zoom: zm, shown: marks.length, info, flt: fltCount(), ms: Math.round(performance.now() - t0), W: mapEl.clientWidth, H: mapEl.clientHeight };
   }
-  function drawAll(){ drawCx(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); } }   // 지도 1-3: 학구도
+  function drawAll(){ drawCx(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); shDraw1224(); } }   // 지도 1-3: 학구도
 
   // ---------- 묶음 L88: 연식·세대수 필터 ----------
   // 연식 = 계산기 나이 규칙(L76: seed 시세 기준월의 연도 − 준공연도). 연식은 여러 개(어느 하나라도 맞으면), 세대수는 하나.
@@ -1537,7 +1544,7 @@
   // ---- 묶음 L109(큐13): 단지 열기 = 브라우저 기록 한 칸 ----
   const l109 = () => { try { return !!BUNDLES.L109 && !(typeof inFrameL85 === 'function' && inFrameL85()); } catch (e) { return false; } };
   let rest109 = false, keepView109 = false, pre109 = null;   // pre109 = 검색·링크가 지도를 옮기기 전 상태(openById가 남김)
-  const LAYER109 = ['cm84Az', 'cm84Bd', 'cm84ScE', 'cm84ScM', 'cm84Zone', 'cm84Slope', 'cm84Hide'];   // 되살릴 층 단추(거리 재기·거리뷰처럼 누르면 다른 일이 생기는 단추는 뺌)
+  const LAYER109 = ['cm84Az', 'cm84Sh', 'cm84Bd', 'cm84ScE', 'cm84ScM', 'cm84Zone', 'cm84Slope', 'cm84Hide'];   // 되살릴 층 단추(거리 재기·거리뷰처럼 누르면 다른 일이 생기는 단추는 뺌)
   function snap109(){
     const o = { id: null, p: null };
     try { const c = map && map.getCenter(); if (c) o.view = [c.lat(), c.lng(), map.getZoom()]; } catch (e) {}
@@ -2407,6 +2414,60 @@
     if (!AZ.on) return;
     window.CALC_MAP_L84.az99 = { on: true, n: d.features.length }; azDraw99(); azLegend99();
   }
+  // ---- 대형상권(12-24): 오른쪽 [대형상권] 단추 — 백화점(보라 쇼핑백)·대형마트(초록 카트)·몰·아울렛(파랑 건물) 기호 + 가게가 몰린 상권 원. 켤 때만 자료를 받음
+  const shopOn1224 = () => { try { return !!(SHOP_L1224_ON && SHOP_URL_L1224); } catch (e) { return false; } };
+  const SH = { on: false, d: null, marks: [] };
+  const SH_T = { d: ['백화점', '#7048E8', '<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>'],
+    m: ['대형마트', '#2B8A3E', '<path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>'],
+    o: ['복합몰·아울렛', '#1971C2', '<path d="M4 20V9l8-5 8 5v11z"/><path d="M10 20v-6h4v6"/>'] };
+  const shIcon = (t, px) => `<span class="cm84-shic" style="width:${px}px;height:${px}px;background:${SH_T[t][1]};border-radius:${t === 'd' ? '50%' : t === 'm' ? '5px' : '50% 50% 5px 5px'}"><svg viewBox="0 0 24 24" width="${px - 6}" height="${px - 6}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SH_T[t][2]}</svg></span>`;
+  function shDraw1224(){
+    SH.marks.forEach(m => m.setMap(null)); SH.marks = [];
+    if (!SH.on || !SH.d || !map) return;
+    const zm = map.getZoom(), v = view(), inV = (la, lo) => la > v.sw.lat() - .01 && la < v.ne.lat() + .01 && lo > v.sw.lng() - .01 && lo < v.ne.lng() + .01;
+    let na = 0, nz = 0;
+    SH.d.z.forEach((z, i) => {
+      const [nm, la, lo, n, g] = z; if (zm < (g === 3 ? 11 : 12) || !inV(la, lo)) return;
+      const say = () => toast99(nm + ' · 약 900m 안 가게 ' + n.toLocaleString('ko-KR') + '곳 · 수도권 ' + SH.d.z.length + '곳 중 ' + (i + 1) + '위');
+      const c = new NV.Circle({ map, center: new NV.LatLng(la, lo), radius: g === 3 ? 450 : g === 2 ? 370 : 300, fillColor: '#0CA678', fillOpacity: g === 3 ? .24 : g === 2 ? .17 : .11, strokeColor: '#087F5B', strokeOpacity: .6, strokeWeight: 1, clickable: true, zIndex: 3 });
+      NV.Event.addListener(c, 'click', say); SH.marks.push(c); nz++;
+      if (zm >= 14){ const mk = new NV.Marker({ map, position: new NV.LatLng(la - .0017, lo), zIndex: 7, clickable: true, icon: { content: `<div class="cm84-shz">${esc(nm)} · ${n.toLocaleString('ko-KR')}곳</div>`, anchor: new NV.Point(0, 0) } }); NV.Event.addListener(mk, 'click', say); SH.marks.push(mk); }
+    });
+    SH.d.a.forEach(a => {
+      const [nm, t, la, lo] = a; if ((zm < 11 && t === 'm') || !inV(la, lo)) return;
+      const px = zm >= 13 ? 24 : 18;
+      const mk = new NV.Marker({ map, position: new NV.LatLng(la, lo), zIndex: 8, clickable: true, title: nm + ' · ' + SH_T[t][0],
+        icon: { content: `<div class="cm84-sha" data-t="${t}">${shIcon(t, px)}${zm >= 14 ? '<b>' + esc(nm) + '</b>' : ''}</div>`, anchor: new NV.Point(px / 2, px / 2) } });
+      NV.Event.addListener(mk, 'click', () => toast99(nm + ' · ' + SH_T[t][0])); SH.marks.push(mk); na++;
+    });
+    window.CALC_MAP_L84.shop1224 = { on: true, zoom: zm, anchors: na, areas: nz };
+  }
+  function shLegend1224(){
+    const el = mapEl && mapEl.querySelector('#cm84ShLg'); if (!el) return;
+    if (!SH.on || !SH.d){ el.hidden = true; return; }
+    el.innerHTML = '<div class="t">대형상권 <small>(참고용)</small> <button type="button" class="i99" aria-expanded="false" aria-label="대형상권 표시 방법·출처">ⓘ</button></div>'
+      + Object.keys(SH_T).map(t => '<div class="sw">' + shIcon(t, 17) + SH_T[t][0] + '</div>').join('')
+      + '<div class="sw"><span class="cm84-shdot"></span>상권 <small>가게가 몰린 곳 · 진할수록 많음</small></div>'
+      + '<div class="inf" hidden>상권은 약 900m 안 소매·음식·생활서비스·여가 가게가 700곳 이상 모인 곳이에요. 확대하면 더 보이고, 누르면 가게 수와 순위가 나와요. 백화점·마트·몰은 입점 가게 정보로 위치를 추정해 빠진 곳이 있을 수 있어요. 판정에는 쓰지 않아요.<br>출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월), 경기도 대규모점포 현황(2025년 12월)</div>';
+    el.hidden = false;
+    el.querySelector('.i99').onclick = () => { const f = el.querySelector('.inf'), o = f.hidden; f.hidden = !o; el.querySelector('.i99').setAttribute('aria-expanded', String(o)); };
+  }
+  async function shToggle1224(){
+    const b = root.querySelector('#cm84Sh'), on = !SH.on;
+    SH.on = on; b.setAttribute('aria-pressed', String(on)); relabel98b();
+    if (!on){ shDraw1224(); shLegend1224(); window.CALC_MAP_L84.shop1224 = { on: false }; return; }
+    try { SH.d = await fetchShopL1224(); }
+    catch (e) { SH.on = false; b.setAttribute('aria-pressed', 'false'); relabel98b(); toast99('대형상권 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    shDraw1224(); shLegend1224();
+  }
+  function vbWire1224(vb){
+    if (!shopOn1224()) return;
+    const at = vb.querySelector('#cm84Az') || vb.querySelector('#cm84Bd');
+    at.insertAdjacentHTML(at.id === 'cm84Az' ? 'afterend' : 'beforebegin', '<button type="button" id="cm84Sh" aria-pressed="false">대형상권</button>');
+    mapEl.insertAdjacentHTML('beforeend', '<div class="cm84-azlg99 cm84-shlg" id="cm84ShLg" hidden></div>');
+    vb.querySelector('#cm84Sh').addEventListener('click', shToggle1224);
+    const i = VB98.findIndex(x => x[0] === '#cm84Hide'); VB98.splice(i < 0 ? VB98.length : i, 0, ['#cm84Sh', '대형상권', '대형상권(백화점·대형마트·복합몰)']);
+  }
   function vbWire99a(sec){
     const vb = sec.querySelector('.cm84-vbtns'); if (!vb) return;
     const html = (L99A_MAP.azShow || l99c() ? '<button type="button" id="cm84Az" aria-pressed="false">학원가</button>' : '') + '<button type="button" id="cm84Bd" aria-pressed="false">경계</button>';   // 최종 지시 3: [중학] 다음 [학원가], 그다음 [경계]
@@ -2418,6 +2479,7 @@
     const i = VB98.findIndex(x => x[0] === '#cm84Hide'), add = [['#cm84Az', '학원가', '학원가(학원이 몰린 곳)'], ['#cm84Bd', '경계', '행정구역 경계(시군구·법정동)']].filter(x => L99A_MAP.azShow || l99c() || x[0] !== '#cm84Az');
     VB98.splice(i < 0 ? VB98.length : i, 0, ...add);
     const ms = VB98.find(x => x[0] === '#cm84Ms'); if (ms) ms[1] = '거리 재기';   // 대표님 피드백 3: [거리] → [거리 재기]
+    vbWire1224(vb);
     const src = root.querySelector('#cm84Bsrc99 .i99'); if (src) src.addEventListener('click', () => toast99(L99A_MAP.src));
     relabel98b();
   }
@@ -2954,7 +3016,7 @@
   // 오른쪽 단추 줄: 한 줄 짧은 이름(켬은 색 채움으로만), 원래 긴 이름은 말풍선(PC 마우스 올림 = title, 폰 = 길게 누름)
   const VB98 = [['#cm84Zone', '재개발', '재개발 구역'], ['#cm84ScE', '초등', '초등 학구도'], ['#cm84ScM', '중학', '중학교 학군'], ['#cm84Hide', '단지 숨김', '단지 가격 말풍선 숨기기'], ['#cm84Sv', '거리뷰', '거리뷰'], ['#cm84Cad', '지적도', '지적도(지적편집도)'], ['#cm84Ms', '거리', '거리 재기']];
   const l112 = () => { try { return !!BUNDLES.L112; } catch (e) { return false; } };
-  const ORDER112 = ['#cm84Zone', '#cm84ScE', '#cm84ScM', '#cm84Az', '#cm84Bd', '#cm84Hj', '#cm84Hide', '#cm84Slope', '#cm84Cad', '#cm84Sv', '#cm84Ms'];   // 묶음 L112(구현4): 통일안 순서. 개발 호재는 hjShow:false라 없음(켜면 행정 경계 다음)
+  const ORDER112 = ['#cm84Zone', '#cm84ScE', '#cm84ScM', '#cm84Az', '#cm84Sh', '#cm84Bd', '#cm84Hj', '#cm84Hide', '#cm84Slope', '#cm84Cad', '#cm84Sv', '#cm84Ms'];   // 묶음 L112(구현4): 통일안 순서. 개발 호재는 hjShow:false라 없음(켜면 행정 경계 다음)
   function order112(){
     const vb = root && root.querySelector('.cm84-vbtns'); if (!vb) return;
     const bs = ORDER112.map(q => vb.querySelector(q)).filter(Boolean); if (!bs.length) return;
