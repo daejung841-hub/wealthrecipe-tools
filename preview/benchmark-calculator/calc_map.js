@@ -528,6 +528,17 @@
   .cm84-avlg .avc button{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--cm-line);background:#fff;color:inherit;border-radius:999px;font:inherit;font-size:11px;font-weight:700;padding:2px 7px 2px 4px;cursor:pointer}
   .cm84-avlg .avc button[aria-pressed="false"]{opacity:.4}.cm84-avlg .avc small{font-weight:500;color:var(--cm-faint)}
   .cm84-avlg .nt{margin-top:5px;font-size:10.5px;color:var(--cm-sub)}
+  .cm84-lgbox,.cm84-lgbody{display:contents}
+  #cm84LgBtn{display:none}
+  @media (max-width:767px){
+    .cm84-lgbox{display:flex;flex-direction:column;align-items:flex-start;gap:6px;position:absolute;left:10px;bottom:104px;z-index:262;pointer-events:none}
+    .cm84-lgbox > *{pointer-events:auto}
+    .cm84-lgbody{display:none}
+    .cm84-lgbox.open .cm84-lgbody{display:flex;flex-direction:column;gap:6px;width:min(236px,calc(100vw - 140px));max-height:min(300px,42vh);overflow:auto;overscroll-behavior:contain}
+    .cm84-lgbody .cm84-azlg99.cm84-azlg99{position:static;flex:none;width:100%;max-width:none;max-height:none;box-sizing:border-box}
+    #cm84LgBtn{display:inline-block;border:1px solid var(--cm-line);background:rgba(255,255,255,.96);color:#1F2937;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);font:inherit;font-size:12.5px;font-weight:700;padding:7px 13px;cursor:pointer}
+    #cm84LgBtn[hidden]{display:none}
+  }
   .cm84-avi.yh{background:#A0522D}
   .cm84-yhl{transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;font-weight:700;color:#6F3413;background:rgba(255,255,255,.92);border:1px solid #A0522D;border-radius:999px;padding:1px 7px}
   .cm84-avi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;background:#495057;color:#fff;font-size:9.5px;font-weight:700;line-height:1}
@@ -2431,6 +2442,19 @@
     if (!AZ.on) return;
     window.CALC_MAP_L84.az99 = { on: true, n: d.features.length }; azDraw99(); azLegend99();
   }
+  // ---- 범례 상자(12-24): 폰(767px 아래)에서는 대형상권·기피시설 범례를 [범례] 단추 하나에 접어 둠(처음 접힘). PC는 상자가 없는 것처럼(display:contents) 지금 자리
+  function lgBox1224(){
+    let body = mapEl.querySelector('#cm84LgBody'); if (body) return body;
+    mapEl.insertAdjacentHTML('beforeend', '<div class="cm84-lgbox" id="cm84LgBox"><div class="cm84-lgbody" id="cm84LgBody"></div><button type="button" id="cm84LgBtn" aria-expanded="false" aria-controls="cm84LgBody" hidden>범례 ▴</button></div>');
+    const btn = mapEl.querySelector('#cm84LgBtn');
+    btn.addEventListener('click', () => { const o = mapEl.querySelector('#cm84LgBox').classList.toggle('open'); btn.setAttribute('aria-expanded', String(o)); btn.textContent = o ? '범례 접기 ▾' : '범례 ▴'; });
+    return mapEl.querySelector('#cm84LgBody');
+  }
+  function lgSync1224(){
+    const btn = mapEl && mapEl.querySelector('#cm84LgBtn'); if (!btn) return;
+    btn.hidden = !Array.from(mapEl.querySelectorAll('#cm84LgBody > *')).some(e => !e.hidden);
+    if (btn.hidden){ mapEl.querySelector('#cm84LgBox').classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.textContent = '범례 ▴'; }
+  }
   // ---- 대형상권(12-24): 오른쪽 [대형상권] 단추 — 백화점(보라 쇼핑백)·대형마트(초록 카트)·몰·아울렛(파랑 건물) 기호 + 가게가 몰린 상권 원. 켤 때만 자료를 받음
   const shopOn1224 = () => { try { return !!(SHOP_L1224_ON && SHOP_URL_L1224); } catch (e) { return false; } };
   const SH = { on: false, d: null, marks: [], polys: new Map() };
@@ -2477,7 +2501,7 @@
   }
   function shLegend1224(){
     const el = mapEl && mapEl.querySelector('#cm84ShLg'); if (!el) return;
-    if (!SH.on || !SH.d){ el.hidden = true; return; }
+    if (!SH.on || !SH.d){ el.hidden = true; lgSync1224(); return; }
     el.innerHTML = '<div class="t">대형상권 <small>(참고용)</small> <button type="button" class="i99" aria-expanded="false" aria-label="대형상권 표시 방법·출처">ⓘ</button></div>'
       + Object.keys(SH_T).map(t => '<div class="sw">' + shIcon(t, 17) + SH_T[t][0] + '</div>').join('')
       + '<div class="sw"><small>기호는 지도를 확대하면 보여요</small></div>'
@@ -2485,6 +2509,7 @@
       + '<div class="inf" hidden>상권은 소매·음식·생활서비스·여가 가게가 빽빽한(100m×100m에 25곳 이상) 범위를 그대로 칠한 것이고, 그 안에 150곳 이상이면 표시해요. 확대할수록 작은 상권과 백화점·마트·몰 기호가 보이고, 누르면 가게 수와 수도권 순위가 나와요. 백화점·마트·몰은 입점 가게 정보로 위치를 추정해 빠진 곳이 있을 수 있어요. 판정에는 쓰지 않아요.<br>출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월), 경기도 대규모점포 현황(2025년 12월)</div>';
     el.hidden = false;
     el.querySelector('.i99').onclick = () => { const f = el.querySelector('.inf'), o = f.hidden; f.hidden = !o; el.querySelector('.i99').setAttribute('aria-expanded', String(o)); };
+    lgSync1224();
   }
   async function shToggle1224(){
     const b = root.querySelector('#cm84Sh'), on = !SH.on;
@@ -2498,32 +2523,35 @@
     if (!shopOn1224()) return;
     const at = vb.querySelector('#cm84Az') || vb.querySelector('#cm84Bd');
     at.insertAdjacentHTML(at.id === 'cm84Az' ? 'afterend' : 'beforebegin', '<button type="button" id="cm84Sh" aria-pressed="false">대형상권</button>');
-    mapEl.insertAdjacentHTML('beforeend', '<div class="cm84-azlg99 cm84-shlg" id="cm84ShLg" hidden></div>');
+    lgBox1224().insertAdjacentHTML('beforeend', '<div class="cm84-azlg99 cm84-shlg" id="cm84ShLg" hidden></div>');
     vb.querySelector('#cm84Sh').addEventListener('click', shToggle1224);
     const i = VB98.findIndex(x => x[0] === '#cm84Hide'); VB98.splice(i < 0 ? VB98.length : i, 0, ['#cm84Sh', '대형상권', '대형상권(백화점·대형마트·복합몰)']);
   }
   // ---- 기피시설(12-24): 오른쪽 [기피시설] 단추 — 회색 마름모(시설)·회색 테두리(부지)·회색 선(고압선). 켤 때만 자료를 받음
   const avOn1224 = () => { try { return !!(AVOID_L1224_ON && AVOID_URL_L1224); } catch (e) { return false; } };
   const AV = { on: false, d: null, marks: [], shapes: new Map(), off: new Set() };
-  // 유흥·모텔 밀집 구역(12-24): 기피시설 층 안의 한 항목. 구역 모양과 개수만(업소 이름·위치 점 없음)
-  const YH = { d: null, polys: new Map() }, YH_K = '유흥·모텔', YH_FILL = { 1: .55, 2: .42, 3: .3 };
-  const yhSay = (i) => { const z = YH.d.z[i]; toast99(z[0] + ' 일대 · 유흥·단란주점 ' + z[3] + '곳 · 모텔·여관 ' + z[4] + '곳'); };
+  // 업소 밀집 구역(12-24): 기피시설 층 안의 한 항목. 구역 모양과 개수만(업소 이름·위치 점 없음)
+  // 구역을 무엇으로 만들지는 HTML의 YUHEUNG_ZONE_ALL_L1224 한 값: false = 유흥·모텔·성인용품(노래방·마사지는 수만), true = 5종 모두
+  const YH = { d: null, polys: new Map() }, YH_K = '업소밀집', YH_FILL = { 1: .55, 2: .42, 3: .3 }, YH_N = ['유흥', '모텔', '노래방', '마사지', '성인용품'];
+  const yhAll = () => { try { return !!YUHEUNG_ZONE_ALL_L1224; } catch (e) { return false; } };
+  const yhZ = () => yhAll() ? YH.d.zAll : YH.d.z;
+  const yhSay = (i) => { const z = yhZ()[i]; toast99(z[0] + ' 일대 · ' + YH_N.map((n, k) => n + ' ' + z[3][k]).join(' · ')); };
   function yhDraw1224(){
     YH.polys.forEach(p => p.o.setMap(null));
     if (!AV.on || !YH.d || !map || AV.off.has(YH_K)) return 0;
     const zm = map.getZoom(), v = view(), inV = (la, lo) => la > v.sw.lat() - .01 && la < v.ne.lat() + .01 && lo > v.sw.lng() - .01 && lo < v.ne.lng() + .01;
     let shown = 0;
-    YH.d.z.forEach((z, i) => {
+    yhZ().forEach((z, i) => {
       if (!inV(z[1], z[2])) return;
       let p = YH.polys.get(i);
       if (!p){
-        const f = z[6], path = []; let a = 0, o = 0; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; path.push(new NV.LatLng(a / 1e5, o / 1e5)); }
-        p = { o: new NV.Polygon({ paths: [path], fillColor: '#A0522D', fillOpacity: YH_FILL[z[5]], strokeColor: '#6F3413', strokeOpacity: .95, strokeWeight: z[5] === 1 ? 2.5 : 1.5, clickable: true, zIndex: 9 }) };
+        const f = z[5], path = []; let a = 0, o = 0; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; path.push(new NV.LatLng(a / 1e5, o / 1e5)); }
+        p = { o: new NV.Polygon({ paths: [path], fillColor: '#A0522D', fillOpacity: YH_FILL[z[4]], strokeColor: '#6F3413', strokeOpacity: .95, strokeWeight: z[4] === 1 ? 2.5 : 1.5, clickable: true, zIndex: 9 }) };
         NV.Event.addListener(p.o, 'click', () => yhSay(i)); YH.polys.set(i, p);
       }
       p.o.setMap(map); shown++;
-      if (zm >= 14 || (zm >= 12 && z[5] === 1)){
-        const mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 9, clickable: true, icon: { content: '<div class="cm84-yhl">유흥 ' + z[3] + ' · 모텔 ' + z[4] + '</div>', anchor: new NV.Point(0, 0) } });
+      if (zm >= 14 || (zm >= 12 && z[4] === 1)){
+        const mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 9, clickable: true, icon: { content: '<div class="cm84-yhl">' + (yhAll() ? [0, 1, 2, 3, 4] : [0, 1, 4]).filter(k => z[3][k]).map(k => YH_N[k] + ' ' + z[3][k]).join(' · ') + '</div>', anchor: new NV.Point(0, 0) } });
         NV.Event.addListener(mk, 'click', () => yhSay(i)); AV.marks.push(mk);
       }
     });
@@ -2564,17 +2592,18 @@
     const el = mapEl && mapEl.querySelector('#cm84AvLg'); if (!el || el.hidden) return;
     const sh = mapEl.querySelector('#cm84ShLg');
     el.style.bottom = ''; el.style.maxHeight = '';
+    if (window.matchMedia('(max-width:767px)').matches) return;   // 폰: 범례 상자 안에 차례로 담김
     if (sh && !sh.hidden){ const b = parseFloat(getComputedStyle(sh).bottom) + sh.offsetHeight + 6; el.style.bottom = b + 'px'; el.style.maxHeight = Math.max(90, mapEl.clientHeight - b - 60) + 'px'; }
   }
   function avLegend1224(){
     const el = mapEl && mapEl.querySelector('#cm84AvLg'); if (!el) return;
-    if (!AV.on || !AV.d){ el.hidden = true; return; }
+    if (!AV.on || !AV.d){ el.hidden = true; lgSync1224(); return; }
     el.innerHTML = '<div class="t">기피시설 <small>(참고용)</small></div><div class="avc">' + AV.d.t.map(t => '<button type="button" data-av="' + t + '" aria-pressed="' + !AV.off.has(t) + '"><span class="cm84-avi">' + AV_CH[t] + '</span>' + t + ' <small>' + (t === '고압선' ? '선' : AV.d.meta.개수[t] + '곳') + '</small></button>').join('')
-      + (YH.d ? '<button type="button" data-av="' + YH_K + '" aria-pressed="' + !AV.off.has(YH_K) + '"><span class="cm84-avi yh">유</span>유흥·모텔 밀집 <small>' + YH.d.z.length + '구역</small></button>' : '')
-      + '</div>' + (YH.d ? '<div class="nt">갈색 = 유흥·단란주점과 모텔이 몰린 곳(진할수록 많음) · 상가정보 2026년 9월</div>' : '') + '<div class="nt">빠진 곳이 있을 수 있어요 · © OpenStreetMap 기여자</div>';
+      + (YH.d ? '<button type="button" data-av="' + YH_K + '" aria-pressed="' + !AV.off.has(YH_K) + '"><span class="cm84-avi yh">밀</span>' + (yhAll() ? '업소 5종 밀집' : '유흥·숙박 밀집') + ' <small>' + yhZ().length + '구역</small></button>' : '')
+      + '</div>' + (YH.d ? '<div class="nt">갈색 = ' + (yhAll() ? '유흥·단란주점, 모텔, 노래방, 마사지, 성인용품점이 몰린 곳' : '유흥·단란주점, 모텔, 성인용품점이 몰린 곳. 노래방·마사지는 단지 정보에 수만') + '(진할수록 많음) · 상가정보 2026년 9월</div>' : '') + '<div class="nt">빠진 곳이 있을 수 있어요 · © OpenStreetMap 기여자</div>';
     el.hidden = false;
     el.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => { const t = b.dataset.av, off = !AV.off.has(t); if (off) AV.off.add(t); else AV.off.delete(t); b.setAttribute('aria-pressed', String(!off)); avDraw1224(); }; });
-    avPlace1224();
+    lgSync1224(); avPlace1224();
   }
   async function avToggle1224(){
     const b = root.querySelector('#cm84Av'), on = !AV.on;
@@ -2589,7 +2618,7 @@
     if (!avOn1224()) return;
     const at = vb.querySelector('#cm84Sh') || vb.querySelector('#cm84Az') || vb.querySelector('#cm84Bd');
     at.insertAdjacentHTML(at.id === 'cm84Bd' ? 'beforebegin' : 'afterend', '<button type="button" id="cm84Av" aria-pressed="false">기피시설</button>');
-    mapEl.insertAdjacentHTML('beforeend', '<div class="cm84-azlg99 cm84-avlg" id="cm84AvLg" hidden></div>');
+    lgBox1224().insertAdjacentHTML('afterbegin', '<div class="cm84-azlg99 cm84-avlg" id="cm84AvLg" hidden></div>');
     vb.querySelector('#cm84Av').addEventListener('click', avToggle1224);
     const sb = vb.querySelector('#cm84Sh'); if (sb) sb.addEventListener('click', () => setTimeout(avPlace1224, 400));
     const i = VB98.findIndex(x => x[0] === '#cm84Hide'); VB98.splice(i < 0 ? VB98.length : i, 0, ['#cm84Av', '기피시설', '기피시설(소각장·하수처리장·차량기지·고압선 등)']);
