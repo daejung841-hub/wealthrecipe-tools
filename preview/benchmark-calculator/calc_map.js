@@ -1075,7 +1075,7 @@
     }
     window.CALC_MAP_L84.last = { zoom: zm, shown: marks.length, info, flt: fltCount(), ms: Math.round(performance.now() - t0), W: mapEl.clientWidth, H: mapEl.clientHeight };
   }
-  function drawAll(){ drawCx(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); shDraw1224(); avDraw1224(); } }   // 지도 1-3: 학구도
+  function drawAll(){ drawCx(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); shDraw1224(); avDraw1224(); if (window.PREF_L1224) window.PREF_L1224.draw(); } }   // 지도 1-3: 학구도
 
   // ---------- 묶음 L88: 연식·세대수 필터 ----------
   // 연식 = 계산기 나이 규칙(L76: seed 시세 기준월의 연도 − 준공연도). 연식은 여러 개(어느 하나라도 맞으면), 세대수는 하나.
@@ -1572,7 +1572,7 @@
   // ---- 묶음 L109(큐13): 단지 열기 = 브라우저 기록 한 칸 ----
   const l109 = () => { try { return !!BUNDLES.L109 && !(typeof inFrameL85 === 'function' && inFrameL85()); } catch (e) { return false; } };
   let rest109 = false, keepView109 = false, pre109 = null;   // pre109 = 검색·링크가 지도를 옮기기 전 상태(openById가 남김)
-  const LAYER109 = ['cm84Az', 'cm84Av', 'cm84Sh', 'cm84Bd', 'cm84ScE', 'cm84ScM', 'cm84Zone', 'cm84Slope', 'cm84Hide'];   // 되살릴 층 단추(거리 재기·거리뷰처럼 누르면 다른 일이 생기는 단추는 뺌)
+  const LAYER109 = ['cm84Az', 'cm84Av', 'cm84Sh', 'cm84Pf', 'cm84Bd', 'cm84ScE', 'cm84ScM', 'cm84Zone', 'cm84Slope', 'cm84Hide'];   // 되살릴 층 단추(거리 재기·거리뷰처럼 누르면 다른 일이 생기는 단추는 뺌)
   function snap109(){
     const o = { id: null, p: null };
     try { const c = map && map.getCenter(); if (c) o.view = [c.lat(), c.lng(), map.getZoom()]; } catch (e) {}
@@ -2636,6 +2636,7 @@
     const ms = VB98.find(x => x[0] === '#cm84Ms'); if (ms) ms[1] = '거리 재기';   // 대표님 피드백 3: [거리] → [거리 재기]
     vbWire1224(vb);
     vbWireAv1224(vb);
+    if (window.PREF_L1224) window.PREF_L1224.wire(vb, { NV: () => NV, map: () => map, mapEl, view, toast: toast99, box: lgBox1224(), sync: lgSync1224, relabel: relabel98b, VB98 });   // 선호시설(12-24, pref_l1224.js)
     const src = root.querySelector('#cm84Bsrc99 .i99'); if (src) src.addEventListener('click', () => toast99(L99A_MAP.src));
     relabel98b();
   }
@@ -3172,7 +3173,7 @@
   // 오른쪽 단추 줄: 한 줄 짧은 이름(켬은 색 채움으로만), 원래 긴 이름은 말풍선(PC 마우스 올림 = title, 폰 = 길게 누름)
   const VB98 = [['#cm84Zone', '재개발', '재개발 구역'], ['#cm84ScE', '초등', '초등 학구도'], ['#cm84ScM', '중학', '중학교 학군'], ['#cm84Hide', '단지 숨김', '단지 가격 말풍선 숨기기'], ['#cm84Sv', '거리뷰', '거리뷰'], ['#cm84Cad', '지적도', '지적도(지적편집도)'], ['#cm84Ms', '거리', '거리 재기']];
   const l112 = () => { try { return !!BUNDLES.L112; } catch (e) { return false; } };
-  const ORDER112 = ['#cm84Zone', '#cm84ScE', '#cm84ScM', '#cm84Az', '#cm84Sh', '#cm84Av', '#cm84Bd', '#cm84Hj', '#cm84Hide', '#cm84Slope', '#cm84Cad', '#cm84Sv', '#cm84Ms'];   // 묶음 L112(구현4): 통일안 순서. 개발 호재는 hjShow:false라 없음(켜면 행정 경계 다음)
+  const ORDER112 = ['#cm84Zone', '#cm84ScE', '#cm84ScM', '#cm84Az', '#cm84Sh', '#cm84Av', '#cm84Pf', '#cm84Bd', '#cm84Hj', '#cm84Hide', '#cm84Slope', '#cm84Cad', '#cm84Sv', '#cm84Ms'];   // 묶음 L112(구현4): 통일안 순서. 개발 호재는 hjShow:false라 없음(켜면 행정 경계 다음)
   function order112(){
     const vb = root && root.querySelector('.cm84-vbtns'); if (!vb) return;
     const bs = ORDER112.map(q => vb.querySelector(q)).filter(Boolean); if (!bs.length) return;
