@@ -78,7 +78,7 @@
     const pr = map.getProjection(), nw = pr.fromCoordToOffset(new NV.LatLng(ne.lat(), sw.lng()));
     const W = mapEl.clientWidth, H = mapEl.clientHeight, placed = [], mr = mapEl.getBoundingClientRect();
     const hit = (r) => placed.some(q => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]));
-    document.querySelectorAll('.cm84-sha, .cm84-vbtns button, #cm84ShLg, #cm84AvLg, #cm84LgBtn, .cm84-lgbody').forEach(el => { const r = el.getBoundingClientRect(); if (r.width) placed.push([r.left - mr.left, r.top - mr.top, r.right - mr.left, r.bottom - mr.top]); });
+    document.querySelectorAll('.cm84-sha, .cm84-yhl, .cm84-vbtns button, #cm84ShLg, #cm84AvLg, #cm84LgBtn, .cm84-lgbody').forEach(el => { const r = el.getBoundingClientRect(); if (r.width) placed.push([r.left - mr.left, r.top - mr.top, r.right - mr.left, r.bottom - mr.top]); });
     const pts = list.map(e => { const o = pr.fromCoordToOffset(new NV.LatLng(e.la, e.lo)); return [o.x - nw.x, o.y - nw.y]; });
     if (!merged) pts.forEach(([x, y]) => { if (x >= 0 && y >= 0 && x <= W && y <= H) placed.push([x - 4, y - 4, x + 4, y + 4]); });
     const DIR = [[.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7], [0, -1], [1, 0], [-1, 0], [0, 1]];
@@ -111,6 +111,7 @@
     NV.Event.addListener(map, 'idle', later);
     NV.Event.addListener(map, 'zoom_changed', () => { if (map.getZoom() < ZOOM) off(); });
     NV.Event.addListener(map, 'click', closeCard);
+    window.addEventListener('yh1224', later);   // 기피시설의 유흥·숙박 밀집 이름표가 바뀌면 숫자표를 다시 놓음
     new MutationObserver(later).observe(btn, { attributes: true, attributeFilter: ['aria-pressed'] });
     later();
   }

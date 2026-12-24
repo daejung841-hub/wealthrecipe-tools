@@ -552,6 +552,8 @@
     #cm84LgBtn{display:inline-block;border:1px solid var(--cm-line);background:rgba(255,255,255,.96);color:#1F2937;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);font:inherit;font-size:12.5px;font-weight:700;padding:7px 13px;cursor:pointer}
     #cm84LgBtn[hidden]{display:none}
   }
+  .cm84-avi.yh{background:#A0522D}
+  .cm84-yhl{transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;font-weight:700;color:#6F3413;background:rgba(255,255,255,.92);border:1px solid #A0522D;border-radius:999px;padding:1px 7px}
   .cm84-avi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;background:#495057;color:#fff;font-size:9.5px;font-weight:700;line-height:1}
   .cm84-avm{display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
   .cm84-avm i{flex:none;width:17px;height:17px;transform:rotate(45deg);background:#495057;border:1.5px solid #fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -2531,6 +2533,31 @@
   // ---- 기피시설(12-24): 오른쪽 [기피시설] 단추 — 회색 마름모(시설)·회색 테두리(부지)·회색 선(고압선). 켤 때만 자료를 받음
   const avOn1224 = () => { try { return !!(AVOID_L1224_ON && AVOID_URL_L1224); } catch (e) { return false; } };
   const AV = { on: false, d: null, marks: [], shapes: new Map(), off: new Set() };
+  // 업소 밀집 구역(12-24): 기피시설 층 안의 한 항목. 구역 모양과 개수만(업소 이름·위치 점 없음)
+  // 구역은 유흥·모텔·성인용품으로 만듦(노래방·마사지는 누를 때 수만). 이름표를 그린 뒤 'yh1224' 알림 → 세부 상권 숫자표가 비켜 감
+  const YH = { d: null, polys: new Map() }, YH_K = '업소밀집', YH_FILL = { 1: .55, 2: .42, 3: .3 }, YH_N = ['유흥', '모텔', '노래방', '마사지', '성인용품'];
+  const yhSay = (i) => { const z = YH.d.z[i]; toast99(z[0] + ' 일대 · ' + YH_N.map((n, k) => n + ' ' + z[3][k]).join(' · ')); };
+  function yhDraw1224(){
+    YH.polys.forEach(p => p.o.setMap(null));
+    if (!AV.on || !YH.d || !map || AV.off.has(YH_K)) return 0;
+    const zm = map.getZoom(), v = view(), inV = (la, lo) => la > v.sw.lat() - .01 && la < v.ne.lat() + .01 && lo > v.sw.lng() - .01 && lo < v.ne.lng() + .01;
+    let shown = 0;
+    YH.d.z.forEach((z, i) => {
+      if (!inV(z[1], z[2])) return;
+      let p = YH.polys.get(i);
+      if (!p){
+        const f = z[5], path = []; let a = 0, o = 0; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; path.push(new NV.LatLng(a / 1e5, o / 1e5)); }
+        p = { o: new NV.Polygon({ paths: [path], fillColor: '#A0522D', fillOpacity: YH_FILL[z[4]], strokeColor: '#6F3413', strokeOpacity: .95, strokeWeight: z[4] === 1 ? 2.5 : 1.5, clickable: true, zIndex: 9 }) };
+        NV.Event.addListener(p.o, 'click', () => yhSay(i)); YH.polys.set(i, p);
+      }
+      p.o.setMap(map); shown++;
+      if (zm >= 14 || (zm >= 12 && z[4] === 1)){
+        const mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 9, clickable: true, icon: { content: '<div class="cm84-yhl">' + [0, 1, 4].filter(k => z[3][k]).map(k => YH_N[k] + ' ' + z[3][k]).join(' · ') + '</div>', anchor: new NV.Point(0, 0) } });
+        NV.Event.addListener(mk, 'click', () => yhSay(i)); AV.marks.push(mk);
+      }
+    });
+    return shown;
+  }
   const AV_CH = { 화장장: '화', 하수처리장: '하', 소각장: '소', 차량기지: '차', 교도소: '교', 변전소: '변', 고압선: '선' };
   function avPath(i){ const f = AV.d.f[i][4]; let a = 0, o = 0; const ll = []; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; ll.push([a / 1e5, o / 1e5]); } return ll; }
   function avShape(i){
@@ -2546,7 +2573,8 @@
   function avDraw1224(){
     AV.marks.forEach(m => m.setMap(null)); AV.marks = [];
     AV.shapes.forEach(p => { if (p) p.o.setMap(null); });
-    if (!AV.on || !AV.d || !map) return;
+    const yhN = yhDraw1224();
+    if (!AV.on || !AV.d || !map){ window.dispatchEvent(new Event('yh1224')); return; }
     const zm = map.getZoom(), v = view(), s = v.sw.lat() - .01, w = v.sw.lng() - .01, n = v.ne.lat() + .01, e = v.ne.lng() + .01;
     let shown = 0, shapes = 0;
     AV.d.f.forEach((f, i) => {
@@ -2558,7 +2586,8 @@
         icon: { content: '<div class="cm84-avm"><i><span>' + AV_CH[t] + '</span></i>' + (zm >= 14 ? '<b>' + esc(f[0]) + '</b>' : '') + '</div>', anchor: new NV.Point(9, 9) } });
       NV.Event.addListener(mk, 'click', () => avSay(i)); AV.marks.push(mk); shown++;
     });
-    window.CALC_MAP_L84.avoid1224 = { on: true, zoom: zm, points: shown, shapes, off: Array.from(AV.off) };
+    window.CALC_MAP_L84.avoid1224 = { on: true, zoom: zm, points: shown, shapes, yuheung: yhN, off: Array.from(AV.off) };
+    window.dispatchEvent(new Event('yh1224'));
     avPlace1224();
   }
   function avPlace1224(){   // 대형상권 범례가 떠 있으면 그 위에 쌓음
@@ -2573,7 +2602,8 @@
     const osm = mapEl.querySelector('#cm84Osm'); if (osm) osm.hidden = !(AV.on && AV.d);
     if (!AV.on || !AV.d){ el.hidden = true; lgSync1224(); return; }
     el.innerHTML = '<div class="t">기피시설 <small>(참고용)</small></div><div class="avc">' + AV.d.t.map(t => '<button type="button" data-av="' + t + '" aria-pressed="' + !AV.off.has(t) + '"><span class="cm84-avi">' + AV_CH[t] + '</span>' + t + ' <small>' + (t === '고압선' ? '선' : AV.d.f.filter(f => AV.d.t[f[1]] === t).length + '곳') + '</small></button>').join('')
-      + '</div><div class="nt">빠진 곳이 있을 수 있어요 · 출처: 보건복지부 화장시설·환경기초시설 현황, 법무부 교정본부 · 변전소·고압선·교도소 위치 등은 OpenStreetMap</div>';
+      + (YH.d ? '<button type="button" data-av="' + YH_K + '" aria-pressed="' + !AV.off.has(YH_K) + '"><span class="cm84-avi yh">밀</span>유흥·숙박 밀집 <small>' + YH.d.z.length + '구역</small></button>' : '')
+      + '</div>' + (YH.d ? '<div class="nt">갈색 = 유흥·단란주점, 모텔, 성인용품점이 몰린 곳(진할수록 많음). 노래방·마사지는 단지 정보에 수만 · 상가정보 2026년 9월</div>' : '') + '<div class="nt">빠진 곳이 있을 수 있어요 · 출처: 보건복지부 화장시설·환경기초시설 현황, 법무부 교정본부 · 변전소·고압선·교도소 위치 등은 OpenStreetMap</div>';
     el.hidden = false;
     el.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => { const t = b.dataset.av, off = !AV.off.has(t); if (off) AV.off.add(t); else AV.off.delete(t); b.setAttribute('aria-pressed', String(!off)); avDraw1224(); }; });
     lgSync1224(); avPlace1224();
@@ -2584,6 +2614,7 @@
     if (!on){ avDraw1224(); avLegend1224(); window.CALC_MAP_L84.avoid1224 = { on: false }; return; }
     try { AV.d = await fetchAvoidL1224(); }
     catch (e) { AV.on = false; b.setAttribute('aria-pressed', 'false'); relabel98b(); toast99('기피시설 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    try { if (YUHEUNG_L1224_ON) YH.d = await fetchYuheungL1224(); } catch (e) { YH.d = null; }   // 구역 자료를 못 받아도 기피시설 층은 보임
     avLegend1224(); avDraw1224();
   }
   function vbWireAv1224(vb){
