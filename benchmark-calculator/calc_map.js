@@ -523,6 +523,7 @@
   .cm84-azlg99[hidden]{display:none}
   .cm84.vb98b #cm84Sh[aria-pressed="true"]{background:#087F5B;border-color:#087F5B;color:#fff}
   .cm84-azlg99.cm84-shlg{right:auto;left:10px;bottom:44px;width:auto;max-width:min(230px,calc(100% - 130px))}
+  @media (max-width:767px){ .cm84-azlg99.cm84-shlg{bottom:104px} }
   .cm84-shlg .sw .cm84-shic,.cm84-sha .cm84-shic{flex:none;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);box-sizing:border-box}
   .cm84-shdot{flex:none;width:17px;height:17px;border-radius:50%;background:rgba(12,166,120,.25);border:1px solid #087F5B;box-sizing:border-box}
   .cm84-sha{display:flex;align-items:center;gap:3px;white-space:nowrap;cursor:pointer}
