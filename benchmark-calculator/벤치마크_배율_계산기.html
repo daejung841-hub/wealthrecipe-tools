@@ -98,7 +98,7 @@ function assetUrlL52(path, enabled){
 <script src="rtAdjust.js?v=d70b56f8"></script>
 <script src="rep_l163_index.js"></script><!-- 묶음 L163: 대표 평형 판정(시험) 목록 -->
 <script src="grp_l164.js"></script><!-- 묶음 L164: 전용·시세가 거의 같은 평형 무리 합치기 -->
-<script src="shopfine_l1224.js?v=12d3d4c4"></script><script src="typeprice_k30.js"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) -->
+<script src="shopfine_l1224.js?v=12d3d4c4"></script><script src="pref_l1224.js?v=1"></script><script src="typeprice_k30.js"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) -->
 <style>
 :root{
   color-scheme: light;
@@ -13614,6 +13614,12 @@ function shopRowL1224(id){
   const tip = '가까운 백화점·대형마트·복합몰·아울렛 두 곳까지의 직선거리예요(걷는 거리가 아니에요). 상권은 소매·음식·생활서비스·여가 가게가 빽빽하게 이어진 범위이고, 그 안의 가게 수로 초대형·대형·중대형·중형·소형을 나눠요. 단지 정보에는 1km 안에 있는 상권 가운데 가게가 가장 많은 곳을 적고, 1km 안에 없으면 가장 가까운 곳을 거리와 함께 적어요. 상권 거리는 단지에서 그 범위 가장자리까지예요. 출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월)의 입점 가게로 위치를 추정하고 경기도 대규모점포 현황(2025년 12월) 등으로 보충했어요. 2026년 12월 24일에 매장 안내·점포 목록과 대조해 문 닫은 곳은 뺐고, 확인하지 못한 곳은 (영업 확인 필요)로 적었어요. 그래도 빠지거나 바뀐 곳이 있을 수 있어요. 판정·적정가에는 쓰지 않아요.';
   return ['대형상권(가까운 곳)', txt, '', true, '<span class="l99a-l shop1224">' + esc(txt) + ' ' + tipL99A(tip) + '</span>' + (sub ? '<span class="l99a-s">' + esc(sub) + '</span>' : '')];
 }
+let prefStateL1224 = 'idle';
+function loadPrefL1224(){
+  if (!window.PREF_L1224 || prefStateL1224 !== 'idle' || typeof fetch !== 'function') return;
+  prefStateL1224 = 'loading';
+  window.PREF_L1224.load().then(() => { prefStateL1224 = 'loaded'; try { refreshDiagInfoCardL59(); } catch (e) {} }, () => { prefStateL1224 = 'error'; });
+}
 let _diagInfoOnLastL59 = null;
 function diagInfoCardOnL59(){ return !!(BUNDLES.L59 && BUNDLES.L59_INFOCARD); }
 // 진단 화면 정보 카드 — 즐겨찾기 카드와 같은 값(favInfoL59·seed id), 값이 없는 줄은 그리지 않는다.
@@ -13653,6 +13659,7 @@ function diagInfoCardHtmlL59(ref){
   { const sh = shopRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (sh) rows.splice(wi < 0 ? rows.length : wi, 0, sh); }   // 대형상권(12-24)
   { const av = avoidRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (av) rows.splice(wi < 0 ? rows.length : wi, 0, av); }   // 기피시설(12-24)
   { const yh = yuheungRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (yh) rows.splice(wi < 0 ? rows.length : wi, 0, yh); }   // 유흥·숙박(12-24)
+  { const pf = window.PREF_L1224 ? window.PREF_L1224.row(ref.id, tipL99A) : null, wi = rows.findIndex(x => x[0] === '위치'); if (pf) rows.splice(wi < 0 ? rows.length : wi, 0, pf); }   // 선호시설(12-24)
   if (window.SIAN_L140){ const xr = window.SIAN_L140.rows(ref.id), wi = rows.findIndex(x => x[0] === '위치'); rows.splice(wi < 0 ? rows.length : wi, 0, ...xr); }   // 구현39 ⑤: 일자리 줄
   rows = rows.filter(x => x[1] != null && x[1] !== '');
   if (!rows.length) return '';
@@ -13698,7 +13705,7 @@ function loadDiagInfoDataL59(){
     loadMidZoneL91();   // 묶음 L91: 중학교 학군   // 즐겨찾기 탭에서 시작한 경우
     const el = document.getElementById('diagInfoCardL59');
     if (!el || !el.open) return;
-    loadFavStationL59(); loadFavSchoolL59(); loadMidZoneL91(); loadL99A(); loadShopL1224(); loadAvoidL1224(); loadYuheungL1224();   // 묶음 L91 · 묶음 L99A(재건축·분양 정보)
+    loadFavStationL59(); loadFavSchoolL59(); loadMidZoneL91(); loadL99A(); loadShopL1224(); loadAvoidL1224(); loadYuheungL1224(); loadPrefL1224();   // 묶음 L91 · 묶음 L99A(재건축·분양 정보)
   });
 }
 // 진단 머리(#singleDiagHead)의 결론 박스를 정보 카드와 한 줄(넓은 화면)·위아래(좁은 화면)로 묶는다.
