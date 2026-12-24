@@ -2457,7 +2457,7 @@
       if (zm <= 12){ const d = S[6], mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 7 - z[4], clickable: true, title: z[0] + ' 상권 · ' + S[0] + ' · ' + z[3].toLocaleString('ko-KR') + '곳', icon: { content: `<div class="cm84-shzd" style="width:${d}px;height:${d}px;background:${S[2]}"></div>`, anchor: new NV.Point(d / 2, d / 2) } }); NV.Event.addListener(mk, 'click', () => shSay(i)); SH.marks.push(mk); }
     });
     SH.d.a.slice().sort((a, b) => 'dom'.indexOf(a[1]) - 'dom'.indexOf(b[1])).forEach(a => {
-      const [nm, t, la, lo, chk] = a, ck = chk ? ' · 영업 확인 필요' : ''; if ((zm < 11 && t === 'm') || !inV(la, lo)) return;
+      const [nm, t, la, lo, chk] = a, ck = chk ? ' · 영업 확인 필요' : ''; if (zm < 13 || !inV(la, lo)) return;   // 넓게 볼 때는 상권 모양이 가리지 않게 기호를 숨김
       const px = zm >= 13 ? 24 : 18, o = pr.fromCoordToOffset(new NV.LatLng(la, lo));
       const lab = zm >= 14 && free(o.x - px / 2, o.y - 11, o.x + px / 2 + nm.length * 11 + 12, o.y + 11);
       const mk = new NV.Marker({ map, position: new NV.LatLng(la, lo), zIndex: 10, clickable: true, title: nm + ' · ' + SH_T[t][0] + ck,
@@ -2478,8 +2478,9 @@
     if (!SH.on || !SH.d){ el.hidden = true; return; }
     el.innerHTML = '<div class="t">대형상권 <small>(참고용)</small> <button type="button" class="i99" aria-expanded="false" aria-label="대형상권 표시 방법·출처">ⓘ</button></div>'
       + Object.keys(SH_T).map(t => '<div class="sw">' + shIcon(t, 17) + SH_T[t][0] + '</div>').join('')
+      + '<div class="sw"><small>기호는 지도를 확대하면 보여요</small></div>'
       + '<div class="t2">상권 크기 <small>(안의 가게 수)</small></div><div class="shzl">' + Object.values(SH_Z).map(S => '<span><i style="background:' + S[2] + ';opacity:' + (S[3] + .25) + ';border-width:' + Math.min(S[4], 3) + 'px;border-color:' + S[2] + '"></i>' + S[0] + ' <small>' + S[1] + '</small></span>').join('') + '</div>'
-      + '<div class="inf" hidden>상권은 소매·음식·생활서비스·여가 가게가 빽빽한(100m×100m에 25곳 이상) 범위를 그대로 칠한 것이고, 그 안에 150곳 이상이면 표시해요. 확대할수록 작은 상권도 보이고, 누르면 가게 수와 수도권 순위가 나와요. 백화점·마트·몰은 입점 가게 정보로 위치를 추정해 빠진 곳이 있을 수 있어요. 판정에는 쓰지 않아요.<br>출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월), 경기도 대규모점포 현황(2025년 12월)</div>';
+      + '<div class="inf" hidden>상권은 소매·음식·생활서비스·여가 가게가 빽빽한(100m×100m에 25곳 이상) 범위를 그대로 칠한 것이고, 그 안에 150곳 이상이면 표시해요. 확대할수록 작은 상권과 백화점·마트·몰 기호가 보이고, 누르면 가게 수와 수도권 순위가 나와요. 백화점·마트·몰은 입점 가게 정보로 위치를 추정해 빠진 곳이 있을 수 있어요. 판정에는 쓰지 않아요.<br>출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월), 경기도 대규모점포 현황(2025년 12월)</div>';
     el.hidden = false;
     el.querySelector('.i99').onclick = () => { const f = el.querySelector('.inf'), o = f.hidden; f.hidden = !o; el.querySelector('.i99').setAttribute('aria-expanded', String(o)); };
   }
