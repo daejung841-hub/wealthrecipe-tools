@@ -2445,7 +2445,7 @@
     SH.polys.forEach(p => { if (p.pg) p.pg.setMap(null); });
     if (!SH.on || !SH.d || !map) return;
     const zm = map.getZoom(), v = view(), inV = (la, lo) => la > v.sw.lat() - .01 && la < v.ne.lat() + .01 && lo > v.sw.lng() - .01 && lo < v.ne.lng() + .01;
-    const maxG = zm <= 10 ? 2 : zm === 11 ? 3 : zm === 12 ? 4 : 5, labG = zm <= 11 ? 1 : zm === 12 ? 2 : zm === 13 ? 3 : 5;
+    const maxG = window.SHOPFINE_L1224 && zm >= window.SHOPFINE_L1224.zoom ? 0 : zm <= 10 ? 2 : zm === 11 ? 3 : zm === 12 ? 4 : 5, labG = zm <= 11 ? 1 : zm === 12 ? 2 : zm === 13 ? 3 : 5;
     const pr = map.getProjection(), placed = [], free = (x1, y1, x2, y2) => { if (placed.some(q => !(x2 < q[0] || x1 > q[2] || y2 < q[1] || y1 > q[3]))) return false; placed.push([x1, y1, x2, y2]); return true; };
     let na = 0, nz = 0;
     const vis = [];
