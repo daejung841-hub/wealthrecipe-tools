@@ -528,6 +528,8 @@
   .cm84-avlg .avc button{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--cm-line);background:#fff;color:inherit;border-radius:999px;font:inherit;font-size:11px;font-weight:700;padding:2px 7px 2px 4px;cursor:pointer}
   .cm84-avlg .avc button[aria-pressed="false"]{opacity:.4}.cm84-avlg .avc small{font-weight:500;color:var(--cm-faint)}
   .cm84-avlg .nt{margin-top:5px;font-size:10.5px;color:var(--cm-sub)}
+  .cm84-avi.yh{background:#A0522D}
+  .cm84-yhl{transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;font-weight:700;color:#6F3413;background:rgba(255,255,255,.92);border:1px solid #A0522D;border-radius:999px;padding:1px 7px}
   .cm84-avi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;background:#495057;color:#fff;font-size:9.5px;font-weight:700;line-height:1}
   .cm84-avm{display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
   .cm84-avm i{flex:none;width:17px;height:17px;transform:rotate(45deg);background:#495057;border:1.5px solid #fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -2503,6 +2505,30 @@
   // ---- 기피시설(12-24): 오른쪽 [기피시설] 단추 — 회색 마름모(시설)·회색 테두리(부지)·회색 선(고압선). 켤 때만 자료를 받음
   const avOn1224 = () => { try { return !!(AVOID_L1224_ON && AVOID_URL_L1224); } catch (e) { return false; } };
   const AV = { on: false, d: null, marks: [], shapes: new Map(), off: new Set() };
+  // 유흥·모텔 밀집 구역(12-24): 기피시설 층 안의 한 항목. 구역 모양과 개수만(업소 이름·위치 점 없음)
+  const YH = { d: null, polys: new Map() }, YH_K = '유흥·모텔', YH_FILL = { 1: .55, 2: .42, 3: .3 };
+  const yhSay = (i) => { const z = YH.d.z[i]; toast99(z[0] + ' 일대 · 유흥·단란주점 ' + z[3] + '곳 · 모텔·여관 ' + z[4] + '곳'); };
+  function yhDraw1224(){
+    YH.polys.forEach(p => p.o.setMap(null));
+    if (!AV.on || !YH.d || !map || AV.off.has(YH_K)) return 0;
+    const zm = map.getZoom(), v = view(), inV = (la, lo) => la > v.sw.lat() - .01 && la < v.ne.lat() + .01 && lo > v.sw.lng() - .01 && lo < v.ne.lng() + .01;
+    let shown = 0;
+    YH.d.z.forEach((z, i) => {
+      if (!inV(z[1], z[2])) return;
+      let p = YH.polys.get(i);
+      if (!p){
+        const f = z[6], path = []; let a = 0, o = 0; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; path.push(new NV.LatLng(a / 1e5, o / 1e5)); }
+        p = { o: new NV.Polygon({ paths: [path], fillColor: '#A0522D', fillOpacity: YH_FILL[z[5]], strokeColor: '#6F3413', strokeOpacity: .95, strokeWeight: z[5] === 1 ? 2.5 : 1.5, clickable: true, zIndex: 9 }) };
+        NV.Event.addListener(p.o, 'click', () => yhSay(i)); YH.polys.set(i, p);
+      }
+      p.o.setMap(map); shown++;
+      if (zm >= 14 || (zm >= 12 && z[5] === 1)){
+        const mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 9, clickable: true, icon: { content: '<div class="cm84-yhl">유흥 ' + z[3] + ' · 모텔 ' + z[4] + '</div>', anchor: new NV.Point(0, 0) } });
+        NV.Event.addListener(mk, 'click', () => yhSay(i)); AV.marks.push(mk);
+      }
+    });
+    return shown;
+  }
   const AV_CH = { 화장장: '화', 하수처리장: '하', 소각장: '소', 차량기지: '차', 교도소: '교', 변전소: '변', 고압선: '선' };
   function avPath(i){ const f = AV.d.f[i][4]; let a = 0, o = 0; const ll = []; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; ll.push([a / 1e5, o / 1e5]); } return ll; }
   function avShape(i){
@@ -2518,6 +2544,7 @@
   function avDraw1224(){
     AV.marks.forEach(m => m.setMap(null)); AV.marks = [];
     AV.shapes.forEach(p => { if (p) p.o.setMap(null); });
+    const yhN = yhDraw1224();
     if (!AV.on || !AV.d || !map) return;
     const zm = map.getZoom(), v = view(), s = v.sw.lat() - .01, w = v.sw.lng() - .01, n = v.ne.lat() + .01, e = v.ne.lng() + .01;
     let shown = 0, shapes = 0;
@@ -2530,7 +2557,7 @@
         icon: { content: '<div class="cm84-avm"><i><span>' + AV_CH[t] + '</span></i>' + (zm >= 14 ? '<b>' + esc(f[0]) + '</b>' : '') + '</div>', anchor: new NV.Point(9, 9) } });
       NV.Event.addListener(mk, 'click', () => avSay(i)); AV.marks.push(mk); shown++;
     });
-    window.CALC_MAP_L84.avoid1224 = { on: true, zoom: zm, points: shown, shapes, off: Array.from(AV.off) };
+    window.CALC_MAP_L84.avoid1224 = { on: true, zoom: zm, points: shown, shapes, yuheung: yhN, off: Array.from(AV.off) };
     avPlace1224();
   }
   function avPlace1224(){   // 대형상권 범례가 떠 있으면 그 위에 쌓음
@@ -2543,7 +2570,8 @@
     const el = mapEl && mapEl.querySelector('#cm84AvLg'); if (!el) return;
     if (!AV.on || !AV.d){ el.hidden = true; return; }
     el.innerHTML = '<div class="t">기피시설 <small>(참고용)</small></div><div class="avc">' + AV.d.t.map(t => '<button type="button" data-av="' + t + '" aria-pressed="' + !AV.off.has(t) + '"><span class="cm84-avi">' + AV_CH[t] + '</span>' + t + ' <small>' + (t === '고압선' ? '선' : AV.d.meta.개수[t] + '곳') + '</small></button>').join('')
-      + '</div><div class="nt">빠진 곳이 있을 수 있어요 · © OpenStreetMap 기여자</div>';
+      + (YH.d ? '<button type="button" data-av="' + YH_K + '" aria-pressed="' + !AV.off.has(YH_K) + '"><span class="cm84-avi yh">유</span>유흥·모텔 밀집 <small>' + YH.d.z.length + '구역</small></button>' : '')
+      + '</div>' + (YH.d ? '<div class="nt">갈색 = 유흥·단란주점과 모텔이 몰린 곳(진할수록 많음) · 상가정보 2026년 9월</div>' : '') + '<div class="nt">빠진 곳이 있을 수 있어요 · © OpenStreetMap 기여자</div>';
     el.hidden = false;
     el.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => { const t = b.dataset.av, off = !AV.off.has(t); if (off) AV.off.add(t); else AV.off.delete(t); b.setAttribute('aria-pressed', String(!off)); avDraw1224(); }; });
     avPlace1224();
@@ -2554,6 +2582,7 @@
     if (!on){ avDraw1224(); avLegend1224(); window.CALC_MAP_L84.avoid1224 = { on: false }; return; }
     try { AV.d = await fetchAvoidL1224(); }
     catch (e) { AV.on = false; b.setAttribute('aria-pressed', 'false'); relabel98b(); toast99('기피시설 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    try { if (YUHEUNG_L1224_ON) YH.d = await fetchYuheungL1224(); } catch (e) { YH.d = null; }   // 구역 자료를 못 받아도 기피시설 층은 보임
     avLegend1224(); avDraw1224();
   }
   function vbWireAv1224(vb){
