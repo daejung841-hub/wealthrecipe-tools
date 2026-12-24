@@ -521,14 +521,16 @@
   .cm84-bsrc99 .i99{border:0;background:none;font:inherit;font-size:11px;color:var(--cm-faint);cursor:pointer;padding:0 2px}
   .cm84-azlg99{position:absolute;right:56px;bottom:24px;z-index:262;width:min(250px,calc(100% - 120px));background:rgba(255,255,255,.96);border:1px solid var(--cm-line);border-radius:10px;padding:7px 10px;font-size:11.5px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
   .cm84-azlg99[hidden]{display:none}
-  .cm84.vb98b #cm84Sh[aria-pressed="true"]{background:#087F5B;border-color:#087F5B;color:#fff}
+  .cm84.vb98b #cm84Sh[aria-pressed="true"]{background:#A61E4D;border-color:#A61E4D;color:#fff}
   .cm84-azlg99.cm84-shlg{right:auto;left:10px;bottom:44px;width:auto;max-width:min(230px,calc(100% - 130px))}
   @media (max-width:767px){ .cm84-azlg99.cm84-shlg{bottom:104px} }
   .cm84-shlg .sw .cm84-shic,.cm84-sha .cm84-shic{flex:none;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);box-sizing:border-box}
-  .cm84-shdot{flex:none;width:17px;height:17px;border-radius:50%;background:rgba(12,166,120,.25);border:1px solid #087F5B;box-sizing:border-box}
+  .cm84-shlg .shzl{display:grid;gap:2px;margin-top:2px}.cm84-shlg .shzl span{display:flex;align-items:center;gap:6px;white-space:nowrap}.cm84-shlg .shzl i{flex:none;width:18px;height:11px;border-radius:3px;border-style:solid;box-sizing:border-box}.cm84-shlg .shzl small{color:var(--cm-faint)}
+  .cm84-shlg .t2{margin-top:5px;font-weight:700;font-size:11.5px}.cm84-shlg .t2 small{font-weight:500;color:var(--cm-faint)}
+  .cm84-shzd{border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);opacity:.88;box-sizing:border-box;cursor:pointer}
   .cm84-sha{display:flex;align-items:center;gap:3px;white-space:nowrap;cursor:pointer}
   .cm84-sha b{font-size:11.5px;color:#1F2937;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 5px}
-  .cm84-shz{transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;color:#087F5B;background:rgba(255,255,255,.92);border:1px solid #63E6BE;border-radius:999px;padding:1px 8px;cursor:pointer}
+  .cm84-shz{transform:translateX(-50%);white-space:nowrap;font-weight:800;background:rgba(255,255,255,.93);border-style:solid;border-radius:999px;padding:0 7px;cursor:pointer}
   .cm84-azlg99 .t{font-weight:700;font-size:12px}.cm84-azlg99 .t small{font-weight:500;color:var(--cm-faint)}
   .cm84-azlg99 .sw{display:flex;align-items:center;gap:6px;margin-top:3px}.cm84-azlg99 .sw i{flex:none;width:18px;height:11px;border-radius:3px;background:rgba(230,119,0,.2);border:1px solid rgba(230,119,0,.6)}.cm84-azlg99 .sw i.big{background:rgba(230,119,0,.5);border-color:#E67700}.cm84-azlg99 .sw small{color:var(--cm-faint)}
   .cm84-azlg99 .inf{margin-top:5px;font-size:10.5px;color:var(--cm-sub);background:#F8F9FA;border-radius:6px;padding:5px 7px}
@@ -2417,33 +2419,45 @@
   }
   // ---- 대형상권(12-24): 오른쪽 [대형상권] 단추 — 백화점(보라 쇼핑백)·대형마트(초록 카트)·몰·아울렛(파랑 건물) 기호 + 가게가 몰린 상권 원. 켤 때만 자료를 받음
   const shopOn1224 = () => { try { return !!(SHOP_L1224_ON && SHOP_URL_L1224); } catch (e) { return false; } };
-  const SH = { on: false, d: null, marks: [] };
+  const SH = { on: false, d: null, marks: [], polys: new Map() };
+  // 상권 5단계(자취 안 가게 수): 색 진하기·선 굵기·이름표 크기·먼 화면 점 크기
+  const SH_Z = { 1: ['초대형', '2,000곳~', '#86123A', .62, 4, 16, 30], 2: ['대형', '1,000~1,999', '#C2255C', .52, 3, 14, 22], 3: ['중대형', '600~999', '#E64980', .43, 2.2, 12.5, 16], 4: ['중형', '300~599', '#F06595', .34, 1.5, 11.5, 11], 5: ['소형', '150~299', '#F783AC', .26, 1, 11, 8] };
+  const shPath = (i) => { let p = SH.polys.get(i); if (p) return p; const f = SH.d.z[i][5]; let a = 0, o = 0; p = { ll: [], pg: null }; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; p.ll.push(new NV.LatLng(a / 1e5, o / 1e5)); } SH.polys.set(i, p); return p; };
+  const shSay = (i) => { const z = SH.d.z[i]; toast99(z[0] + ' 상권 · ' + SH_Z[z[4]][0] + ' · 가게 ' + z[3].toLocaleString('ko-KR') + '곳 · 수도권 ' + SH.d.z.length.toLocaleString('ko-KR') + '곳 중 ' + (i + 1) + '위'); };
   const SH_T = { d: ['백화점', '#7048E8', '<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>'],
     m: ['대형마트', '#2B8A3E', '<path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>'],
     o: ['복합몰·아울렛', '#1971C2', '<path d="M4 20V9l8-5 8 5v11z"/><path d="M10 20v-6h4v6"/>'] };
   const shIcon = (t, px) => `<span class="cm84-shic" style="width:${px}px;height:${px}px;background:${SH_T[t][1]};border-radius:${t === 'd' ? '50%' : t === 'm' ? '5px' : '50% 50% 5px 5px'}"><svg viewBox="0 0 24 24" width="${px - 6}" height="${px - 6}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SH_T[t][2]}</svg></span>`;
   function shDraw1224(){
     SH.marks.forEach(m => m.setMap(null)); SH.marks = [];
+    SH.polys.forEach(p => { if (p.pg) p.pg.setMap(null); });
     if (!SH.on || !SH.d || !map) return;
     const zm = map.getZoom(), v = view(), inV = (la, lo) => la > v.sw.lat() - .01 && la < v.ne.lat() + .01 && lo > v.sw.lng() - .01 && lo < v.ne.lng() + .01;
+    const maxG = zm <= 10 ? 2 : zm === 11 ? 3 : zm === 12 ? 4 : 5, labG = zm <= 11 ? 1 : zm === 12 ? 2 : zm === 13 ? 3 : 5;
+    const pr = map.getProjection(), placed = [], free = (x1, y1, x2, y2) => { if (placed.some(q => !(x2 < q[0] || x1 > q[2] || y2 < q[1] || y1 > q[3]))) return false; placed.push([x1, y1, x2, y2]); return true; };
     let na = 0, nz = 0;
-    SH.d.z.forEach((z, i) => {
-      const [nm, la, lo, n, g] = z; if (zm < (g === 3 ? 11 : 12) || !inV(la, lo)) return;
-      const say = () => toast99(nm + ' · 약 900m 안 가게 ' + n.toLocaleString('ko-KR') + '곳 · 수도권 ' + SH.d.z.length + '곳 중 ' + (i + 1) + '위');
-      const c = new NV.Circle({ map, center: new NV.LatLng(la, lo), radius: g === 3 ? 450 : g === 2 ? 370 : 300, fillColor: '#0CA678', fillOpacity: g === 3 ? .24 : g === 2 ? .17 : .11, strokeColor: '#087F5B', strokeOpacity: .6, strokeWeight: 1, clickable: true, zIndex: 3 });
-      NV.Event.addListener(c, 'click', say); SH.marks.push(c); nz++;
-      if (zm >= 14){ const mk = new NV.Marker({ map, position: new NV.LatLng(la - .0017, lo), zIndex: 7, clickable: true, icon: { content: `<div class="cm84-shz">${esc(nm)} · ${n.toLocaleString('ko-KR')}곳</div>`, anchor: new NV.Point(0, 0) } }); NV.Event.addListener(mk, 'click', say); SH.marks.push(mk); }
+    const vis = [];
+    SH.d.z.forEach((z, i) => { if (z[4] <= maxG && inV(z[1], z[2])) vis.push(i); });   // 순위(가게 수) 순
+    vis.forEach(i => {
+      const z = SH.d.z[i], S = SH_Z[z[4]], p = shPath(i);
+      if (!p.pg){ p.pg = new NV.Polygon({ paths: [p.ll], fillColor: S[2], fillOpacity: S[3], strokeColor: S[2], strokeOpacity: .95, strokeWeight: S[4], clickable: true, zIndex: 8 - z[4] }); NV.Event.addListener(p.pg, 'click', () => shSay(i)); NV.Event.addListener(p.pg, 'mouseover', () => shSay(i)); }
+      p.pg.setMap(map); nz++;
+      if (zm <= 12){ const d = S[6], mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 7 - z[4], clickable: true, title: z[0] + ' 상권 · ' + S[0] + ' · ' + z[3].toLocaleString('ko-KR') + '곳', icon: { content: `<div class="cm84-shzd" style="width:${d}px;height:${d}px;background:${S[2]}"></div>`, anchor: new NV.Point(d / 2, d / 2) } }); NV.Event.addListener(mk, 'click', () => shSay(i)); SH.marks.push(mk); }
     });
-    const pr = map.getProjection(), placed = [];   // 이름표가 겹치면 기호만(백화점 → 몰 → 마트 순)
     SH.d.a.slice().sort((a, b) => 'dom'.indexOf(a[1]) - 'dom'.indexOf(b[1])).forEach(a => {
-      const [nm, t, la, lo] = a; if ((zm < 11 && t === 'm') || !inV(la, lo)) return;
-      const px = zm >= 13 ? 24 : 18;
-      let lab = false;
-      if (zm >= 14){ const o = pr.fromCoordToOffset(new NV.LatLng(la, lo)), r = { x1: o.x - px / 2, x2: o.x + px / 2 + nm.length * 11 + 12, y1: o.y - 11, y2: o.y + 11 };
-        lab = !placed.some(q => !(r.x2 < q.x1 || r.x1 > q.x2 || r.y2 < q.y1 || r.y1 > q.y2)); if (lab) placed.push(r); }
-      const mk = new NV.Marker({ map, position: new NV.LatLng(la, lo), zIndex: 8, clickable: true, title: nm + ' · ' + SH_T[t][0],
+      const [nm, t, la, lo, chk] = a, ck = chk ? ' · 영업 확인 필요' : ''; if ((zm < 11 && t === 'm') || !inV(la, lo)) return;
+      const px = zm >= 13 ? 24 : 18, o = pr.fromCoordToOffset(new NV.LatLng(la, lo));
+      const lab = zm >= 14 && free(o.x - px / 2, o.y - 11, o.x + px / 2 + nm.length * 11 + 12, o.y + 11);
+      const mk = new NV.Marker({ map, position: new NV.LatLng(la, lo), zIndex: 10, clickable: true, title: nm + ' · ' + SH_T[t][0] + ck,
         icon: { content: `<div class="cm84-sha" data-t="${t}">${shIcon(t, px)}${lab ? '<b>' + esc(nm) + '</b>' : ''}</div>`, anchor: new NV.Point(px / 2, px / 2) } });
-      NV.Event.addListener(mk, 'click', () => toast99(nm + ' · ' + SH_T[t][0])); SH.marks.push(mk); na++;
+      NV.Event.addListener(mk, 'click', () => toast99(nm + ' · ' + SH_T[t][0] + ck)); SH.marks.push(mk); na++;
+    });
+    vis.forEach(i => {
+      const z = SH.d.z[i], S = SH_Z[z[4]]; if (z[4] > labG) return;
+      const t = z[0] + ' · ' + z[3].toLocaleString('ko-KR') + '곳', w = t.length * S[5] * .85 + 18, o = pr.fromCoordToOffset(new NV.LatLng(z[1], z[2]));
+      if (!free(o.x - w / 2, o.y + 6, o.x + w / 2, o.y + S[5] + 14)) return;
+      const mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 9, clickable: true, icon: { content: `<div class="cm84-shz" style="font-size:${S[5]}px;border-color:${S[2]};color:${S[2]};border-width:${z[4] < 3 ? 2 : 1}px">${esc(t)}</div>`, anchor: new NV.Point(0, -6) } });
+      NV.Event.addListener(mk, 'click', () => shSay(i)); SH.marks.push(mk);
     });
     window.CALC_MAP_L84.shop1224 = { on: true, zoom: zm, anchors: na, areas: nz };
   }
@@ -2452,8 +2466,8 @@
     if (!SH.on || !SH.d){ el.hidden = true; return; }
     el.innerHTML = '<div class="t">대형상권 <small>(참고용)</small> <button type="button" class="i99" aria-expanded="false" aria-label="대형상권 표시 방법·출처">ⓘ</button></div>'
       + Object.keys(SH_T).map(t => '<div class="sw">' + shIcon(t, 17) + SH_T[t][0] + '</div>').join('')
-      + '<div class="sw"><span class="cm84-shdot"></span>상권 <small>가게가 몰린 곳 · 진할수록 많음</small></div>'
-      + '<div class="inf" hidden>상권은 약 900m 안 소매·음식·생활서비스·여가 가게가 700곳 이상 모인 곳이에요. 확대하면 더 보이고, 누르면 가게 수와 순위가 나와요. 백화점·마트·몰은 입점 가게 정보로 위치를 추정해 빠진 곳이 있을 수 있어요. 판정에는 쓰지 않아요.<br>출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월), 경기도 대규모점포 현황(2025년 12월)</div>';
+      + '<div class="t2">상권 크기 <small>(안의 가게 수)</small></div><div class="shzl">' + Object.values(SH_Z).map(S => '<span><i style="background:' + S[2] + ';opacity:' + (S[3] + .25) + ';border-width:' + Math.min(S[4], 3) + 'px;border-color:' + S[2] + '"></i>' + S[0] + ' <small>' + S[1] + '</small></span>').join('') + '</div>'
+      + '<div class="inf" hidden>상권은 소매·음식·생활서비스·여가 가게가 빽빽한(100m×100m에 25곳 이상) 범위를 그대로 칠한 것이고, 그 안에 150곳 이상이면 표시해요. 확대할수록 작은 상권도 보이고, 누르면 가게 수와 수도권 순위가 나와요. 백화점·마트·몰은 입점 가게 정보로 위치를 추정해 빠진 곳이 있을 수 있어요. 판정에는 쓰지 않아요.<br>출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월), 경기도 대규모점포 현황(2025년 12월)</div>';
     el.hidden = false;
     el.querySelector('.i99').onclick = () => { const f = el.querySelector('.inf'), o = f.hidden; f.hidden = !o; el.querySelector('.i99').setAttribute('aria-expanded', String(o)); };
   }
