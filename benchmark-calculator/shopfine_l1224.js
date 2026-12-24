@@ -13,7 +13,7 @@
 
   let map, NV, mapEl, btn, index = null, indexP = null, card = null, timer = 0, seq = 0;
   const tiles = new Map(), polys = new Map(), labels = [];
-  const get = (u) => fetch(BASE + u + '?v=2').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const get = (u) => fetch(BASE + u + '?v=3').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const tile = (k) => { let p = tiles.get(k); if (!p){ const m = k.startsWith('m/'); p = get(k + '.json').then(a => a.map((e, i) => ({ id: k + ':' + i, m, la: e[0], lo: e[1], n: e[2], c: e[3], f: e[4] })), () => { tiles.delete(k); return []; }); tiles.set(k, p); } return p; };
 
   const css = `.shf-lab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 12px/18px system-ui,sans-serif;color:#fff;border-radius:6px;padding:0 6px;border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
@@ -80,7 +80,7 @@
     const hit = (r) => placed.some(q => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]));
     document.querySelectorAll('.cm84-sha, .cm84-vbtns button, #cm84ShLg, #cm84AvLg, #cm84LgBtn, .cm84-lgbody').forEach(el => { const r = el.getBoundingClientRect(); if (r.width) placed.push([r.left - mr.left, r.top - mr.top, r.right - mr.left, r.bottom - mr.top]); });
     const pts = list.map(e => { const o = pr.fromCoordToOffset(new NV.LatLng(e.la, e.lo)); return [o.x - nw.x, o.y - nw.y]; });
-    pts.forEach(([x, y]) => { if (x >= 0 && y >= 0 && x <= W && y <= H) placed.push([x - 4, y - 4, x + 4, y + 4]); });
+    if (!merged) pts.forEach(([x, y]) => { if (x >= 0 && y >= 0 && x <= W && y <= H) placed.push([x - 4, y - 4, x + 4, y + 4]); });
     const DIR = [[.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7], [0, -1], [1, 0], [-1, 0], [0, 1]];
     const min = merged ? 50 : 6;
     const narrow = window.matchMedia('(max-width:767px)').matches, LENS = narrow ? [32] : [34, 54], GAP = merged ? (narrow ? 12 : 8) : narrow ? 9 : 2;
