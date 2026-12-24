@@ -57,6 +57,7 @@
   .cm84-pfm b{font-size:11px;color:#1F2937;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 5px}
   .cm84-pfsrc{position:absolute;left:96px;bottom:4px;z-index:261;font-size:10.5px;line-height:1.3;background:rgba(255,255,255,.9);color:#1F2937;border-radius:6px;padding:1px 6px;max-width:calc(100% - 200px)}
   .cm84-pfsrc[hidden]{display:none}.cm84-pfsrc a{color:#1F2937;text-decoration:underline}
+  .cm84:has(#cm84PfSrc:not([hidden])) #cm84Osm{display:none}   /* 같은 자리의 기피시설 OSM 출처 줄과 겹침 방지(이 줄에 같은 표기가 있음) */
   @media (max-width:767px){ .cm84-azlg99.cm84-pflg{bottom:104px} .cm84-pfsrc{left:66px;bottom:2px;max-width:calc(100% - 136px);font-size:9px} }`;
   const icon = (t) => '<span class="cm84-pfi" style="background:' + K[t][1] + '">' + K[t][0] + '</span>';
   const say = (i) => { const f = D.f[i], t = D.t[f[1]]; C.toast(nameOf(f) + (f[0].indexOf(t) >= 0 ? '' : ' · ' + t)); };
