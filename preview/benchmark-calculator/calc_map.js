@@ -521,6 +521,18 @@
   .cm84-bsrc99 .i99{border:0;background:none;font:inherit;font-size:11px;color:var(--cm-faint);cursor:pointer;padding:0 2px}
   .cm84-azlg99{position:absolute;right:56px;bottom:24px;z-index:262;width:min(250px,calc(100% - 120px));background:rgba(255,255,255,.96);border:1px solid var(--cm-line);border-radius:10px;padding:7px 10px;font-size:11.5px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12)}
   .cm84-azlg99[hidden]{display:none}
+  .cm84.vb98b #cm84Av[aria-pressed="true"]{background:#495057;border-color:#495057;color:#fff}
+  .cm84-azlg99.cm84-avlg{right:auto;left:10px;bottom:44px;width:auto;max-width:min(236px,calc(100% - 130px));max-height:calc(100% - 110px);overflow:auto}
+  @media (max-width:767px){ .cm84-azlg99.cm84-avlg{bottom:104px} }
+  .cm84-avlg .avc{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+  .cm84-avlg .avc button{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--cm-line);background:#fff;color:inherit;border-radius:999px;font:inherit;font-size:11px;font-weight:700;padding:2px 7px 2px 4px;cursor:pointer}
+  .cm84-avlg .avc button[aria-pressed="false"]{opacity:.4}.cm84-avlg .avc small{font-weight:500;color:var(--cm-faint)}
+  .cm84-avlg .nt{margin-top:5px;font-size:10.5px;color:var(--cm-sub)}
+  .cm84-avi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;background:#495057;color:#fff;font-size:9.5px;font-weight:700;line-height:1}
+  .cm84-avm{display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+  .cm84-avm i{flex:none;width:17px;height:17px;transform:rotate(45deg);background:#495057;border:1.5px solid #fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+  .cm84-avm i span{transform:rotate(-45deg);color:#fff;font:700 9.5px/1 sans-serif;font-style:normal}
+  .cm84-avm b{font-size:11px;color:#343A40;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 5px}
   .cm84.vb98b #cm84Sh[aria-pressed="true"]{background:#A61E4D;border-color:#A61E4D;color:#fff}
   .cm84-azlg99.cm84-shlg{right:auto;left:10px;bottom:44px;width:auto;max-width:min(230px,calc(100% - 130px))}
   @media (max-width:767px){ .cm84-azlg99.cm84-shlg{bottom:104px} }
@@ -1050,7 +1062,7 @@
     }
     window.CALC_MAP_L84.last = { zoom: zm, shown: marks.length, info, flt: fltCount(), ms: Math.round(performance.now() - t0), W: mapEl.clientWidth, H: mapEl.clientHeight };
   }
-  function drawAll(){ drawCx(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); shDraw1224(); } }   // 지도 1-3: 학구도
+  function drawAll(){ drawCx(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); shDraw1224(); avDraw1224(); } }   // 지도 1-3: 학구도
 
   // ---------- 묶음 L88: 연식·세대수 필터 ----------
   // 연식 = 계산기 나이 규칙(L76: seed 시세 기준월의 연도 − 준공연도). 연식은 여러 개(어느 하나라도 맞으면), 세대수는 하나.
@@ -1547,7 +1559,7 @@
   // ---- 묶음 L109(큐13): 단지 열기 = 브라우저 기록 한 칸 ----
   const l109 = () => { try { return !!BUNDLES.L109 && !(typeof inFrameL85 === 'function' && inFrameL85()); } catch (e) { return false; } };
   let rest109 = false, keepView109 = false, pre109 = null;   // pre109 = 검색·링크가 지도를 옮기기 전 상태(openById가 남김)
-  const LAYER109 = ['cm84Az', 'cm84Sh', 'cm84Bd', 'cm84ScE', 'cm84ScM', 'cm84Zone', 'cm84Slope', 'cm84Hide'];   // 되살릴 층 단추(거리 재기·거리뷰처럼 누르면 다른 일이 생기는 단추는 뺌)
+  const LAYER109 = ['cm84Az', 'cm84Av', 'cm84Sh', 'cm84Bd', 'cm84ScE', 'cm84ScM', 'cm84Zone', 'cm84Slope', 'cm84Hide'];   // 되살릴 층 단추(거리 재기·거리뷰처럼 누르면 다른 일이 생기는 단추는 뺌)
   function snap109(){
     const o = { id: null, p: null };
     try { const c = map && map.getCenter(); if (c) o.view = [c.lat(), c.lng(), map.getZoom()]; } catch (e) {}
@@ -2487,6 +2499,71 @@
     vb.querySelector('#cm84Sh').addEventListener('click', shToggle1224);
     const i = VB98.findIndex(x => x[0] === '#cm84Hide'); VB98.splice(i < 0 ? VB98.length : i, 0, ['#cm84Sh', '대형상권', '대형상권(백화점·대형마트·복합몰)']);
   }
+  // ---- 기피시설(12-24): 오른쪽 [기피시설] 단추 — 회색 마름모(시설)·회색 테두리(부지)·회색 선(고압선). 켤 때만 자료를 받음
+  const avOn1224 = () => { try { return !!(AVOID_L1224_ON && AVOID_URL_L1224); } catch (e) { return false; } };
+  const AV = { on: false, d: null, marks: [], shapes: new Map(), off: new Set() };
+  const AV_CH = { 화장장: '화', 하수처리장: '하', 소각장: '소', 차량기지: '차', 교도소: '교', 변전소: '변', 고압선: '선' };
+  function avPath(i){ const f = AV.d.f[i][4]; let a = 0, o = 0; const ll = []; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; ll.push([a / 1e5, o / 1e5]); } return ll; }
+  function avShape(i){
+    let p = AV.shapes.get(i); if (p !== undefined) return p;
+    const f = AV.d.f[i]; if (!f[4]){ AV.shapes.set(i, null); return null; }
+    const ll = avPath(i), la = ll.map(x => x[0]), lo = ll.map(x => x[1]), path = ll.map(x => new NV.LatLng(x[0], x[1])), line = AV.d.t[f[1]] === '고압선';
+    p = { box: [Math.min(...la), Math.min(...lo), Math.max(...la), Math.max(...lo)], o: line
+      ? new NV.Polyline({ path, strokeColor: '#495057', strokeOpacity: .75, strokeWeight: 2, strokeStyle: 'shortdash', clickable: true, zIndex: 3 })
+      : new NV.Polygon({ paths: [path], fillColor: '#6C757D', fillOpacity: .28, strokeColor: '#495057', strokeOpacity: .9, strokeWeight: 1.5, clickable: true, zIndex: 3 }) };
+    NV.Event.addListener(p.o, 'click', () => avSay(i)); AV.shapes.set(i, p); return p;
+  }
+  const avSay = (i) => { const f = AV.d.f[i], t = AV.d.t[f[1]]; toast99(f[0].indexOf(t) >= 0 ? f[0] : f[0] + ' · ' + t); };
+  function avDraw1224(){
+    AV.marks.forEach(m => m.setMap(null)); AV.marks = [];
+    AV.shapes.forEach(p => { if (p) p.o.setMap(null); });
+    if (!AV.on || !AV.d || !map) return;
+    const zm = map.getZoom(), v = view(), s = v.sw.lat() - .01, w = v.sw.lng() - .01, n = v.ne.lat() + .01, e = v.ne.lng() + .01;
+    let shown = 0, shapes = 0;
+    AV.d.f.forEach((f, i) => {
+      const t = AV.d.t[f[1]]; if (AV.off.has(t)) return;
+      const line = t === '고압선', p = (line || zm >= 12) ? avShape(i) : null;
+      if (p && !(p.box[2] < s || p.box[0] > n || p.box[3] < w || p.box[1] > e)){ p.o.setMap(map); shapes++; }
+      if (line || f[2] < s || f[2] > n || f[3] < w || f[3] > e) return;
+      const mk = new NV.Marker({ map, position: new NV.LatLng(f[2], f[3]), zIndex: 8, clickable: true, title: f[0] + ' · ' + t,
+        icon: { content: '<div class="cm84-avm"><i><span>' + AV_CH[t] + '</span></i>' + (zm >= 14 ? '<b>' + esc(f[0]) + '</b>' : '') + '</div>', anchor: new NV.Point(9, 9) } });
+      NV.Event.addListener(mk, 'click', () => avSay(i)); AV.marks.push(mk); shown++;
+    });
+    window.CALC_MAP_L84.avoid1224 = { on: true, zoom: zm, points: shown, shapes, off: Array.from(AV.off) };
+    avPlace1224();
+  }
+  function avPlace1224(){   // 대형상권 범례가 떠 있으면 그 위에 쌓음
+    const el = mapEl && mapEl.querySelector('#cm84AvLg'); if (!el || el.hidden) return;
+    const sh = mapEl.querySelector('#cm84ShLg');
+    el.style.bottom = ''; el.style.maxHeight = '';
+    if (sh && !sh.hidden){ const b = parseFloat(getComputedStyle(sh).bottom) + sh.offsetHeight + 6; el.style.bottom = b + 'px'; el.style.maxHeight = Math.max(90, mapEl.clientHeight - b - 60) + 'px'; }
+  }
+  function avLegend1224(){
+    const el = mapEl && mapEl.querySelector('#cm84AvLg'); if (!el) return;
+    if (!AV.on || !AV.d){ el.hidden = true; return; }
+    el.innerHTML = '<div class="t">기피시설 <small>(참고용)</small></div><div class="avc">' + AV.d.t.map(t => '<button type="button" data-av="' + t + '" aria-pressed="' + !AV.off.has(t) + '"><span class="cm84-avi">' + AV_CH[t] + '</span>' + t + ' <small>' + (t === '고압선' ? '선' : AV.d.meta.개수[t] + '곳') + '</small></button>').join('')
+      + '</div><div class="nt">빠진 곳이 있을 수 있어요 · © OpenStreetMap 기여자</div>';
+    el.hidden = false;
+    el.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => { const t = b.dataset.av, off = !AV.off.has(t); if (off) AV.off.add(t); else AV.off.delete(t); b.setAttribute('aria-pressed', String(!off)); avDraw1224(); }; });
+    avPlace1224();
+  }
+  async function avToggle1224(){
+    const b = root.querySelector('#cm84Av'), on = !AV.on;
+    AV.on = on; b.setAttribute('aria-pressed', String(on)); relabel98b();
+    if (!on){ avDraw1224(); avLegend1224(); window.CALC_MAP_L84.avoid1224 = { on: false }; return; }
+    try { AV.d = await fetchAvoidL1224(); }
+    catch (e) { AV.on = false; b.setAttribute('aria-pressed', 'false'); relabel98b(); toast99('기피시설 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    avLegend1224(); avDraw1224();
+  }
+  function vbWireAv1224(vb){
+    if (!avOn1224()) return;
+    const at = vb.querySelector('#cm84Sh') || vb.querySelector('#cm84Az') || vb.querySelector('#cm84Bd');
+    at.insertAdjacentHTML(at.id === 'cm84Bd' ? 'beforebegin' : 'afterend', '<button type="button" id="cm84Av" aria-pressed="false">기피시설</button>');
+    mapEl.insertAdjacentHTML('beforeend', '<div class="cm84-azlg99 cm84-avlg" id="cm84AvLg" hidden></div>');
+    vb.querySelector('#cm84Av').addEventListener('click', avToggle1224);
+    const sb = vb.querySelector('#cm84Sh'); if (sb) sb.addEventListener('click', () => setTimeout(avPlace1224, 400));
+    const i = VB98.findIndex(x => x[0] === '#cm84Hide'); VB98.splice(i < 0 ? VB98.length : i, 0, ['#cm84Av', '기피시설', '기피시설(소각장·하수처리장·차량기지·고압선 등)']);
+  }
   function vbWire99a(sec){
     const vb = sec.querySelector('.cm84-vbtns'); if (!vb) return;
     const html = (L99A_MAP.azShow || l99c() ? '<button type="button" id="cm84Az" aria-pressed="false">학원가</button>' : '') + '<button type="button" id="cm84Bd" aria-pressed="false">경계</button>';   // 최종 지시 3: [중학] 다음 [학원가], 그다음 [경계]
@@ -2499,6 +2576,7 @@
     VB98.splice(i < 0 ? VB98.length : i, 0, ...add);
     const ms = VB98.find(x => x[0] === '#cm84Ms'); if (ms) ms[1] = '거리 재기';   // 대표님 피드백 3: [거리] → [거리 재기]
     vbWire1224(vb);
+    vbWireAv1224(vb);
     const src = root.querySelector('#cm84Bsrc99 .i99'); if (src) src.addEventListener('click', () => toast99(L99A_MAP.src));
     relabel98b();
   }
@@ -3035,7 +3113,7 @@
   // 오른쪽 단추 줄: 한 줄 짧은 이름(켬은 색 채움으로만), 원래 긴 이름은 말풍선(PC 마우스 올림 = title, 폰 = 길게 누름)
   const VB98 = [['#cm84Zone', '재개발', '재개발 구역'], ['#cm84ScE', '초등', '초등 학구도'], ['#cm84ScM', '중학', '중학교 학군'], ['#cm84Hide', '단지 숨김', '단지 가격 말풍선 숨기기'], ['#cm84Sv', '거리뷰', '거리뷰'], ['#cm84Cad', '지적도', '지적도(지적편집도)'], ['#cm84Ms', '거리', '거리 재기']];
   const l112 = () => { try { return !!BUNDLES.L112; } catch (e) { return false; } };
-  const ORDER112 = ['#cm84Zone', '#cm84ScE', '#cm84ScM', '#cm84Az', '#cm84Sh', '#cm84Bd', '#cm84Hj', '#cm84Hide', '#cm84Slope', '#cm84Cad', '#cm84Sv', '#cm84Ms'];   // 묶음 L112(구현4): 통일안 순서. 개발 호재는 hjShow:false라 없음(켜면 행정 경계 다음)
+  const ORDER112 = ['#cm84Zone', '#cm84ScE', '#cm84ScM', '#cm84Az', '#cm84Sh', '#cm84Av', '#cm84Bd', '#cm84Hj', '#cm84Hide', '#cm84Slope', '#cm84Cad', '#cm84Sv', '#cm84Ms'];   // 묶음 L112(구현4): 통일안 순서. 개발 호재는 hjShow:false라 없음(켜면 행정 경계 다음)
   function order112(){
     const vb = root && root.querySelector('.cm84-vbtns'); if (!vb) return;
     const bs = ORDER112.map(q => vb.querySelector(q)).filter(Boolean); if (!bs.length) return;

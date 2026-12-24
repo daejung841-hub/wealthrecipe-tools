@@ -13524,6 +13524,31 @@ function saleTipL99A(id){
     + row('분양가 상한제', b.상한제 ? esc(b.상한제) + (b.상한제표시 ? '<div class="si99-b">' + esc(b.상한제표시) + (b.상한제근거 ? ' — ' + esc(b.상한제근거) : '') + '</div>' : '') : '<span class="si99-b">확인 안 됨</span>') + (biz ? row('사업 유형', esc(biz) + (bizNote ? '<div class="si99-b">' + bizNote + '</div>' : '')) : '')
     + '<div class="mz92-n">출처: ' + src + (b.기사마다다름 ? ' · 기사마다 숫자가 달라 둘 다 적음' : '') + '</div>';
 }
+// 기피시설(12-24): 지도 [기피시설] 층 + 단지 정보 '가까운 기피시설' 한 줄 — 표시만, 판정에는 쓰지 않음. 끄기 = AVOID_L1224_ON false
+const AVOID_L1224_ON = true;
+const AVOID_URL_L1224 = '../preview/benchmark-calculator/지도자료_202612/avoid_l1224.json';
+let avStateL1224 = 'idle', AVOID_L1224 = null, avLoadL1224 = null;
+function fetchAvoidL1224(){
+  if (!avLoadL1224) avLoadL1224 = fetch(AVOID_URL_L1224).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => (AVOID_L1224 = j), e => { avLoadL1224 = null; throw e; });
+  return avLoadL1224;
+}
+function loadAvoidL1224(){
+  if (!AVOID_L1224_ON || avStateL1224 !== 'idle' || typeof fetch !== 'function') return;
+  avStateL1224 = 'loading';
+  fetchAvoidL1224().then(() => { avStateL1224 = 'loaded'; try { refreshDiagInfoCardL59(); } catch (e) {} }, () => { avStateL1224 = 'error'; });
+}
+const avDistL1224 = (m) => m < 10 ? '바로 옆' : m < 995 ? Math.round(m / 10) * 10 + 'm' : (m / 1000).toFixed(1) + 'km';
+// 이름에 종류 말이 이미 있으면 그대로, 없으면 뒤에 종류를 붙임
+const AVOID_WORD_L1224 = { 화장장: /화장장|승화원/, 하수처리장: /하수|물재생|수질복원/, 소각장: /소각|자원회수|자원순환/, 차량기지: /차량|기지/, 교도소: /교도소|구치소/, 변전소: /변전/, 고압선: /고압선/ };
+const avNameL1224 = (name, t) => AVOID_WORD_L1224[t] && AVOID_WORD_L1224[t].test(name) ? name : name + ' ' + t;
+function avoidRowL1224(id){
+  if (!AVOID_L1224_ON || !AVOID_L1224 || !id || !Object.prototype.hasOwnProperty.call(AVOID_L1224.id, id)) return null;
+  const v = AVOID_L1224.id[id], parts = [];
+  for (let k = 0; k < v.length; k += 2){ const f = AVOID_L1224.f[v[k]]; parts.push(avNameL1224(f[0], AVOID_L1224.t[f[1]]) + ' ' + avDistL1224(v[k + 1])); }
+  const txt = parts.length ? parts.join(' · ') : '2km 안 없음';
+  const tip = '단지에서 2km 안에 있는 기피시설 중 가까운 두 곳(종류마다 한 곳)까지의 직선거리예요. 부지 테두리를 아는 곳은 가장자리까지, 나머지는 시설 위치까지예요. 화장장·하수처리장·소각장·차량기지·교도소·변전소(154kV 이상, 옥외)·고압선(154kV 이상 땅 위 송전선)을 봐요. 빠진 곳이 있을 수 있고 지하 시설도 섞여 있어요. 출처: 공공 시설 현황, 법무부 교정본부, © OpenStreetMap 기여자. 평가에는 쓰지 않아요.';
+  return ['가까운 기피시설', txt, '', true, '<span class="l99a-l avoid1224">' + esc(txt) + ' ' + tipL99A(tip) + '</span>'];
+}
 // 학원가 줄(분석 탭 1110c): "학원 1km ○곳 · 수도권 상위 ○% · 등급" — 등급은 _meta.등급 문턱 두 단계('대형 학원가'·'학원가')만, '최상위'는 ⓘ 기준표에서만
 function academyRowL99A(id){
   if (!BUNDLES.L99A || l99aStateL99A !== 'loaded' || !id || id[0] === '_') return null;
@@ -13598,6 +13623,7 @@ function diagInfoCardHtmlL59(ref){
     if (BUNDLES.L102){ const pk = parkingRowL102(ref.id, seed.name); if (pk) rows.push(['주차', pk[0], '', true, pk[1]]); }   // 묶음 L102
     const ac = academyRowL99A(ref.id), mi = rows.findIndex(x => x[0] === '중학교 학군'), wi = rows.findIndex(x => x[0] === '위치'); if (ac){ if (mi >= 0 && rows[mi][1]){ rows[mi][3] = false; rows.splice(mi + 1, 0, ['학원가', ac[0], '', true, ac[1]]); } else rows.splice(wi < 0 ? rows.length : wi, 0, ['학원가', ac[0], '', true, ac[1]]); } }   // 11-11 피드백 3: 중학교 학군 오른쪽 칸(PC 2칸)
   { const sh = shopRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (sh) rows.splice(wi < 0 ? rows.length : wi, 0, sh); }   // 대형상권(12-24)
+  { const av = avoidRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (av) rows.splice(wi < 0 ? rows.length : wi, 0, av); }   // 기피시설(12-24)
   if (window.SIAN_L140){ const xr = window.SIAN_L140.rows(ref.id), wi = rows.findIndex(x => x[0] === '위치'); rows.splice(wi < 0 ? rows.length : wi, 0, ...xr); }   // 구현39 ⑤: 일자리 줄
   rows = rows.filter(x => x[1] != null && x[1] !== '');
   if (!rows.length) return '';
@@ -13643,7 +13669,7 @@ function loadDiagInfoDataL59(){
     loadMidZoneL91();   // 묶음 L91: 중학교 학군   // 즐겨찾기 탭에서 시작한 경우
     const el = document.getElementById('diagInfoCardL59');
     if (!el || !el.open) return;
-    loadFavStationL59(); loadFavSchoolL59(); loadMidZoneL91(); loadL99A(); loadShopL1224();   // 묶음 L91 · 묶음 L99A(재건축·분양 정보)
+    loadFavStationL59(); loadFavSchoolL59(); loadMidZoneL91(); loadL99A(); loadShopL1224(); loadAvoidL1224();   // 묶음 L91 · 묶음 L99A(재건축·분양 정보)
   });
 }
 // 진단 머리(#singleDiagHead)의 결론 박스를 정보 카드와 한 줄(넓은 화면)·위아래(좁은 화면)로 묶는다.
