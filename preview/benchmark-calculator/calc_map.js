@@ -2506,7 +2506,7 @@
   function shLegend1224(){
     const el = mapEl && mapEl.querySelector('#cm84ShLg'); if (!el) return;
     if (!SH.on || !SH.d){ el.hidden = true; lgSync1224(); return; }
-    el.innerHTML = '<div class="t">대형상권 <small>(참고용)</small> <button type="button" class="i99" aria-expanded="false" aria-label="대형상권 표시 방법·출처">ⓘ</button></div>'
+    el.innerHTML = '<div class="t">상권 <small>(참고용)</small> <button type="button" class="i99" aria-expanded="false" aria-label="상권 표시 방법·출처">ⓘ</button></div>'
       + Object.keys(SH_T).map(t => '<div class="sw">' + shIcon(t, 17) + SH_T[t][0] + '</div>').join('')
       + '<div class="sw"><small>기호는 지도를 확대하면 보여요</small></div>'
       + '<div class="t2">상권 크기 <small>(안의 가게 수)</small></div><div class="shzl">' + Object.values(SH_Z).map(S => '<span><i style="background:' + S[2] + ';opacity:' + (S[3] + .25) + ';border-width:' + Math.min(S[4], 3) + 'px;border-color:' + S[2] + '"></i>' + S[0] + ' <small>' + S[1] + '</small></span>').join('') + '</div>'
@@ -2520,16 +2520,16 @@
     SH.on = on; b.setAttribute('aria-pressed', String(on)); relabel98b();
     if (!on){ shDraw1224(); shLegend1224(); window.CALC_MAP_L84.shop1224 = { on: false }; if (window.PREF_L1224) window.PREF_L1224.draw(); return; }
     try { SH.d = await fetchShopL1224(); }
-    catch (e) { SH.on = false; b.setAttribute('aria-pressed', 'false'); relabel98b(); toast99('대형상권 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    catch (e) { SH.on = false; b.setAttribute('aria-pressed', 'false'); relabel98b(); toast99('상권 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
     shDraw1224(); shLegend1224(); if (window.PREF_L1224) window.PREF_L1224.draw();
   }
   function vbWire1224(vb){
     if (!shopOn1224()) return;
     const at = vb.querySelector('#cm84Az') || vb.querySelector('#cm84Bd');
-    at.insertAdjacentHTML(at.id === 'cm84Az' ? 'afterend' : 'beforebegin', '<button type="button" id="cm84Sh" aria-pressed="false">대형상권</button>');
+    at.insertAdjacentHTML(at.id === 'cm84Az' ? 'afterend' : 'beforebegin', '<button type="button" id="cm84Sh" aria-pressed="false">상권</button>');
     lgBox1224().insertAdjacentHTML('beforeend', '<div class="cm84-azlg99 cm84-shlg" id="cm84ShLg" hidden></div>');
     vb.querySelector('#cm84Sh').addEventListener('click', shToggle1224);
-    const i = VB98.findIndex(x => x[0] === '#cm84Hide'); VB98.splice(i < 0 ? VB98.length : i, 0, ['#cm84Sh', '대형상권', '대형상권(백화점·대형마트·복합몰)']);
+    const i = VB98.findIndex(x => x[0] === '#cm84Hide'); VB98.splice(i < 0 ? VB98.length : i, 0, ['#cm84Sh', '상권', '상권(백화점·대형마트·복합몰)']);
   }
   // ---- 기피시설(12-24): 오른쪽 [기피시설] 단추 — 회색 마름모(시설)·회색 테두리(부지)·회색 선(고압선). 켤 때만 자료를 받음
   const avOn1224 = () => { try { return !!(AVOID_L1224_ON && AVOID_URL_L1224); } catch (e) { return false; } };

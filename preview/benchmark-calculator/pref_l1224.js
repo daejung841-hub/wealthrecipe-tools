@@ -8,7 +8,8 @@
   const URL_OSM = DIR + 'pref_osm_l1224.json';   // 오픈스트리트맵 파생(ODbL 1.0) — 따로 둠
   // 종류: [글자, 색, 점 보이는 확대, 이름 보이는 확대]
   const K = { 트레이더스: ['트', '#2B8A3E', 0, 13], 스타필드: ['스', '#5F3DC4', 0, 12], 이케아: ['이', '#0B5CAD', 0, 12], 영화관: ['영', '#D9480F', 12, 14],
-    공원: ['공', '#37803A', 14, 15], 도서관: ['도', '#8D5B2D', 13, 14], 종합병원: ['병', '#C92A2A', 11, 13] };
+    공원: ['공', '#37803A', 14, 15], 도서관: ['도', '#8D5B2D', 13, 14], 종합병원: ['병', '#C92A2A', 11, 13],
+    올리브영: ['올', '#5C940D', 15, 15], 다이소: ['다', '#C2255C', 15, 15], '대형 서점': ['서', '#6D4C41', 0, 13] };
   let D = null, ld = null;
   function load(){
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -31,13 +32,13 @@
     const v = D.id[id], items = [];
     for (let k = 0; k < v.length; k += 2){
       const f = D.f[v[k]], t = D.t[f[1]], n = nameOf(f);
-      const word = t === '종합병원' ? '병원' : t === '영화관' ? '' : t;
+      const word = t === '종합병원' ? '병원' : t === '영화관' || t === '대형 서점' || f[0] === t ? '' : t;
       items.push([f[1], (word && f[0].indexOf(word) < 0 ? t + ' ' : '') + n + ' ' + dist(v[k + 1])]);
     }
     items.sort((a, b) => a[0] - b[0]);
     const txt = items.length ? items.map(x => x[1]).join(' · ') : '반경 안 없음';
     const html = items.length ? items.map(x => '<span style="display:inline-block">' + esc(x[1]) + '</span>').join(' · ') : '반경 안 없음';
-    const tip = '단지에서 종류마다 가장 가까운 한 곳까지의 직선거리예요. 찾는 거리: ' + radiusSay() + '. 공원은 1만㎡ 이상(어린이공원·소공원 제외)이고 가장자리까지(테두리를 모르면 면적으로 어림), 도서관은 공공·어린이도서관(작은도서관 제외), 종합병원은 상급종합병원 포함, 영화관은 CGV·롯데시네마·메가박스·씨네Q예요. 빠진 곳이 있을 수 있고, 영화관은 영업 여부를 다 확인하지 못했어요. 출처: 건강보험심사평가원, 전국 도서관·도시공원 표준데이터, 소상공인시장진흥공단 상가정보, © OpenStreetMap 기여자. 평가에는 쓰지 않아요.';
+    const tip = '단지에서 종류마다 가장 가까운 한 곳까지의 직선거리예요. 찾는 거리: ' + radiusSay() + '. 공원은 3만㎡ 이상(어린이공원·소공원 제외)이고 가장자리까지(테두리를 모르면 면적으로 어림), 도서관은 공공·어린이도서관(작은도서관 제외), 종합병원은 상급종합병원 포함, 영화관은 CGV·롯데시네마·메가박스·씨네Q, 대형 서점은 교보문고·영풍문고예요. 올리브영·다이소·대형 서점은 상가정보에 올라 있는 곳만이라 빠진 곳이 있고(특히 다이소·대형 서점),  영화관은 영업 여부를 다 확인하지 못했어요. 출처: 건강보험심사평가원, 전국 도서관·도시공원 표준데이터, 소상공인시장진흥공단 상가정보, © OpenStreetMap 기여자. 평가에는 쓰지 않아요.';
     return ['가까운 선호시설', txt, '', true, '<span class="l99a-l pref1224">' + html + ' ' + (tipHtml ? tipHtml(tip) : '') + '</span>'];
   }
 
@@ -93,7 +94,7 @@
         const o = pr.fromCoordToOffset(new NV.LatLng(f[2], f[3])), near = big.filter(q => Math.abs(q.x - o.x) < 20 && Math.abs(q.y - o.y) < 16).length;
         big.push(o); if (near){ dx = (half * 2 + 1) * near; lab = false; }
       }
-      const mk = new NV.Marker({ map, position: new NV.LatLng(f[2], f[3]), zIndex: f[1] < 3 ? 12 : 8, clickable: true, title: nameOf(f) + ' · ' + t,
+      const mk = new NV.Marker({ map, position: new NV.LatLng(f[2], f[3]), zIndex: f[1] < 3 ? 12 : 8, clickable: true, title: nameOf(f) + (f[0] === t ? '' : ' · ' + t),
         icon: { content: '<div class="cm84-pfm" data-t="' + t + '">' + icon(t) + (lab ? '<b>' + esc(f[0]) + '</b>' : '') + '</div>', anchor: new NV.Point(half + dx, half) } });
       NV.Event.addListener(mk, 'click', () => say(i)); S.marks.push(mk); shown++;
     });
@@ -112,8 +113,8 @@
     const el = C.mapEl.querySelector('#cm84PfLg'), src = C.mapEl.querySelector('#cm84PfSrc'); if (!el) return;
     if (!S.on || !D){ el.hidden = true; src.hidden = true; C.sync(); return; }
     el.innerHTML = '<div class="t">선호시설 <small>(참고용)</small></div><div class="pfc">' + D.t.map(t => '<button type="button" data-pf="' + t + '" aria-pressed="' + !S.off.has(t) + '">' + icon(t) + t + ' <small>' + D.meta.개수[t].toLocaleString('ko-KR') + '</small></button>').join('')
-      + '</div><div class="nt">눌러서 종류별로 끄고 켜요. 영화관·도서관·공원 점은 지도를 확대하면 보여요.</div>'
-      + '<div class="nt">공원 1만㎡ 이상 · 도서관 공공·어린이 · 영화관 CGV·롯데·메가박스·씨네Q(영업 확인 못 한 곳 있음) · 빠진 곳이 있을 수 있어요</div>'
+      + '</div><div class="nt">눌러서 종류별로 끄고 켜요. 영화관·도서관·공원·올리브영·다이소 점은 지도를 확대하면 보여요.</div>'
+      + '<div class="nt">공원 3만㎡ 이상 · 도서관 공공·어린이 · 영화관 CGV·롯데·메가박스·씨네Q(영업 확인 못 한 곳 있음) · 대형 서점 교보문고·영풍문고 · 올리브영·다이소·서점은 상가정보에 있는 곳만(다이소·서점은 빠진 곳이 많아요)</div>'
       + '<div class="nt">출처: 건강보험심사평가원(2026-09) · 전국 도서관·도시공원 표준데이터 · 상가정보(2026-09) · © OpenStreetMap 기여자</div>';
     el.hidden = false; src.hidden = false;
     el.querySelectorAll('[data-pf]').forEach(b => { b.onclick = () => { const t = b.dataset.pf, off = !S.off.has(t); if (off) S.off.add(t); else S.off.delete(t); b.setAttribute('aria-pressed', String(!off)); draw(); }; });
@@ -139,7 +140,7 @@
     const btn = vb.querySelector('#cm84Pf');
     btn.addEventListener('click', () => toggle(btn));
     ['#cm84Sh', '#cm84Av'].forEach(q => { const b = vb.querySelector(q); if (b) b.addEventListener('click', () => setTimeout(place, 600)); });
-    const i = ctx.VB98.findIndex(x => x[0] === '#cm84Hide'); ctx.VB98.splice(i < 0 ? ctx.VB98.length : i, 0, ['#cm84Pf', '선호시설', '선호시설(트레이더스·스타필드·이케아·영화관·공원·도서관·종합병원)']);
+    const i = ctx.VB98.findIndex(x => x[0] === '#cm84Hide'); ctx.VB98.splice(i < 0 ? ctx.VB98.length : i, 0, ['#cm84Pf', '선호시설', '선호시설(트레이더스·스타필드·이케아·영화관·공원·도서관·종합병원·올리브영·다이소·대형 서점)']);
   }
   window.PREF_L1224 = { wire, draw, row, load: () => ON ? load() : Promise.reject(new Error('off')) };
 })();
