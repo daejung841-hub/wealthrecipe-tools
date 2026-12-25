@@ -36,7 +36,7 @@
 // 묶음 L52·L53(83단계): 아래 정적 스크립트 주소의 ?v=와 이 표는 build_l52_versions.py가 빌드 때 실제 파일 해시로 채운다(손으로 쓰지 않음).
 // 표는 25평 seed 지연 로딩(loadSeed25)이 실행 중에 쓴다. EARLY_FLAGS_L52는 xlsx 태그(L53)를 쓸지 정하려고 주소 플래그를 먼저 읽는다
 // (applyBundlesFromUrl과 같은 규칙, 로컬 주소에서만: 값이 없으면 모두 켬, 있으면 적힌 묶음만 — 묶음 이름 'L' 포함).
-var ASSET_VERSIONS_L52 = /*L52_VERSIONS*/{"shared.js":"8e8ee813","seedComplexes.js":"2ca37424","seedChips.js":"ba281477","m2Series.js":"acc3bcaa","seedComplexes25.js":"d00e8061","feedback-widget.js":"52cf1fae","rtAdjust.js":"d70b56f8","station_walk.js":"4625ebc8","school_elem.js":"37360966","calc_map.js":"6b9b5ddf","map_light.js":"c008fd75","map_trade_idx.js":"6194cf57"}/*END_L52_VERSIONS*/;
+var ASSET_VERSIONS_L52 = /*L52_VERSIONS*/{"shared.js":"8e8ee813","seedComplexes.js":"2ca37424","seedChips.js":"ba281477","m2Series.js":"acc3bcaa","seedComplexes25.js":"d00e8061","feedback-widget.js":"52cf1fae","rtAdjust.js":"d70b56f8","station_walk.js":"4625ebc8","school_elem.js":"37360966","calc_map.js":"1362b85d","map_light.js":"c008fd75","map_trade_idx.js":"6194cf57"}/*END_L52_VERSIONS*/;
 var EARLY_FLAGS_L52 = (function(){
   var on = { L52: true, L53: true, L86: true, L88: true };   // L86(시세 이력 미루기)은 지도 중심 화면(L85)이 켜져 있을 때만 — L85를 끄면 여기 L86도 false
   try {
@@ -98,7 +98,7 @@ function assetUrlL52(path, enabled){
 <script src="rtAdjust.js?v=d70b56f8"></script>
 <script src="rep_l163_index.js"></script><!-- 묶음 L163: 대표 평형 판정(시험) 목록 -->
 <script src="grp_l164.js"></script><!-- 묶음 L164: 전용·시세가 거의 같은 평형 무리 합치기 -->
-<script src="shopfine_l1224.js?v=12d3d4c4"></script><script src="pref_l1224.js?v=14f526aa"></script><script src="typeprice_k30.js"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) -->
+<script src="shopfine_l1224.js?v=8d8aabcf"></script><script src="pref_l1224.js?v=7da00d3d"></script><script src="typeprice_k30.js"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) -->
 <style>
 :root{
   color-scheme: light;
@@ -13556,7 +13556,8 @@ function avoidRowL1224(id){
 }
 // 업소 밀집(12-24): 지도 [기피시설] 안 '밀집 구역' + 단지 정보 '500m 안' 한 줄(유흥·모텔·노래방·마사지·성인용품 수) — 표시만, 판정에는 쓰지 않음. 업소 이름은 담지 않음. 끄기 = YUHEUNG_L1224_ON false
 const YUHEUNG_L1224_ON = true;
-const YUHEUNG_URL_L1224 = '지도자료_202612/yuheung_l1224.json';
+const YUHEUNG_ZONE_ALL_L1224 = true;   // 구역·상위 % 기준: false = 유흥·모텔·성인용품, true = 5종 모두(구역은 50곳 이상만)
+const YUHEUNG_URL_L1224 = '지도자료_202612/yuheung_l1224.json?v=cc78610f';
 let yhStateL1224 = 'idle', YUHEUNG_L1224 = null, yhLoadL1224 = null;
 function fetchYuheungL1224(){
   if (!yhLoadL1224) yhLoadL1224 = fetch(YUHEUNG_URL_L1224).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => (YUHEUNG_L1224 = j), e => { yhLoadL1224 = null; throw e; });
@@ -13570,12 +13571,13 @@ function loadYuheungL1224(){
 function yuheungRowL1224(id){
   if (!YUHEUNG_L1224_ON || !YUHEUNG_L1224 || !id || !Object.prototype.hasOwnProperty.call(YUHEUNG_L1224.id, id)) return null;
   const v = YUHEUNG_L1224.id[id], names = ['유흥', '모텔', '노래방', '마사지', '성인용품'], any = v.slice(0, 5).some(x => x);
-  const txt = any ? names.map((n, k) => n + ' ' + v[k]).join(' · ') : '없음';
-  const basis = [0, 1, 4], pct = v[5], sum = basis.reduce((s, k) => s + v[k], 0);
-  const sub = sum ? basis.map(k => names[k]).join('·') + ' 합 수도권 상위 ' + (pct < 10 ? pct.toFixed(1) : Math.round(pct)) + '%' : '';
-  const tip = '단지에서 직선 500m 안에 등록된 가게 수예요. 유흥 = 유흥주점·단란주점(무도 포함), 모텔 = 모텔·여관·여인숙, 노래방, 마사지 = 마사지·안마, 성인용품 = 가게 이름으로 찾은 소매점. 업종 등록 기준이라 실제 영업 모습과 다를 수 있어요. 상위 %는 수도권 ' + YUHEUNG_L1224.meta.단지수.toLocaleString('ko-KR') + '개 단지 가운데 순위예요. 출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월). 평가에는 쓰지 않아요.';
+  let txt = any ? names.map((n, k) => n + ' ' + v[k]).join(' · ') : '없음';
+  const basis = YUHEUNG_ZONE_ALL_L1224 ? [0, 1, 2, 3, 4] : [0, 1, 4], pct = v[YUHEUNG_ZONE_ALL_L1224 ? 6 : 5], sum = basis.reduce((s, k) => s + v[k], 0);
+  const top = sum ? '상위 ' + (pct < 10 ? pct.toFixed(1) : Math.round(pct)) + '%' : '';   // 줄 끝 짧은 표시
+  const tip = '단지에서 직선 500m 안에 등록된 가게 수예요. 유흥 = 유흥주점·단란주점(무도 포함), 모텔 = 모텔·여관·여인숙, 노래방, 마사지 = 마사지·안마, 성인용품 = 가게 이름으로 찾은 소매점이라 이름에 드러나지 않거나 자료에 없는 가게는 빠져요. 업종 등록 기준이라 실제 영업 모습과 다를 수 있어요. 상위 %는 ' + basis.map(k => names[k]).join('·') + ' 합으로 매긴 수도권 ' + YUHEUNG_L1224.meta.단지수.toLocaleString('ko-KR') + '개 단지 가운데 순위예요. 출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월). 평가에는 쓰지 않아요.';
   const html = any ? names.map((n, k) => '<span style="white-space:nowrap">' + n + ' ' + v[k] + '</span>').join(' · ') : '없음';
-  return ['500m 안', txt, '', true, '<span class="l99a-l yuheung1224">' + html + ' ' + tipL99A(tip) + '</span>' + (sub ? '<span class="l99a-s">' + esc(sub) + '</span>' : '')];
+  if (top) txt += ' · ' + top;
+  return ['500m 안', txt, '', true, '<span class="l99a-l yuheung1224">' + html + (top ? ' · <span style="white-space:nowrap;font-weight:700">' + top + '</span>' : '') + ' ' + tipL99A(tip) + '</span>'];
 }
 // 학원가 줄(분석 탭 1110c): "학원 1km ○곳 · 수도권 상위 ○% · 등급" — 등급은 _meta.등급 문턱 두 단계('대형 학원가'·'학원가')만, '최상위'는 ⓘ 기준표에서만
 function academyRowL99A(id){
@@ -13612,7 +13614,7 @@ function shopRowL1224(id){
   const z = v.length > 4 ? SHOP_L1224.z[v[4]] : null;
   const sub = z ? '가까운 상권: ' + z[0] + ' · ' + SHOP_TIER_L1224[z[4]] + '(가게 ' + z[3].toLocaleString('ko-KR') + '곳, 수도권 ' + (v[4] + 1) + '위) ' + (v[5] < 30 ? '바로 옆' : shopDistL1224(v[5])) : '';
   const tip = '가까운 백화점·대형마트·복합몰·아울렛 두 곳까지의 직선거리예요(걷는 거리가 아니에요). 상권은 소매·음식·생활서비스·여가 가게가 빽빽하게 이어진 범위이고, 그 안의 가게 수로 초대형·대형·중대형·중형·소형을 나눠요. 단지 정보에는 1km 안에 있는 상권 가운데 가게가 가장 많은 곳을 적고, 1km 안에 없으면 가장 가까운 곳을 거리와 함께 적어요. 상권 거리는 단지에서 그 범위 가장자리까지예요. 출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월)의 입점 가게로 위치를 추정하고 경기도 대규모점포 현황(2025년 12월) 등으로 보충했어요. 2026년 12월 24일에 매장 안내·점포 목록과 대조해 문 닫은 곳은 뺐고, 확인하지 못한 곳은 (영업 확인 필요)로 적었어요. 그래도 빠지거나 바뀐 곳이 있을 수 있어요. 판정·적정가에는 쓰지 않아요.';
-  return ['대형상권(가까운 곳)', txt, '', true, '<span class="l99a-l shop1224">' + esc(txt) + ' ' + tipL99A(tip) + '</span>' + (sub ? '<span class="l99a-s">' + esc(sub) + '</span>' : '')];
+  return ['상권(가까운 곳)', txt, '', true, '<span class="l99a-l shop1224">' + esc(txt) + ' ' + tipL99A(tip) + '</span>' + (sub ? '<span class="l99a-s">' + esc(sub) + '</span>' : '')];
 }
 let prefStateL1224 = 'idle';
 function loadPrefL1224(){
