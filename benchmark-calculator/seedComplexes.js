@@ -849719,6 +849719,7 @@ window.SEED_COMPLEXES = [
     exclusiveArea: 84.96,
     excludeFromPool: true,
     text: `시세기준월,매매하위평균가,매매일반평균가,매매상위평균가,전세하위평균가,전세일반평균가,전세상위평균가
+202611,61000.0,64000.0,67500.0,40000.0,43000.0,45500.0
 202610,61000.0,63500.0,67500.0,40000.0,43000.0,45500.0
 202609,60500.0,63500.0,67500.0,40000.0,43000.0,45500.0
 202608,60500.0,63500.0,67500.0,40000.0,43000.0,45500.0
@@ -884312,6 +884313,7 @@ window.SEED_COMPLEXES = [
     exclusiveArea: 84.96,
     excludeFromPool: true,
     text: `시세기준월,매매하위평균가,매매일반평균가,매매상위평균가,전세하위평균가,전세일반평균가,전세상위평균가
+202611,132500.0,141000.0,150000.0,62500.0,68500.0,72500.0
 202610,132500.0,141000.0,150000.0,62500.0,67500.0,71500.0
 202609,127500.0,134500.0,142500.0,62500.0,67500.0,71500.0
 202608,127500.0,134500.0,142500.0,62500.0,67500.0,71500.0
@@ -1463605,6 +1463607,7 @@ window.SEED_COMPLEXES = [
     exclusiveArea: 84.96,
     excludeFromPool: true,
     text: `시세기준월,매매하위평균가,매매일반평균가,매매상위평균가,전세하위평균가,전세일반평균가,전세상위평균가
+202611,14000.0,15500.0,17000.0,13000.0,15000.0,16000.0
 202610,14000.0,15500.0,17000.0,13000.0,15000.0,16000.0
 202609,14000.0,15500.0,17000.0,13000.0,15000.0,16000.0
 202608,14000.0,15500.0,17000.0,13000.0,15000.0,16000.0
@@ -1551578,5 +1551581,321 @@ window.SEED_COMPLEXES = [
 200503,8750.0,8850.0,9250.0,3750.0,4100.0,4500.0
 200502,9000.0,9000.0,9500.0,3500.0,4000.0,4500.0
 `
+  },
+  {
+    id: "한솔리치빌2단지_36282",
+    name: "한솔리치빌2단지",
+    district: null,
+    regionCity: "하남시",
+    dong: "덕풍동",
+    builtYear: 2002,
+    builtMonth: 12,
+    complexId: "36282",
+    rentalHouseholds: 0,
+    units: 1094,
+    pyeongType: 27,
+    exclusiveArea: 59.62,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "경기광주역금호리첸시아_44080",
+    name: "경기광주역금호리첸시아",
+    district: null,
+    regionCity: "광주시",
+    dong: "경안동",
+    builtYear: 2021,
+    builtMonth: 8,
+    complexId: "44080",
+    rentalHouseholds: 0,
+    units: 447,
+    pyeongType: 26,
+    exclusiveArea: 60.49,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "판교밸리포레자이_48056",
+    name: "판교밸리포레자이",
+    district: "수정구",
+    regionCity: "성남시",
+    dong: "고등동",
+    builtYear: 2021,
+    builtMonth: 9,
+    complexId: "48056",
+    rentalHouseholds: 0,
+    units: 603,
+    pyeongType: 25,
+    exclusiveArea: 59.72,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "장현더포레마제_340355",
+    name: "장현더포레마제",
+    district: null,
+    regionCity: "시흥시",
+    dong: "장곡동",
+    builtYear: 2023,
+    builtMonth: 9,
+    complexId: "340355",
+    rentalHouseholds: 410,
+    units: 1232,
+    pyeongType: 25,
+    exclusiveArea: 55.99,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "덕소강변라온프라이빗_355032",
+    name: "덕소강변라온프라이빗",
+    district: null,
+    regionCity: "남양주시",
+    dong: "와부읍",
+    builtYear: 2023,
+    builtMonth: 11,
+    complexId: "355032",
+    rentalHouseholds: 0,
+    units: 295,
+    pyeongType: 25,
+    exclusiveArea: 59.83,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "안산한신더휴_432073",
+    name: "안산한신더휴",
+    district: "단원구",
+    regionCity: "안산시",
+    dong: "선부동",
+    builtYear: 2024,
+    builtMonth: 5,
+    complexId: "432073",
+    rentalHouseholds: 0,
+    units: 377,
+    pyeongType: 32,
+    exclusiveArea: 84.73,
+    excludeFromPool: true,
+    text: `시세기준월,매매하위평균가,매매일반평균가,매매상위평균가,전세하위평균가,전세일반평균가,전세상위평균가
+202611,51000.0,53250.0,55000.0,34000.0,34500.0,35000.0
+`
+  },
+  {
+    id: "금곡역한신더휴_504367",
+    name: "금곡역한신더휴",
+    district: null,
+    regionCity: "남양주시",
+    dong: "금곡동",
+    builtYear: 2025,
+    builtMonth: 2,
+    complexId: "504367",
+    rentalHouseholds: 0,
+    units: 406,
+    pyeongType: 26,
+    exclusiveArea: 59.96,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "한강센트럴블루힐_525180",
+    name: "한강센트럴블루힐",
+    district: null,
+    regionCity: "김포시",
+    dong: "마산동",
+    builtYear: 2017,
+    builtMonth: 8,
+    complexId: "525180",
+    rentalHouseholds: 0,
+    units: 1763,
+    pyeongType: 34,
+    exclusiveArea: 84.86,
+    excludeFromPool: true,
+    text: `시세기준월,매매하위평균가,매매일반평균가,매매상위평균가,전세하위평균가,전세일반평균가,전세상위평균가
+202611,34000.0,36500.0,37750.0,26000.0,27000.0,28000.0
+`
+  },
+  {
+    id: "평촌두산위브더프라임_649776",
+    name: "평촌두산위브더프라임",
+    district: "동안구",
+    regionCity: "안양시",
+    dong: "호계동",
+    builtYear: 2025,
+    builtMonth: 12,
+    complexId: "649776",
+    rentalHouseholds: 19,
+    units: 456,
+    pyeongType: 25,
+    exclusiveArea: 59.99,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "산척동-중흥S-클래스에듀하이_704658",
+    name: "산척동 중흥S-클래스에듀하이",
+    district: "동탄구",
+    regionCity: "화성시",
+    dong: "산척동",
+    builtYear: 2019,
+    builtMonth: 4,
+    complexId: "704658",
+    rentalHouseholds: 0,
+    units: 1194,
+    pyeongType: 33,
+    exclusiveArea: 83.01,
+    excludeFromPool: true,
+    text: `시세기준월,매매하위평균가,매매일반평균가,매매상위평균가,전세하위평균가,전세일반평균가,전세상위평균가
+202611,81000.0,87000.0,91500.0,46500.0,48500.0,50000.0
+`
+  },
+  {
+    id: "고덕센트럴푸르지오_37855",
+    name: "고덕센트럴푸르지오",
+    district: "강동구",
+    regionCity: "서울",
+    dong: "고덕동",
+    builtYear: 2020,
+    builtMonth: 8,
+    complexId: "37855",
+    rentalHouseholds: 142,
+    units: 656,
+    pyeongType: 25,
+    exclusiveArea: 59.14,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "강남센트럴아이파크_46957",
+    name: "강남센트럴아이파크",
+    district: "강남구",
+    regionCity: "서울",
+    dong: "역삼동",
+    builtYear: 2022,
+    builtMonth: 4,
+    complexId: "46957",
+    rentalHouseholds: 44,
+    units: 499,
+    pyeongType: 34,
+    exclusiveArea: 84.99,
+    excludeFromPool: true,
+    text: `시세기준월,매매하위평균가,매매일반평균가,매매상위평균가,전세하위평균가,전세일반평균가,전세상위평균가
+202611,350000.0,360000.0,370000.0,160000.0,170000.0,180000.0
+`
+  },
+  {
+    id: "꿈의숲한신더휴_47616",
+    name: "꿈의숲한신더휴",
+    district: "강북구",
+    regionCity: "서울",
+    dong: "미아동",
+    builtYear: 2022,
+    builtMonth: 4,
+    complexId: "47616",
+    rentalHouseholds: 0,
+    units: 203,
+    pyeongType: 25,
+    exclusiveArea: 59.98,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "길음역롯데캐슬트윈골드_312153",
+    name: "길음역롯데캐슬트윈골드",
+    district: "성북구",
+    regionCity: "서울",
+    dong: "길음동",
+    builtYear: 2024,
+    builtMonth: 4,
+    complexId: "312153",
+    rentalHouseholds: 0,
+    units: 395,
+    pyeongType: 25,
+    exclusiveArea: 59.87,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "래미안라그란데_1074841",
+    name: "래미안라그란데",
+    district: "동대문구",
+    regionCity: "서울",
+    dong: "이문동",
+    builtYear: 2025,
+    builtMonth: 1,
+    complexId: "1074841",
+    rentalHouseholds: 541,
+    units: 3069,
+    pyeongType: 25,
+    exclusiveArea: 59.95,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "잠실래미안아이파크_1306363",
+    name: "잠실래미안아이파크",
+    district: "송파구",
+    regionCity: "서울",
+    dong: "신천동",
+    builtYear: 2025,
+    builtMonth: 12,
+    complexId: "1306363",
+    rentalHouseholds: 352,
+    units: 2678,
+    pyeongType: 34,
+    exclusiveArea: 84.88,
+    excludeFromPool: true,
+    text: `시세기준월,매매하위평균가,매매일반평균가,매매상위평균가,전세하위평균가,전세일반평균가,전세상위평균가
+202611,395000.0,415000.0,430000.0,175000.0,181500.0,185000.0
+`
+  },
+  {
+    id: "반포래미안트리니원_2140518",
+    name: "반포래미안트리니원",
+    district: "서초구",
+    regionCity: "서울",
+    dong: "반포동",
+    builtYear: 2026,
+    builtMonth: 8,
+    complexId: "2140518",
+    rentalHouseholds: 0,
+    units: 2091,
+    pyeongType: 33,
+    exclusiveArea: 84.96,
+    excludeFromPool: true,
+    text: `시세기준월,매매하위평균가,매매일반평균가,매매상위평균가,전세하위평균가,전세일반평균가,전세상위평균가
+202611,455000.0,510000.0,570000.0,160000.0,180000.0,205000.0
+`
+  },
+  {
+    id: "작전역서해그랑블_43542",
+    name: "작전역서해그랑블",
+    district: "계양구",
+    regionCity: "인천",
+    dong: "작전동",
+    builtYear: 2020,
+    builtMonth: 9,
+    complexId: "43542",
+    rentalHouseholds: 0,
+    units: 280,
+    pyeongType: 24,
+    exclusiveArea: 59.98,
+    excludeFromPool: true,
+    text: ""
+  },
+  {
+    id: "e편한세상부평역센트럴파크_615551",
+    name: "e편한세상부평역센트럴파크",
+    district: "부평구",
+    regionCity: "인천",
+    dong: "부평동",
+    builtYear: 2024,
+    builtMonth: 12,
+    complexId: "615551",
+    rentalHouseholds: 76,
+    units: 1500,
+    pyeongType: 25,
+    exclusiveArea: 59.83,
+    excludeFromPool: true,
+    text: ""
   },
 ];
