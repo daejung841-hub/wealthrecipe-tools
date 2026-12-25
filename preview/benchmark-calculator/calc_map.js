@@ -2633,8 +2633,8 @@
     const el = mapEl && mapEl.querySelector('#cm84AvLg'); if (!el) return;
     if (!AV.on || !AV.d){ el.hidden = true; lgSync1224(); return; }
     el.innerHTML = '<div class="t">기피시설 <small>(참고용)</small></div><div class="avc">' + AV.d.t.map(t => '<button type="button" data-av="' + t + '" aria-pressed="' + !AV.off.has(t) + '"><span class="cm84-avi">' + AV_CH[t] + '</span>' + t + ' <small>' + (t === '고압선' ? '선' : AV.d.meta.개수[t] + '곳') + '</small></button>').join('')
-      + (YH.d ? '<button type="button" data-av="' + YH_K + '" aria-pressed="' + !AV.off.has(YH_K) + '"><span class="cm84-avi yh">밀</span>' + (yhAll() ? '업소 5종 밀집' : '유흥·숙박 밀집') + ' <small>' + yhZ().length + '구역</small></button>' : '')
-      + '</div>' + (YH.d ? '<div class="nt">갈색 = ' + (yhAll() ? '유흥·단란주점, 모텔, 노래방, 마사지, 성인용품점이 몰린 곳' : '유흥·단란주점, 모텔, 성인용품점이 몰린 곳. 노래방·마사지는 단지 정보에 수만') + '(진할수록 많음) · 상가정보 2026년 9월</div>' : '') + '<div class="nt">빠진 곳이 있을 수 있어요 · © OpenStreetMap 기여자</div>';
+      + (YH.d ? '<button type="button" data-av="' + YH_K + '" aria-pressed="' + !AV.off.has(YH_K) + '"><span class="cm84-avi yh">밀</span>' + '유흥·숙박 밀집' + ' <small>' + yhZ().length + '구역</small></button>' : '')
+      + '</div>' + (YH.d ? '<div class="nt">갈색 = ' + (yhAll() ? '유흥·단란주점, 모텔, 노래방, 마사지, 성인용품점이 몰린 곳' : '유흥·단란주점, 모텔, 성인용품점이 몰린 곳. 노래방·마사지는 단지 정보에 수만') + '(진할수록 많음) · 상가정보 2026년 9월 · 성인용품점은 가게 이름으로만 찾아 실제보다 적게 잡혀요</div>' : '') + '<div class="nt">빠진 곳이 있을 수 있어요 · © OpenStreetMap 기여자</div>';
     el.hidden = false;
     el.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => { const t = b.dataset.av, off = !AV.off.has(t); if (off) AV.off.add(t); else AV.off.delete(t); b.setAttribute('aria-pressed', String(!off)); avDraw1224(); }; });
     lgSync1224(); avPlace1224();
