@@ -2895,7 +2895,9 @@ tr.dmp-me td{background:var(--accent-soft);font-weight:600;}
     const id = r[EXT_ID_FIELD];
     const ext = extIdOk(id) ? EXT_LINK.base + id : null;
     const naver = (typeof r.lat === 'number' && typeof r.lng === 'number') ? (naverMobile() ? `${NAVER_LINK.mBase}?center=${r.lng}-${r.lat}&zoom=17` : `${NAVER_LINK.base}?ms=${r.lat},${r.lng},17&a=VL:DDDGG&b=A1&e=RETAIL`) : null;   // 휴대폰 지도 주소는 경도-위도 순서
-    return [[EXT_LINK.label, ext], [NAVER_LINK.label, naver]].filter(([, u]) => u);
+    // 구역선 플러그인용 표시(# 뒤 글자는 네이버 서버로 전송되지 않음). 값 = 시트|구역명|하위코드 (목록표 #zone= 과 같은 값)
+    const wr = naver ? naver + '#wr_zone=' + encodeURIComponent([r.sheet || '', r.name || '', r.subCode === null || r.subCode === undefined ? '' : String(r.subCode)].join('|')) : null;
+    return [[EXT_LINK.label, ext], [NAVER_LINK.label, wr]].filter(([, u]) => u);
   }
   function linksHtml(r){
     const L = zoneLinks(r); if (!L.length) return '';   // 버튼이 하나도 없으면 줄 전체를 그리지 않음
