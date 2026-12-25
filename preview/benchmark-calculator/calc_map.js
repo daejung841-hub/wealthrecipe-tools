@@ -2236,20 +2236,21 @@
   const RT = { base: '지도자료_202610/', idx: 'map_trade_idx.js', recent: '단지별/', old: '단지별_이전/', kbless: 'KB없는단지_실거래요약.json',
     src: '국토교통부 실거래가 공개 자료', listN: 20, boxMonths: 3, boxMin: 3, same: 3, band: { 34: [81, 86], 25: [56, 62] }, bandPad: 3,
     on: () => { try { return !!(BUNDLES.L84_RT && l87()); } catch (e) { return false; } } };
-  try { if (BUNDLES.L126) RT.base = '지도자료_202612/'; } catch (e) {}   // 묶음 L126(구현24): 국토부 11-19 수집·끝 달 202611(v5, 라이브 seed) — 전세 파일은 202610 것 그대로 복사
+  try { if (BUNDLES.L126) RT.base = '지도자료_202612/'; } catch (e) {}
+  const RT_K65 = '../preview/benchmark-calculator/지도자료_202612/';   // 시험 k65(12-25): 실거래 색인·새로 이은 단지 파일·KB 없는 단지 요약은 시험 주소 폴더에서   // 묶음 L126(구현24): 국토부 11-19 수집·끝 달 202611(v5, 라이브 seed) — 전세 파일은 202610 것 그대로 복사
   let RTX = null, rtIdxLoad = null, KBL = null, kblLoad = null;
   const rtCache = new Map();
   const assetU = (f) => typeof assetUrlL52 === 'function' ? assetUrlL52(f) : f;
   function loadTradeIdx(){
     if (!RT.on()) return Promise.resolve(null); if (rtIdxLoad) return rtIdxLoad;
-    rtIdxLoad = loadScript(assetU(RT.base + RT.idx)).then(() => { RTX = window.MAP_TRADE_IDX || null; if (RTX) RTX._noOld = new Set(RTX.noOld || []); drawCx(); if (l126()) fillGot126(); return RTX; }, () => { RTX = null; return null; });
+    rtIdxLoad = loadScript(assetU(RT_K65 + 'map_trade_idx_k65.js')).then(() => { RTX = window.MAP_TRADE_IDX || null; if (RTX){ RTX._noOld = new Set(RTX.noOld || []); RTX._k65r = new Set(RTX.k65r || []); RTX._k65o = new Set(RTX.k65o || []); } drawCx(); if (l126()) fillGot126(); return RTX; }, () => { RTX = null; return null; });
     return rtIdxLoad;
   }
-  const rtFile = (dir, id) => RT.base + dir + encodeURIComponent(id) + '.json' + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '');
+  const rtFile = (dir, id) => (RTX && (dir === RT93.old ? RTX._k65o : RTX._k65r) && (dir === RT93.old ? RTX._k65o : RTX._k65r).has(id) ? RT_K65 + 'k65_' : RT.base) + dir + encodeURIComponent(id) + '.json' + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '');
   // 묶음 L93: 직거래 칸을 더한 판(지도자료 v3 — 옛 6칸과 나머지는 한 글자도 같음). 열 이름으로 읽으므로 L93을 꺼도 이 폴더를 그대로 씀(옛 폴더는 올리지 않음)
   // 묶음 L94 추가(11-06): 분석 탭 최신판 결과_20년_202610(monthly_map 첫 실행, 2006-01~2026-10, 같은 7칸)으로 — 지도자료_202610\단지별·단지별_이전(학구도·진학률은 지도자료_202609 그대로)
   const RT93 = { recent: '단지별/', old: '단지별_이전/' };
-  function getTrades(id, old){ const k = (old ? 'o|' : 'r|') + id; if (!rtCache.has(k)) rtCache.set(k, l97() ? fetchTrades97(k, rtFile(old ? RT93.old : RT93.recent, id), old) : fetch(rtFile(old ? RT93.old : RT93.recent, id)).then(r => r.ok ? r.json() : null).catch(() => null)); return rtCache.get(k); }
+  function getTrades(id, old){ const k = (old ? 'o|' : 'r|') + id; if (!rtCache.has(k)) rtCache.set(k, Promise.resolve(loadTradeIdx()).catch(() => null).then(() => l97() ? fetchTrades97(k, rtFile(old ? RT93.old : RT93.recent, id), old) : fetch(rtFile(old ? RT93.old : RT93.recent, id)).then(r => r.ok ? r.json() : null).catch(() => null))); return rtCache.get(k); }   // 시험 k65: 색인(시험 주소에 둔 단지 목록)을 받은 뒤 파일 주소를 정함
   // 묶음 L97: 실거래 받기 — 파일이 없으면(404) '자료 없음', 받다가 끊기거나 rtTimeout을 넘으면 '못 받음'(기억하지 않고 다음에 다시 받음).
   //   최근 파일(old=false)은 못 받으면 실패로 넘겨 실거래 칸에 [다시 불러오기], 이전 파일(old=true)은 지금처럼 없는 것으로(최고점은 최근 5년으로만)
   function fetchTrades97(k, u, old){
@@ -3726,7 +3727,7 @@
   // KB 없는 단지(검색창·패널만 — 자료에 좌표가 없어 지도 말풍선은 놓지 못함): 이름·동 이름으로 찾고 "실거래만" 표시, 패널은 면적 구간별 최근 6개월 거래
   function loadKbless(){
     if (!RT.on()) return Promise.resolve(null); if (kblLoad) return kblLoad;
-    kblLoad = fetch(RT.base + RT.kbless + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '')).then(r => r.ok ? r.json() : null).then(j => { KBL = j; return j; }, () => null);
+    kblLoad = fetch(RT_K65 + 'KB없는단지_실거래요약_k65.json' + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '')).then(r => r.ok ? r.json() : null).then(j => { KBL = j; return j; }, () => null);
     return kblLoad;
   }
   function kblessSearch(qq){
