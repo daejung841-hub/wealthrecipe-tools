@@ -4,7 +4,7 @@
   'use strict';
   const ON = true;
   const DIR = '../preview/benchmark-calculator/지도자료_202612/';
-  const DV = '?v=efdbc90c';   // 두 파일 번호가 이어지므로 같이 바꿈
+  const DV = '?v=dacdc80f';   // 두 파일 번호가 이어지므로 같이 바꿈
   const URL_PUB = DIR + 'pref_l1224.json' + DV;       // 심평원·전국표준데이터·상가정보
   const URL_OSM = DIR + 'pref_osm_l1224.json' + DV;   // 오픈스트리트맵 파생(ODbL 1.0) — 따로 둠
   // 종류: [글자, 색, 점 보이는 확대, 이름 보이는 확대]
@@ -39,7 +39,7 @@
     items.sort((a, b) => a[0] - b[0]);
     const txt = items.length ? items.map(x => x[1]).join(' · ') : '반경 안 없음';
     const html = items.length ? items.map(x => '<span style="display:inline-block">' + esc(x[1]) + '</span>').join(' · ') : '반경 안 없음';
-    const tip = '단지에서 종류마다 가장 가까운 한 곳까지의 직선거리예요. 찾는 거리: ' + radiusSay() + '. 공원은 3만㎡ 이상(어린이공원·소공원 제외)이고 가장자리까지(테두리를 모르면 면적으로 어림), 도서관은 공공·어린이도서관(작은도서관 제외), 종합병원은 상급종합병원 포함, 영화관은 CGV·롯데시네마·메가박스·씨네Q, 대형 서점은 교보문고·영풍문고·알라딘 중고서점·예스24 중고서점·북스리브로예요. 다이소·대형 서점은 상가정보와 오픈스트리트맵을 합친 것이라 빠진 곳(특히 다이소)이나 문 닫은 곳이 있을 수 있고, 영화관은 영업 여부를 다 확인하지 못했어요. 출처: 건강보험심사평가원, 전국 도서관·도시공원 표준데이터, 소상공인시장진흥공단 상가정보, © OpenStreetMap 기여자. 평가에는 쓰지 않아요.';
+    const tip = '단지에서 종류마다 가장 가까운 한 곳까지의 직선거리예요. 찾는 거리: ' + radiusSay() + '. 공원은 3만㎡ 이상(어린이공원·소공원 제외)이고 가장자리까지(테두리를 모르면 면적으로 어림), 도서관은 공공·어린이도서관(작은도서관 제외), 종합병원은 상급종합병원 포함, 영화관은 CGV·롯데시네마·메가박스·씨네Q, 대형 서점은 교보문고·영풍문고·알라딘 중고서점·예스24 중고서점·북스리브로예요. 다이소는 다이소 매장 찾기(12월 25일) 기준이고, 대형 서점은 상가정보와 오픈스트리트맵을 합친 것이라 빠지거나 문 닫은 곳이 있을 수 있고, 영화관은 영업 여부를 다 확인하지 못했어요. 출처: 건강보험심사평가원, 전국 도서관·도시공원 표준데이터, 소상공인시장진흥공단 상가정보, 다이소 매장 찾기, © OpenStreetMap 기여자. 평가에는 쓰지 않아요.';
     return ['가까운 선호시설', txt, '', true, '<span class="l99a-l pref1224">' + html + ' ' + (tipHtml ? tipHtml(tip) : '') + '</span>'];
   }
 
@@ -115,8 +115,8 @@
     if (!S.on || !D){ el.hidden = true; src.hidden = true; C.sync(); return; }
     el.innerHTML = '<div class="t">선호시설 <small>(참고용)</small></div><div class="pfc">' + D.t.map(t => '<button type="button" data-pf="' + t + '" aria-pressed="' + !S.off.has(t) + '">' + icon(t) + t + ' <small>' + D.meta.개수[t].toLocaleString('ko-KR') + '</small></button>').join('')
       + '</div><div class="nt">눌러서 종류별로 끄고 켜요. 영화관·도서관·공원·올리브영·다이소 점은 지도를 확대하면 보여요.</div>'
-      + '<div class="nt">공원 3만㎡ 이상 · 도서관 공공·어린이 · 영화관 CGV·롯데·메가박스·씨네Q(영업 확인 못 한 곳 있음) · 대형 서점 교보·영풍·알라딘·예스24 중고서점·북스리브로 · 다이소·서점은 상가정보+오픈스트리트맵(다이소는 빠진 곳이 있어요)</div>'
-      + '<div class="nt">출처: 건강보험심사평가원(2026-09) · 전국 도서관·도시공원 표준데이터 · 상가정보(2026-09) · © OpenStreetMap 기여자</div>';
+      + '<div class="nt">공원 3만㎡ 이상 · 도서관 공공·어린이 · 영화관 CGV·롯데·메가박스·씨네Q(영업 확인 못 한 곳 있음) · 대형 서점 교보·영풍·알라딘·예스24 중고서점·북스리브로 · 다이소는 다이소 매장 찾기(12-25) · 서점은 상가정보+오픈스트리트맵</div>'
+      + '<div class="nt">출처: 건강보험심사평가원(2026-09) · 전국 도서관·도시공원 표준데이터 · 상가정보(2026-09) · 다이소 매장 찾기(2026-12-25) · © OpenStreetMap 기여자</div>';
     el.hidden = false; src.hidden = false;
     el.querySelectorAll('[data-pf]').forEach(b => { b.onclick = () => { const t = b.dataset.pf, off = !S.off.has(t); if (off) S.off.add(t); else S.off.delete(t); b.setAttribute('aria-pressed', String(!off)); draw(); }; });
     C.sync(); place();
