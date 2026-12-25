@@ -1,36 +1,37 @@
-// 골목 상권(12-25 시험): 지도 [대형상권]이 켜져 있고 확대 15 이상에서 가게가 빽빽하게 이어진 범위를 큰 덩어리 하나로 칠하고 개수 하나를 적음.
-// 확대 16까지는 30곳 이상, 17부터 15곳 이상. 표시만 함(판정에는 쓰지 않음). 끄기 = SHOPFINE_L1224_ON false
+// 골목 상권(12-25 시험): [학원가] 층과 같은 방식 — 가까운 가게끼리 이어 모인 곳만 실제 모양으로 칠하고(도로·주택 블록은 비움) "지역명 · N곳" 이름표, 클수록 진하게.
+// 지도 [대형상권]이 켜져 있고 확대 15 이상. 15는 50곳, 16은 30곳, 17부터 15곳 이상. 표시만 함(판정에는 쓰지 않음). 끄기 = SHOPFINE_L1224_ON false
 (() => {
   const SHOPFINE_L1224_ON = true;
   if (!SHOPFINE_L1224_ON) return;
-  const ZOOM = 15, BASE = '../preview/benchmark-calculator/지도자료_202612/shopfine_l1225/';
-  // [개수 이상, 칠 색, 범례, 테두리 색, 글씨 색]
-  const TIER = [[500, '#3B6FD8', '500곳~', '#1E47A0', '#fff'], [150, '#F08A24', '150~499', '#B45F0A', '#fff'], [50, '#F2C62F', '50~149', '#A88400', '#3A2E00'], [0, '#5DB463', '~49', '#327A38', '#fff']];
+  const ZOOM = 15, BASE = '../preview/benchmark-calculator/지도자료_202612/shopfine_l1226/';
+  // [개수 이상, 칠 색, 범례, 선·글씨 색, 칠 진하기]
+  const TIER = [[1000, '#1E47A0', '1,000곳~', '#14337A', .58], [300, '#F08A24', '300~999', '#B4530A', .5], [100, '#F2C62F', '100~299', '#8A6A00', .45], [0, '#5DB463', '~99', '#2C6E31', .4]];
   const CAT = ['음식', '소매', '학원·교육', '병원·의원', '생활서비스', '여가·스포츠'];
   const tierOf = (n) => TIER.find(t => n >= t[0]);
-  const minOf = (z) => z >= 17 ? 15 : 30;
+  const minOf = (z) => z >= 17 ? 15 : z === 16 ? 30 : 50;
   window.SHOPFINE_L1224 = { zoom: ZOOM, stat: null };
 
   let map, NV, mapEl, btn, index = null, indexP = null, card = null, timer = 0, seq = 0;
   const tiles = new Map(), polys = new Map(), labels = [];
   const get = (u) => fetch(BASE + u + '?v=3').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  // 타일 = [이름표 위도, 경도, 가게 수, 업종별 수, 테두리(차분)]
-  const unpack = (k) => (e, i) => { let a = 0, o = 0; const pts = [], bb = [90, 180, -90, -180]; for (let j = 0; j < e[4].length; j += 2){ a += e[4][j]; o += e[4][j + 1]; const y = a / 1e5, x = o / 1e5; pts.push([y, x]); bb[0] = Math.min(bb[0], y); bb[1] = Math.min(bb[1], x); bb[2] = Math.max(bb[2], y); bb[3] = Math.max(bb[3], x); } return { id: k + ':' + i, la: e[0], lo: e[1], n: e[2], c: e[3], pts, bb }; };
+  // 타일 = [이름표 위도, 경도, 가게 수, 업종별 수, 테두리(차분), 지역명, 안쪽 빈 곳(차분)]
+  const ring = (d) => { let a = 0, o = 0; const r = []; for (let j = 0; j < d.length; j += 2){ a += d[j]; o += d[j + 1]; r.push([a / 1e5, o / 1e5]); } return r; };
+  const unpack = (k) => (e, i) => { let a = 0, o = 0; const pts = [], bb = [90, 180, -90, -180]; for (let j = 0; j < e[4].length; j += 2){ a += e[4][j]; o += e[4][j + 1]; const y = a / 1e5, x = o / 1e5; pts.push([y, x]); bb[0] = Math.min(bb[0], y); bb[1] = Math.min(bb[1], x); bb[2] = Math.max(bb[2], y); bb[3] = Math.max(bb[3], x); } return { id: k + ':' + i, la: e[0], lo: e[1], n: e[2], c: e[3], name: e[5], holes: e[6] || [], pts, bb }; };
   const tile = (k) => { let p = tiles.get(k); if (!p){ p = get(k + '.json').then(a => a.map(unpack(k)), () => { tiles.delete(k); return []; }); tiles.set(k, p); } return p; };
 
-  const css = `.shf-lab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 11px/16px system-ui,sans-serif;color:#fff;border-radius:5px;padding:0 4px;border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
+  const css = `.shf-lab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 11px/16px system-ui,sans-serif;border-radius:999px;padding:0 7px;border:1px solid;cursor:pointer}
   .shf-lab{user-select:none}
   #cm84ShLg.shf-mode > :not(.shf-in){display:none!important}
   #cm84ShLg:not(.shf-mode) > .shf-in{display:none}
   .shf-in b{display:block;font-size:12px}.shf-in .g{display:grid;grid-template-columns:auto auto;gap:0 10px}.shf-in i{display:inline-block;width:12px;height:9px;border-radius:2px;margin-right:4px}.shf-in small{display:block;opacity:.65;font-size:10.5px}
   .shf-card{position:absolute;background:var(--cm-bg,#fff);color:var(--cm-fg,#212529);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.22);font:500 12px/1.55 system-ui,sans-serif}
   .shf-card{left:50%;bottom:44px;transform:translateX(-50%);width:min(300px,86%);padding:10px 34px 10px 12px;z-index:270}.shf-card b{font-size:14px}.shf-card small{display:block;opacity:.65;font-size:10.5px;margin-top:4px}.shf-card button{position:absolute;right:4px;top:4px;border:0;background:none;color:inherit;font-size:18px;width:30px;height:30px;cursor:pointer}
-  @media (max-width:767px){.shf-card{bottom:150px}.shf-lab{font-size:10px;line-height:13px;border-radius:4px;padding:0 3px}}`;
+  @media (max-width:767px){.shf-card{bottom:150px}.shf-lab{font-size:10px;line-height:14px;padding:0 5px}}`;
 
   const closeCard = () => { if (card) card.hidden = true; };
   function say(e){
     const top = e.c.map((v, i) => [v, i]).filter(a => a[0]).sort((a, b) => b[0] - a[0]).slice(0, 3);
-    card.innerHTML = '<button type="button" aria-label="닫기">×</button><b style="color:' + tierOf(e.n)[3] + '">가게 ' + e.n.toLocaleString('ko-KR') + '곳</b><div>' + top.map(([v, i]) => CAT[i] + ' ' + v.toLocaleString('ko-KR')).join(' · ') + '</div><small>소상공인 상가(상권)정보(2026-09-30) 기준 · 다른 앱과 숫자가 다를 수 있어요 · 부동산·사무 업종·숙박은 뺐어요</small>';
+    card.innerHTML = '<button type="button" aria-label="닫기">×</button><b style="color:' + tierOf(e.n)[3] + '">' + e.name + ' · 가게 ' + e.n.toLocaleString('ko-KR') + '곳</b><div>' + top.map(([v, i]) => CAT[i] + ' ' + v.toLocaleString('ko-KR')).join(' · ') + '</div><small>소상공인 상가(상권)정보(2026-09-30) 기준 · 다른 앱과 숫자가 다를 수 있어요 · 부동산·사무 업종·숙박은 뺐어요</small>';
     card.hidden = false;
     card.querySelector('button').onclick = closeCard;
   }
@@ -38,7 +39,7 @@
   // 범례 = 대형상권 범례 칸 안에 덧붙여, 확대 15 이상에서는 가게 묶음 범례만 보이게
   function legendOn(on){
     const host = mapEl.querySelector('#cm84ShLg'); if (!host) return;
-    if (on && !host.querySelector('.shf-in')) host.insertAdjacentHTML('beforeend', '<div class="shf-in"><b>가게 덩어리 <small style="display:inline">(참고용)</small></b><div class="g">' + TIER.slice().reverse().map(t => '<span><i style="background:' + t[1] + '"></i>' + t[2] + '</span>').join('') + '</div><small>누르면 업종이 나와요 · 상가정보 2026-09-30</small></div>');
+    if (on && !host.querySelector('.shf-in')) host.insertAdjacentHTML('beforeend', '<div class="shf-in"><b>골목 상권 <small style="display:inline">(참고용)</small></b><div class="g">' + TIER.slice().reverse().map(t => '<span><i style="background:' + t[1] + '"></i>' + t[2] + '</span>').join('') + '</div><small>누르면 업종이 나와요 · 상가정보 2026-09-30</small></div>');
     host.classList.toggle('shf-mode', on);
     // PC: 기피시설 범례가 위에 쌓여 있으면 높이를 다시 맞춤
     const av = mapEl.querySelector('#cm84AvLg');
@@ -66,7 +67,7 @@
     list.forEach(e => {
       if (polys.has(e.id)) return;
       const t = tierOf(e.n), path = e.pts.map(([y, x]) => new NV.LatLng(y, x));
-      const pg = new NV.Polygon({ map, paths: [path], fillColor: t[1], fillOpacity: .5, strokeColor: t[3], strokeOpacity: .85, strokeWeight: 1.2, clickable: true, zIndex: 6 });
+      const pg = new NV.Polygon({ map, paths: [path].concat(e.holes.map(h => ring(h).map(([y, x]) => new NV.LatLng(y, x)))), fillColor: t[1], fillOpacity: t[4], strokeColor: t[3], strokeOpacity: .85, strokeWeight: 1.2, clickable: true, zIndex: 6 });
       NV.Event.addListener(pg, 'click', () => say(e)); polys.set(e.id, { pg });
     });
     // 이름표: 큰 묶음부터 빈자리를 찾아 도형 밖에 놓고 선으로 잇는다
@@ -79,8 +80,9 @@
     // 이름표: 덩어리마다 하나, 덩어리 안 가장 넓은 자리. 겹치면 살짝 비켜 보고 그래도 겹치면 큰 쪽만
     const narrow = window.matchMedia('(max-width:767px)').matches, GAP = narrow ? 4 : 6;
     list.forEach((e, k) => {
+      if (e.n < (z <= 15 ? 100 : z === 16 ? 50 : 15)) return;   // 작은 곳 이름표는 확대해야 보임(모양은 눌러서 확인)
       let [x, y] = pts[k];
-      const txt = e.n.toLocaleString('ko-KR') + '개', w = txt.length * (narrow ? 6 : 7) + (narrow ? 8 : 10), h = narrow ? 15 : 18;
+      const txt = e.name + ' · ' + e.n.toLocaleString('ko-KR') + '곳', w = txt.length * (narrow ? 8 : 9) + (narrow ? 8 : 12), h = narrow ? 17 : 20;
       let lat = e.la, lng = e.lo;
       // 큰 덩어리의 이름표 자리가 화면 밖이면, 화면에 보이는 테두리의 가운데로 옮김
       if (x < w / 2 || y < h / 2 || x > W - w / 2 || y > H - h / 2){
@@ -94,7 +96,7 @@
         if (x + dx - w / 2 < 0 || x + dx + w / 2 > W || y + dy - h / 2 < 0 || y + dy + h / 2 > H || hit(r)) continue;
         placed.push(r);
         const t = tierOf(e.n);
-        const mk = new NV.Marker({ map, position: new NV.LatLng(lat, lng), zIndex: 9, clickable: true, icon: { content: `<div style="position:relative;width:0;height:0"><span class="shf-lab" style="left:${dx}px;top:${dy}px;background:${t[3]}">${txt}</span></div>`, anchor: new NV.Point(0, 0) } });
+        const mk = new NV.Marker({ map, position: new NV.LatLng(lat, lng), zIndex: 9, clickable: true, icon: { content: `<div style="position:relative;width:0;height:0"><span class="shf-lab" style="left:${dx}px;top:${dy}px;${e.n >= 300 ? `background:${t[3]};color:#fff;border-color:${t[3]}` : `background:rgba(255,255,255,.92);color:${t[3]};border-color:${t[3]}`}">${txt}</span></div>`, anchor: new NV.Point(0, 0) } });
         NV.Event.addListener(mk, 'click', () => say(e)); labels.push(mk);
         return;
       }
