@@ -540,7 +540,8 @@
     #cm84LgBtn[hidden]{display:none}
   }
   .cm84-avi.yh{background:#A0522D}
-  .cm84-yhl{transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;font-weight:700;color:#6F3413;background:rgba(255,255,255,.92);border:1px solid #A0522D;border-radius:999px;padding:1px 7px}
+  .cm84-acl99.yh{background:rgba(255,255,255,.92);color:#6F3413;border:1px solid #A0522D;pointer-events:auto;cursor:pointer}.cm84-acl99.yh.g3{background:#8B4513;color:#fff;border-color:#6F3413;font-size:11.5px;font-weight:800}
+  .cm84-actip99.yh{border-color:#A0522D}
   .cm84-avi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;background:#495057;color:#fff;font-size:9.5px;font-weight:700;line-height:1}
   .cm84-avm{display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
   .cm84-avm i{flex:none;width:17px;height:17px;transform:rotate(45deg);background:#495057;border:1.5px solid #fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -2538,24 +2539,54 @@
   const YH = { d: null, polys: new Map() }, YH_K = '업소밀집', YH_FILL = { 1: .55, 2: .42, 3: .3 }, YH_N = ['유흥', '모텔', '노래방', '마사지', '성인용품'];
   const yhAll = () => { try { return !!YUHEUNG_ZONE_ALL_L1224; } catch (e) { return false; } };
   const yhZ = () => yhAll() ? YH.d.zAll : YH.d.z;
-  const yhSay = (i) => { const z = yhZ()[i]; toast99(z[0] + ' 일대 · ' + YH_N.map((n, k) => n + ' ' + z[3][k]).join(' · ')); };
+  // 구역 이름표 "신림역 일대 · 183곳"([학원가] 이름표 모양) + 마우스 올림(폰 누름) 팝업. 이름 = 자료 7번째 칸(가까운 역 500m 안, 없으면 동 이름), 순위 = 화면의 5종 합
+  const yhName = (z) => z[6] || z[0] + ' 일대';
+  const yhTot = (z) => z[3].reduce((a, b) => a + b, 0);
+  const YH_FULL = ['유흥주점', '모텔·여관', '노래방', '마사지', '성인용품'];
+  function yhTipText(z){
+    const L = yhZ(), t = yhTot(z), r = L.filter(x => yhTot(x) > t).length + 1, c = z[3], f = (k) => YH_FULL[k] + ' ' + c[k].toLocaleString('ko-KR');
+    return '<b>' + esc(yhName(z)) + '</b> <small>' + esc(z[0]) + '</small><br><b>모두 ' + t.toLocaleString('ko-KR') + '곳</b><br>' + [f(0), f(1)].join(' · ') + '<br>' + [f(2), f(3), f(4)].join(' · ')
+      + '<br>수도권 밀집 구역 ' + L.length + '곳 중 <b>' + r + '위</b> · 상위 ' + Math.max(1, Math.round(r / L.length * 100)) + '%';
+  }
+  function yhTipHide(){ const t = mapEl && mapEl.querySelector('#cm84YhTip'); if (t) t.classList.remove('on'); }
+  function yhTipShow(z, ev){
+    if (!mapEl) return;
+    let t = mapEl.querySelector('#cm84YhTip');
+    if (!t){
+      t = document.createElement('div'); t.id = 'cm84YhTip'; t.className = 'cm84-actip99 yh'; mapEl.appendChild(t);
+      ['click', 'dragstart', 'zoom_changed'].forEach(n => NV.Event.addListener(map, n, yhTipHide));
+    }
+    t.innerHTML = yhTipText(z); t.classList.add('on');
+    const d = (ev && ev.domEvent) || {}, p = (d.changedTouches && d.changedTouches[0]) || d, r = mapEl.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    const x = p.clientX || r.left + r.width / 2, y = p.clientY || r.top + r.height / 2;
+    let L = x + 14, T = y + 16; if (L + w > window.innerWidth - 8) L = x - w - 12; if (T + h > window.innerHeight - 8) T = y - h - 12; t.style.left = Math.max(6, L) + 'px'; t.style.top = Math.max(6, T) + 'px';
+  }
+  function yhWire(o, z){
+    NV.Event.addListener(o, 'mouseover', (e) => { if (window.innerWidth >= 768 && !MS98.on) yhTipShow(z, e); });
+    NV.Event.addListener(o, 'mousemove', (e) => { if (window.innerWidth >= 768 && !MS98.on) yhTipShow(z, e); });
+    NV.Event.addListener(o, 'mouseout', () => { if (window.innerWidth >= 768) yhTipHide(); });
+    NV.Event.addListener(o, 'click', (e) => { if (msTake98b(e)) return; if (SV98.on && e && e.coord){ svAt98b(e.coord); return; } yhTipShow(z, e); });
+  }
   function yhDraw1224(){
     YH.polys.forEach(p => p.o.setMap(null));
-    if (!AV.on || !YH.d || !map || AV.off.has(YH_K)) return 0;
+    if (!AV.on || !YH.d || !map || AV.off.has(YH_K)){ yhTipHide(); return 0; }
     const zm = map.getZoom(), v = view(), inV = (la, lo) => la > v.sw.lat() - .01 && la < v.ne.lat() + .01 && lo > v.sw.lng() - .01 && lo < v.ne.lng() + .01;
+    const pr = map.getProjection(), placed = [];
     let shown = 0;
-    yhZ().forEach((z, i) => {
+    yhZ().map((z, i) => [z, i]).sort((a, b) => yhTot(b[0]) - yhTot(a[0])).forEach(([z, i]) => {
       if (!inV(z[1], z[2])) return;
       let p = YH.polys.get(i);
       if (!p){
         const f = z[5], path = []; let a = 0, o = 0; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; path.push(new NV.LatLng(a / 1e5, o / 1e5)); }
         p = { o: new NV.Polygon({ paths: [path], fillColor: '#A0522D', fillOpacity: YH_FILL[z[4]], strokeColor: '#6F3413', strokeOpacity: .95, strokeWeight: z[4] === 1 ? 2.5 : 1.5, clickable: true, zIndex: 9 }) };
-        NV.Event.addListener(p.o, 'click', () => yhSay(i)); YH.polys.set(i, p);
+        yhWire(p.o, z); YH.polys.set(i, p);
       }
       p.o.setMap(map); shown++;
       if (zm >= 14 || (zm >= 12 && z[4] === 1)){
-        const mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 9, clickable: true, icon: { content: '<div class="cm84-yhl">' + (yhAll() ? [0, 1, 2, 3, 4] : [0, 1, 4]).filter(k => z[3][k]).map(k => YH_N[k] + ' ' + z[3][k]).join(' · ') + '</div>', anchor: new NV.Point(0, 0) } });
-        NV.Event.addListener(mk, 'click', () => yhSay(i)); AV.marks.push(mk);
+        const t = yhName(z) + ' · ' + yhTot(z).toLocaleString('ko-KR') + '곳', pos = new NV.LatLng(z[1], z[2]), o = pr.fromCoordToOffset(pos), w = t.length * 9.5 + 18;
+        const r = { x1: o.x - w / 2, x2: o.x + w / 2, y1: o.y - 10, y2: o.y + 10 }; if (placed.some(q => !(r.x2 < q.x1 || r.x1 > q.x2 || r.y2 < q.y1 || r.y1 > q.y2))) return; placed.push(r);
+        const mk = new NV.Marker({ map, position: pos, zIndex: 9, clickable: true, icon: { content: `<div class="cm84-acl99 yh${z[4] === 1 ? ' g3' : ''}">${esc(t)}</div>`, anchor: new NV.Point(0, 0) } });
+        yhWire(mk, z); AV.marks.push(mk);
       }
     });
     return shown;
