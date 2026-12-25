@@ -1,14 +1,14 @@
 // 골목 상권(12-25 시험): [학원가] 층과 같은 방식 — 가까운 가게끼리 이어 모인 곳만 실제 모양으로 칠하고(도로·주택 블록은 비움) "지역명 · N곳" 이름표, 클수록 진하게.
-// 지도 [대형상권]이 켜져 있고 확대 15 이상. 15는 50곳, 16은 30곳, 17부터 15곳 이상. 표시만 함(판정에는 쓰지 않음). 끄기 = SHOPFINE_L1224_ON false
+// 지도 [대형상권]이 켜져 있고 확대 15 이상. 15는 50곳, 16은 20곳, 17부터 10곳 이상. 표시만 함(판정에는 쓰지 않음). 끄기 = SHOPFINE_L1224_ON false
 (() => {
   const SHOPFINE_L1224_ON = true;
   if (!SHOPFINE_L1224_ON) return;
-  const ZOOM = 15, BASE = '../preview/benchmark-calculator/지도자료_202612/shopfine_l1226/';
+  const ZOOM = 15, BASE = '../preview/benchmark-calculator/지도자료_202612/shopfine_l1227/';
   // [개수 이상, 칠 색, 범례, 선·글씨 색, 칠 진하기]
   const TIER = [[1000, '#1E47A0', '1,000곳~', '#14337A', .58], [300, '#F08A24', '300~999', '#B4530A', .5], [100, '#F2C62F', '100~299', '#8A6A00', .45], [0, '#5DB463', '~99', '#2C6E31', .4]];
   const CAT = ['음식', '소매', '학원·교육', '병원·의원', '생활서비스', '여가·스포츠'];
   const tierOf = (n) => TIER.find(t => n >= t[0]);
-  const minOf = (z) => z >= 17 ? 15 : z === 16 ? 30 : 50;
+  const minOf = (z) => z >= 17 ? 10 : z === 16 ? 20 : 50;
   window.SHOPFINE_L1224 = { zoom: ZOOM, stat: null };
 
   let map, NV, mapEl, btn, index = null, indexP = null, card = null, timer = 0, seq = 0;
@@ -80,7 +80,7 @@
     // 이름표: 덩어리마다 하나, 덩어리 안 가장 넓은 자리. 겹치면 살짝 비켜 보고 그래도 겹치면 큰 쪽만
     const narrow = window.matchMedia('(max-width:767px)').matches, GAP = narrow ? 4 : 6;
     list.forEach((e, k) => {
-      if (e.n < (z <= 15 ? 100 : z === 16 ? 50 : 15)) return;   // 작은 곳 이름표는 확대해야 보임(모양은 눌러서 확인)
+      if (e.n < (z <= 15 ? 100 : z === 16 ? 50 : 20)) return;   // 작은 곳 이름표는 확대해야 보임(모양은 눌러서 확인)
       let [x, y] = pts[k];
       const txt = e.name + ' · ' + e.n.toLocaleString('ko-KR') + '곳', w = txt.length * (narrow ? 8 : 9) + (narrow ? 8 : 12), h = narrow ? 17 : 20;
       let lat = e.la, lng = e.lo;
