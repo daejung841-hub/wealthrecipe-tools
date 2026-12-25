@@ -3225,7 +3225,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const pick = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = svg.getScreenCTM(); if (!m) return; const sx = p.matrixTransform(m.inverse()).x, t = C.T(sx);
       const gp = C.gaps.find((x) => t > x.tp + C.STEP / 2 && t < x.tn - C.STEP / 2); if (gp) return showGap(gp, t);
       let best = 0, bd = 1e9; C.q.forEach((x, i) => { const dd = Math.abs(C.X(qn(x[0])) - sx); if (dd < bd) { bd = dd; best = i; } }); show(best); };
-    svg.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') pick(e); });
+    svg.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) pick(e); });
     svg.addEventListener('pointerdown', pick);
     show(C.q.length - 1);
   }
