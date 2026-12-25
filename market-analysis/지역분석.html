@@ -1425,7 +1425,7 @@ function dual(el, series, opt = {}){
       return `<div class="r"><span class="k"><i style="background:${q.col}"></i>${q.name}</span><b>${sgn((vb / va - 1) * 100)}%</b></div>`; }).join('');
     const tip = $('#tip'); tip.innerHTML = `<div class="d">구간 ${fmtYM(ts[a])} → ${fmtYM(ts[b])} 상승률</div>${rows || '<div class="r"><small>가격 선이 없습니다</small></div>'}${done ? '' : '<div class="r"><small>손을 떼면 고정</small></div>'}`; tip.style.display = 'block';
     tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px'; return true; };
-  svg.addEventListener('pointermove', e => { if (opt.drag && d0 != null && e.buttons){ if (dragShow(e)) dragged = true; return; } if (e.pointerType === 'mouse') show(e); });
+  svg.addEventListener('pointermove', e => { if (opt.drag && d0 != null && e.buttons){ if (dragShow(e)) dragged = true; return; } if (e.pointerType === 'mouse' || e.buttons) show(e); });
   svg.addEventListener('pointerdown', e => { if (opt.drag && e.pointerType === 'mouse'){ d0 = idxAt(e); dragged = false; } show(e); e.stopPropagation(); });
   svg.addEventListener('pointerup', e => { if (opt.drag && d0 != null && dragged){ dragShow(e, true); } d0 = null; });
   svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !dragged) hide(); });
@@ -1967,7 +1967,7 @@ function wchart(el, c){
       (c.ma && c.ma[i] != null ? `<div class="r"><span class="k"><i style="background:${MAC}"></i>${c.maLab}</span><b>${fmtI(c.ma[i])}${c.unit || ''}</b></div>` : '') +
       (c.ma3 && c.ma3[i] != null ? `<div class="r"><span class="k"><i style="background:${c.ma3Col || c.col}"></i>3개월 평균</span><b>${fmtI(c.ma3[i])}${c.unit || ''}</b></div>` : '');
     tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px'; };
-  svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') show(e); });
+  svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); });
   svg.addEventListener('pointerdown', e => { show(e); e.stopPropagation(); });
   svg.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; xh.style.display = 'none'; dt.style.display = 'none'; });
 }
@@ -2691,7 +2691,7 @@ function zline(el, ks, S, o){
     xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.style.display = '';
     tip.innerHTML = `<div class="d">${fmtYM(ks[i])}</div><div class="r"><span class="k">${o.name}</span><b>${sgn(vals[i], 2)}${o.unit || ''}${o.word ? ' · ' + o.word(vals[i]) : ''}</b></div>`;
     tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px'; };
-  svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') show(e); }); svg.addEventListener('pointerdown', e => { show(e); e.stopPropagation(); });
+  svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); }); svg.addEventListener('pointerdown', e => { show(e); e.stopPropagation(); });
   svg.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; xh.style.display = 'none'; });
 }
 function renderLq_m23(){
