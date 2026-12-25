@@ -54,10 +54,10 @@
   .cm84-pfi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50% 50% 50% 2px;color:#fff;font:700 9.5px/1 sans-serif}
   .cm84-pfm{display:flex;align-items:center;gap:3px;white-space:nowrap;cursor:pointer}
   .cm84-pfm .cm84-pfi{width:20px;height:20px;font-size:11px;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);box-sizing:border-box}
-  .cm84-pfm b{font-size:11px;color:#1F2937;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 5px}
+  .cm84-pfm b{font-size:11px;line-height:1.35;color:#1F2937;background:rgba(255,255,255,.92);border-radius:5px;padding:0 4px}
   .cm84-pfsrc{position:absolute;left:96px;bottom:4px;z-index:261;font-size:10.5px;line-height:1.3;background:rgba(255,255,255,.9);color:#1F2937;border-radius:6px;padding:1px 6px;max-width:calc(100% - 200px)}
   .cm84-pfsrc[hidden]{display:none}.cm84-pfsrc a{color:#1F2937;text-decoration:underline}
-  @media (max-width:767px){ .cm84-azlg99.cm84-pflg{bottom:104px} .cm84-pfsrc{left:66px;bottom:2px;max-width:calc(100% - 136px);font-size:9px} }`;
+  @media (max-width:767px){ .cm84-azlg99.cm84-pflg{bottom:104px} .cm84-pfsrc{left:66px;bottom:2px;max-width:calc(100% - 136px);font-size:9px} .cm84-pfm{gap:2px} .cm84-pfm .cm84-pfi{width:18px;height:18px;font-size:10px} .cm84-pfm b{font-size:10px;padding:0 3px} }`;
   const icon = (t) => '<span class="cm84-pfi" style="background:' + K[t][1] + '">' + K[t][0] + '</span>';
   const say = (i) => { const f = D.f[i], t = D.t[f[1]]; C.toast(nameOf(f) + (f[0].indexOf(t) >= 0 ? '' : ' · ' + t)); };
   function poly(i){
@@ -76,21 +76,25 @@
     const zm = map.getZoom(), v = C.view(), s = v.sw.lat() - .01, w = v.sw.lng() - .01, n = v.ne.lat() + .01, e = v.ne.lng() + .01;
     const pr = map.getProjection(), placed = [], big = [];
     let shown = 0, shapes = 0;
+    const narrow = window.matchMedia('(max-width:767px)').matches, half = narrow ? 9 : 10, cw = narrow ? 9.5 : 10.5;
+    // [대형상권]의 백화점·마트·몰 기호·이름 자리는 먼저 차지한 것으로 봄
+    const sh = C.mapEl.querySelector('#cm84ShLg');
+    if (sh && !sh.hidden) (window.SHOP_BOXES_1224 || []).forEach(q => { const o = pr.fromCoordToOffset(new NV.LatLng(q.la, q.lo)); placed.push([o.x + q.r[0], o.y + q.r[1], o.x + q.r[2], o.y + q.r[3]]); big.push(o); });
     D.f.forEach((f, i) => {
       const t = D.t[f[1]]; if (S.off.has(t)) return;
       if (f[6] && zm >= 13){ const p = poly(i); if (!(p.box[2] < s || p.box[0] > n || p.box[3] < w || p.box[1] > e)){ p.o.setMap(map); shapes++; } }
       // 공원: 테두리가 있으면 테두리로 보이므로 점은 더 확대했을 때
       if (zm < (t === '공원' && !f[6] ? 13 : K[t][2]) || f[2] < s || f[2] > n || f[3] < w || f[3] > e) return;
       let lab = zm >= K[t][3];
-      if (lab){ const o = pr.fromCoordToOffset(new NV.LatLng(f[2], f[3])), r = [o.x - 10, o.y - 10, o.x + 20 + f[0].length * 11, o.y + 10];
+      if (lab){ const o = pr.fromCoordToOffset(new NV.LatLng(f[2], f[3])), r = [o.x - half, o.y - half, o.x + half + 6 + f[0].length * cw, o.y + half];
         if (placed.some(q => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]))) lab = false; else placed.push(r); }
       let dx = 0;
       if (f[1] < 3){   // 같은 건물(스타필드 안 트레이더스 등)은 기호를 왼쪽으로 비켜 둘 다 보이게
         const o = pr.fromCoordToOffset(new NV.LatLng(f[2], f[3])), near = big.filter(q => Math.abs(q.x - o.x) < 20 && Math.abs(q.y - o.y) < 16).length;
-        big.push(o); if (near){ dx = 21 * near; lab = false; }
+        big.push(o); if (near){ dx = (half * 2 + 1) * near; lab = false; }
       }
       const mk = new NV.Marker({ map, position: new NV.LatLng(f[2], f[3]), zIndex: f[1] < 3 ? 12 : 8, clickable: true, title: nameOf(f) + ' · ' + t,
-        icon: { content: '<div class="cm84-pfm" data-t="' + t + '">' + icon(t) + (lab ? '<b>' + esc(f[0]) + '</b>' : '') + '</div>', anchor: new NV.Point(10 + dx, 10) } });
+        icon: { content: '<div class="cm84-pfm" data-t="' + t + '">' + icon(t) + (lab ? '<b>' + esc(f[0]) + '</b>' : '') + '</div>', anchor: new NV.Point(half + dx, half) } });
       NV.Event.addListener(mk, 'click', () => say(i)); S.marks.push(mk); shown++;
     });
     window.CALC_MAP_L84.pref1224 = { on: true, zoom: zm, points: shown, shapes, off: Array.from(S.off) };

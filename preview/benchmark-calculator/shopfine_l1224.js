@@ -16,7 +16,7 @@
   const get = (u) => fetch(BASE + u + '?v=3').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const tile = (k) => { let p = tiles.get(k); if (!p){ const m = k.startsWith('m/'); p = get(k + '.json').then(a => a.map((e, i) => ({ id: k + ':' + i, m, la: e[0], lo: e[1], n: e[2], c: e[3], f: e[4] })), () => { tiles.delete(k); return []; }); tiles.set(k, p); } return p; };
 
-  const css = `.shf-lab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 12px/18px system-ui,sans-serif;color:#fff;border-radius:6px;padding:0 6px;border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
+  const css = `.shf-lab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 11px/16px system-ui,sans-serif;color:#fff;border-radius:5px;padding:0 4px;border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
   .shf-line{position:absolute;left:0;top:0;height:1.5px;transform-origin:0 50%;opacity:.85;pointer-events:none}
   .shf-dot{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;pointer-events:none}
   .shf-lab{user-select:none}
@@ -25,7 +25,7 @@
   .shf-in b{display:block;font-size:12px}.shf-in .g{display:grid;grid-template-columns:auto auto;gap:0 10px}.shf-in i{display:inline-block;width:12px;height:9px;border-radius:2px;margin-right:4px}.shf-in small{display:block;opacity:.65;font-size:10.5px}
   .shf-card{position:absolute;background:var(--cm-bg,#fff);color:var(--cm-fg,#212529);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.22);font:500 12px/1.55 system-ui,sans-serif}
   .shf-card{left:50%;bottom:44px;transform:translateX(-50%);width:min(300px,86%);padding:10px 34px 10px 12px;z-index:270}.shf-card b{font-size:14px}.shf-card small{display:block;opacity:.65;font-size:10.5px;margin-top:4px}.shf-card button{position:absolute;right:4px;top:4px;border:0;background:none;color:inherit;font-size:18px;width:30px;height:30px;cursor:pointer}
-  @media (max-width:767px){.shf-card{bottom:150px}}`;
+  @media (max-width:767px){.shf-card{bottom:150px}.shf-lab{font-size:10px;line-height:13px;border-radius:4px;padding:0 3px}}`;
 
   const closeCard = () => { if (card) card.hidden = true; };
   function say(e){
@@ -78,7 +78,7 @@
     const pr = map.getProjection(), nw = pr.fromCoordToOffset(new NV.LatLng(ne.lat(), sw.lng()));
     const W = mapEl.clientWidth, H = mapEl.clientHeight, placed = [], mr = mapEl.getBoundingClientRect();
     const hit = (r) => placed.some(q => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]));
-    document.querySelectorAll('.cm84-sha, .cm84-vbtns button, #cm84ShLg, #cm84AvLg, #cm84LgBtn, .cm84-lgbody').forEach(el => { const r = el.getBoundingClientRect(); if (r.width) placed.push([r.left - mr.left, r.top - mr.top, r.right - mr.left, r.bottom - mr.top]); });
+    document.querySelectorAll('.cm84-sha, .cm84-pfm, .cm84-vbtns button, #cm84ShLg, #cm84AvLg, #cm84LgBtn, .cm84-lgbody').forEach(el => { const r = el.getBoundingClientRect(); if (r.width) placed.push([r.left - mr.left, r.top - mr.top, r.right - mr.left, r.bottom - mr.top]); });
     const pts = list.map(e => { const o = pr.fromCoordToOffset(new NV.LatLng(e.la, e.lo)); return [o.x - nw.x, o.y - nw.y]; });
     if (!merged) pts.forEach(([x, y]) => { if (x >= 0 && y >= 0 && x <= W && y <= H) placed.push([x - 4, y - 4, x + 4, y + 4]); });
     const DIR = [[.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7], [0, -1], [1, 0], [-1, 0], [0, 1]];
@@ -86,7 +86,7 @@
     const narrow = window.matchMedia('(max-width:767px)').matches, LENS = narrow ? [32] : [34, 54], GAP = merged ? (narrow ? 12 : 8) : narrow ? 9 : 2;
     list.forEach((e, k) => {
       const [x, y] = pts[k]; if (e.n < min || x < 0 || y < 0 || x > W || y > H) return;
-      const txt = e.n.toLocaleString('ko-KR') + '개', w = txt.length * 7.5 + 16, h = 20;
+      const txt = e.n.toLocaleString('ko-KR') + '개', w = txt.length * (narrow ? 6 : 7) + (narrow ? 8 : 10), h = narrow ? 15 : 18;
       // 합친 덩어리: 이름표를 덩어리 위에 바로(선 없음). 겹치면 살짝 비켜 보고, 그래도 겹치면 큰 쪽만 남김
       const spots = merged ? [[0, 0], [0, -20], [0, 20], [w / 2, 0], [-w / 2, 0]] : LENS.flatMap(len => DIR.map(([ux, uy]) => [Math.round(ux * (len + (ux ? w / 4 : 0))), Math.round(uy * len)]));
       for (const [dx, dy] of spots){

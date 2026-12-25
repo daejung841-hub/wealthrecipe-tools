@@ -554,8 +554,9 @@
   .cm84-shlg .t2{margin-top:5px;font-weight:700;font-size:11.5px}.cm84-shlg .t2 small{font-weight:500;color:var(--cm-faint)}
   .cm84-shzd{border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);opacity:.88;box-sizing:border-box;cursor:pointer}
   .cm84-sha{display:flex;align-items:center;gap:3px;white-space:nowrap;cursor:pointer}
-  .cm84-sha b{font-size:11.5px;color:#1F2937;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 5px}
+  .cm84-sha b{font-size:11px;line-height:1.35;color:#1F2937;background:rgba(255,255,255,.92);border-radius:5px;padding:0 4px}
   .cm84-shz{transform:translateX(-50%);white-space:nowrap;font-weight:800;background:rgba(255,255,255,.93);border-style:solid;border-radius:999px;padding:0 7px;cursor:pointer}
+  @media (max-width:767px){ .cm84-sha{gap:2px} .cm84-sha b{font-size:10px;padding:0 3px} .cm84-shz{padding:0 4px;line-height:1.35} }
   .cm84-azlg99 .t{font-weight:700;font-size:12px}.cm84-azlg99 .t small{font-weight:500;color:var(--cm-faint)}
   .cm84-azlg99 .sw{display:flex;align-items:center;gap:6px;margin-top:3px}.cm84-azlg99 .sw i{flex:none;width:18px;height:11px;border-radius:3px;background:rgba(230,119,0,.2);border:1px solid rgba(230,119,0,.6)}.cm84-azlg99 .sw i.big{background:rgba(230,119,0,.5);border-color:#E67700}.cm84-azlg99 .sw small{color:var(--cm-faint)}
   .cm84-azlg99 .inf{margin-top:5px;font-size:10.5px;color:var(--cm-sub);background:#F8F9FA;border-radius:6px;padding:5px 7px}
@@ -2467,12 +2468,13 @@
     o: ['복합몰·아울렛', '#1971C2', '<path d="M4 20V9l8-5 8 5v11z"/><path d="M10 20v-6h4v6"/>'] };
   const shIcon = (t, px) => `<span class="cm84-shic" style="width:${px}px;height:${px}px;background:${SH_T[t][1]};border-radius:${t === 'd' ? '50%' : t === 'm' ? '5px' : '50% 50% 5px 5px'}"><svg viewBox="0 0 24 24" width="${px - 6}" height="${px - 6}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SH_T[t][2]}</svg></span>`;
   function shDraw1224(){
-    SH.marks.forEach(m => m.setMap(null)); SH.marks = [];
+    SH.marks.forEach(m => m.setMap(null)); SH.marks = []; window.SHOP_BOXES_1224 = [];
     SH.polys.forEach(p => { if (p.pg) p.pg.setMap(null); });
     if (!SH.on || !SH.d || !map) return;
     const zm = map.getZoom(), v = view(), inV = (la, lo) => la > v.sw.lat() - .01 && la < v.ne.lat() + .01 && lo > v.sw.lng() - .01 && lo < v.ne.lng() + .01;
     const maxG = window.SHOPFINE_L1224 && zm >= window.SHOPFINE_L1224.zoom ? 0 : zm <= 10 ? 2 : zm === 11 ? 3 : zm === 12 ? 4 : 5, labG = zm <= 11 ? 1 : zm === 12 ? 2 : zm === 13 ? 3 : 5;
     const pr = map.getProjection(), placed = [], free = (x1, y1, x2, y2) => { if (placed.some(q => !(x2 < q[0] || x1 > q[2] || y2 < q[1] || y1 > q[3]))) return false; placed.push([x1, y1, x2, y2]); return true; };
+    const narrow = window.matchMedia('(max-width:767px)').matches;
     let na = 0, nz = 0;
     const vis = [];
     SH.d.z.forEach((z, i) => { if (z[4] <= maxG && inV(z[1], z[2])) vis.push(i); });   // 순위(가게 수) 순
@@ -2484,17 +2486,18 @@
     });
     SH.d.a.slice().sort((a, b) => 'dom'.indexOf(a[1]) - 'dom'.indexOf(b[1])).forEach(a => {
       const [nm, t, la, lo, chk] = a, ck = chk ? ' · 영업 확인 필요' : ''; if (zm < 13 || !inV(la, lo)) return;   // 넓게 볼 때는 상권 모양이 가리지 않게 기호를 숨김
-      const px = zm >= 13 ? 24 : 18, o = pr.fromCoordToOffset(new NV.LatLng(la, lo));
-      const lab = zm >= 14 && free(o.x - px / 2, o.y - 11, o.x + px / 2 + nm.length * 11 + 12, o.y + 11);
+      const px = narrow ? 20 : zm >= 13 ? 24 : 18, o = pr.fromCoordToOffset(new NV.LatLng(la, lo));
+      const cw = narrow ? 9.5 : 10.5, hh = narrow ? 10 : 12, lab = zm >= 14 && free(o.x - px / 2, o.y - hh, o.x + px / 2 + nm.length * cw + 9, o.y + hh);
+      window.SHOP_BOXES_1224.push({ la, lo, r: [-px / 2, -hh, px / 2 + (lab ? nm.length * cw + 9 : 0), hh] });   // 선호시설 이름표가 비켜 가게
       const mk = new NV.Marker({ map, position: new NV.LatLng(la, lo), zIndex: 10, clickable: true, title: nm + ' · ' + SH_T[t][0] + ck,
         icon: { content: `<div class="cm84-sha" data-t="${t}">${shIcon(t, px)}${lab ? '<b>' + esc(nm) + '</b>' : ''}</div>`, anchor: new NV.Point(px / 2, px / 2) } });
       NV.Event.addListener(mk, 'click', () => toast99(nm + ' · ' + SH_T[t][0] + ck)); SH.marks.push(mk); na++;
     });
     vis.forEach(i => {
       const z = SH.d.z[i], S = SH_Z[z[4]]; if (z[4] > labG) return;
-      const t = z[0] + ' · ' + z[3].toLocaleString('ko-KR') + '곳', w = t.length * S[5] * .85 + 18, o = pr.fromCoordToOffset(new NV.LatLng(z[1], z[2]));
-      if (!free(o.x - w / 2, o.y + 6, o.x + w / 2, o.y + S[5] + 14)) return;
-      const mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 9, clickable: true, icon: { content: `<div class="cm84-shz" style="font-size:${S[5]}px;border-color:${S[2]};color:${S[2]};border-width:${z[4] < 3 ? 2 : 1}px">${esc(t)}</div>`, anchor: new NV.Point(0, -6) } });
+      const fz = narrow ? Math.max(10, Math.round(S[5] * .75 * 2) / 2) : S[5], t = z[0] + ' · ' + z[3].toLocaleString('ko-KR') + '곳', w = t.length * fz * .85 + (narrow ? 10 : 18), o = pr.fromCoordToOffset(new NV.LatLng(z[1], z[2]));
+      if (!free(o.x - w / 2, o.y + 6, o.x + w / 2, o.y + fz + (narrow ? 11 : 14))) return;
+      const mk = new NV.Marker({ map, position: new NV.LatLng(z[1], z[2]), zIndex: 9, clickable: true, icon: { content: `<div class="cm84-shz" style="font-size:${fz}px;border-color:${S[2]};color:${S[2]};border-width:${z[4] < 3 ? 2 : 1}px">${esc(t)}</div>`, anchor: new NV.Point(0, -6) } });
       NV.Event.addListener(mk, 'click', () => shSay(i)); SH.marks.push(mk);
     });
     window.CALC_MAP_L84.shop1224 = { on: true, zoom: zm, anchors: na, areas: nz };
@@ -2514,10 +2517,10 @@
   async function shToggle1224(){
     const b = root.querySelector('#cm84Sh'), on = !SH.on;
     SH.on = on; b.setAttribute('aria-pressed', String(on)); relabel98b();
-    if (!on){ shDraw1224(); shLegend1224(); window.CALC_MAP_L84.shop1224 = { on: false }; return; }
+    if (!on){ shDraw1224(); shLegend1224(); window.CALC_MAP_L84.shop1224 = { on: false }; if (window.PREF_L1224) window.PREF_L1224.draw(); return; }
     try { SH.d = await fetchShopL1224(); }
     catch (e) { SH.on = false; b.setAttribute('aria-pressed', 'false'); relabel98b(); toast99('대형상권 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
-    shDraw1224(); shLegend1224();
+    shDraw1224(); shLegend1224(); if (window.PREF_L1224) window.PREF_L1224.draw();
   }
   function vbWire1224(vb){
     if (!shopOn1224()) return;
