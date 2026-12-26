@@ -695,7 +695,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
   <aside class="treePane" id="treePane" aria-label="지역 트리">
     <div class="th"><span id="treeTtl">지역</span><button id="treeClose" aria-label="닫기">×</button></div>
     <nav class="tree" id="tree"></nav>
-    <div class="foot" id="treeFoot">수도권 밖(광역시·세종·지방) = 시험 — KB·거래량·미분양·공급(시도)만, 매물·대장 등은 자료 없음 · 이음 = 개편 뒤 생긴 구 · ~2026.06 = 개편으로 끝난 옛 구(마지막 정상 달) · 자료↓ = 대장단지 거래 자료 부족</div>
+    <div class="foot" id="treeFoot">수도권 밖(광역시·세종·지방) = KB·거래량·미분양·공급(시도)만, 매물·대장 등은 자료 없음 · 이음 = 개편 뒤 생긴 구 · ~2026.06 = 개편으로 끝난 옛 구(마지막 정상 달) · 자료↓ = 대장단지 거래 자료 부족</div>
   </aside>
   <main>
     <div class="mtabs" role="tablist" aria-label="화면 고르기">
@@ -1006,7 +1006,7 @@ function nd116Top(c){ const sd = String(c).slice(0, 2), lastK = o => { const ks 
   no.push('매물', '대장단지·선도단지·매매체력', '구·시 과거 입주(시도 값으로 대신)', '월세지수·전월세 전환율·전세대출 금리', 'KB 주간', '수요 흐름 진단·시장 신호등(수도권 모형)', '가격대별·년식별');
   const P = ((POP116 || {})['지역'] || {})[c], py = P ? Object.keys(P).sort() : [], p1 = py.length ? P[py[py.length - 1]] : null, p0 = py.length > 5 ? P[py[py.length - 6]] : null;
   const pop = p1 ? ` · 인구 ${fmtI(p1)}명(${py[py.length - 1]} 연말${p0 ? `, 5년 ${sgn((p1 / p0 - 1) * 100, 1)}%` : ''})` : '';
-  return `<div class="nd116top" id="nd116top"><b>수도권 밖 지역(시험)</b>${pop}<div><span class="ok">볼 수 있는 자료</span> ${yes.join(' · ')}</div><div><span class="no">자료 없음</span> ${no.join(' · ')}</div>${sd === '29' || sd === '46' ? `<div class="gj">광주·전남: ${row(sd).note}</div>` : ''}<div class="gj">거래량은 수도권(국토부 실거래, 계약 기준)과 셈 기준이 달라(부동산원, 신고 기준) 수도권 지역과 직접 비교하지 마세요.</div></div>`; }
+  return `<div class="nd116top" id="nd116top"><b>수도권 밖 지역</b>${pop}<div><span class="ok">볼 수 있는 자료</span> ${yes.join(' · ')}</div><div><span class="no">자료 없음</span> ${no.join(' · ')}</div>${sd === '29' || sd === '46' ? `<div class="gj">광주·전남: ${row(sd).note}</div>` : ''}<div class="gj">거래량은 수도권(국토부 실거래, 계약 기준)과 셈 기준이 달라(부동산원, 신고 기준) 수도권 지역과 직접 비교하지 마세요.</div></div>`; }
 const ND116_SEC = {'#lsWrap':'매물 — 자료 없음(아실 매물 집계는 수도권 93곳만)', '#s-eng':'자료 없음 — 수요 흐름 진단은 수도권 모형(계기판·모음표: 월세지수·전환율·대장)으로만 계산합니다', '#s-sig':'자료 없음 — 시장 신호등은 수도권(서울·경기·인천) 자료로 만든 모형이라 이 지역은 계산하지 않습니다', '#s-lead':'자료 없음 — 대장단지(실거래) 지수는 수도권만 있습니다(지방 단지 KB 시세 수집 뒤)', '#s-grp':'자료 없음 — 가격대별·년식별 흐름은 수도권 단지 자료로만 만듭니다'};
 function local116(){ const L = LOCAL116(code);
   Object.entries(ND116_SEC).forEach(([sel, msg]) => { const el = $(sel); if (!el) return; el.classList.toggle('nd116', L); let b = el.querySelector(':scope > .nd116box');
@@ -1505,7 +1505,7 @@ function renderTree(){
     const mk = (r.note.includes('2026-06까지') ? '<span class="mk">~2026.06</span>' : r.note.includes('개편') ? '<span class="mk">이음</span>' : '')   // 작업62: 개편으로 끝난 옛 구는 마지막 정상 달 + (bad.has(r.c) ? '<span class="mk">자료↓</span>' : '');
     const box = cm ? `<span class="ck">${on ? '✓' : ''}</span>` : '<span class="rd"></span>';
     return `<li class="lv-${r.lv}"><div class="row">${k.length ? `<button class="tg" data-t="${r.c}" aria-expanded="${op}" aria-label="${r.n} ${op ? '접기' : '펼치기'}">${op ? '−' : '+'}</button>` : '<span class="tg0"></span>'}<button class="nm" data-c="${r.c}" aria-pressed="${on}" ${cm && on ? `style="--cc:${CCOL[r.c]}"` : ''}>${box}${r.n}</button>${mk}</div>${k.length && op ? `<ul>${k.map(node).join('')}</ul>` : ''}</li>`; };
-  $('#tree').innerHTML = GRP116.map(([g, cs]) => { const rs = cs.map(c => row(c)).filter(Boolean); return rs.length ? `<div class="tg116">${g}${g === '수도권' ? '' : ' <small>시험</small>'}</div><ul>${rs.map(node).join('')}</ul>` : ''; }).join('');   // 작업116: 수도권 / 광역시·세종 / 지방
+  $('#tree').innerHTML = GRP116.map(([g, cs]) => { const rs = cs.map(c => row(c)).filter(Boolean); return rs.length ? `<div class="tg116">${g}</div><ul>${rs.map(node).join('')}</ul>` : ''; }).join('');   // 작업116: 수도권 / 광역시·세종 / 지방
   $('#tree').querySelectorAll('.tg').forEach(b => b.onclick = () => { const c = b.dataset.t; OPEN.has(c) ? OPEN.delete(c) : OPEN.add(c); renderTree(); });
   $('#tree').querySelectorAll('.nm').forEach(b => b.onclick = () => cm ? toggleCmp(b.dataset.c) : select(b.dataset.c));
   $('#treeTtl').innerHTML = cm ? `비교할 지역 <small>${CMP.length}/5곳</small>` : '지역';
