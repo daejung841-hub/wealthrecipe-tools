@@ -1003,7 +1003,7 @@ function nd116Top(c){ const sd = String(c).slice(0, 2), lastK = o => { const ks 
   (uu.cc ? yes : no).push(`미분양${uu.cc ? `(${uu.lab}) ~${lastK(UN[uu.cc])}` : ''}`);
   (sp ? yes : no).push(sp ? `입주·인허가·착공(${SHORT[sd]} 시도) ~${fmtYM(sp['마지막 실적 달'])} · 입주예정 ~${fmtYM(sp['추정월'][sp['추정월'].length - 1] || '')}` : '입주·인허가·착공');
   (lb['매수우위'] ? yes : no).push(`KB 전세수급·매수우위·매매거래활발(${SHORT[sd]} 시도)${lb['매수우위'] ? ` ~${lastK(lb['매수우위'])}` : ''}`);
-  no.push('매물', '대장단지·선도단지·매매체력', '구·시 과거 입주(시도 값으로 대신)', '월세지수·전월세 전환율·전세대출 금리', 'KB 주간', '수요 흐름 진단·시장 신호등(수도권 모형)', '가격대별·년식별');
+  no.push('매물', '대장단지·선도단지·매매체력', '구·시 과거 입주(시도 값으로 대신)', '월세지수·전월세 전환율·전세대출 금리', '수요 흐름 진단·시장 신호등(수도권 모형)', '가격대별·년식별');
   const P = ((POP116 || {})['지역'] || {})[c], py = P ? Object.keys(P).sort() : [], p1 = py.length ? P[py[py.length - 1]] : null, p0 = py.length > 5 ? P[py[py.length - 6]] : null;
   const pop = p1 ? ` · 인구 ${fmtI(p1)}명(${py[py.length - 1]} 연말${p0 ? `, 5년 ${sgn((p1 / p0 - 1) * 100, 1)}%` : ''})` : '';
   return `<div class="nd116top" id="nd116top"><b>수도권 밖 지역</b>${pop}<div><span class="ok">볼 수 있는 자료</span> ${yes.join(' · ')}</div><div><span class="no">자료 없음</span> ${no.join(' · ')}</div>${sd === '29' || sd === '46' ? `<div class="gj">광주·전남: ${row(sd).note}</div>` : ''}<div class="gj">거래량은 수도권(국토부 실거래, 계약 기준)과 셈 기준이 달라(부동산원, 신고 기준) 수도권 지역과 직접 비교하지 마세요.</div></div>`; }
