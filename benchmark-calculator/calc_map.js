@@ -111,9 +111,11 @@
   const L106_BAND = { 34: [78, 89], 25: [53, 65] };
   function slotArea106(id, p){ let a = null; try { const s = typeof slotAreaL69 === 'function' ? slotAreaL69(id, p) : null; if (s && s[1]) a = s[1] + .5; } catch (e) {}
     if (a == null){ const c = window.SEED_CHIPS && window.SEED_CHIPS[id]; a = c ? (p === 25 ? c[5] && c[5][0] : c[4] && c[4][0]) : null; } return a || null; }
-  const kbOn106 = (id) => { if (!l106() || !id) return false; return [34, 25].some(p => { const a = slotArea106(id, p); return a != null && (a < L106_BAND[p][0] || a > L106_BAND[p][1]); }); };
+  const kbOn106 = (id) => { if (!l106() || !id) return false; if (window.K742_PY && window.K742_PY[id]) return true;   // 12-26 k742
+ return [34, 25].some(p => { const a = slotArea106(id, p); return a != null && (a < L106_BAND[p][0] || a > L106_BAND[p][1]); }); };
   // 칸(34·25) 시세 타입의 KB 평형 이름 — 못 찾으면 칸 이름 그대로
   function slotPy106(id, p){
+    if (window.K742_PY && window.K742_PY[id]) return window.K742_PY[id];   // 12-26 k742: 대표 평형
     if (!kbOn106(id)) return p;
     const a = slotArea106(id, p), py = a ? kbPy106(id, a, a) : null; return py || p;
   }
@@ -128,6 +130,7 @@
   const BAND = [
     ['저평가', 'good', '#1E8E5A'], ['적정', 'fair', '#3B5BA9'], ['주의', 'warn', '#C98A12'], ['고평가', 'bad', '#C63F3F'],
     ['고평가 보류', 'badhold', '#E29A9A'], ['판단 보류', 'hold', '#9CA3AF'], ['이력 부족', 'none', '#D1D5DB'],
+    ['시세만', 'only', '#B8C4D6'],   // 12-26 k742: 34·25평 타입이 없어 판정 없이 대표 평형 시세만 보는 단지
   ];
   // 재개발 구역 유형 색(재개발 지도와 같은 값)
   const ZKINDS = [['re', '재개발', '#E8590C'], ['sn', '신통', '#D6336C'], ['gg', '공공', (() => { try { return BUNDLES.L99A ? '#6D4C41' : '#2F9E44'; } catch (e) { return '#2F9E44'; } })()], ['mo', '모아타운', '#7048E8'], ['rb', '재건축', '#1C7ED6'], ['st', '역세권·도시정비', '#0C8599']];
@@ -929,7 +932,7 @@
     LIGHT = L;
     const RTS101 = new Set(L.rt || []);   // 묶음 L101: 판정에 최근 실거래를 쓴 칸(가벼운 파일에 미리 적어 둠)
     L.cx.forEach(r => { const s = L.s[r[0]]; if (!s) return; const id = s[0] || s[1];
-      const it = { id, name: s[1], region: s[4] || '', lat: r[1] / 1e5, lng: r[2] / 1e5, units: s[5] || 0, built: s[6] || null, light: { p: r[5], cur: r[3], badge: L.bands[r[4]], rt: RTS101.has(r[5] + '|' + id) ? 1 : 0, fair: r[6] == null ? null : r[6] },
+      const it = { id, name: s[1], region: s[4] || '', lat: r[1] / 1e5, lng: r[2] / 1e5, units: s[5] || 0, built: s[6] || null, light: { p: r[5], cur: r[3], badge: L.bands[r[4]], rt: RTS101.has(r[5] + '|' + id) ? 1 : 0, fair: r[6] == null ? null : r[6], py: r[5] === 0 && window.K742_PY ? (window.K742_PY[id] || null) : null },   // 12-26 k742: 평형 자리 0 = 대표 평형(py), 판정 없음(시세만)
         l25: r.length > 7 ? { p: 25, cur: r[7], badge: L.bands[r[8]], rt: RTS101.has('25|' + id) ? 1 : 0, fair: r[9] == null ? null : r[9] } : null };   // 묶음 L89: 34평 단지의 25평 칸(가벼운 파일 v4)
       items.push(it); itemsById.set(id, it); });
   }
@@ -1005,7 +1008,7 @@
   function shownInfo(it, keep){ const p = l89() && FLT.py; if (!p) return info(it); return infoP(it, p) || (keep ? info(it) : null); }
   function bandOf(badge){
     if (badge === '저평가') return BAND[0]; if (badge === '적정') return BAND[1]; if (badge === '주의') return BAND[2]; if (badge === '고평가') return BAND[3];
-    if (badge === '고평가 보류') return BAND[4]; if (badge === HOLD_LABEL_L80 || badge === '판단 보류') return BAND[5]; return BAND[6];
+    if (badge === '고평가 보류') return BAND[4]; if (badge === HOLD_LABEL_L80 || badge === '판단 보류') return BAND[5]; if (badge === '시세만') return BAND[7]; return BAND[6];
   }
 
   // ---------- 말풍선 ----------
@@ -1017,7 +1020,7 @@
   }
   function nmTipL96(it){ const s = nmSubL96(it); return '<span class="nmt"><span class="n1">' + esc(it.name) + '</span>' + (s ? '<span class="n2">' + esc(s) + '</span>' : '') + '</span>'; }
   function bubble(it, f, detail, info){
-    const [, , col] = bandOf(f.badge), price = eok(f.cur) + (f.p === 25 ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">25평</small>' : '');
+    const [, , col] = bandOf(f.badge), price = eok(f.cur) + (f.p === 25 ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">25평</small>' : (f.p === 0 && f.py ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">' + f.py + '평</small>' : ''));
     const inf = info ? infoText(it) : '';
     const rtm = f.rt ? '<i class="rt101" title="판정에 최근 실거래 사용">실거래</i>' : '';   // 묶음 L101
     const body = detail ? `<span class="col"><b>${price}</b><span class="nm">${esc(it.name)}</span>${inf ? `<span class="if">${esc(inf)}</span>` : ''}${rtm}</span>` : `<b>${price}</b>${rtm}`;
@@ -1026,7 +1029,7 @@
     return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}" style="--b:${col}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}>${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it) : ''}</div>`;
   }
   function boxOf(it, f, detail, info){   // 겹침 판단용 크기(글자 수로 어림 — 말풍선은 글자에 맞춰 늘어나므로 넘치지 않음)
-    const t = eok(f.cur).length * 7.4 + (f.p === 25 ? 18 : 0); const nm = detail ? Math.min(96, it.name.length * 9) : 0;
+    const t = eok(f.cur).length * 7.4 + (f.p === 25 ? 18 : (f.p === 0 && f.py ? 18 : 0)); const nm = detail ? Math.min(96, it.name.length * 9) : 0;
     const inf = info ? Math.min(112, infoText(it).length * 5.6) : 0;
     return [20 + Math.max(t, nm, inf) + (detail && rtTagOf(it.id) ? 44 : 0), detail ? (info && infoText(it) ? 47 : 36) : 22];   // 정보 줄이 있으면 약 1/3 높게, 실거래 꼬리표는 옆으로
   }
@@ -1666,7 +1669,7 @@
     });
     showPanel();
     if (rate94()) setTimeout(() => { try { const c = (seedEntryById(it.id) || {}).regionCity; loadRateL94(c === '서울' || c === '인천' ? c : '경기'); } catch (e) {} }, 1500);   // 묶음 L94: 그 단지 시도의 진학률 파일만, 패널을 연 뒤 잠깐 뒤
-    if (RT.on()){ const kv = infoP(it, p) || (f.p === p ? f : null); renderRT(it, p, kv ? kv.cur : null); }   // 지도 1-2: 실거래 칸(가격 상자 왼쪽 = 이 평형 KB 현재가)
+    if (RT.on()){ const kv = infoP(it, p) || (f.p === p ? f : null); renderRT(it, p, kv ? kv.cur : (f.p === 0 && f.cur != null ? f.cur : null)); }   // 지도 1-2: 실거래 칸(가격 상자 왼쪽 = 이 평형 KB 현재가)
     // 묶음 L86: 시세 이력을 아직 받는 중이면 다 받은 뒤 진단 화면을 띄운다(패널 안 계산기가 같은 파일을 두 번 받지 않게 — 받은 파일을 그대로 씀)
     const mount = () => { if (selId !== it.id || !panel.contains(panel.querySelector('.cm84-body'))) return; fr.src = url; panel.querySelector('.cm84-body').appendChild(fr); };
     if (seedsPending()){
@@ -1936,7 +1939,7 @@
   function renderRecent(){
     const el = root && root.querySelector('#cm84Rc'); if (!el) return;
     const list = l87() ? recentList() : [];
-    const chip = x => `<span class="rc"><button type="button" class="o" data-rc87-open="${esc(x.id)}" data-rc87-p="${x.p}" title="${esc(x.name)} ${x.p}평">${esc(x.name)}<small>${x.p}평</small></button><button type="button" class="d" data-rc87-del="${esc(x.id)}" aria-label="${esc(x.name)} 기록 지우기">✕</button></span>`;
+    const chip = x => `<span class="rc"><button type="button" class="o" data-rc87-open="${esc(x.id)}" data-rc87-p="${x.p}" title="${esc(x.name)} ${(window.K742_PY && window.K742_PY[x.id]) || x.p}평">${esc(x.name)}<small>${(window.K742_PY && window.K742_PY[x.id]) || x.p}평</small></button><button type="button" class="d" data-rc87-del="${esc(x.id)}" aria-label="${esc(x.name)} 기록 지우기">✕</button></span>`;
     const hw = l89() ? headRecentEl() : document.getElementById('cm84HRc');
     if (hw){ hw.hidden = !l89() || !list.length; hw.querySelector('.hr-chips').innerHTML = l89() ? list.map(chip).join('') : ''; hw.querySelector('.hr-btn b').textContent = list.length ? ' ' + list.length : ''; }
     const onMap = !(l89() && hw);   // 묶음 L89: 머리줄로 옮겼으면 지도 위 칩 줄은 숨김
@@ -1947,7 +1950,7 @@
   // 묶음 L86: 한 줄 요약 — 진단 화면과 같은 값(가벼운 파일에 미리 계산), 적정가는 진단 화면에 숫자가 보일 때만
   function summaryLine(g){
     const fe = (v) => typeof fmtEok === 'function' ? fmtEok(v) : eok(v), [, , col] = bandOf(g.badge);
-    return `<div class="cm84-sum"><span>현재가 <b>${fe(g.cur)}</b>${g.p === 25 ? ' <small>(25평)</small>' : ''}</span><span class="bd" style="background:${col}">${esc(g.badge)}</span>${g.rt ? '<i class="rt101" title="판정에 최근 실거래 사용">실거래</i>' : ''}${g.fair != null ? `<span class="fr">적정가 약 <b>${fe(g.fair)}</b></span>` : ''}</div>`;
+    return `<div class="cm84-sum"><span>현재가 <b>${fe(g.cur)}</b>${g.p === 25 ? ' <small>(25평)</small>' : (g.p === 0 && g.py ? ' <small>(대표 ' + g.py + '평 · 판정 없음)</small>' : '')}</span><span class="bd" style="background:${col}">${esc(g.badge)}</span>${g.rt ? '<i class="rt101" title="판정에 최근 실거래 사용">실거래</i>' : ''}${g.fair != null ? `<span class="fr">적정가 약 <b>${fe(g.fair)}</b></span>` : ''}</div>`;
   }
   function closePanel(){ back97 = []; exitFull(); delete panel.dataset.id; panel.classList.remove('on', 'full', 'twv', 'back'); mainEl.classList.remove('pon'); panel.innerHTML = ''; selId = null; layoutL87(); setTimeout(resize, 30); }
   // PC: 패널 가장자리를 끌어 넓이 조절(이 브라우저에서 기억). 묶음 L85_LEFT면 패널이 왼쪽이라 손잡이는 패널 오른쪽 끝
@@ -2267,6 +2270,7 @@
   const rtTagHtml = (t) => t ? `<span class="rtg ${t[0] > 0 ? 'up' : 'dn'}">실거래${t[0] > 0 ? '↑' : '↓'}</span>` : '';
   // 같은 평형대(칸 기준 전용㎡ ±3㎡ — 분석 탭 꼬리표와 같은 잣대): 146 예외 칸이면 실제 면적, 아니면 칩의 seed 시세 타입 면적, 없으면 칸 기준 범위
   function slotBandRT(id, p){
+    const k742 = window.K742_RT && window.K742_RT[id]; if (k742) return [k742[0] - RT.bandPad, k742[1] + RT.bandPad];   // 12-26 k742: 34·25평 칸이 없는 단지 = 대표 평형 면적
     try { const a = typeof slotAreaL69 === 'function' ? slotAreaL69(id, p) : null; if (a && a[1]) return [a[1] - RT.bandPad, a[1] + 1 + RT.bandPad]; } catch (e) {}
     try { const c = window.SEED_CHIPS && window.SEED_CHIPS[id], m = c ? (p === 25 ? c[5] && c[5][0] : c[4] && c[4][0]) : null; if (m) return [m - RT.bandPad, m + RT.bandPad]; } catch (e) {}
     return RT.band[p] || RT.band[34];
@@ -2342,10 +2346,10 @@
       if (selId !== id || !panel.contains(host)) return;
       const st = d ? boxStats(d, id, p) : null, oth = other98b(id), mo = st ? st.mo : RT.boxMonths;
       const L94 = l94(), sYmd = (v) => String(v).slice(2, 4) + '.' + String(v).slice(4, 6) + '.' + String(v).slice(6, 8);   // 묶음 L94: 줄바꿈 없게 짧은 문구(평형 칸 면적은 최고점 칸 설명에)
-      const box = (L94 ? `<div class="rtx"><div class="bx kb"><small>KB 시세 · 판정 기준</small><b>${eokTx(kb)}</b><small>${slotPy106(id, p)}평</small></div>`
+      const box = (L94 ? `<div class="rtx"><div class="bx kb"><small>${window.K742_PY && window.K742_PY[id] ? 'KB 시세 · 대표 평형(판정 없음)' : 'KB 시세 · 판정 기준'}</small><b>${eokTx(kb)}</b><small>${slotPy106(id, p)}평</small></div>`
         + `<div class="bx tr"><small>최근 실거래 ${oth ? area98b(pick98b.lo, pick98b.hi) : slotPy106(id, p) + '평대'}</small>`
         + (st && st.n >= RT.boxMin ? `<b>${eokTx(st.med)}</b><small>${mo}개월 중앙값 · ${st.n}건</small><small>마지막 ${sYmd(st.last)}</small>` : `<b class="few">거래 적음</b><small>최근 ${mo}개월 ${st ? st.n : 0}건</small>${st && st.last ? `<small>마지막 ${sYmd(st.last)}</small>` : ''}`)
-        : `<div class="rtx"><div class="bx kb"><small>KB 시세 · 판정 기준</small><b>${eokTx(kb)}</b><small>${slotPy106(id, p)}평</small></div>`
+        : `<div class="rtx"><div class="bx kb"><small>${window.K742_PY && window.K742_PY[id] ? 'KB 시세 · 대표 평형(판정 없음)' : 'KB 시세 · 판정 기준'}</small><b>${eokTx(kb)}</b><small>${slotPy106(id, p)}평</small></div>`
         + `<div class="bx tr"><small>최근 실거래 · ${p}평대(전용 ${st ? Math.round(st.lo) + '~' + Math.round(st.hi) : '-'}㎡)</small>`
         + (st && st.n >= RT.boxMin ? `<b>${eokTx(st.med)}</b><small>최근 3개월 중앙값 · ${st.n}건 · 마지막 ${ymd(st.last)}</small>` : `<b class="few">거래 적음</b><small>최근 3개월 ${st ? st.n : 0}건${st && st.last ? ' · 마지막 ' + ymd(st.last) : ''}</small>`))
         + '</div></div>' + (l93() && d ? '<div class="nhb93" hidden></div><div class="rth93"><div class="rld">최고점을 찾는 중이에요…</div></div>' : '');   // 묶음 L93: 최근 신고가 한 줄 · 최고점 두 줄
@@ -3546,7 +3550,7 @@
   }
   function fillHigh93(host, H){
     const C = H.C, w = host.querySelector('.rth93'), nb = host.querySelector('.nhb93'), oth = other98b(selId);   // 묶음 L98B: 판정 평형 아닌 평형은 KB 최고점 줄 없음
-    if (w) w.innerHTML = (oth ? '' : `<div class="hr93"><span class="k kb">KB 최고점</span>${H.kbTop ? `<b>${eokTx(H.kbTop.saleMid)}</b><small>(${ymd(H.kbTop.ym)})</small>` : '<small>KB 시세 이력 없음</small>'}</div>`)
+    if (w) w.innerHTML = (oth || (window.K742_PY && window.K742_PY[selId]) ? '' : `<div class="hr93"><span class="k kb">KB 최고점</span>${H.kbTop ? `<b>${eokTx(H.kbTop.saleMid)}</b><small>(${ymd(H.kbTop.ym)})</small>` : '<small>KB 시세 이력 없음</small>'}</div>`)
       + `<div class="hr93"><span class="k rt">실거래 최고가</span>${H.top ? `<b>${eokTx(H.top[C.p])}</b><small>(${ymd(H.top[C.ym])}, ${H.top[C.f]}층)</small>` : '<small>이 평형 칸 거래 없음</small>'}</div>`
       + (l95() && H.top && H.top[C.ym] < L95CFG.noCancelBefore ? '<div class="hx95">(해제 여부 확인 불가 시기)</div>' : '')   // 묶음 L95: 2019년 이전 계약은 원자료에 해제 칸이 없음
       + (H.topG ? `<div class="hr93 g"><span class="k">직거래 최고</span><b>${eokTx(H.topG[C.p])}</b><small>(${ymd(H.topG[C.ym])}, ${H.topG[C.f]}층) · 신고가 판정에서 뺌</small></div>` : '')
