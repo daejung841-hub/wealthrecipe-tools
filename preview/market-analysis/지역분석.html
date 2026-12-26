@@ -3707,9 +3707,9 @@ const REC_NV = {page:'https://fin.land.naver.com/complexes/', search:'https://fi
 const recNvQ = nm => String(nm || '').replace(/\((25|34)평\)$/, '').replace(/\(대표\d*평\)$/, '').replace(/[(),·]/g, '').replace(/\s+/g, '').replace(/\.$/, '');
 const recNvUrl = c => c.nv ? REC_NV.page + encodeURIComponent(c.nv) : REC_NV.search + encodeURIComponent(recNvQ(c.nm));
 const recLink = c => `<a class="rec-nv" href="${recEsc(recNvUrl(c))}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="네이버 부동산에서 ${recEsc(c.nm)} 매물 보기(새 탭)">${recEsc(c.nm)}<span class="rec-nvi" aria-hidden="true">↗</span></a>`;
-// 작업 2015(12/26): 단지 옆 두 단추 [네이버 매물] [계산기로 보기]. 계산기 id = data/회복률/_계산기id.json(이름|동|세대수 → id·평형). 짝이 없으면 계산기 단추 숨김
+// 작업 2015(12/26): 단지 옆 두 단추 [네이버 매물] [계산기로 보기]. 계산기 id = data/회복률/계산기id.json(이름|동|세대수 → id·평형). 짝이 없으면 계산기 단추 숨김
 let REC_CX = null;
-fetch('./data/' + encodeURIComponent('회복률') + '/' + encodeURIComponent('_계산기id.json')).then(r => r.ok ? r.json() : {}).then(j => { REC_CX = j || {}; try { if (document.querySelector('#rec .rec-tiles')) renderRec(); } catch (e){} }).catch(() => { REC_CX = {}; });
+fetch('./data/' + encodeURIComponent('회복률') + '/' + encodeURIComponent('계산기id.json')).then(r => r.ok ? r.json() : {}).then(j => { REC_CX = j || {}; try { if (document.querySelector('#rec .rec-tiles')) renderRec(); } catch (e){} }).catch(() => { REC_CX = {}; });
 const CX_CALC = '../../benchmark-calculator/' + encodeURIComponent('벤치마크_배율_계산기.html');   // 라이브 계산기(시세 자료가 있는 쪽)
 const cxCalcUrl = (id, p) => CX_CALC + '?' + encodeURIComponent('단지') + '=' + encodeURIComponent(id) + (p === 25 ? '&' + encodeURIComponent('평형') + '=25' : '');
 const recCxUrl = c => { const m = REC_CX && REC_CX[String(code)], v = m && m[`${c.nm}|${c.dong || ''}|${c.hh || 0}`]; return v ? cxCalcUrl(v[0], v[1]) : null; };

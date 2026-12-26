@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """작업 2015(12-26, 시험): 회복률·TOP 30 단지 이름 → 계산기 단지 id 짝 맞추기(계산기로 보기 단추용).
 입력: benchmark-calculator/seedComplexes.js(계산기 단지 목록), 이 폴더의 <코드>.json(회복률)
-출력: _계산기id.json = {지역코드: {"단지이름|동|세대수": [id, 평형]}} — 평형 25 = 대표 전용 70㎡ 미만, 그 밖 34.
+출력: 계산기id.json = {지역코드: {"단지이름|동|세대수": [id, 평형]}} — 평형 25 = 대표 전용 70㎡ 미만, 그 밖 34.
 회복률 숫자·파일은 건드리지 않음(읽기만). 짝이 없는 단지는 넣지 않음 → 화면에서 단추 숨김."""
 import json, os, re, sys, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,5 +26,5 @@ for f in sorted(os.listdir(HERE)):
         if len(cand) != 1: miss.append((code, nm, len(cand))); continue
         e = cand[0]; m[f'{nm}|{dong}|{hh}'] = [e['id'], 25 if (e.get('exclusiveArea') or 99) < 70 else 34]
     out[code] = m
-json.dump(out, open(os.path.join(HERE, '_계산기id.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(out, open(os.path.join(HERE, '계산기id.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('names', tot, 'matched', tot - len(miss), 'miss', len(miss), miss[:10])
