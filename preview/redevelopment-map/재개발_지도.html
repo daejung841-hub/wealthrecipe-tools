@@ -352,6 +352,8 @@
   .gpt.sel{width:20px;height:20px;border:2.5px solid #C2410C;background:#FFEDD5}
   .gpl{position:absolute;left:12px;top:-10px;white-space:nowrap;font-size:11px;font-weight:700;color:#343A40;background:rgba(255,255,255,.94);border:1px solid #CED4DA;border-radius:6px;padding:1px 6px;pointer-events:none}
   .gpl small{color:#C2410C;font-weight:800;font-size:10.5px;margin-left:4px}
+  .gpt.ap2{border-style:dotted;background:#F8F9FA}
+  .gpl i{font-style:normal;color:#868E96;font-weight:600;font-size:10.5px}
   .gcard .s b{font-weight:700}
   .gcard .go{background:var(--navy)}
   .cxcard{position:absolute;z-index:1000;left:50%;top:12px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.16);padding:12px 14px 14px;min-width:260px;max-width:calc(100% - 150px);display:none}
@@ -964,8 +966,8 @@
  /* 묶음 L170(MAPGAP): 목록표에는 있는데 지도에 점이 없는 구역을 검색에 함께 내고 '위치 대략' 점·카드로 보여 준다. 끄려면 false 한 줄 */
  const MAPGAP_ON = true;
  let GAP = null;
- const gapRow = r => ({ n: r[0], sd: r[1], gu: r[2], sheet: r[3], st: r[4], jb: r[5], y: r[6], x: r[7], ap: r[8], k: r[9] });
- const GAPNOTE = { 1: "위치 대략 · 목록표 좌표 기준", 2: "위치 대략 · 같은 동 중심 기준", 0: "위치 자료 없음" };
+ const gapRow = r => ({ n: r[0], sd: r[1], gu: r[2], sheet: r[3], st: r[4], jb: r[5], y: r[6], x: r[7], ap: r[8], k: r[9], dn: r[0] + (String(r[9]).split("|")[2] ? " " + String(r[9]).split("|")[2] : "") });
+ const GAPNOTE = { 1: "목록표 좌표 기준 위치", 2: "위치 대략 · 같은 동 중심 기준", 0: "위치 자료 없음" };
  function gapCard(g) {
   let el = document.getElementById("gapcard");
   if (!el) {
@@ -979,7 +981,7 @@
   }
   if (!g) { el.classList.remove("on"); return; }
   const addr = g.jb ? esc(g.jb) : "지번 정보 없음";
-  el.innerHTML = `<div class="t"><b>${esc(g.n)}</b><span class="gtag">지도에 아직 없음</span><button type="button" class="x" aria-label="닫기">×</button></div>`
+  el.innerHTML = `<div class="t"><b>${esc(g.dn || g.n)}</b><span class="gtag">지도에 아직 없음</span><button type="button" class="x" aria-label="닫기">×</button></div>`
    + `<div class="s">${esc(g.st || "단계 확인 중")} · ${esc(g.sd)} ${esc(g.gu)}</div><div class="s">주소·지번: ${addr}</div>`
    + `<div class="nt"><b>경계 준비 중</b> · ${esc(GAPNOTE[g.ap])}${g.ap ? "" : " — 그래서 지도에는 점을 못 찍었어요"}</div>`
    + `<a class="go" href="${esc(LIST_PAGE + "#zone=" + encodeURIComponent(g.k))}" target="_blank" rel="noopener">재개발 목록표에서 보기 ↗</a>`;
@@ -996,24 +998,53 @@
   if (fly && g.ap && map) centerOn(g.y, g.x, 16);
   if (map) draw();
  }
+ /* 2016차(12-26): 빈 구역 점을 검색으로 고른 1곳만이 아니라 ap 1·2 전부 그림 — 점선 동그라미, 유형·단계 필터 따름, 기존 점 25m 안·기존 구역 선 안은 뺌, 같은 이름은 한 점으로 묶음 */
+ const GAP_ALL = true, GAP_MIN_ZOOM = POLY_ZOOM, GAP_NEAR_M = 25;   // 구 묶음 동그라미가 보이는 먼 줌에서는 숨김
+ const gapKind = g => g.sheet === "신통기획" ? "sn" : g.sheet === "공공재개발" ? "gg" : g.sheet === "모아타운" ? "mo" : g.sheet === "재건축단독" ? "rb" : /역세권|도시정비/.test(g.n) ? "st" : "re";
+ const gapSg = g => { const s = String(g.st || "").replace(/\(.*$/, ""); if (/관리처분|이주|철거|착공|준공|분양|입주/.test(s)) return 3; if (/사업시행/.test(s) && !/사업시행자/.test(s)) return 2; if (/조합설립인가|조합 설립 인가|시공사|건축심의|통합심의|사업시행자/.test(s)) return 1; if (/후보|정비계획|구역\s*지정|정비구역|추진위|추진준비|관리계획|조합설립\s*준비|기획|공람|입안|선정/.test(s)) return 0; return 4; };
+ const gapPass = g => (!st.kind.size || st.kind.has(gapKind(g))) && (!st.stage.size || st.stage.has(String(gapSg(g)))) && !st.only;
+ const gapDist = (y1, x1, y2, x2) => { const dy = (y1 - y2) * 111320, dx = (x1 - x2) * 111320 * Math.cos(y1 * Math.PI / 180); return Math.sqrt(dy * dy + dx * dx); };
+ const gapInPoly = (y, x) => { if (!BND) return false; for (const f of BND.feats) { const b = f.bb; if (!b || !f.ll) continue; if (y < b.s || y > b.n || x < b.w || x > b.e) continue; if (f.ll.some(poly => gapRing(poly[0], y, x))) return true; } return false; };
+ const gapRing = (ring, y, x) => { if (!ring || !ring.length || !Array.isArray(ring[0])) return false; let ins = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const yi = ring[i][0], xi = ring[i][1], yj = ring[j][0], xj = ring[j][1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; };
+ let GAPGRP = null;
+ function gapGroups() {
+  if (GAPGRP) return GAPGRP;
+  const by = new Map;
+  GAP.forEach((g => { if (!g.ap) return; const k = g.sd + "|" + g.gu + "|" + g.n; if (!by.has(k)) by.set(k, []); by.get(k).push(g); }));
+  const out = [];
+  by.forEach((gs => {
+   const y = gs.reduce(((a, g) => a + g.y), 0) / gs.length, x = gs.reduce(((a, g) => a + g.x), 0) / gs.length;
+   const near = ALL.some((o => gapDist(y, x, o.y, o.x) < GAP_NEAR_M)) || gapInPoly(y, x);
+   out.push({ g: gs[0], gs, y, x, ap: Math.max(...gs.map((g => g.ap))), near });
+  }));
+  if (BND) GAPGRP = out;
+  return out;
+ }
+ function gapMarker(g, y, x, sel, lab, ap, cnt) {
+  const m = new NV.Marker({
+   map,
+   position: LL(y, x),
+   zIndex: sel ? 160 : 95,
+   icon: {
+    content: `<div class="gpt${sel ? " sel" : ""}${ap === 2 ? " ap2" : ""}" title="${esc(g.n)} · 지도에 아직 경계 없음"></div>` + (lab ? `<div class="gpl">${esc(g.n)}${cnt > 1 ? ` <i>${cnt}곳</i>` : ""}${ap === 2 ? "<small>위치 대략</small>" : ""}</div>` : ""),
+    anchor: new NV.Point(0, 0)
+   }
+  });
+  onClick(m, (() => showGap(g, false)));
+  markers.push(m);
+ }
  function drawGap() {
   if (!MAPGAP_ON || !GAP || !map) return;
-  const zm = zoom(), list = st.gapSel ? [ st.gapSel ] : [];
-  list.forEach((g => {
-   if (!g.ap) return;
-   const sel = st.gapSel === g, lab = sel || zm >= 15;
-   const m = new NV.Marker({
-    map,
-    position: LL(g.y, g.x),
-    zIndex: sel ? 160 : 95,
-    icon: {
-     content: `<div class="gpt${sel ? " sel" : ""}"></div>` + (lab ? `<div class="gpl">${esc(g.n)}<small>위치 대략</small></div>` : ""),
-     anchor: new NV.Point(0, 0)
-    }
-   });
-   onClick(m, (() => showGap(g, false)));
-   markers.push(m);
+  const zm = zoom();
+  const selIn = new Set;
+  if (GAP_ALL && zm >= GAP_MIN_ZOOM) gapGroups().forEach((o => {
+   if (o.near || !o.gs.some(gapPass)) return;
+   const sel = o.gs.includes(st.gapSel);
+   if (sel) selIn.add(st.gapSel);
+   gapMarker(o.g, sel ? st.gapSel.y : o.y, sel ? st.gapSel.x : o.x, sel, sel || zm >= LABEL_ZOOM, o.ap, o.gs.length);
   }));
+  const g = st.gapSel;
+  if (g && g.ap && !selIn.has(g)) gapMarker(g, g.y, g.x, true, true, g.ap, 1);
  }
  function initGap() {
   if (!MAPGAP_ON || !window.MAP_GAP) return;
@@ -3762,7 +3793,7 @@
    h += `<div class="gh">지도에 아직 없는 구역 ${gs.length}곳</div>`;
    gs.slice(0, 20).forEach((g => {
     sItems.push({ gap: g });
-    h += `<div class="it g" data-n="${sItems.length - 1}"><span class="d" style="background:#ADB5BD"></span><span class="nm">${esc(g.n)}</span><span class="gtag">지도에 아직 없음</span><span class="sub">${esc(g.st || "")} · ${esc(g.gu)}${g.jb ? " · " + esc(g.jb) : ""}</span></div>`;
+    h += `<div class="it g" data-n="${sItems.length - 1}"><span class="d" style="background:#ADB5BD"></span><span class="nm">${esc(g.dn || g.n)}</span><span class="gtag">지도에 아직 없음</span><span class="sub">${esc(g.st || "")} · ${esc(g.gu)}${g.jb ? " · " + esc(g.jb) : ""}</span></div>`;
    }));
    if (gs.length > 20) h += `<div class="none">${gs.length - 20}곳 더 있어요. 더 자세히 쳐 보세요.</div>`;
   }
