@@ -34,6 +34,14 @@ SIDO_ALL = {'서울특별시', '부산광역시', '대구광역시', '인천광�
             '세종특별자치시', '경기도', '강원특별자치도', '충청북도', '충청남도', '전북특별자치도', '(구)전라남도', '경상북도', '경상남도',
             '제주도', '제주특별자치도', '6개광역시', '5개광역시', '수도권', '기타지방', '전국'}
 
+# 12-26 대표님 카드 '둘 다 하기'(빠진 32곳 이어 붙이기): 이름이 정확히 한 곳으로만 맞는 것만
+# - KB 머리 오타: 2.전세증감의 '강원특별자치도도' → '강원특별자치도'(1.매매증감과 같은 열)
+# - KB '(구)광주광역시'·'(구)전라남도' = 트리 '광주광역시'·'전라남도'(옛 경계 이름). '전남광주통합특별시'는 트리에 없어 안 씀
+# - 경기 밖 시도도 '…시' 뒤의 '…구'를 그 시 아래로(청주·천안·전주·포항·창원의 구)
+# - KB '제주특별자치도'(제주/서귀포 한 칸)는 제주시·서귀포시 어느 쪽인지 정할 수 없어 안 붙임
+KB_FIX = {'강원특별자치도도': '강원특별자치도'}
+SIDO_RENAME = {'(구)광주광역시': '광주광역시', '(구)전라남도': '전라남도'}
+
 wb = openpyxl.load_workbook(a.xlsx, read_only=True, data_only=True)
 
 
@@ -45,9 +53,10 @@ def kb_paths(hdr):
         if i == 0 or n is None:
             continue
         n = str(n).strip()
+        n = KB_FIX.get(n, n)
         if n in SIDO_ALL:
-            sido = n; city = None
-            out[i] = n
+            sido = SIDO_RENAME.get(n, n); city = None
+            out[i] = sido
             continue
         if n in ('강북14개구', '강남11개구'):
             out[i] = sido + '>' + n
@@ -59,6 +68,10 @@ def kb_paths(hdr):
                 out[i] = '경기도>' + city + '>' + n
             else:
                 out[i] = '경기도>' + n
+        elif n.endswith('시'):
+            city = n; out[i] = (sido or '?') + '>' + n
+        elif n.endswith('구') and city:
+            out[i] = (sido or '?') + '>' + city + '>' + n
         else:
             out[i] = (sido or '?') + '>' + n
     return out
