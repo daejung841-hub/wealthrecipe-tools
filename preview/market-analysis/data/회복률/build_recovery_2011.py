@@ -17,7 +17,8 @@
   거래: 해제(취소) 신고 거래·직거래 뺌. 단지 대표 전용(seed) ±3㎡ 같은 타입 거래를 먼저 씀.
         같은 타입이 모자라면(전고점 달 없음, 또는 최근 6개월 2건 미만) 모든 타입을 ㎡당 가격 × 대표 전용으로 환산('환산').
   튀는 거래 빼기: 같은 묶음 거래를 날짜순으로 놓고, 앞뒤 4건씩(±6개월 안) 이웃 거래의 중앙값과 비교해
-        15% 넘게 높거나 낮으면 뺌(이웃이 3건 미만이면 판단하지 않고 둠).
+        15% 넘게 높거나 낮고, ±3개월 안에 금액이 ±7% 안인 다른 거래가 하나도 없을 때(혼자 튈 때)만 뺌.
+        이웃이 3건 미만이면 판단하지 않고 둠. (12-26 첫 판은 '혼자' 조건 없이 뺐음 → 상승장 진짜 고점이 빠지는 문제)
   전고점: 2021-01~2022-12 달별 중앙값 중 가장 높은 달. 그 기간 거래 3건 미만이거나 2022-06 뒤 준공(분양권 값)이면 실거래 전고점 없음 → KB.
   현재: 최근 3개월(2026-10~12) 중앙값, 2건 미만이면 6개월(2026-07~12), 그래도 2건 미만이면 KB 일반가(2026-11) ÷ KB 2021~22 최고 ('KB').
   회복률 = 현재 ÷ 전고점.
@@ -32,7 +33,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..',
 BC = os.path.join(ROOT, 'benchmark-calculator')
 TR_NEW = os.path.join(BC, '지도자료_202612', '단지별')
 TR_OLD = os.path.join(BC, '지도자료_202612', '단지별_이전')
-OUT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.environ.get('REC_OUTDIR') or os.path.dirname(os.path.abspath(__file__))   # 비교 실행용으로 다른 폴더에 쓸 수 있음
 
 PEAK_A, PEAK_B = 202101, 202212
 NOW = 202612                    # 실거래 자료 마지막 달
@@ -40,7 +41,10 @@ KB_NOW = 202611
 SEL_A, SEL_B = 202301, 202512   # 선도 고르기 3년
 TREND_A = 202501                # 추이 24개월
 TYPE_TOL = 3.0
-OUT_TOL = 0.15
+_ot = os.environ.get('REC_OUT_TOL', '0.15')
+OUT_TOL = None if _ot == 'off' else float(_ot)   # 튀는 거래 문턱(비교 실행: 0.20 / off)
+NOCONV = os.environ.get('REC_NOCONV') == '1'      # 비교 실행: 환산 안 씀
+SINGLE = os.environ.get('REC_SINGLE', '1') == '1'  # 1 = 혼자 튀는 거래만 뺌(기본, 12-26 후속) / 0 = 이웃 중앙값만 보고 뺌(첫 판)
 PY = 3.305785
 
 def ym_add(t, k):
@@ -113,21 +117,24 @@ def load_trades(cid):
         seen.add(k)
         if t[5] or t[6]: continue
         out.append(t)
-    out.sort(key=lambda t: (t[0], t[1]))
+    out.sort()   # 같은 날 거래 순서도 고정(연월·일·전용·층·금액 순) — 튀는 거래 이웃이 파일 순서에 따라 바뀌지 않게
     return out
 
 def clean(tr):
-    """튀는 거래 빼기: 앞뒤 4건(±6개월) 이웃 중앙값 대비 ±15% 밖이면 뺌"""
+    """튀는 거래 빼기: 앞뒤 4건(±6개월) 이웃 중앙값 대비 ±15% 밖이고, ±3개월 안에 ±7% 안인 다른 거래가 없을 때만 뺌"""
     keep, drop = [], []
     n = len(tr)
     for i, t in enumerate(tr):
         nb = []
         for j in list(range(max(0, i - 4), i)) + list(range(i + 1, min(n, i + 5))):
             if abs(ym_diff(tr[j][0], t[0])) <= 6: nb.append(tr[j][-1])
-        if len(nb) >= 3:
+        if OUT_TOL is not None and len(nb) >= 3:
             md = statistics.median(nb)
             if abs(t[-1] / md - 1) > OUT_TOL:
-                drop.append(t); continue
+                # 12-26 후속: '혼자 튀는' 거래만 뺌 — ±3개월 안에 금액이 ±7% 안인 다른 거래가 1건이라도 있으면(같이 오른/내린 거래가 있으면) 진짜 시세로 보고 둠
+                buddy = SINGLE and any(j != i and abs(ym_diff(tr[j][0], t[0])) <= 3 and abs(tr[j][-1] / t[-1] - 1) <= 0.07 for j in range(max(0, i - 12), min(n, i + 13)))
+                if not buddy:
+                    drop.append(t); continue
         keep.append(t)
     return keep, drop
 
@@ -141,7 +148,7 @@ def analyse(e):
     res['sel_m2'] = statistics.median(sel) if len(sel) >= 3 else None
     sel2 = [t[4] / t[2] for t in raw if ym_add(NOW, -11) <= t[0] <= NOW and t[2] > 0]
     res['sel_m2b'] = statistics.median(sel2) if len(sel2) >= 3 else None   # 최근 12개월(2023~25 거래가 없는 단지용)
-    res['gap22'] = bool(raw) and not any(202201 <= t[0] <= 202603 for t in raw)
+    res['gap22'] = bool(raw) and not any(PEAK_A <= t[0] <= PEAK_B for t in raw)   # 2021~22 실거래가 하나도 없음(행정구역 개편 지역: 인천 4개 구·화성·부천 — PC의 옛 코드 원본도 비어 있음)
     # KB 참고
     kb = e['kb']
     kbpk = [(v, t) for t, v in kb.items() if PEAK_A <= t <= PEAK_B and v > 0]
@@ -156,7 +163,7 @@ def analyse(e):
             tr = [[t[0], t[1], t[2], t[3], t[4] / t[2] * area] for t in raw if t[2] > 0]
         keep, drop = clean(tr)
         return keep, drop
-    for mode in ('type', 'conv'):
+    for mode in (('type',) if NOCONV else ('type', 'conv')):
         keep, drop = series(mode)
         bym = collections.defaultdict(list)
         for t in keep: bym[t[0]].append(t[4])
@@ -291,8 +298,10 @@ def main():
         # 중위 하위·상위 몇 곳(목록 클릭용)
         o['mid']['low'] = [slim(c) for c in sorted(mv, key=lambda c: c['r'])[:5]]
         o['mid']['high'] = [slim(c) for c in sorted(mv, key=lambda c: -c['r'])[:5]]
+        o['s25'] = [c['nm'] for c in bk if c['nm'] in S25]   # 계산기 선도 25곳과 겹치는 단지
         json.dump(o, open(os.path.join(OUT, code + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         summary[code] = {'n': node['n'], 'kind': kind, 'lead': o['lead']['med'], 'ln': o['lead']['n'],
+                         'kbn': win_ct.get(0, 0), 'all': len(both), 's25': len(o['s25']), 'bk': len(bk),
                          'mid': o['mid']['med'], 'mn': o['mid']['n'], 'gap': o['gap']}
     for c in allc:
         if c.get('r') is not None and (c['r'] < .6 or c['r'] > 1.3) and c['hh'] >= 200:

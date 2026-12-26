@@ -693,7 +693,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 #s-rec .rec-tb .kbc{color:var(--ink-muted)}
 #s-rec a.rec-nv{color:var(--ink);text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}#s-rec a.rec-nv:hover{color:var(--accent)}#s-rec .rec-nvi{font-size:11px;color:var(--ink-faint);margin-left:2px}
 #s-rec .rec-kb,#s-rec .rec-w6{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}#s-rec .rec-kb{background:var(--info-bg);color:var(--info)}#s-rec .rec-w6{background:var(--neutral-bg);color:var(--ink-muted)}
-#s-rec .tag.warn{background:#fdecea;color:#b42520}
+#s-rec .tag.warn{background:#fdecea;color:#b42520;white-space:normal;line-height:1.4;text-align:left}
 #s-rec .rec-kbi{text-align:center;font-size:15px;margin:8px 0}#s-rec .rec-kbi small{color:var(--ink-muted);font-size:12px}
 #s-rec .rec-per{margin-top:10px}#s-rec #recc{touch-action:pan-y}
 @media (max-width:560px){#s-rec .rec-bg{grid-template-columns:repeat(2,minmax(0,1fr))}#s-rec .rec-tiles{grid-template-columns:1fr 1fr}#s-rec .rec-gap{grid-column:1/-1;order:3;padding:6px}#s-rec .rec-gv{line-height:1.3}#s-rec .rec-tv{font-size:24px}#s-rec .rec-tb td,#s-rec .rec-tb th{padding:4px 3px}}
@@ -3669,7 +3669,7 @@ const REC2011_ON = true;
 const REC2011 = {};   // 코드 → 자료(받은 것 기억)
 const REC2011_INFO = '전고점 = 2021-01~2022-12 달별 실거래 중앙값 중 가장 높은 달(단지 대표 전용 ±3㎡ 같은 타입). 같은 타입 전고점이 없으면 모든 타입을 ㎡당 가격 × 대표 전용으로 환산. '
   + '현재 = 최근 3개월(2026-10~12) 실거래 중앙값 → 2건 미만이면 6개월(2026-07~12) → 그래도 모자라면 KB 일반가(2026-11) ÷ KB 2021~22 최고(“KB” 표시). 회복률 = 현재 ÷ 전고점. '
-  + '해제(취소) 신고·직거래는 뺌. 튀는 거래: 앞뒤 4건씩(±6개월 안) 이웃 거래 중앙값보다 15% 넘게 높거나 낮으면 뺌(이웃 3건 미만이면 그대로 둠). '
+  + '해제(취소) 신고·직거래는 뺌. 튀는 거래: 앞뒤 4건씩(±6개월 안) 이웃 거래 중앙값보다 15% 넘게 높거나 낮고, ±3개월 안에 금액이 ±7% 안인 다른 거래가 없을 때(혼자 튈 때)만 뺌(이웃 3건 미만이면 그대로 둠). 전고점 기간 거래 3건 미만이거나 2022-06 뒤 준공(분양권 값)이면 실거래 전고점 대신 KB. '
   + '선도 = 대장단지(실거래) 바구니와 같은 규칙(500세대 이상 중 2023~25 ㎡당 실거래 중앙값 상위 15%, 최소 10곳), 서울 전체 = 계산기 선도단지 25곳, 경기·인천 전체 = 시도 상위 15%. 대장 지수가 없는 구는 ㎡당 가격 상위 단지를 “임시 대장”으로. '
   + '중위 = 200세대 이상 중 선도를 뺀 단지(5곳 미만이면 표본 적음). 대장 1곳 = 선도 중 ㎡당 가격이 가장 높은 단지. '
   + '호가(매물 가격)는 쓰지 않습니다. KB 시세 회복률은 같은 단지 KB 일반가로 잰 참고값입니다.';
@@ -3709,11 +3709,12 @@ function renderRec(){ const box = $('#rec'); if (!box || !REC2011_ON) return; co
   const distH = `<div class="rec-dist" role="img" aria-label="회복률 분포 ${DL.map((l, i) => l + ' ' + dn[i] + '곳').join(', ')}">${dn.map((n, i) => n ? `<span class="${DC[i]}" style="flex:${n}">${n}</span>` : '').join('')}</div><div class="rec-dl">${DL.map((l, i) => `<span><i class="${DC[i]}"></i>${l} ${dn[i]}곳</span>`).join('')}</div>`;
   const row1 = x => `<tr><td class="nm">${recLink(x)}</td><td class="num">${recMan(x.pk)}<small>${recYM(x.pkm)}</small></td><td class="num">${recMan(x.cur)}${recSrc(x)}</td><td class="num ${recCls(x.r)}"><b>${recPct(x.r)}</b></td><td class="num kbc">${x.kb ? recPct(x.kb.r) : '—'}</td></tr>`;
   const tbl = (rows, cap) => rows.length ? `<div class="scroll"><table class="rec-tb"><tr><th>${cap}</th><th>전고점</th><th>현재</th><th>회복</th><th>KB 시세</th></tr>${rows.map(row1).join('')}</table></div>` : '<div class="cap">해당 단지 없음</div>';
-  const wn = D.win || {}, per = `현재 기간: 3개월 ${wn['3'] || 0}곳 · 6개월 ${wn['6'] || 0}곳 · KB ${wn['KB'] || 0}곳`;
-  box.innerHTML = `<div class="cap">${recEsc(D.kind)} · 기준 ${recYM(D.asof)} 실거래 · 전고점 = 2021~22${D.gap22 ? ' · <span class="tag warn">이 구는 2022-01~2026-03 실거래가 비어 전고점이 2021년만</span>' : ''}</div>` + bossH
+  const wn = D.win || {}, wt = (wn['3'] || 0) + (wn['6'] || 0) + (wn['KB'] || 0), per = `현재 기간: 3개월 ${wn['3'] || 0}곳 · 6개월 ${wn['6'] || 0}곳 · KB ${wn['KB'] || 0}곳`;
+  const kbShare = wt ? `<div class="rec-ref">KB 대체 ${wn['KB'] || 0}곳 / ${wt}곳 (<b>${Math.round((wn['KB'] || 0) / wt * 100)}%</b>) — 최근 6개월 같은 타입 거래가 2건 미만이거나 2021~22 실거래 전고점을 못 잡은 단지는 KB 시세로 잼</div>` : '';
+  box.innerHTML = `<div class="cap">${recEsc(D.kind)} · 기준 ${recYM(D.asof)} 실거래 · 전고점 = 2021~22${D.gap22 ? ' · <span class="tag warn">이 지역은 2021~22 실거래 원본이 없어(행정구역 개편 전 옛 코드 자료가 비어 있음) 회복률은 거의 KB 시세 기준</span>' : ''}</div>` + bossH
     + `<div class="rec-tiles">${tile('선도' + (tmp ? '(임시 대장)' : ''), L, `중앙값 · ${L.n}곳${L.n_all > L.n ? ` <small>(바구니 ${L.n_all}곳 중 전고점 있는 곳)</small>` : ''}`, L.n < 3)}<div class="rec-gap"><div class="rec-tl">차이</div><div class="rec-gv">${gap}</div><div class="rec-ts">선도 − 중위</div></div>${tile('중위', M, `중앙값 · 200세대 이상 ${M.n}곳`, M.few)}</div>`
     + `<div class="rec-ref">${ki ? `KB 매매지수 ${recPct(ki.r)} <small>(${recYM(ki.lt)})</small>` : ''}${li ? ` · ${recEsc(leadName(c))} 지수 ${recPct(li.r)} <small>(${recYM(li.lt)})</small>` : ''}</div>`
-    + `<div class="rec-sh">회복률 분포 <small>선도 + 중위 ${dt}곳</small></div>` + distH
+    + kbShare + `<div class="rec-sh">회복률 분포 <small>선도 + 중위 ${dt}곳</small></div>` + distH
     + `<div class="rec-sh">회복률 추이 <small>월별 3개월 창 중앙값 ÷ 전고점 · 최근 24개월</small></div>${leg([{name:'선도', col:COL.lead}, {name:'중위(점선)', col:'#c97a1a'}])}<div id="recc"></div>`
     + `<div class="rec-sh">선도 회복 상위 5곳 <small>이름을 누르면 네이버 부동산 매물(새 탭)</small></div>` + tbl(D.top, '단지')
     + `<details class="more"><summary>선도 바구니 전체(${L.list.length}곳) · 중위 낮은·높은 5곳 ▾</summary>${tbl(L.list.filter(x => x.r != null), '선도 단지')}${L.list.some(x => x.r == null) ? `<div class="cap">전고점·현재 자료 없음: ${L.list.filter(x => x.r == null).map(x => recEsc(x.nm)).join(', ')}</div>` : ''}${tbl(M.low || [], '중위 낮은 5곳')}${tbl(M.high || [], '중위 높은 5곳')}</details>`
