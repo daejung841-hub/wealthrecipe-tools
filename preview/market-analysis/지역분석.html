@@ -904,6 +904,18 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 <div id="tip"></div>
 <div id="pop" role="dialog"></div>
 <script>
+// 작업2021(12/27 대표님): 그래프 값 상자(말풍선) 자리 — 손가락·마우스를 위아래로 따라가지 않고 좌우(x)만 따라감.
+//   세로 자리 = 그래프 바로 위(그래프 바깥 한 줄 자리, 선을 가리지 않게). 위에 자리가 없으면 그래프 바로 아래, 둘 다 없으면 화면 맨 위.
+//   좌우 = x 오른쪽, 오른쪽 끝을 넘으면 x 왼쪽으로 뒤집고, 화면 안쪽으로 붙임(잘리지 않게). host = 그래프(여럿이면 [묶음, 그 그래프] 순서로 자리 찾기)
+window.TIPX = function(tip, host, cx){
+  const H = [].concat(host).filter(Boolean); if (!tip || !H.length) return;
+  const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, w = tip.offsetWidth, h = tip.offsetHeight, G = 6, M = 6;
+  let L = cx + 12; if (L + w > vw - M) L = cx - w - 12; L = Math.max(M, Math.min(vw - w - M, L));
+  let T = null;
+  for (const e of H){ const r = e.getBoundingClientRect(); if (r.top - h - G >= M){ T = r.top - h - G; break; } if (r.bottom + G + h <= vh - M){ T = r.bottom + G; break; } }
+  if (T == null) T = M;
+  tip.style.left = Math.round(L) + 'px'; tip.style.top = Math.round(T) + 'px';
+};
 const D = n => 'data/지역/' + encodeURIComponent(n);
 // 시장 32: 툴 이름은 앱이름.js 한 곳에서(없으면 기본값)
 const APP_NAME = window.APP_NAME || '시장분석';
@@ -1508,8 +1520,7 @@ function dual(el, series, opt = {}){
     let rows = rowsAt(i); others().forEach(o => { const r = o._svg._markT(ts[i]); if (r) rows += `<div class="r sep2"><small>${o._label || '다른 차트'}</small></div>` + r; });
     const bl = opt.baseLab ? ` <small>· ${opt.baseLab}</small>` : opt.base && BASE ? ` <small>· 기준 ${fmtYM(BASE)} 대비</small>` : '';
     const tip = $('#tip'); tip.innerHTML = `<div class="d">${fmtYM(ts[i])}${bl}</div>${rows}${opt.tipNote ? `<div class="r"><small>${opt.tipNote}</small></div>` : ''}`; tip.style.display = 'block';
-    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px';
-    tip.style.top = Math.max(8, Math.min(innerHeight - tip.offsetHeight - 8, e.clientY - tip.offsetHeight - 14 < 8 ? e.clientY + 18 : e.clientY - tip.offsetHeight - 14)) + 'px'; };
+    TIPX(tip, svg, svg.getBoundingClientRect().left + X(i)); };   // 작업2021: 좌우만 따라감(그래프 위 자리, 선을 가리지 않음)
   const hide = () => { $('#tip').style.display = 'none'; xh.style.display = 'none'; dots.innerHTML = ''; others().forEach(o => o._svg._unmark()); };
   // 구간 드래그: 누른 채 옆으로 끌면 그 구간 상승률(원래 지수 기준)
   const dr = svg.querySelector('.drag'); let d0 = null, dragged = false;
@@ -1518,15 +1529,18 @@ function dual(el, series, opt = {}){
     const rows = S.filter(q => q.type === 'line' && q.idx).map(q => { const src = q.rr || q.vv; const va = src[a], vb = src[b]; if (va == null || vb == null) return '';
       return `<div class="r"><span class="k"><i style="background:${q.col}"></i>${q.name}</span><b>${sgn((vb / va - 1) * 100)}%</b></div>`; }).join('');
     const tip = $('#tip'); tip.innerHTML = `<div class="d">구간 ${fmtYM(ts[a])} → ${fmtYM(ts[b])} 상승률</div>${rows || '<div class="r"><small>가격 선이 없습니다</small></div>'}${done ? '' : '<div class="r"><small>손을 떼면 고정</small></div>'}`; tip.style.display = 'block';
-    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px'; return true; };
+    TIPX(tip, svg, e.clientX); return true; };   // 작업2021: 좌우만
   svg.addEventListener('pointermove', e => { if (opt.drag && d0 != null && e.buttons){ if (dragShow(e)) dragged = true; return; } if (e.pointerType === 'mouse' || e.buttons) show(e); });   // 작업2006b: 휴대폰도 누른 채 옆으로 끌면 말풍선이 따라감(금리 그래프와 같게) — 세로는 svg touch-action:pan-y라 그대로 스크롤
-  svg.addEventListener('pointerdown', e => { if (opt.drag && e.pointerType === 'mouse'){ d0 = idxAt(e); dragged = false; } show(e); e.stopPropagation(); });
+  let tap0 = null;   // 작업2021: baseSet 그래프 — 짧게 누름(톡) = 기준 바꿈, 누른 채 옆으로 끌기·길게 누름 = 값만 봄
+  svg.addEventListener('pointerdown', e => { tap0 = {x:e.clientX, y:e.clientY, t:Date.now()}; if (opt.drag && e.pointerType === 'mouse'){ d0 = idxAt(e); dragged = false; } show(e); e.stopPropagation(); });
   svg.addEventListener('pointerup', e => { if (opt.drag && d0 != null && dragged){ dragShow(e, true); } d0 = null; });
   svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !dragged) hide(); });
   svg.addEventListener('click', e => { if (dragged){ dragged = false; return; }
     // 시장 45 추가2: "선 바로 위(7px 안)를 누르면 그 선을 끔"(시장 22)을 없앰 — 말풍선을 보려고 누르거나 기준점을 찍다가
     //   가장 가까운 선(누른 선이 아닐 수도 있음)이 꺼지고, 지표 단추는 켜진 채라 기간을 바꿔도 돌아오지 않던 원인. 끄고 켜기는 범례 이름·지표 단추로만
-    if (!opt.base) return; const t = ts[idxAt(e)]; BASE = BASE == null ? t : null; baseChanged(); });
+    if (!opt.base) return; const t = ts[idxAt(e)];
+    if (opt.baseSet){ if (tap0 && (Math.abs(e.clientX - tap0.x) > 8 || Math.abs(e.clientY - tap0.y) > 12 || Date.now() - tap0.t > 600)) return; if (t === BASE) return; BASE = t; baseChanged(); return; }   // 작업2021: 누를 때마다 그 달이 기준(해제는 '처음으로')
+    BASE = BASE == null ? t : null; baseChanged(); });
   svg._hide = hide;
 }
 document.addEventListener('pointerdown', () => { $('#tip').style.display = 'none'; document.querySelectorAll('svg .xh').forEach(x => x.style.display = 'none'); document.querySelectorAll('svg .dots').forEach(x => x.innerHTML = ''); });
@@ -1977,8 +1991,7 @@ function renderDR(){ const box = $('#drWrap'); if (!box) return; if (!DR || !DR.
       + on.map(q => `<div class="r"><span class="k"><i style="background:${q.col}"></i>${q.mon ? `${q.name} <small>(${q.sido ? sn + ' · ' : ''}${ym} 월 값)</small>` : q.name}</span><b>${q.v[i] == null ? (q.mon ? `<small>${lg ? '자료 없음' : '아직 안 나옴'}</small>` : '—') : q.v[i].toFixed(2) + '%'}${q.avg != null ? `<small class="dav">기간 평균 ${q.avg.toFixed(2)}%</small>` : ''}</b></div>`).join('')
       + (DRSPR ? `<div class="r"><span class="k"><i style="background:${DRSPC}"></i>장단기 금리차(10년−3년)</span><b>${sp[i] == null ? '—' : (sp[i] > 0 ? '+' : '') + sp[i] + 'bp'}</b></div>` : '')
       + (on.some(q => q.us && q.v[i] == null) ? '<div class="r"><small>미국은 휴장이거나 아직 안 나온 날</small></div>' : '');
-    tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px';
-    tip.style.top = Math.max(8, Math.min(innerHeight - tip.offsetHeight - 8, e.clientY - tip.offsetHeight - 14 < 8 ? e.clientY + 18 : e.clientY - tip.offsetHeight - 14)) + 'px'; };
+    tip.style.display = 'block'; TIPX(tip, svg, svg.getBoundingClientRect().left + X(i)); };   // 작업2021: 좌우만
   const hide = () => { tip.style.display = 'none'; xh.style.display = 'none'; dots.innerHTML = ''; };
   svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
 }
@@ -2060,7 +2073,7 @@ function wchart(el, c){
       (a != null ? `<div class="r"><span class="k"><i style="background:${AVC}"></i>${c.avLab}</span><b>${fmtI(a)}${c.unit || ''}${c.noPct ? '' : ` <em>${sgn((vals[i] / a - 1) * 100)}%</em>`}</b></div>` : '') +
       (c.ma && c.ma[i] != null ? `<div class="r"><span class="k"><i style="background:${MAC}"></i>${c.maLab}</span><b>${fmtI(c.ma[i])}${c.unit || ''}</b></div>` : '') +
       (c.ma3 && c.ma3[i] != null ? `<div class="r"><span class="k"><i style="background:${c.ma3Col || c.col}"></i>3개월 평균</span><b>${fmtI(c.ma3[i])}${c.unit || ''}</b></div>` : '');
-    tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px'; };
+    tip.style.display = 'block'; TIPX(tip, svg, svg.getBoundingClientRect().left + X(i)); };   // 작업2021: 좌우만
   svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); });   // 작업2006b: 손가락 끌기 따라감
   svg.addEventListener('pointerdown', e => { show(e); e.stopPropagation(); });
   svg.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; xh.style.display = 'none'; dt.style.display = 'none'; });
@@ -2784,7 +2797,7 @@ function zline(el, ks, S, o){
   const show = e => { const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(N - 1, Math.round((e.clientX - r.left - ML) / (W - ML - MR) * (N - 1)))), tip = $('#tip');
     xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.style.display = '';
     tip.innerHTML = `<div class="d">${fmtYM(ks[i])}</div><div class="r"><span class="k">${o.name}</span><b>${sgn(vals[i], 2)}${o.unit || ''}${o.word ? ' · ' + o.word(vals[i]) : ''}</b></div>`;
-    tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px'; };
+    tip.style.display = 'block'; TIPX(tip, svg, svg.getBoundingClientRect().left + X(i)); };   // 작업2021: 좌우만
   svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); }); svg.addEventListener('pointerdown', e => { show(e); e.stopPropagation(); });   // 작업2006b: 손가락 끌기 따라감
   svg.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; xh.style.display = 'none'; });
 }
@@ -2822,7 +2835,7 @@ function jrPanel(id, name, M){
   const lk = Object.keys(M).map(Number).sort((a, b) => a - b), last = lk[lk.length - 1], now = +M[last];
   // 시장 40: 숫자 줄(비교 대상·숫자·기준)은 툴팁 없이 그대로 보이게 둠
   const s40 = `${fmtYM(last)} · 장기 평균 ${mean.toFixed(1)}% (${now >= mean ? '평균 위' : '평균 아래'}) · 바닥권 ${q20.toFixed(1)}%`;
-  return `<div><div class="nm">${name}</div><div class="big">${now.toFixed(1)}%</div><div class="s">장기 평균 ${mean.toFixed(1)}% ${now >= mean ? '위' : '아래'}${TIP(s40)}</div><div id="${id}" data-mean="${mean}" data-q20="${q20}"></div></div>`;
+  return `<div><div class="nm">${name}</div><div class="big">${now.toFixed(1)}%</div><div class="s">장기 평균 ${mean.toFixed(1)}% ${now >= mean ? '위' : '아래'} ${(d => `<b class="jrd70" style="color:${d >= 0 ? '#b42520' : '#1c5fb8'}">평균보다 ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p</b>`)((Math.round(now * 10) - Math.round(mean * 10)) / 10)}${TIP(s40)}</div><div id="${id}" data-mean="${mean}" data-q20="${q20}"></div></div>`;
 }
 function jrDraw(id, M, name){ const el = $('#' + id); if (!el) return; const mean = +el.dataset.mean, q20 = +el.dataset.q20;
   dual(el, [{name:'전세가율', col:JRC, type:'line', v:YM.map(t => M[t] ?? null)}], {a:200001, b:202611, h:210, axisR:'%', hlines:[{v:mean, col:INK, t:`평균 ${mean.toFixed(1)}%`}, {v:q20, col:'#c97a1a'}], hl:[mean, q20], label:name + ' 전세가율'}); }
@@ -3421,7 +3434,7 @@ function kbwTip84(ev){ const S = KBW84_SP, svg = document.querySelector('#kbwSp 
   [['.hm', m], ['.hj', j]].forEach(([c, v]) => { const el = g.querySelector(c); if (v == null) el.setAttribute('visibility', 'hidden'); else { el.removeAttribute('visibility'); el.setAttribute('cx', px); el.setAttribute('cy', S.Y(v)); } });
   tt.innerHTML = `<b>${S.ds[i].replace(/-/g, '.')} 주</b><br><span style="color:${S.CM}">●</span> 매매 <b>${kbwP(m)}</b><br><span style="color:${S.CJ}">●</span> 전세 <b>${kbwP(j)}</b><br><small>${S.ds[S.b0].replace(/-/g, '.')} 주 = 0% 기준 누적</small>`;
   tt.hidden = false; const W = r.width, left = px / S.SW * W, tw = tt.offsetWidth;
-  tt.style.left = Math.max(0, Math.min(W - tw, left < W / 2 ? left + 10 : left - tw - 10)) + 'px'; }
+  tt.style.left = Math.max(0, Math.min(W - tw, left < W / 2 ? left + 10 : left - tw - 10)) + 'px'; tt.style.top = -(tt.offsetHeight + 6) + 'px'; }   // 작업2021: 그래프 바로 위(선을 가리지 않게), 좌우만 따라감
 function kbwTipOff84(){ const tt = $('#kbwTt'), g = document.querySelector('#kbwSp .kbwHv'); if (tt) tt.hidden = true; if (g) g.setAttribute('visibility', 'hidden'); }
 let KBW84_DOC = false;
 function kbwBind84(){ const sp = $('#kbwSp'); if (!sp) return;

@@ -356,8 +356,9 @@ function bindHover(groups){
       (rbOk ? (PIN ? `<div class="moxTb"><button type="button" data-t="${tt}"${tt === String(S.base) ? ' disabled' : ''}>${tt === String(S.base) ? '지금 기준 달' : '이 달을 기준으로'}</button></div>` : '<div class="moxTh">누르면 고정 · [이 달을 기준으로]</div>') : '');
     tip.classList.toggle('pin', PIN && rbOk);
     tip.style.display = 'block';
-    const tw = tip.offsetWidth, th = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 12; if (x + tw > innerWidth - 6) x = e.clientX - tw - 14; if (x < 6) x = 6; if (y + th > innerHeight - 6) y = Math.max(6, innerHeight - th - 6);
-    tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+    // 작업2021: 좌우만 따라감 — 세로 자리는 그래프 묶음 바로 위(없으면 아래 · 그 그래프 위), 선을 가리지 않게. x = 그 달 세로선
+    const hv = (e && e.currentTarget && e.currentTarget.closest) ? e.currentTarget : (e && e.target && e.target.closest ? e.target.closest('svg.mo-svg') : null), sv = hv || all[0].svg, rr = sv.getBoundingClientRect(), n0 = +sv.dataset.n, cx = rr.left + +sv.dataset.ml + (n0 <= 1 ? +sv.dataset.pw / 2 : i / (n0 - 1) * +sv.dataset.pw);
+    if (window.TIPX) TIPX(tip, [$m('#moPlot'), sv], cx); else { const tw = tip.offsetWidth; let x = cx + 14; if (x + tw > innerWidth - 6) x = cx - tw - 14; tip.style.left = Math.max(6, x) + 'px'; tip.style.top = Math.max(6, rr.top - tip.offsetHeight - 6) + 'px'; } };
   const hide = () => { tip.style.display = 'none'; all.forEach(({svg}) => { svg.querySelector('.mo-xh').style.display = 'none'; svg.querySelector('.mo-dots').innerHTML = ''; }); };
   if (!rbOk){ tip.onclick = null; tip.classList.remove('pin');
     all.forEach(({svg}) => { svg.onpointermove = e => show(at(svg, e), e); svg.onpointerdown = e => show(at(svg, e), e); svg.onpointerleave = e => { if (e.pointerType === 'mouse') hide(); }; }); }

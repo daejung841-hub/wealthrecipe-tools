@@ -100,15 +100,15 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     <div class="cap">한국 국고채·CD·기준금리·주담대와 미국 국채를 한 그림에. 1년·3년은 날마다 값(일별), 5년 넘는 기간은 달마다 값이에요.</div>
     <div class="bar70" id="rt70p"></div><div class="bar70" id="rt70t"></div><div class="ch70" id="rt70c"></div>
     <div class="cap" id="rt70src">국고채·CD 91일·기준금리 = 한국은행 ECOS(일별) · 미국 국채 = FRED(일별) · 매일 아침 7시 30분 자동 갱신 · 주담대 금리·물가·고용 = 전국 월 값, 전세대출 금리·전월세 전환율 = 서울 시도 월 값(지역분석 멀티 차트와 같은 자료, 일별 보기에선 그 달 내내 같은 값으로 계단 모양) · 5년 넘는 기간은 달마다 1개 값(국고채·CD·미국 = 월평균, 기준금리 = 월말 값, 물가 = 전년 같은 달 대비)이고 선마다 시작 시기가 달라요(국고채 3·5년 1995.05 · CD 1991.03 · 기준금리 1999.05 · 국고채 10년 2000.10 · 주담대 2001.09 · 실업률 1999.06 · 물가 1990~ · 전세대출·전환율 KB 2012.08~).</div>`));
-  put('금리경제', card('sp70', `<h3>장단기 금리차 <small style="font-weight:400;color:#5b6670">국고채 10년 − 3년 · 한국 | 미국</small></h3><div class="cap">0 아래(짧은 금리가 더 높음)면 앞으로 경기가 식을 거라는 시장의 걱정이 크다는 뜻으로 읽어요.</div><div class="g2"><div class="ch70" id="sp70k"></div><div class="ch70" id="sp70u"></div></div>`));
+  put('금리경제', card('sp70', `<h3>장단기 금리차 <small style="font-weight:400;color:#5b6670">국고채 10년 − 3년 · 한국 | 미국</small></h3><div class="cap">0 아래(짧은 금리가 더 높음)면 앞으로 경기가 식을 거라는 시장의 걱정이 크다는 뜻으로 읽어요.</div><div class="bar70 sc70 eb70"></div><div class="g2"><div class="ch70" id="sp70k"></div><div class="ch70" id="sp70u"></div></div>`));
   put('금리경제', card('lq70', `<h3>통화량 <small style="font-weight:400;color:#5b6670">M2 증가율 · M1/M2(시장에 풀린 돈)</small></h3>
     <div class="sum70" id="lq70w" style="margin:4px 0 8px"></div>
-    <div class="g2"><div><div class="cap">M2 증가율(전년 같은 달 대비, %) · ECOS</div><div class="ch70" id="lq70a"></div></div>
+    <div class="bar70 sc70 eb70"></div><div class="g2"><div><div class="cap">M2 증가율(전년 같은 달 대비, %) · ECOS</div><div class="ch70" id="lq70a"></div></div>
     <div><div class="cap">M1 비중 1년 변화(%p) · 0 위 초록 = 돈 풀림, 0 아래 빨강 = 빠짐 · 점선 = 풀림·빠짐 기준</div><div class="ch70" id="lq70b"></div></div></div>
     <details class="glh"><summary>읽는 법 · 검증 숫자</summary><div class="cap" id="lq70d"></div></details>`));
-  put('금리경제', card('px70', `<h3>물가 <small style="font-weight:400;color:#5b6670">소비자물가 · 근원물가 상승률(전년 같은 달 대비) · 한국 | 미국</small></h3><div class="g2"><div><div class="lg70r"><i style="background:#C8403A"></i>한국 소비자물가 · <i style="background:#E8590C;height:2px;border-top:2px dashed #E8590C;background:none"></i>한국 근원물가</div><div class="ch70" id="px70k"></div></div><div><div class="lg70r"><i style="background:#2F6FE0"></i>미국 소비자물가 · <i style="background:#5C7CFA;height:2px;border-top:2px dashed #5C7CFA;background:none"></i>미국 근원물가</div><div class="ch70" id="px70u"></div></div></div>`));
-  put('금리경제', card('un70', `<h3>실업률 <small style="font-weight:400;color:#5b6670">한국 | 미국</small></h3><div class="g2"><div class="ch70" id="un70k"></div><div class="ch70" id="un70u"></div></div>`));
-  put('금리경제', card('fx70', `<h3>환율 <small style="font-weight:400;color:#5b6670">원/달러(월평균)</small></h3><div class="cap">환율이 오르면(원화 약세) 물가·금리 부담이 커지는 쪽으로 읽어요.</div><div class="ch70" id="fx70c"></div>`));
+  put('금리경제', card('px70', `<h3>물가 <small style="font-weight:400;color:#5b6670">소비자물가 · 근원물가 상승률(전년 같은 달 대비) · 한국 | 미국</small></h3><div class="bar70 sc70 eb70"></div><div class="g2"><div><div class="lg70r"><i style="background:#C8403A"></i>한국 소비자물가 · <i style="background:#E8590C;height:2px;border-top:2px dashed #E8590C;background:none"></i>한국 근원물가</div><div class="ch70" id="px70k"></div></div><div><div class="lg70r"><i style="background:#2F6FE0"></i>미국 소비자물가 · <i style="background:#5C7CFA;height:2px;border-top:2px dashed #5C7CFA;background:none"></i>미국 근원물가</div><div class="ch70" id="px70u"></div></div></div>`));
+  put('금리경제', card('un70', `<h3>실업률 <small style="font-weight:400;color:#5b6670">한국 | 미국</small></h3><div class="bar70 sc70 eb70"></div><div class="g2"><div class="ch70" id="un70k"></div><div class="ch70" id="un70u"></div></div>`));
+  put('금리경제', card('fx70', `<h3>환율 <small style="font-weight:400;color:#5b6670">원/달러(월평균)</small></h3><div class="cap">환율이 오르면(원화 약세) 물가·금리 부담이 커지는 쪽으로 읽어요.</div><div class="bar70 sc70 eb70"></div><div class="ch70" id="fx70c"></div>`));
   // ③ 가격 동향
   put('가격', sum('가격'));
   put('가격', card('pm70', `<h2>매매 · 전세 · 전세가율 <small style="font-size:12px;font-weight:400;color:#5b6670">KB 월간</small></h2>
@@ -144,7 +144,9 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     const S = o.S.filter(s => s && s.v), K = o.keys, N = K.length;
     if (!N || !S.length || !S.some(s => K.some(k => s.v[k] != null))){ el.innerHTML = `<div class="cap" style="padding:18px 0;text-align:center">${o.none || '자료 없음'}</div>`; return; }
     const hasR = S.some(s => s.ax === 'R'), ML = mob ? 38 : 48, MR = hasR ? (mob ? 42 : 52) : 12, MT = o.ev && o.ev.length ? 34 : 12, MB = 24, FS = mob ? 10.5 : 11.5;
-    const rng = ax => { const vs = []; S.filter(s => (s.ax || 'L') === ax).forEach(s => K.forEach(k => { const v = s.v[k]; if (v != null && isFinite(v)) vs.push(v); })); (o.hl || []).filter(h => (h.ax || 'L') === ax).forEach(h => vs.push(h.v)); if (S.some(s => (s.ax || 'L') === ax && s.bar)) vs.push(0); return vs.length ? nice(Math.min(...vs), Math.max(...vs)) : null; };
+    // 작업2021: 평균선(o.avg = 'all' 전체 기간 평균 · 'vis' 보이는 기간 평균) — 선마다 같은 색 옅은 점선 + 옆에 숫자. 값·계산은 그대로(그림만)
+    const AVG = o.avg ? S.filter(q => !q.bar).map(q => { const a = (o.avg === 'vis' ? K.map(k => q.v[k]) : Object.values(q.v)).filter(v => v != null && isFinite(v)); return a.length ? {q, v:a.reduce((p, c) => p + c, 0) / a.length} : null; }).filter(Boolean) : [];
+    const rng = ax => { const vs = []; S.filter(s => (s.ax || 'L') === ax).forEach(s => K.forEach(k => { const v = s.v[k]; if (v != null && isFinite(v)) vs.push(v); })); (o.hl || []).filter(h => (h.ax || 'L') === ax).forEach(h => vs.push(h.v)); AVG.filter(a => (a.q.ax || 'L') === ax).forEach(a => vs.push(a.v)); if (S.some(s => (s.ax || 'L') === ax && s.bar)) vs.push(0); return vs.length ? nice(Math.min(...vs), Math.max(...vs)) : null; };
     const TL = rng('L'), TR = hasR ? rng('R') : null, PW = W - ML - MR, PH = H - MT - MB;
     const X = i => ML + (N === 1 ? PW / 2 : PW * i / (N - 1)), Yf = T => v => MT + PH * (1 - (v - T[0]) / (T[T.length - 1] - T[0]));
     const YL = TL ? Yf(TL) : null, YR = TR ? Yf(TR) : null, Y = s => (s.ax === 'R' ? YR : YL);
@@ -176,6 +178,11 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     S.filter(q => !q.bar).forEach(q => { const YY = Y(q); if (!YY) return; let d = '', pen = false; K.forEach((k, i) => { const v = q.v[k]; if (v == null || !isFinite(v)){ if (!o.join) pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + YY(v).toFixed(1); pen = true; });
       if (q.zc){ const id = 'z70' + Math.random().toString(36).slice(2, 8), y0 = YY(0); s += `<clipPath id="${id}a"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="${id}b"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath><line x1="${ML}" x2="${W - MR}" y1="${y0}" y2="${y0}" stroke="#93a1ac"/><path d="${d}" fill="none" stroke="#1E8E5A" stroke-width="2.2" clip-path="url(#${id}a)"/><path d="${d}" fill="none" stroke="#C8403A" stroke-width="2.2" clip-path="url(#${id}b)"/>`; }
       else s += `<path d="${d}" fill="none" stroke="${q.col}" stroke-width="${q.w || 2}" ${q.dash ? `stroke-dasharray="${q.dash}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`; });
+    // 평균선(작업2021): 겹치는 숫자는 위아래로 밀어 냄
+    if (AVG.length){ const ac = q => q.col || '#182430', L = AVG.map(a => ({a, y:Y(a.q)(a.v)})).sort((x, y) => x.y - y.y);
+      L.forEach(({a, y}) => { s += `<line x1="${ML}" x2="${W - MR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${ac(a.q)}" stroke-width="1.3" stroke-dasharray="3 3" opacity=".55"/>`; });
+      for (let i = 1; i < L.length; i++) if (L[i].y - L[i - 1].y < 12) L[i].y = L[i - 1].y + 12;
+      L.forEach(({a, y}) => { s += `<text x="${ML + 4}" y="${(y - 3).toFixed(1)}" font-size="${FS - 1}" font-weight="700" fill="${ac(a.q)}" paint-order="stroke" stroke="#fff" stroke-width="3">${AVG.length > 1 ? esc(a.q.name) + ' ' : ''}${o.avg === 'vis' ? '기간' : '전체'} 평균 ${a.q.sg ? sg(a.v, a.q.dp ?? o.dp ?? 2) : f(a.v, a.q.dp ?? o.dp ?? 2)}${esc(a.q.u ?? '')}</text>`; }); }
     // 선 끝 값
     if (!mob || S.length <= 4) S.filter(q => !q.bar).forEach(q => { const YY = Y(q); let li = -1; K.forEach((k, i) => { if (q.v[k] != null) li = i; }); if (li < 0 || !YY) return; s += `<circle cx="${X(li)}" cy="${YY(q.v[K[li]])}" r="2.6" fill="${q.col}"/>`; });
     s += `<line class="xh" x1="0" x2="0" y1="${MT}" y2="${H - MB}" stroke="#61707D" stroke-dasharray="3 3" style="display:none"/><rect class="hit" x="${ML}" y="0" width="${PW}" height="${H}" fill="transparent"/></svg>`;
@@ -183,7 +190,7 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     const unit = q => q.ax === 'R' ? (q.u ?? o.uR ?? '') : (q.u ?? o.uL ?? '');
     const mark = k => { const i = K.indexOf(k) >= 0 ? K.indexOf(k) : (() => { let r = -1; K.forEach((kk, j) => { if (kk <= k) r = j; }); return r; })(); if (i < 0){ xh.style.display = 'none'; return null; } xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.style.display = ''; return i; };
     const tipAt = (i, cx, cy) => { const k = K[i], evn = (o.ev || []).filter(e => k >= e.a && k <= e.b).map(e => esc(e.t)).join(' · '); tip.innerHTML = `<div class="d">${ymS(k)}${evn ? ` <span style="font-weight:400;color:#61707D">· ${evn}</span>` : ''}</div>` + S.map(q => q.v[k] == null ? '' : `<div class="r"><span><i style="background:${q.zc ? (q.v[k] >= 0 ? '#1E8E5A' : '#C8403A') : q.col}"></i>${esc(q.name)}</span><b>${q.sg ? sg(q.v[k], q.dp ?? o.dp ?? 2) : f(q.v[k], q.dp ?? o.dp ?? 2)}${unit(q)}</b></div>`).join('');
-      tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, cx + 14)) + 'px'; tip.style.top = Math.max(8, cy - tip.offsetHeight - 12) + 'px'; };
+      tip.style.display = 'block'; TIPX(tip, svg, svg.getBoundingClientRect().left + X(i)); };   // 작업2021: 좌우만 따라감(그래프 위 자리, 선을 가리지 않음)
     el._mark = mark;
     const others = () => o.sync ? (SYNC[o.sync] || []).filter(x => x !== el && x.isConnected && x._mark) : [];
     if (o.sync){ SYNC[o.sync] = (SYNC[o.sync] || []).filter(x => x.isConnected && x !== el); SYNC[o.sync].push(el); }
@@ -237,10 +244,17 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
   }
   // ---------- ② 금리·경제 ----------
   const RT = {per:3, on:new Set(['ktb3', 'ktb10', 'base', 'mo', 'DGS10'])};
+  // 작업2021(12/27 대표님): 아래 세부 그림(장단기 금리차·통화량·물가·실업률·환율)도 위 큰 그림과 같은 기간 단추(한 곳을 바꾸면 이 탭 그림 전체가 같이) + 평균선
+  //   평균선 기본 = 전체 기간 평균(자료 전체), 단추로 보이는 기간 평균 · 끄기. 선이 여럿이면 선마다 같은 색 옅은 점선
+  const RTPER = [[1, '1년'], [3, '3년'], [5, '5년'], [10, '10년'], [15, '15년'], [0, '전체']], ECO = {avg:'all'};
+  const ebFill = () => document.querySelectorAll('.eb70').forEach(el => {
+    if (!el.dataset.on){ el.dataset.on = '1'; el.innerHTML = '<span class="in70 ebp" title="기간을 바꾸면 이 탭의 그림이 모두 같이 바뀌어요"></span><span class="sep"></span><span style="font-size:12px;color:#5b6670">평균선</span><span class="in70 eba"></span>'; }
+    segBtns(el.querySelector('.ebp'), RTPER, k => +k === RT.per, k => { RT.per = +k; rtDraw(); ecoDraw(); });
+    segBtns(el.querySelector('.eba'), [['all', '전체 기간'], ['vis', '보이는 기간'], ['off', '끄기']], k => k === ECO.avg, k => { ECO.avg = k; ecoDraw(); }); });
   const RTN = [['ktb3', '국고채 3년', '#2F6FE0'], ['ktb5', '국고채 5년', '#5C7CFA'], ['ktb10', '국고채 10년', '#182430'], ['cd91', 'CD 91일', '#0E8A8A'], ['base', '기준금리', '#C8403A'], ['mo', '주담대(월)', '#0E5C6B'], ['cofix', '코픽스 신규(월)', '#8D6E63'], ['ln', '전세대출(서울·월)', '#37B24D'], ['cv', '전월세 전환율(서울·월)', '#F08C00'], ['DGS3', '미국 3년', '#E8590C'], ['DGS5', '미국 5년', '#D9480F'], ['DGS10', '미국 10년', '#B08900']];
   async function rtDraw(){
     if (!D.rl) return; const rl = D.rl, fin = D.fin || {};
-    segBtns($('#rt70p'), [[1, '1년'], [3, '3년'], [5, '5년'], [10, '10년'], [0, '전체']], k => +k === RT.per, k => { RT.per = +k; rtDraw(); });
+    segBtns($('#rt70p'), RTPER, k => +k === RT.per, k => { RT.per = +k; rtDraw(); ecoDraw(); });   // 작업2021: 기간 = 이 탭 그림 전체가 같이
     segBtns($('#rt70t'), RTN, k => RT.on.has(k), k => { RT.on.has(k) ? RT.on.delete(k) : RT.on.add(k); rtDraw(); });
     const mo = Object.assign(obj(rl.dates, rl.v.mo), numK((fin['한국'] || {})['주택담보대출 금리'])), cf = numK((fin['한국'] || {})['코픽스 신규취급액']);
     const BR = (((D.bg || {})['금리'] || {})['11']) || {}, ln = numK(BR['대출']), cv = numK(BR['전환율']);
@@ -267,22 +281,27 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     chart($('#rt70c'), {keys, S:RTN.filter(([k]) => RT.on.has(k)).map(([k, n, col]) => ({name:n, col, v:V[k], w:k === 'base' ? 2.2 : 1.8, dash:k.startsWith('DGS') ? '5 3' : null})), uL:'%', unitL:'연 %', label:'금리 한눈에', sync:'rt', join:RT.per && RT.per <= 3, h:innerWidth < 600 ? 290 : 380});
   }
   function ecoDraw(){
-    if (!D.rl) return; const rl = D.rl, fin = D.fin || {}, end = +rl.dates[rl.dates.length - 1], a = addM(end, -15 * 12 + 1), keys = monthsFrom(a, end), mob = innerWidth < 600, h = mob ? 220 : 240;
-    const sp = (x, y) => { const A = obj(rl.dates, rl.v[x]), B = obj(rl.dates, rl.v[y]), r = {}; keys.forEach(k => { if (A[k] != null && B[k] != null) r[k] = +(A[k] - B[k]).toFixed(3); }); return r; };
+    if (!D.rl) return; const rl = D.rl, fin = D.fin || {}, end = +rl.dates[rl.dates.length - 1], per = RT.per, a = per ? addM(end, -per * 12 + 1) : +rl.dates[0], keys = monthsFrom(a, end), mob = innerWidth < 600, h = mob ? 220 : 240;
+    ebFill(); const avg = ECO.avg === 'off' ? null : ECO.avg;
+    // 전체 기간이면 그림마다 자료가 처음 있는 달부터(앞쪽 빈칸 없이)
+    const cut = (ks, ...vs) => { if (per) return ks; const i = ks.findIndex(k => vs.some(v => v && v[k] != null)); return i < 0 ? ks : ks.slice(i); };
+    const C = (el, o) => chart(el, Object.assign(o, {keys:cut(o.keys, ...o.S.map(q => q && q.v)), avg}));
+    const sp = (x, y) => { const A = obj(rl.dates, rl.v[x]), B = obj(rl.dates, rl.v[y]), r = {}; rl.dates.forEach(d => { const k = +d; if (A[k] != null && B[k] != null) r[k] = +(A[k] - B[k]).toFixed(3); }); return r; };   // 평균선(전체 기간)을 위해 전 기간(보이는 값은 같음)
     const spk = sp('ktb10', 'ktb3'), spu = sp('DGS10', 'DGS3');
-    chart($('#sp70k'), {keys, S:[{name:'한국 10년−3년', col:'#182430', v:spk, zc:true, u:'%p', sg:true}], hl:[{v:0, t:''}], unitL:'한국 %p', h, sync:'eco'});
-    chart($('#sp70u'), {keys, S:[{name:'미국 10년−3년', col:'#B08900', v:spu, zc:true, u:'%p', sg:true}], hl:[{v:0, t:''}], unitL:'미국 %p', h, sync:'eco'});
+    C($('#sp70k'), {keys, S:[{name:'한국 10년−3년', col:'#182430', v:spk, zc:true, u:'%p', sg:true}], hl:[{v:0, t:''}], unitL:'한국 %p', h, sync:'eco'});
+    C($('#sp70u'), {keys, S:[{name:'미국 10년−3년', col:'#B08900', v:spu, zc:true, u:'%p', sg:true}], hl:[{v:0, t:''}], unitL:'미국 %p', h, sync:'eco'});
     const PG = fin['물가·고용'] || {};
-    chart($('#px70k'), {keys, S:[{name:'한국 소비자물가', col:'#C8403A', v:Object.assign(obj(rl.dates, rl.v.kcpi), numK(PG['한국 소비자물가 상승률'])), u:'%'}, {name:'한국 근원물가', col:'#E8590C', dash:'5 3', v:Object.assign(obj(rl.dates, rl.v.kcore), numK(PG['한국 근원물가 상승률'])), u:'%'}], hl:[{v:2, t:'물가 목표 2%', col:'#61707D'}], unitL:'한국 %', h, sync:'eco'});
-    chart($('#px70u'), {keys, S:[{name:'미국 소비자물가', col:'#2F6FE0', v:Object.assign(obj(rl.dates, rl.v.ucpi), numK(PG['미국 소비자물가 상승률'])), u:'%'}, {name:'미국 근원물가', col:'#5C7CFA', dash:'5 3', v:Object.assign(obj(rl.dates, rl.v.ucore), numK(PG['미국 근원물가 상승률'])), u:'%'}], hl:[{v:2, t:'물가 목표 2%', col:'#61707D'}], unitL:'미국 %', h, sync:'eco'});
-    chart($('#un70k'), {keys, S:[{name:'한국 실업률', col:'#0E5C6B', v:Object.assign(obj(rl.dates, rl.v.kun), numK(PG['한국 실업률'])), u:'%', dp:1}], unitL:'한국 %', h, sync:'eco'});
-    chart($('#un70u'), {keys, S:[{name:'미국 실업률', col:'#B08900', v:Object.assign(obj(rl.dates, rl.v.uun), numK(PG['미국 실업률'])), u:'%', dp:1}], unitL:'미국 %', h, sync:'eco'});
-    const fx = numK((fin['환율'] || {})['원/달러']); chart($('#fx70c'), {keys:keys.filter(k => k >= 201001), S:[{name:'원/달러', col:'#182430', v:fx, u:'원', dp:1}], unitL:'원', h, sync:'eco'});
+    C($('#px70k'), {keys, S:[{name:'한국 소비자물가', col:'#C8403A', v:Object.assign(obj(rl.dates, rl.v.kcpi), numK(PG['한국 소비자물가 상승률'])), u:'%'}, {name:'한국 근원물가', col:'#E8590C', dash:'5 3', v:Object.assign(obj(rl.dates, rl.v.kcore), numK(PG['한국 근원물가 상승률'])), u:'%'}], hl:[{v:2, t:'물가 목표 2%', col:'#61707D'}], unitL:'한국 %', h, sync:'eco'});
+    C($('#px70u'), {keys, S:[{name:'미국 소비자물가', col:'#2F6FE0', v:Object.assign(obj(rl.dates, rl.v.ucpi), numK(PG['미국 소비자물가 상승률'])), u:'%'}, {name:'미국 근원물가', col:'#5C7CFA', dash:'5 3', v:Object.assign(obj(rl.dates, rl.v.ucore), numK(PG['미국 근원물가 상승률'])), u:'%'}], hl:[{v:2, t:'물가 목표 2%', col:'#61707D'}], unitL:'미국 %', h, sync:'eco'});
+    C($('#un70k'), {keys, S:[{name:'한국 실업률', col:'#0E5C6B', v:Object.assign(obj(rl.dates, rl.v.kun), numK(PG['한국 실업률'])), u:'%', dp:1}], unitL:'한국 %', h, sync:'eco'});
+    C($('#un70u'), {keys, S:[{name:'미국 실업률', col:'#B08900', v:Object.assign(obj(rl.dates, rl.v.uun), numK(PG['미국 실업률'])), u:'%', dp:1}], unitL:'미국 %', h, sync:'eco'});
+    const fx = numK((fin['환율'] || {})['원/달러']); C($('#fx70c'), {keys:keys.filter(k => k >= 201001), S:[{name:'원/달러', col:'#182430', v:fx, u:'원', dp:1}], unitL:'원', h, sync:'eco'});
     // 통화량
     const m2 = numK((fin['돈'] || {})['M2 증가율']), L = (D.bg || {})['유동성'] || {}, LS = numK(L['시계열']), [q1, q2] = L['경계'] || [-1.173, .268];
     const lk = Object.keys(LS).map(Number).filter(k => k >= 200001).sort((x, y) => x - y);
-    chart($('#lq70a'), {keys:monthsFrom(201501, Math.max(lastK(m2) || 201501, 201501)), S:[{name:'M2 증가율', col:'#9C6ADE', v:m2, u:'%', dp:1}], unitL:'%', h, sync:'lq'});
-    chart($('#lq70b'), {keys:lk, S:[{name:'M1 비중 1년 변화', col:'#1E8E5A', v:LS, zc:true, u:'%p', sg:true}], hl:[{v:q2, t:'돈 풀리는 중 기준'}, {v:q1, t:'돈 빠지는 중 기준'}], unitL:'%p', h});
+    const m2k = Object.keys(m2).map(Number).sort((x, y) => x - y), m2a = per ? Math.max(a, m2k[0] || a) : (m2k[0] || 201501);
+    C($('#lq70a'), {keys:monthsFrom(m2a, Math.max(lastK(m2) || m2a, m2a)), S:[{name:'M2 증가율', col:'#9C6ADE', v:m2, u:'%', dp:1}], unitL:'%', h, sync:'lq'});
+    C($('#lq70b'), {keys:per ? lk.filter(k => k >= a) : lk, S:[{name:'M1 비중 1년 변화', col:'#1E8E5A', v:LS, zc:true, u:'%p', sg:true}], hl:[{v:q2, t:'돈 풀리는 중 기준'}, {v:q1, t:'돈 빠지는 중 기준'}], unitL:'%p', h});
     const t = lastK(LS), v = LS[t], w = v > q2 ? '돈 풀리는 중' : v <= q1 ? '돈 빠지는 중' : '보합';
     // 지역분석 유동성 칸과 같은 계산: 최근 6개월 변화(M1 비중 수준, 유동성_시장22) · 최근 12개월 가장 높았던 달
     const M = numK(((D.lq3 || {})['월']) || {}), d6 = M[t] != null && M[addM(t, -6)] != null ? M[t] - M[addM(t, -6)] : null;

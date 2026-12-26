@@ -4064,6 +4064,18 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     window.__rtGsTip = { pts: pts.map((p) => ({ x: X(p.q), y: Y(p.v), h: p.h })), ln: ln.map((p) => ({ x: X(p.q), y: Y(p.v), v: p.v, n: p.n, lab: p.lab })), W, H, r, nm };
     return `<div class="rt-gscw"><svg viewBox="0 0 ${W} ${H}" class="rt-gssvg" role="img" aria-label="분기별 추정 프리미엄과 단계 통과일">${g}${sl}${line}${dots}</svg><div class="rt-gstip" data-rt-gstip hidden></div></div><div class="rt-gsleg"><span class="rt-gsk1"></span>이 지번 거래(빈 점은 대표값에 안 쓴 거래) <span class="rt-gsk2"></span>${esc(nm)} 분기 대표 추정 프리미엄${labs.length ? ' <span class="rt-gsk3"></span>단계 통과일(고시 있는 단계만)' : ''}</div>`;
   }
+// 작업2021(12/27 대표님): 그래프 값 상자(말풍선) 자리 — 손가락·마우스를 위아래로 따라가지 않고 좌우(x)만 따라감.
+  //   세로 자리 = 그래프 바로 위(그래프 바깥 한 줄 자리, 선을 가리지 않게). 위에 자리가 없으면 그래프 바로 아래, 둘 다 없으면 화면 맨 위.
+  //   좌우 = x 오른쪽, 오른쪽 끝을 넘으면 x 왼쪽으로 뒤집고, 화면 안쪽으로 붙임(잘리지 않게). host = 그래프(여럿이면 [묶음, 그 그래프] 순서로 자리 찾기)
+  if (!window.TIPX) window.TIPX = function(tip, host, cx){
+    const H = [].concat(host).filter(Boolean); if (!tip || !H.length) return;
+    const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, w = tip.offsetWidth, h = tip.offsetHeight, G = 6, M = 6;
+    let L = cx + 12; if (L + w > vw - M) L = cx - w - 12; L = Math.max(M, Math.min(vw - w - M, L));
+    let T = null;
+    for (const e of H){ const r = e.getBoundingClientRect(); if (r.top - h - G >= M){ T = r.top - h - G; break; } if (r.bottom + G + h <= vh - M){ T = r.bottom + G; break; } }
+    if (T == null) T = M;
+    tip.style.left = Math.round(L) + 'px'; tip.style.top = Math.round(T) + 'px';
+  };
   function gsTip(ev){   // 점·선 설명 상자(PC 마우스 올림·휴대폰 탭)
     const T = window.__rtGsTip, svg = document.querySelector('#rtGsOv svg.rt-gssvg'), box = document.querySelector('#rtGsOv [data-rt-gstip]'); if (!T || !svg || !box) return;
     const el = ev.target.closest && ev.target.closest('[data-rt-gdot], [data-rt-gline]'); if (!el) { box.hidden = true; return; }
@@ -4073,7 +4085,13 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     else { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const m = svg.getScreenCTM(); if (!m) return; const sx = pt.matrixTransform(m.inverse()).x; let best = null, bd = 1e9; T.ln.forEach((p) => { const d = Math.abs(p.x - sx); if (d < bd) { bd = d; best = p; } }); if (!best) return; px = best.x; py = best.y;
       html = `<b>${esc(qtxt(best.lab))}</b> ${esc(T.nm)} 평균<br>추정 프리미엄 ${eokP(best.v)}${best.n != null ? '<br>거래 ' + best.n + '건' : ''}`; }
     const r0 = svg.getBoundingClientRect(), k = r0.width / T.W; box.innerHTML = html; box.hidden = false;
-    const bw = box.offsetWidth, bh = box.offsetHeight; let left = px * k + 10, top = py * k - bh - 8; if (left + bw > r0.width) left = Math.max(0, px * k - bw - 10); if (top < 0) top = py * k + 12; box.style.left = left + 'px'; box.style.top = top + 'px';
+    // 작업2021: 좌우만 따라감 — 세로 자리 = 그래프 바로 위(없으면 바로 아래), 점·선을 가리지 않게. 화면 가장자리에서는 뒤집고 안쪽으로
+    box.style.left = '0px'; box.style.top = '0px';   // 재기 전에 왼쪽 끝으로(오른쪽 끝에서 폭이 줄어든 채 재지 않게)
+    const bw = box.offsetWidth, bh = box.offsetHeight, cr = (box.offsetParent || svg).getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth, cx = r0.left + px * k;
+    const lo = Math.max(6, cr.left), hi = Math.min(vw - 6, cr.right) - bw;   // 그래프 칸 안쪽(잘리지 않게)
+    let L = cx + 10; if (L > hi) L = cx - bw - 10; L = Math.max(lo, Math.min(hi, L));
+    const TY = r0.top - bh - 6 >= 6 ? r0.top - bh - 6 : r0.bottom + 6 + bh <= innerHeight - 6 ? r0.bottom + 6 : 6;
+    box.style.left = Math.round(L - cr.left) + 'px'; box.style.top = Math.round(TY - cr.top) + 'px';
   }
   document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && e.target.closest && e.target.closest('#rtGsOv')) gsTip(e); }, true);
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest || !e.target.closest('#rtGsOv')) return; if (e.pointerType !== 'mouse') gsTip(e); }, true);
@@ -4421,7 +4439,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
       const row = (c, k, v, cls) => `<div class="r"><span class="k"><i style="background:${c}"></i>${k}</span><b${cls ? ` class="${cls}"` : ''}>${v}</b></div>`, mk = D.mk.filter((m) => m[0] === i).map((m) => m[1]).join('·');
       tip.innerHTML = `<div class="h">${flQ(D.q[i])}${mk ? ' · ' + esc(mk) : ''}</div>` + row(FLC.kb, '비교 아파트 KB', flE(D.kb[i])) + row(FLC.t, D.ue ? '예상 총매가(추정)' : '예상 총매가', T[i] == null ? '—' : flE(T[i]) + (D.e[i] ? ' *' : ''))
         + row(M[i] != null && M[i] < 0 ? FLC.neg : FLC.m, '안전마진', flS(M[i]), M[i] != null && M[i] < 0 ? 'neg' : '') + row(FLC.p, '구역 프리미엄', flE(D.p[i]) + (D.e[i] ? ' *' : '')) + (D.e[i] ? '<div class="f">* 거래 적은 분기, 앞뒤 분기 사이 추정</div>' : '');
-      tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, p.clientX + 14)) + 'px'; tip.style.top = Math.max(8, p.clientY - tip.offsetHeight - 12) + 'px'; };
+      tip.style.display = 'block'; TIPX(tip, [box, e.currentTarget], r0.left + X(i)); };   // 작업2021: 좌우만 따라감(그래프 묶음 위 자리, 선을 가리지 않음)
     const out = () => { tip.style.display = 'none'; box.querySelectorAll('.rt-fl-xh').forEach((l) => { l.style.display = 'none'; }); };
     svgs.forEach((s) => { s.addEventListener('mousemove', move); s.addEventListener('touchmove', move, { passive: true }); s.addEventListener('touchstart', move, { passive: true }); s.addEventListener('mouseleave', out); s.addEventListener('touchend', out); });
     box.dataset.w = W;

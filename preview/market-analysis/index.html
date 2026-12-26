@@ -99,7 +99,7 @@ svg text{fill:var(--ink-muted);font-size:11px;font-family:inherit}
 .legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
 .legend i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}
 .legend i.sw{width:12px;height:12px;border-radius:3px}
-#tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--ink);display:none;z-index:9;min-width:170px;box-shadow:0 6px 18px rgba(24,36,48,.16)}
+#tip{position:fixed;pointer-events:none;z-index:60!important;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--ink);display:none;z-index:9;min-width:170px;box-shadow:0 6px 18px rgba(24,36,48,.16)}
 #tip .r{display:flex;justify-content:space-between;gap:12px}
 #tip .k{display:inline-flex;align-items:center;gap:6px;color:var(--ink2)}
 #tip .k i{width:10px;height:3px;border-radius:2px;display:inline-block}
@@ -464,6 +464,18 @@ body.moMode #regions{visibility:hidden}
 </main>
 <div id="tip"></div>
 <script>
+// 작업2021(12/27 대표님): 그래프 값 상자(말풍선) 자리 — 손가락·마우스를 위아래로 따라가지 않고 좌우(x)만 따라감.
+//   세로 자리 = 그래프 바로 위(그래프 바깥 한 줄 자리, 선을 가리지 않게). 위에 자리가 없으면 그래프 바로 아래, 둘 다 없으면 화면 맨 위.
+//   좌우 = x 오른쪽, 오른쪽 끝을 넘으면 x 왼쪽으로 뒤집고, 화면 안쪽으로 붙임(잘리지 않게). host = 그래프(여럿이면 [묶음, 그 그래프] 순서로 자리 찾기)
+window.TIPX = function(tip, host, cx){
+  const H = [].concat(host).filter(Boolean); if (!tip || !H.length) return;
+  const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, w = tip.offsetWidth, h = tip.offsetHeight, G = 6, M = 6;
+  let L = cx + 12; if (L + w > vw - M) L = cx - w - 12; L = Math.max(M, Math.min(vw - w - M, L));
+  let T = null;
+  for (const e of H){ const r = e.getBoundingClientRect(); if (r.top - h - G >= M){ T = r.top - h - G; break; } if (r.bottom + G + h <= vh - M){ T = r.bottom + G; break; } }
+  if (T == null) T = M;
+  tip.style.left = Math.round(L) + 'px'; tip.style.top = Math.round(T) + 'px';
+};
 // 시장 32: 툴팁 — TIP('설명') 이 ⓘ 표시를 돌려줌. PC는 마우스 올리면, 휴대폰은 누르면 뜸(다시 누르거나 바깥 누르면 닫힘). 화면 밖으로 안 잘리게 자리 잡음
 const TIPESC = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TIP = t => `<span class="tip" tabindex="0" role="button" aria-label="설명 보기" data-tip="${TIPESC(t)}">i</span>`;
@@ -868,7 +880,7 @@ function stack(el, panels, bg){
       const c = bg && bg[i]; const tag = c ? `<span style="color:${c[0] === 'b' ? 'var(--greent)' : 'var(--grayt)'}">${c[0] === 'r' ? '회색 구간' : c[0] === 'p' ? '회색 확인 중(1개월, 2개월 연속이면 회색 구간)' : '초록 구간'}${c[1] === '0' ? '(추정 금리)' : ''}</span>` : '';
       const tip = $('#tip'); tip.innerHTML = `<div style="margin-bottom:4px;color:var(--ink3)">${fmtYM(YMS[i])} ${tag}</div>` + rows.join('') + (rows.join('').includes(' *') ? '<div style="color:var(--ink3);margin-top:4px">* 추정·대용 구간</div>' : '');
       tip.style.display = 'block'; const tx = (e.touches ? e.touches[0].clientX : e.clientX), ty = (e.touches ? e.touches[0].clientY : e.clientY);
-      tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, tx + 14)) + 'px'; tip.style.top = Math.max(8, ty - tip.offsetHeight - 12) + 'px'; };
+      TIPX(tip, [el, svg], r.left + X(i)); };   // 작업2021: 좌우만 따라감(그래프 위 자리)
     svg.addEventListener('mousemove', move); svg.addEventListener('touchmove', move, {passive:true});
     const out = () => { $('#tip').style.display = 'none'; el.querySelectorAll('.xh').forEach(l => l.style.display = 'none'); };
     svg.addEventListener('mouseleave', out); svg.addEventListener('touchend', out);
@@ -1386,8 +1398,7 @@ function overlay(el, o){
     const tip = $('#tip'); tip.innerHTML = `<div style="margin-bottom:4px;color:var(--ink3)">${fmtYM(YMS[i])}</div>` +
       `<div class="r"><span class="k"><i style="background:${o.a.color}"></i>${o.a.name}</span><b>${o.a.v[i] != null ? o.a.v[i].toFixed(o.a.d) + (o.a.u || '') : '—'}</b></div>` +
       `<div class="r"><span class="k"><i style="background:${o.b.color}"></i>${o.b.name}${o.shift && i + o.shift <= i1 ? ` (${fmtYM(YMS[i + o.shift])})` : ''}</span><b>${bv[i] != null ? bv[i].toFixed(o.b.d) + (o.b.u || '') : '—'}</b></div>`;
-    tip.style.display = 'block'; const tx = e.touches ? e.touches[0].clientX : e.clientX, ty = e.touches ? e.touches[0].clientY : e.clientY;
-    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, tx + 14)) + 'px'; tip.style.top = Math.max(8, ty - tip.offsetHeight - 12) + 'px'; };
+    tip.style.display = 'block'; TIPX(tip, svg, r.left + X(i)); };   // 작업2021: 좌우만 따라감(그래프 위 자리)
   const out = () => { $('#tip').style.display = 'none'; svg.querySelector('.xh').style.display = 'none'; };
   svg.addEventListener('mousemove', move); svg.addEventListener('touchmove', move, {passive:true}); svg.addEventListener('mouseleave', out); svg.addEventListener('touchend', out);
 }
