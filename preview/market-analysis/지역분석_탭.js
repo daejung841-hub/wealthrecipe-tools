@@ -11,8 +11,14 @@
     {key:'수급', name:'수요와 공급', short:'수요·공급'},
     {key:'저평가', name:'저평가 단지', short:'저평가 단지'},
   ];
+  // ---- TOP 30 공개 스위치 ----
+  // 실제 사이트에선 기본 꺼짐(회원에게 TOP 30 공개는 따로 승인). 시험 주소(/preview/)에선 켜짐.
+  // 켜려면 config.js 에 한 줄: window.TOP30_PUBLIC = true;  (끄려면 false). 확인용: 주소 끝 ?top30=0 / ?top30=1
+  const T30Q = (location.search.match(/[?&]top30=([01])/) || [])[1];
+  const TOP30_ON = T30Q != null ? T30Q === '1' : typeof window.TOP30_PUBLIC === 'boolean' ? window.TOP30_PUBLIC : /\/preview\//.test(location.pathname);
+  if (!TOP30_ON){ TABS.splice(TABS.findIndex(t => t.key === '저평가'), 1); }
   // 옛 탭 주소(12/26 1차 6탭) → 새 탭
-  const OLDTAB = {'한눈에':'종합', '물들어왔나':'가격', '공급':'수급', '전세힘':'가격', '돈과신호':'종합'};
+  const OLDTAB = {'한눈에':'종합', '물들어왔나':'가격', '공급':'수급', '전세힘':'가격', '돈과신호':'종합', ...(TOP30_ON ? {} : {'저평가':'종합', 's-top':'종합', 'TOP30':'종합'})};
   // ---- 칸 → 탭(빠뜨림 검사 표와 같은 순서). 없는 칸은 건너뜀(다른 창 작업 전·후 모두 동작) ----
   const PLACE = [
     ['#sum70-종합', '종합'], ['#s-multi', '종합'], ['#s-rec', '종합'], ['#fold70', '종합'], ['#mac70', '종합'],
@@ -37,6 +43,7 @@
 .jm70{position:relative;flex:0 0 auto;align-self:center;margin:0 0 0 auto}
 .jm70>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);border:1px solid var(--border-strong,#c9d3db);border-radius:8px;padding:6px 10px;white-space:nowrap}
 .jm70>summary::-webkit-details-marker{display:none}
+.jm70>summary::before,.jm70>summary::after{content:none!important;display:none!important}
 .jm70 .in{position:fixed;right:12px;z-index:70;background:#fff;border:1px solid #c9d3db;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;width:min(560px,calc(100vw - 24px));max-height:70vh;overflow:auto}
 .jm70 .in b{display:block;font-size:12px;color:var(--ink-muted,#5b6670);margin-bottom:2px}.jm70 .in a{display:block;font-size:13px;color:var(--ink);text-decoration:none;padding:3px 0}.jm70 .in a:hover{color:var(--accent)}
 .pane70.off{height:0;overflow:hidden;visibility:hidden;pointer-events:none}
@@ -62,6 +69,8 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   .tab70 .n{display:none}.tab70 .s{display:inline}
   .tab70 button{font-size:13.5px;padding:8px 11px}
   .vl70{grid-template-columns:minmax(0,1fr)}
+  .jm70{order:-1;position:sticky;left:0;z-index:2;background:var(--surface);margin:0 2px 0 0;padding-right:4px;box-shadow:6px 0 6px -4px rgba(0,0,0,.12)}
+  .jm70 .jt{display:none}.jm70>summary{padding:6px 8px}.jm70 .in{left:12px;right:auto}
 }`;
   document.head.appendChild(css);
   // 회복률 '자세히' 칸은 원래 #s-rec 안에 있던 글이라, #s-rec 모양 규칙을 #s-rec70d에도 똑같이 붙임(모양만 복사, 내용 그대로)
@@ -75,7 +84,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   const bar = document.createElement('div');
   bar.className = 'tab70 anaOnly'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', '지역 분석 탭');
   bar.innerHTML = TABS.map((t, i) => `<button role="tab" type="button" id="tab70-${t.key}" data-t="${t.key}" aria-selected="${i === 0}" aria-controls="pane70-${t.key}"><span class="n">${t.name}</span><span class="s">${t.short}</span></button>`).join('')
-    + '<details class="jm70"><summary>바로 가기 ▾</summary><div class="in" id="jm70"></div></details>';
+    + '<details class="jm70"><summary title="바로 가기(묶음 목차)">☰<span class="jt"> 바로 가기 ▾</span></summary><div class="in" id="jm70"></div></details>';
   mtabs.after(bar);
   // 탭 칸
   const panes = {};
@@ -114,7 +123,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   PLACE.forEach(([sel, key]) => { const el = pick(sel); if (!el || moved.includes(el)) return;
     let node = el;
     if (!el.matches('section')){ node = document.createElement('section'); node.className = 'card anaOnly wrap70'; node.appendChild(el); }
-    panes[key].appendChild(node); moved.push(el); });
+    (panes[key] || hold).appendChild(node); moved.push(el); });   // 꺼진 탭(TOP 30 비공개)의 칸은 안 보이는 보관함
   // TOP 30: 위쪽 세 번째 단추(따로 화면)였던 것을 '저평가 찾기' 탭 안으로. 위쪽 단추는 숨김
   { const t = $('#s-top'); if (t){ t.classList.remove('topOnly'); t.classList.add('anaOnly'); } const b = $('#tabT'); if (b) b.hidden = true; }
   // 회복률 나누기(회복률 카드를 다시 그릴 때마다: 지역 바꿈·자료 늦게 옴)
@@ -178,7 +187,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
       if (o){ const t = lastOf(o), all = Object.values(o).map(x => x[0]).filter(x => x != null), avg = all.reduce((p, q) => p + q, 0) / all.length; if (t) un = `미분양 <b>${fmtHo(o[t][0])}호</b>(평균 ${fmtHo(avg)}호, ${u.lab})`; }
       const J = jsuS(c).v, ji = J.map((x, i) => x != null ? i : -1).filter(i => i >= 0).pop();
       $('#sx70-수급').innerHTML = [un, ji != null && `전세 수급 <b>${J[ji].toFixed(1)}</b>(100 위 = 전세 부족, 시도)`].filter(Boolean).join(' · ');
-      $('#sx70-저평가').innerHTML = '계산기 판정(적정가)과 지금 시세의 차이로 줄 세운 <b>후보 명단</b>이에요. 단지 옆 단추로 네이버 매물·계산기를 바로 열어요.';
+      if ($('#sx70-저평가')) $('#sx70-저평가').innerHTML = '계산기 판정(적정가)과 지금 시세의 차이로 줄 세운 <b>후보 명단</b>이에요. 단지 옆 단추로 네이버 매물·계산기를 바로 열어요.';
     } catch (e){ console.warn('탭70 첫 줄', e); }
   }
   if (typeof window.renderMulti === 'function'){ const _rm = window.renderMulti; window.renderMulti = function(){ const r = _rm.apply(this, arguments); try { drawMine(); } catch (e){ console.error('탭70', e); } return r; }; }

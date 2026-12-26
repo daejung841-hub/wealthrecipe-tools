@@ -42,6 +42,7 @@ body.tabs70 .mobox{display:block;margin:0 0 14px}
 .bar70 button[aria-pressed=true]{background:var(--accent,#0E5C6B);border-color:var(--accent,#0E5C6B);color:#fff}
 .bar70 button i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .bar70 .sep{width:1px;height:20px;background:#DCE3E9;margin:0 2px}
+.bar70 .in70{display:contents}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
 .ch70{position:relative}.ch70 svg{display:block;touch-action:pan-y}
 .tip70{position:fixed;z-index:60;background:#fff;border:1px solid #c9d3db;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:6px 9px;font-size:12px;pointer-events:none;display:none;max-width:260px}
@@ -54,14 +55,27 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
 .jm70{position:relative;flex:0 0 auto}
 .jm70>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--accent,#0E5C6B);border:1px solid #c9d3db;border-radius:8px;padding:6px 10px;white-space:nowrap}
 .jm70>summary::-webkit-details-marker{display:none}
+.jm70>summary::before,.jm70>summary::after{content:none!important;display:none!important}
+@media (max-width:600px){.jm70 .jt{display:none}}
 .jm70 .in{position:fixed;right:12px;z-index:70;background:#fff;border:1px solid #c9d3db;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;width:min(560px,calc(100vw - 24px));max-height:70vh;overflow:auto}
 .jm70 .in b{display:block;font-size:12px;color:#5b6670;margin-bottom:2px}.jm70 .in a{display:block;font-size:13px;color:var(--ink,#182430);text-decoration:none;padding:3px 0}.jm70 .in a:hover{color:var(--accent,#0E5C6B)}
+@media (max-width:600px){
+  .mktnav{padding:3px 8px}.mktnav a{padding:3px 8px}
+  header .wrap{flex-wrap:nowrap;gap:8px;padding-top:6px;padding-bottom:6px}header h1{font-size:19px;margin:0;white-space:nowrap}
+  .regions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:0}.regions::-webkit-scrollbar{display:none}.regions button{height:30px;padding:0 10px;font-size:12.5px;flex:0 0 auto}
+  body.tabs70 #sec_head{margin-top:4px}body.tabs70 #sec_head h2{font-size:15px;margin:0 0 4px}
+  body.tabs70 .headline{padding:8px 10px}body.tabs70 .headline .hl{font-size:15.5px;line-height:1.35}
+  #ov70{padding:10px 10px 8px;margin-top:8px}#ov70 h2{font-size:15.5px;margin:0 0 4px}
+  .bar70.sc70{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px 0 4px}.bar70.sc70::-webkit-scrollbar{display:none}.bar70.sc70 button{flex:0 0 auto}
+  .jm70{order:-1;position:sticky;left:0;z-index:2;background:var(--surface,#fff);margin:0 2px 0 0;padding-right:4px;box-shadow:6px 0 6px -4px rgba(0,0,0,.12)}
+  .jm70>summary{padding:6px 8px}.jm70 .in{left:12px;right:auto}
+}
 @media (max-width:760px){.g2{grid-template-columns:minmax(0,1fr)}.tab70{border-radius:0;margin:8px -12px;border-left:0;border-right:0}.tab70 button[role=tab]{font-size:13.5px;padding:8px 10px}}`;
   document.head.appendChild(css);
   const tip = document.createElement('div'); tip.className = 'tip70'; document.body.appendChild(tip);
   const bar = document.createElement('div'); bar.className = 'tab70'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', '시장분석 탭');
   bar.innerHTML = TABS.map((t, i) => `<button role="tab" type="button" data-t="${t.key}" id="tab70-${t.key}" aria-selected="${i === 0}">${t.name}</button>`).join('')
-    + '<details class="jm70"><summary>바로 가기 ▾</summary><div class="in" id="jm70"></div></details>';
+    + '<details class="jm70"><summary title="바로 가기(묶음 목차)">☰<span class="jt"> 바로 가기 ▾</span></summary><div class="in" id="jm70"></div></details>';
   const mt = $('#mktTabs'); (mt || main.firstElementChild).after(bar);
   const panes = {}; let at = bar;
   TABS.forEach(t => { const p = document.createElement('div'); p.className = 'pane70'; p.id = 'pane70-' + t.key; p.dataset.t = t.key; p.setAttribute('role', 'tabpanel'); at.after(p); at = p; panes[t.key] = p; });
@@ -72,8 +86,8 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
   // ① 종합: 지금 시장 한 줄(원래 칸) → 큰 겹쳐 보기 그림 → 사건·정책 요약 → 지금 위치 → 풀어 읽기 → 지역 분석 카드
   put('종합', $('#sec_head'));
   put('종합', card('ov70', `<h2>금리 · 통화량과 집값 <span class="sub" style="font-size:12.5px;font-weight:400;color:#5b6670">한 그림에 겹쳐 보기</span></h2>
-    <div class="cap">왼쪽 축 = 금리·M2 증가율(%), 오른쪽 축 = KB 아파트 매매지수 누적 상승률(보이는 기간 첫 달 = 0%). 단추로 선을 켜고 끄고, 기간을 바꿔요. 띠 = 큰 사건 기간(원인을 증명하는 표시는 아님)</div>
-    <div class="bar70" id="ov70p"></div><div class="bar70" id="ov70t"></div><div class="ch70" id="ov70c"></div><div class="cap" id="ov70n"></div>`));
+    <div class="bar70 sc70"><span id="ov70p" class="in70"></span><span class="sep"></span><span id="ov70t" class="in70"></span></div><div class="ch70" id="ov70c"></div>
+    <div class="cap">왼쪽 축 = 금리·M2 증가율(%), 오른쪽 축 = KB 아파트 매매지수 누적 상승률(보이는 기간 첫 달 = 0%). 단추로 선을 켜고 끄고, 기간을 바꿔요. 띠 = 큰 사건 기간(원인을 증명하는 표시는 아님) · 띠 이름이 겹치면 짧은 띠 이름은 숨기고, 띠에 손가락·마우스를 대면 이름이 보여요</div><div class="cap" id="ov70n"></div>`));
   { const g = $('#sumgrid'); if (g) $('#ov70').after(g); }
   put('종합', card('ev70', `<h3>이 기간의 큰 사건 · 정책 <span class="sub" style="font-size:12px;font-weight:400;color:#5b6670">거시사건 목록(이미 있는 자료)에서 · 위 그림 기간과 겹치는 것만</span></h3><ul class="ev70" id="ev70l"></ul>`));
   put('종합', $('#sec_pos'));
@@ -135,8 +149,14 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     let s = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(o.label || '그림')}">`;
     const yr = k => Math.floor(String(k).length === 8 ? k / 10000 : k / 100);
     // 사건 띠
-    (o.ev || []).forEach((e, j) => { const i0 = K.findIndex(k => k >= e.a), i1 = (() => { let r = -1; K.forEach((k, i) => { if (k <= e.b) r = i; }); return r; })(); if (i0 < 0 || i1 < i0) return;
-      const x0 = X(i0), x1 = Math.max(X(i1), x0 + 3); s += `<rect x="${x0}" y="${MT}" width="${x1 - x0}" height="${PH}" fill="${e.col || 'rgba(97,112,125,.10)'}"/><text x="${(x0 + x1) / 2}" y="${MT - 4 - (j % 2) * 13}" text-anchor="middle" font-size="${FS - 1}" fill="#61707D">${esc(e.t)}</text>`; });
+    // 사건 띠: 이름표는 두 줄(휴대폰 두 줄)에 겹치지 않게 놓고, 자리가 없으면 짧은 띠부터 이름을 숨김(띠에 대면 이름이 말풍선으로 보임)
+    { const B = (o.ev || []).map(e => { const i0 = K.findIndex(k => k >= e.a); let i1 = -1; K.forEach((k, i) => { if (k <= e.b) i1 = i; }); if (i0 < 0 || i1 < i0) return null; const x0 = X(i0), x1 = Math.max(X(i1), x0 + 3); return {e, x0, x1, len:x1 - x0}; }).filter(Boolean);
+      const rows = [[], []], cw = (FS - 1) * .95, put = [];
+      B.slice().sort((a, b) => b.len - a.len).forEach(b => { const w = b.e.t.length * cw + 6, cx = (b.x0 + b.x1) / 2, L = Math.max(ML, Math.min(W - MR - w, cx - w / 2)), R = L + w;
+        const r = rows.findIndex(row => row.every(([l, rr]) => R < l || L > rr)); if (r >= 0){ rows[r].push([L, R]); put.push({b, L, w, r}); } });
+      B.forEach(b => { s += `<rect class="evb" x="${b.x0}" y="${MT}" width="${b.x1 - b.x0}" height="${PH}" fill="${b.e.col || 'rgba(97,112,125,.10)'}"><title>${esc(b.e.t)}</title></rect>`; });
+      put.forEach(({b, L, w, r}) => { s += `<text x="${L + w / 2}" y="${MT - 4 - r * 13}" text-anchor="middle" font-size="${FS - 1}" fill="#61707D">${esc(b.e.t)}</text>`; });
+      o._ev = B; }
     if (TL) TL.forEach(v => s += `<line x1="${ML}" x2="${W - MR}" y1="${YL(v)}" y2="${YL(v)}" stroke="rgba(24,36,48,.08)"/><text x="${ML - 5}" y="${YL(v) + 4}" text-anchor="end" font-size="${FS}" fill="#61707D">${f(v, 2)}</text>`);
     if (TR) TR.forEach(v => s += `<text x="${W - MR + 5}" y="${YR(v) + 4}" font-size="${FS}" fill="#61707D">${f(v, 2)}</text>`);
     if (o.unitL) s += `<text x="${ML + 4}" y="${MT + 11}" font-size="${FS - .5}" fill="#61707D" paint-order="stroke" stroke="#fff" stroke-width="3">← ${esc(o.unitL)}</text>`;
@@ -159,7 +179,7 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     el.innerHTML = s; const svg = el.querySelector('svg'), xh = svg.querySelector('.xh');
     const unit = q => q.ax === 'R' ? (q.u ?? o.uR ?? '') : (q.u ?? o.uL ?? '');
     const mark = k => { const i = K.indexOf(k) >= 0 ? K.indexOf(k) : (() => { let r = -1; K.forEach((kk, j) => { if (kk <= k) r = j; }); return r; })(); if (i < 0){ xh.style.display = 'none'; return null; } xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.style.display = ''; return i; };
-    const tipAt = (i, cx, cy) => { const k = K[i]; tip.innerHTML = `<div class="d">${ymS(k)}</div>` + S.map(q => q.v[k] == null ? '' : `<div class="r"><span><i style="background:${q.zc ? (q.v[k] >= 0 ? '#1E8E5A' : '#C8403A') : q.col}"></i>${esc(q.name)}</span><b>${q.sg ? sg(q.v[k], q.dp ?? o.dp ?? 2) : f(q.v[k], q.dp ?? o.dp ?? 2)}${unit(q)}</b></div>`).join('');
+    const tipAt = (i, cx, cy) => { const k = K[i], evn = (o.ev || []).filter(e => k >= e.a && k <= e.b).map(e => esc(e.t)).join(' · '); tip.innerHTML = `<div class="d">${ymS(k)}${evn ? ` <span style="font-weight:400;color:#61707D">· ${evn}</span>` : ''}</div>` + S.map(q => q.v[k] == null ? '' : `<div class="r"><span><i style="background:${q.zc ? (q.v[k] >= 0 ? '#1E8E5A' : '#C8403A') : q.col}"></i>${esc(q.name)}</span><b>${q.sg ? sg(q.v[k], q.dp ?? o.dp ?? 2) : f(q.v[k], q.dp ?? o.dp ?? 2)}${unit(q)}</b></div>`).join('');
       tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, cx + 14)) + 'px'; tip.style.top = Math.max(8, cy - tip.offsetHeight - 12) + 'px'; };
     el._mark = mark;
     const others = () => o.sync ? (SYNC[o.sync] || []).filter(x => x !== el && x.isConnected && x._mark) : [];
@@ -200,7 +220,7 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     if (OV.on.has('m2')) S.push({name:'M2 증가율', col:'#9C6ADE', dash:'5 3', w:1.6, v:numK((fin['돈'] || {})['M2 증가율']), u:'%'});
     SD.forEach(([c, n, col]) => { if (OV.on.has(c)) S.push({name:n + ' 매매 누적', col, ax:'R', w:2.2, v:rebase(numK((kb[c] || {})['매매지수']), keys), u:'%', sg:true, dp:1}); });
     const ev = OV.ev ? D.mac.filter(e => !e.opt).map(e => ({a:+e.start.replace('-', ''), b:e.end ? +e.end.replace('-', '') : end, t:e.short})) : [];
-    chart($('#ov70c'), {keys, S, ev, unitL:'금리·M2 %', unitR:'매매 누적 %', label:'금리·통화량과 집값', h:innerWidth < 600 ? 300 : 400});
+    chart($('#ov70c'), {keys, S, ev, unitL:'금리·M2 %', unitR:'매매 누적 %', label:'금리·통화량과 집값', h:innerWidth < 600 ? 270 : 400});
     $('#ov70n').textContent = '광역시는 시도별 KB 매매지수(수도권·광역시 합계 지수는 월간 자료에 없어 시도별로 보여줘요) · 기준금리·주담대 = 한국은행 ECOS · M2 = ECOS 161Y006 · 매매지수 = KB 월간';
     // 사건·정책 요약
     const evs = D.mac.filter(e => { const s0 = +e.start.replace('-', ''), e0 = e.end ? +e.end.replace('-', '') : end; return e0 >= a && s0 <= end; });
