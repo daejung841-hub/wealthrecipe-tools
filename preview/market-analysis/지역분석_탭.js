@@ -41,6 +41,7 @@
 .tab70 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tab70 .s{display:none}
 .jm70{position:relative;flex:0 0 auto;align-self:center;margin:0 0 0 auto}
+#s-multi .rn70{display:block;font-weight:700;margin:2px 0 4px}#s-multi .bd70{display:block;margin:4px 0 0}
 .jm70>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);border:1px solid var(--border-strong,#c9d3db);border-radius:8px;padding:6px 10px;white-space:nowrap}
 .jm70>summary::-webkit-details-marker{display:none}
 .jm70>summary::before,.jm70>summary::after{content:none!important;display:none!important}
@@ -97,7 +98,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   // ---- 새 칸(빈 틀) ----
   const mk = (id, cls, html) => { const d = document.createElement('section'); d.id = id; d.className = cls + ' anaOnly'; d.innerHTML = html; main.appendChild(d); return d; };
   TABS.forEach(t => mk('sum70-' + t.key, 'sum70', ''));
-  mk('pr70', 'card', '<h3>매매 · 전세 · 전세가율 <button class="info" data-i="multi" aria-label="설명 보기" aria-expanded="false" hidden>i</button></h3><div class="cap70">KB 매매·전세지수(기준 = 0%) · 전세가율(오른쪽 축) · 기간·기준점은 종합 탭 차트와 같이 움직여요</div><div id="pr70c"></div>');
+  mk('pr70', 'card', '<h3>매매 · 전세 · 전세가율 <button class="info" data-i="multi" aria-label="설명 보기" aria-expanded="false" hidden>i</button></h3><div class="cap70">KB 매매·전세지수(기준 = 0%) · 전세가율(오른쪽 축) · 기간·기준점은 종합 탭 차트와 같이 움직여요</div><div class="cap70 lgrow70"><i class="lg70" data-c="buy"></i>KB 매매 · <i class="lg70" data-c="jeon"></i>KB 전세 · <i class="lg70" data-c="jr"></i>전세가율(오른쪽)</div><div id="pr70c"></div>');
   mk('sd70', 'card', '<h3>입주 · 미분양 · 전세 수급 <small class="cap70">같은 달을 세 칸에 함께 표시 · 기간은 종합 탭과 같음</small></h3>'
     + '<div class="sdl70"><b>입주</b> <small>막대 · 점선 = 적정 공급(균형선)</small></div><div id="sd70a"></div>'
     + '<div class="sdl70"><b>미분양</b> <small>보라 = 전체 · 회색 막대 = 준공 후</small> <span id="sd70ul"></span></div><div id="sd70b"></div><div id="sd70ur"></div>'
@@ -110,7 +111,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   { const v = $('#vl70'); ['#volWrap', '#lsWrap'].forEach(s => { const e = $(s); if (e){ const w = document.createElement('section'); w.className = 'card wrap70'; w.appendChild(e); v.appendChild(w); } }); }
   // 미분양 보조 칸: 단추·단위·읽는 법은 세 칸 그림으로 옮기고, 원래 칸(같은 자료 그림)은 안 보이는 보관함으로
   { const ul = $('#sd70ul'); ['#unlab', '#unU'].forEach(s => { const e = $(s); if (e) ul.appendChild(e); }); const ur = $('#unread'); if (ur) $('#sd70ur').appendChild(ur); }
-  { const cu = $('#chk-un'); if (cu){ cu.style.margin = '4px 0 0'; $('#sd70b').before(cu); } }   // '안 팔린 새 집이 쌓이고 있나?' 결론 줄(본문이 그대로 씀)
+  { const cu = $('#chk-un'); if (cu){ cu.style.margin = '8px 0 0'; $('#sd70b').previousElementSibling.before(cu); } }   // 결론 줄은 '미분양' 범례 줄 위(범례 = 그래프 바로 위)   // '안 팔린 새 집이 쌓이고 있나?' 결론 줄(본문이 그대로 씀)
   // 거시(금리·M1/M2)는 시장분석으로 — 여기선 안 보이는 보관함(본문 코드가 그대로 그려도 화면엔 안 나옴)
   const hold = document.createElement('div'); hold.id = 'hold70'; hold.setAttribute('aria-hidden', 'true'); hold.inert = true;
   { const u = document.getElementById('unc'); const us = u ? u.closest('.subp') : null; [us, $('#drWrap'), $('#s-lq')].forEach(e => { if (e) hold.appendChild(e); }); }
@@ -139,7 +140,13 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   [...main.querySelectorAll(':scope > section.anaOnly')].forEach(s => { panes['종합'].appendChild(s); console.info('탭70: 자리 안 정한 칸 → 종합', s.id); });
   // 한눈에: 차트가 첫 화면에 들어오게 '한눈에 보기' 카드는 차트 아래로(내용·동작 그대로)
   // 한눈에: 차트가 첫 화면에 들어오게 기간·지표 단추·추천 묶음·'한눈에 보기' 카드는 차트 아래로(내용·동작 그대로, 순서만)
-  { const xg = $('#xgrid'); if (xg){ let a = xg; ['#ctrlA', '#longnote', '#chips', '.xtopbar', '#glance'].forEach(s => { const e = document.querySelector('#s-multi ' + s); if (e){ a.after(e); a = e; } }); } const g = $('#glance'); if (g) g.open = false; }
+  // 12/26 대표님: 범례·지표 단추는 그래프 바로 위에 한 세트로 항상 붙임 → 기간·지표 단추·추천 묶음 → (지역 이름) → 범례 → 그래프. 그 사이에 다른 칸 없음
+  //   그래프 설명 배지·긴 기간 안내·'한눈에 보기'는 그래프 아래로(내용·동작 그대로, 순서만)
+  { const xg = $('#xgrid'), sm = $('#s-multi');
+    if (xg && sm){ const rn = $('#rn'), ca = $('#ctrlA'); if (rn && ca){ rn.classList.add('rn70'); ca.before(rn); }
+      const mu = $('#multi'), bd = $('#badges'); if (mu && bd){ bd.classList.add('bd70'); mu.after(bd); }
+      let a = xg; ['#longnote', '#glance'].forEach(q => { const e = sm.querySelector(q); if (e){ a.after(e); a = e; } }); }
+    const g = $('#glance'); if (g) g.open = false; }
 
   // 출처는 탭 아래 공통
   const src = main.querySelector(':scope > details.src'); if (src) main.appendChild(src);
@@ -194,6 +201,15 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   { const rb = $('#rec'); if (rb) new MutationObserver(() => sums()).observe(rb, {childList:true}); }
   // 신호등·선행지표 접기(높이 0으로만 접어 그래프 폭 유지)
   { const f = $('#fold70'), b = $('#fold70b'); b.onclick = () => { const o = !f.classList.contains('open'); f.classList.toggle('open', o); b.setAttribute('aria-expanded', o); b.textContent = o ? '접기 ▴' : '펼치기 ▾'; }; }
+  // ---- 범례·단추 = 그래프 바로 위(12/26 대표님). 본문이 그려 넣는 '읽는 법' 그림 카드·주석·결론 줄이 범례와 그래프 사이에 끼면 그래프 아래로 옮김(글 그대로, 순서만) ----
+  const BETWEEN = '.lsread, .lb40, #volconcl';
+  const isChart = e => e && e.querySelector && (e.matches('svg') || e.querySelector(':scope > svg, :scope > div > svg')) && !e.matches(BETWEEN);
+  let tidyQ = 0;
+  function tidy(){ tidyQ = 0; Object.values(panes).forEach(p => p.querySelectorAll(BETWEEN).forEach(c => {
+      if (c.closest('.sum70, #hold70')) return; const grp = [c]; let n = c.nextElementSibling; while (n && n.matches(BETWEEN)){ grp.push(n); n = n.nextElementSibling; }
+      if (grp[0] !== c || !isChart(n)) return; let at = n; grp.forEach(g => { at.after(g); at = g; }); })); }
+  new MutationObserver(() => { if (!tidyQ) tidyQ = requestAnimationFrame(tidy); }).observe(main, {childList:true, subtree:true});
+  tidy();
   // ---- 바로 가기(묶음 목차): 탭마다 칸 제목. 첫 줄 요약 칸은 뺌 ----
   const NAMEFIX = {'s-multi':'큰 차트', 'fold70':'신호등 · 선행지표', 'vl70':'거래량 · 매물', 'mac70':''};
   function jump(){ const box = $('#jm70'); if (!box) return;

@@ -43,6 +43,7 @@ body.tabs70 .mobox{display:block;margin:0 0 14px}
 .bar70 button i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .bar70 .sep{width:1px;height:20px;background:#DCE3E9;margin:0 2px}
 .bar70 .in70{display:contents}
+.lg70r{font-size:12px;color:#3d4a55;margin:2px 0 2px}.lg70r i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
 .ch70{position:relative}.ch70 svg{display:block;touch-action:pan-y}
 .tip70{position:fixed;z-index:60;background:#fff;border:1px solid #c9d3db;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:6px 9px;font-size:12px;pointer-events:none;display:none;max-width:260px}
@@ -105,14 +106,14 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     <div class="g2"><div><div class="cap">M2 증가율(전년 같은 달 대비, %) · ECOS</div><div class="ch70" id="lq70a"></div></div>
     <div><div class="cap">M1 비중 1년 변화(%p) · 0 위 초록 = 돈 풀림, 0 아래 빨강 = 빠짐 · 점선 = 풀림·빠짐 기준</div><div class="ch70" id="lq70b"></div></div></div>
     <details class="glh"><summary>읽는 법 · 검증 숫자</summary><div class="cap" id="lq70d"></div></details>`));
-  put('금리경제', card('px70', `<h3>물가 <small style="font-weight:400;color:#5b6670">소비자물가 · 근원물가 상승률(전년 같은 달 대비) · 한국 | 미국</small></h3><div class="g2"><div class="ch70" id="px70k"></div><div class="ch70" id="px70u"></div></div>`));
+  put('금리경제', card('px70', `<h3>물가 <small style="font-weight:400;color:#5b6670">소비자물가 · 근원물가 상승률(전년 같은 달 대비) · 한국 | 미국</small></h3><div class="g2"><div><div class="lg70r"><i style="background:#C8403A"></i>한국 소비자물가 · <i style="background:#E8590C;height:2px;border-top:2px dashed #E8590C;background:none"></i>한국 근원물가</div><div class="ch70" id="px70k"></div></div><div><div class="lg70r"><i style="background:#2F6FE0"></i>미국 소비자물가 · <i style="background:#5C7CFA;height:2px;border-top:2px dashed #5C7CFA;background:none"></i>미국 근원물가</div><div class="ch70" id="px70u"></div></div></div>`));
   put('금리경제', card('un70', `<h3>실업률 <small style="font-weight:400;color:#5b6670">한국 | 미국</small></h3><div class="g2"><div class="ch70" id="un70k"></div><div class="ch70" id="un70u"></div></div>`));
   put('금리경제', card('fx70', `<h3>환율 <small style="font-weight:400;color:#5b6670">원/달러(월평균)</small></h3><div class="cap">환율이 오르면(원화 약세) 물가·금리 부담이 커지는 쪽으로 읽어요.</div><div class="ch70" id="fx70c"></div>`));
   // ③ 가격 동향
   put('가격', sum('가격'));
   put('가격', card('pm70', `<h2>매매 · 전세 · 전세가율 <small style="font-size:12px;font-weight:400;color:#5b6670">KB 월간</small></h2>
     <div class="cap">고른 시도의 매매·전세지수 누적 상승률(왼쪽, 보이는 기간 첫 달 = 0%)과 전세가율(오른쪽).</div>
-    <div class="bar70" id="pm70p"></div><div class="bar70" id="pm70r"></div><div class="ch70" id="pm70c"></div>`));
+    <div class="bar70" id="pm70p"></div><div class="bar70" id="pm70r"></div><div class="lg70r"><i style="background:#C8403A"></i>매매 누적 · <i style="background:#2F6FE0"></i>전세 누적 · <i style="background:#0E8A8A;height:2px;border-top:2px dashed #0E8A8A;background:none"></i>전세가율(오른쪽)</div><div class="ch70" id="pm70c"></div>`));
   put('가격', card('wk70', `<h3>KB 주간 지역별 오르내림 <small id="wk70d" style="font-weight:400;color:#5b6670"></small></h3>
     <div class="cap">매매·전세 = 지난주 대비(%) · 13주 = 최근 13주 누적(%) · 매수우위·전세수급 = KB 지수(100 위 = 사려는·전세 구하는 사람이 더 많음, 시도·수도권·전국만). 칸 머리를 누르면 정렬.</div>
     <div class="bar70" id="wk70b"></div><div class="scroll70"><table class="t70" id="wk70t"></table></div>`));
@@ -129,6 +130,8 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
   // 자리를 안 정한 main 바로 아래 칸은 검증 자료 끝으로(빠뜨림 방지) — 출처(footer)·탭 줄·옛 탭 단추는 그대로
   [...main.children].forEach(e => { if (e === bar || e.classList.contains('pane70') || e.id === 'mktTabs' || e.tagName === 'FOOTER' || e.tagName === 'SCRIPT') return; panes['검증'].appendChild(e); console.info('시장분석 탭: 자리 안 정한 칸 → 검증 자료', e.id || e.className); });
   const foot = main.querySelector(':scope > footer'); if (foot) main.appendChild(foot);
+  // 범례·단추 = 그래프 바로 위(12/26 대표님): 검증 자료의 '시차별' 그림 위 읽는 법 카드는 그림 아래로(글 그대로)
+  ['#rdk_rel1', '#rdk_rel2'].forEach(q => { const e = $(q), n = e && e.nextElementSibling; if (n && n.querySelector('svg, #rel, #rel2a')) n.after(e); });
 
   // ---------- 그림 하나(겹친 선·막대, 왼쪽/오른쪽 축, 사건 띠, 같이 움직이는 말풍선) ----------
   const SYNC = {};
@@ -260,7 +263,7 @@ table.t70 .up{color:#C8403A}table.t70 .dn{color:#2F6FE0}table.t70 tr.lv0 td{font
     // 선마다 지금 값(마지막 값과 날짜)
     { const nowL = RTN.filter(([k]) => RT.on.has(k)).map(([k, n, col]) => { const o = V[k] || {}, t = lastK(o); if (!t) return ''; const raw = ['mo', 'cofix', 'ln', 'cv'].includes(k) ? ({mo, cofix:cf, ln, cv})[k] : null, rt = raw ? lastK(raw) : t, rv = raw ? raw[rt] : o[t];
         return `<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:3px;background:${col};vertical-align:middle;margin-right:4px"></i>${n} <b>${(+rv).toFixed(2)}%</b> <small>(${String(rt).length === 8 ? +String(rt).slice(4, 6) + '/' + +String(rt).slice(6) : +String(rt).slice(4) + '월'})</small></span>`; }).filter(Boolean).join(' · ');
-      let nl = $('#rt70now'); if (!nl){ nl = document.createElement('div'); nl.id = 'rt70now'; nl.className = 'cap'; nl.style.cssText = 'font-size:12.5px;color:#182430'; $('#rt70t').after(nl); } nl.innerHTML = '지금 값 · ' + nowL; }
+      let nl = $('#rt70now'); if (!nl){ nl = document.createElement('div'); nl.id = 'rt70now'; nl.className = 'cap'; nl.style.cssText = 'font-size:12.5px;color:#182430'; $('#rt70c').after(nl); } nl.innerHTML = '지금 값 · ' + nowL; }
     chart($('#rt70c'), {keys, S:RTN.filter(([k]) => RT.on.has(k)).map(([k, n, col]) => ({name:n, col, v:V[k], w:k === 'base' ? 2.2 : 1.8, dash:k.startsWith('DGS') ? '5 3' : null})), uL:'%', unitL:'연 %', label:'금리 한눈에', sync:'rt', join:RT.per && RT.per <= 3, h:innerWidth < 600 ? 290 : 380});
   }
   function ecoDraw(){
