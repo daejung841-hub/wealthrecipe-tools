@@ -7,17 +7,24 @@
   const DV = '?v=95c3a089';   // 두 파일 번호가 이어지므로 같이 바꿈
   const URL_PUB = DIR + 'pref_l1224.json' + DV;       // 심평원·전국표준데이터·상가정보
   const URL_OSM = DIR + 'pref_osm_l1224.json' + DV;   // 오픈스트리트맵 파생(ODbL 1.0) — 따로 둠
+  const URL_SHOP = DIR + 'pref_shop_l1226.json?v=cf970625';   // 백화점·아울렛·몰(12-26): 상권 층 기호와 같은 자료. 번호는 위 두 파일 뒤에 이어짐(기존 번호 그대로)
+  const FIRST = ['백화점', '아울렛·몰'];   // 단지 줄에서 맨 앞
   // 종류: [글자, 색, 점 보이는 확대, 이름 보이는 확대]
   const K = { 트레이더스: ['트', '#2B8A3E', 0, 13], 스타필드: ['스', '#5F3DC4', 0, 12], 이케아: ['이', '#0B5CAD', 0, 12], 영화관: ['영', '#D9480F', 12, 14],
     공원: ['공', '#37803A', 14, 15], 도서관: ['도', '#8D5B2D', 13, 14], 종합병원: ['병', '#C92A2A', 11, 13],
-    올리브영: ['올', '#5C940D', 15, 15], 다이소: ['다', '#C2255C', 15, 15], '대형 서점': ['서', '#6D4C41', 0, 13] };
+    올리브영: ['올', '#5C940D', 15, 15], 다이소: ['다', '#C2255C', 15, 15], '대형 서점': ['서', '#6D4C41', 0, 13],
+    백화점: ['백', '#7048E8', 0, 13], '아울렛·몰': ['몰', '#1971C2', 0, 13] };
+  const isBig = (f) => f[1] < 3 || FIRST.indexOf(D.t[f[1]]) >= 0;   // 큰 건물(트레이더스·스타필드·이케아·백화점·아울렛·몰): 넓게 봐도 보이고 같은 건물이면 비켜 둠
   let D = null, ld = null;
   function load(){
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    if (!ld) ld = Promise.all([get(URL_PUB), get(URL_OSM)]).then(([a, o]) => {
-      const f = a.f.concat(o.f).map(x => x.slice());
+    if (!ld) ld = Promise.all([get(URL_PUB), get(URL_OSM), get(URL_SHOP)]).then(([a, o, x]) => {
+      if (x.meta.번호시작 !== a.f.length + o.f.length) throw new Error('pref_shop 번호 어긋남');
+      const f = a.f.concat(o.f, x.f).map(q => q.slice());
       Object.keys(o.patch).forEach(i => { f[i][6] = o.patch[i]; });
-      return (D = { meta: a.meta, t: a.t, f, id: o.id });
+      const id = Object.assign({}, o.id); Object.keys(x.id).forEach(c => { id[c] = (id[c] || []).concat(x.id[c]); });
+      const meta = Object.assign({}, a.meta, { 개수: Object.assign({}, a.meta.개수, x.meta.개수), 반경m: Object.assign({}, a.meta.반경m, x.meta.반경m) });
+      return (D = { meta, t: a.t.concat(x.t), f, id });
     }, e => { ld = null; throw e; });
     return ld;
   }
@@ -34,13 +41,13 @@
     const v = D.id[id], items = [];
     for (let k = 0; k < v.length; k += 2){
       const f = D.f[v[k]], t = D.t[f[1]], n = nameOf(f); if (ROW_SKIP.has(t)) continue;
-      const word = t === '종합병원' ? '병원' : t === '영화관' || t === '대형 서점' || f[0] === t ? '' : t;
-      items.push([f[1], (word && f[0].indexOf(word) < 0 ? t + ' ' : '') + n + ' ' + dist(v[k + 1])]);
+      const word = t === '종합병원' ? '병원' : t === '영화관' || t === '대형 서점' || FIRST.indexOf(t) >= 0 || f[0] === t ? '' : t;
+      items.push([FIRST.indexOf(t) >= 0 ? FIRST.indexOf(t) - 10 : f[1], (word && f[0].indexOf(word) < 0 ? t + ' ' : '') + n + ' ' + dist(v[k + 1])]);
     }
     items.sort((a, b) => a[0] - b[0]);
     const txt = items.length ? items.map(x => x[1]).join(' · ') : '반경 안 없음';
     const html = items.length ? items.map(x => '<span style="display:inline-block">' + esc(x[1]) + '</span>').join(' · ') : '반경 안 없음';
-    const tip = '단지에서 종류마다 가장 가까운 한 곳까지의 직선거리예요. 찾는 거리: ' + radiusSay() + '. 공원은 3만㎡ 이상(어린이공원·소공원 제외)이고 가장자리까지(테두리를 모르면 면적으로 어림), 도서관은 공공·어린이도서관(작은도서관 제외), 종합병원은 상급종합병원 포함, 영화관은 CGV·롯데시네마·메가박스·씨네Q, 다이소는 다이소 매장 찾기(12월 25일) 기준이에요. 대형 서점은 지도 [선호시설]에서만 보여요. 영화관은 영업 여부를 다 확인하지 못했어요. 출처: 건강보험심사평가원, 전국 도서관·도시공원 표준데이터, 소상공인시장진흥공단 상가정보, 다이소 매장 찾기, © OpenStreetMap 기여자. 평가에는 쓰지 않아요.';
+    const tip = '단지에서 종류마다 가장 가까운 한 곳까지의 직선거리예요. 찾는 거리: ' + radiusSay() + '. 공원은 3만㎡ 이상(어린이공원·소공원 제외)이고 가장자리까지(테두리를 모르면 면적으로 어림), 도서관은 공공·어린이도서관(작은도서관 제외), 종합병원은 상급종합병원 포함, 영화관은 CGV·롯데시네마·메가박스·씨네Q, 다이소는 다이소 매장 찾기(12월 25일) 기준이에요. 백화점·아울렛·몰은 지도 [상권]의 백화점·몰·아울렛 기호와 같은 자료(스타필드는 따로 있어 뺌)이고, 입점 가게로 위치를 추정해 빠진 곳이 있을 수 있고 ‘영업 확인 필요’는 영업 여부를 다 확인하지 못한 곳이에요. 대형 서점은 지도 [선호시설]에서만 보여요. 영화관은 영업 여부를 다 확인하지 못했어요. 출처: 건강보험심사평가원, 전국 도서관·도시공원 표준데이터, 소상공인시장진흥공단 상가정보, 경기도 대규모점포 현황, 다이소 매장 찾기, © OpenStreetMap 기여자. 평가에는 쓰지 않아요.';
     return ['가까운 선호시설', txt, '', true, '<span class="l99a-l pref1224">' + html + ' ' + (tipHtml ? tipHtml(tip) : '') + '</span>'];
   }
 
@@ -84,7 +91,8 @@
     // [대형상권]의 백화점·마트·몰 기호·이름 자리는 먼저 차지한 것으로 봄
     const sh = C.mapEl.querySelector('#cm84ShLg');
     if (sh && !sh.hidden) (window.SHOP_BOXES_1224 || []).forEach(q => { const o = pr.fromCoordToOffset(new NV.LatLng(q.la, q.lo)); placed.push([o.x + q.r[0], o.y + q.r[1], o.x + q.r[2], o.y + q.r[3]]); big.push(o); });
-    D.f.forEach((f, i) => {
+    if (!D.order) D.order = D.f.map((f, i) => i).sort((x, y) => isBig(D.f[y]) - isBig(D.f[x]));   // 큰 건물이 이름표 자리를 먼저 차지(나머지 순서는 그대로)
+    D.order.forEach((i) => { const f = D.f[i];
       const t = D.t[f[1]]; if (S.off.has(t)) return;
       if (f[6] && zm >= 13){ const p = poly(i); if (!(p.box[2] < s || p.box[0] > n || p.box[3] < w || p.box[1] > e)){ p.o.setMap(map); shapes++; } }
       // 공원: 테두리가 있으면 테두리로 보이므로 점은 더 확대했을 때
@@ -93,11 +101,11 @@
       if (lab){ const o = pr.fromCoordToOffset(new NV.LatLng(f[2], f[3])), r = [o.x - half, o.y - half, o.x + half + 6 + f[0].length * cw, o.y + half];
         if (placed.some(q => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]))) lab = false; else placed.push(r); }
       let dx = 0;
-      if (f[1] < 3){   // 같은 건물(스타필드 안 트레이더스 등)은 기호를 왼쪽으로 비켜 둘 다 보이게
+      if (isBig(f)){   // 같은 건물(스타필드 안 트레이더스 등)은 기호를 왼쪽으로 비켜 둘 다 보이게
         const o = pr.fromCoordToOffset(new NV.LatLng(f[2], f[3])), near = big.filter(q => Math.abs(q.x - o.x) < 20 && Math.abs(q.y - o.y) < 16).length;
         big.push(o); if (near){ dx = (half * 2 + 1) * near; lab = false; }
       }
-      const mk = new NV.Marker({ map, position: new NV.LatLng(f[2], f[3]), zIndex: f[1] < 3 ? 12 : 8, clickable: true, title: nameOf(f) + (f[0] === t ? '' : ' · ' + t),
+      const mk = new NV.Marker({ map, position: new NV.LatLng(f[2], f[3]), zIndex: isBig(f) ? 12 : 8, clickable: true, title: nameOf(f) + (f[0] === t ? '' : ' · ' + t),
         icon: { content: '<div class="cm84-pfm" data-t="' + t + '">' + icon(t) + (lab ? '<b>' + esc(f[0]) + '</b>' : '') + '</div>', anchor: new NV.Point(half + dx, half) } });
       NV.Event.addListener(mk, 'click', () => say(i)); S.marks.push(mk); shown++;
     });
@@ -117,8 +125,8 @@
     if (!S.on || !D){ el.hidden = true; src.hidden = true; C.sync(); return; }
     el.innerHTML = '<div class="t">선호시설 <small>(참고용)</small></div><div class="pfc">' + D.t.map(t => '<button type="button" data-pf="' + t + '" aria-pressed="' + !S.off.has(t) + '">' + icon(t) + t + ' <small>' + D.meta.개수[t].toLocaleString('ko-KR') + '</small></button>').join('')
       + '</div><div class="nt">눌러서 종류별로 끄고 켜요. 영화관·도서관·공원·올리브영·다이소 점은 지도를 확대하면 보여요.</div>'
-      + '<div class="nt">공원 3만㎡ 이상 · 도서관 공공·어린이 · 영화관 CGV·롯데·메가박스·씨네Q(영업 확인 못 한 곳 있음) · 대형 서점 교보·영풍·알라딘·예스24 중고서점·북스리브로 · 다이소는 다이소 매장 찾기(12-25) · 서점은 상가정보+오픈스트리트맵</div>'
-      + '<div class="nt">출처: 건강보험심사평가원(2026-09) · 전국 도서관·도시공원 표준데이터 · 상가정보(2026-09) · 다이소 매장 찾기(2026-12-25) · © OpenStreetMap 기여자</div>';
+      + '<div class="nt">공원 3만㎡ 이상 · 도서관 공공·어린이 · 영화관 CGV·롯데·메가박스·씨네Q(영업 확인 못 한 곳 있음) · 대형 서점 교보·영풍·알라딘·예스24 중고서점·북스리브로 · 백화점·아울렛·몰은 상권 층 기호와 같은 자료(스타필드 제외) · 다이소는 다이소 매장 찾기(12-25) · 서점은 상가정보+오픈스트리트맵</div>'
+      + '<div class="nt">출처: 건강보험심사평가원(2026-09) · 전국 도서관·도시공원 표준데이터 · 상가정보(2026-09) · 경기도 대규모점포 현황(2025-12) · 다이소 매장 찾기(2026-12-25) · © OpenStreetMap 기여자</div>';
     el.hidden = false; src.hidden = false;
     el.querySelectorAll('[data-pf]').forEach(b => { b.onclick = () => { const t = b.dataset.pf, off = !S.off.has(t); if (off) S.off.add(t); else S.off.delete(t); b.setAttribute('aria-pressed', String(!off)); draw(); }; });
     C.sync(); place();
@@ -143,7 +151,7 @@
     const btn = vb.querySelector('#cm84Pf');
     btn.addEventListener('click', () => toggle(btn));
     ['#cm84Sh', '#cm84Av'].forEach(q => { const b = vb.querySelector(q); if (b) b.addEventListener('click', () => setTimeout(place, 600)); });
-    const i = ctx.VB98.findIndex(x => x[0] === '#cm84Hide'); ctx.VB98.splice(i < 0 ? ctx.VB98.length : i, 0, ['#cm84Pf', '선호시설', '선호시설(트레이더스·스타필드·이케아·영화관·공원·도서관·종합병원·올리브영·다이소·대형 서점)']);
+    const i = ctx.VB98.findIndex(x => x[0] === '#cm84Hide'); ctx.VB98.splice(i < 0 ? ctx.VB98.length : i, 0, ['#cm84Pf', '선호시설', '선호시설(트레이더스·스타필드·이케아·영화관·공원·도서관·종합병원·올리브영·다이소·대형 서점·백화점·아울렛·몰)']);
   }
   window.PREF_L1224 = { wire, draw, row, load: () => ON ? load() : Promise.reject(new Error('off')) };
 })();

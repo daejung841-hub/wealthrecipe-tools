@@ -98,7 +98,7 @@ function assetUrlL52(path, enabled){
 <script src="rtAdjust.js?v=5c201a57"></script>
 <script src="rep_l163_index.js"></script><!-- 묶음 L163: 대표 평형 판정(시험) 목록 -->
 <script src="grp_l164.js"></script><!-- 묶음 L164: 전용·시세가 거의 같은 평형 무리 합치기 -->
-<script src="shopfine_l1224.js?v=32982236"></script><script src="pref_l1224.js?v=b319d37d"></script><script src="typeprice_k30.js"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) -->
+<script src="shopfine_l1224.js?v=32982236"></script><script src="pref_l1224.js?v=0ebe8582"></script><script src="typeprice_k30.js"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) -->
 <style>
 :root{
   color-scheme: light;
@@ -13595,7 +13595,7 @@ function academyRowL99A(id){
 }
 // 대형상권(12-24): 지도 [대형상권] 층 + 단지 정보 '대형상권(가까운 곳)' 한 줄 — 표시만, 판정에는 쓰지 않음. 끄기 = SHOP_L1224_ON false
 const SHOP_L1224_ON = true;
-const SHOP_URL_L1224 = '지도자료_202612/shop_l1224.json';
+const SHOP_URL_L1224 = '지도자료_202612/shop_l1224.json?v=acbd14c6';
 let shopStateL1224 = 'idle', SHOP_L1224 = null, shopLoadL1224 = null;
 function fetchShopL1224(){
   if (!shopLoadL1224) shopLoadL1224 = fetch(SHOP_URL_L1224).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => (SHOP_L1224 = j), e => { shopLoadL1224 = null; throw e; });
