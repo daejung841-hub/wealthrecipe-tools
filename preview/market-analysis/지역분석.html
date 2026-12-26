@@ -672,6 +672,31 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 .nd116 > h3 .info{display:none}
 .nd116box{border:1px dashed #c6d0d7;border-radius:10px;padding:14px 12px;color:#61707d;font-size:13px;background:#f7f9fa;text-align:center}
 #lsWrap.nd116 > .nd116box{margin-top:6px}
+/* 작업 2011(시험): 전고점 대비 회복률 */
+#s-rec .rec-boss{border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);padding:10px 12px;margin:6px 0 12px}
+#s-rec .rec-bt{font-size:12px;color:var(--ink-muted);font-weight:700}
+#s-rec .rec-bn{font-size:16px;font-weight:700;margin:2px 0 6px;overflow-wrap:anywhere}#s-rec .rec-bn small{font-weight:400;color:var(--ink-muted);font-size:12px}
+#s-rec .rec-bg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px;font-size:13px}#s-rec .rec-bg span{display:flex;flex-direction:column;min-width:0}#s-rec .rec-bg b{font-size:15.5px}#s-rec .rec-bg small{color:var(--ink-muted);font-size:11.5px}
+#s-rec .rec-tiles{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:4px 0 6px}
+#s-rec .rec-t,#s-rec .rec-gap{border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;min-width:0}
+#s-rec .rec-t:first-child{border-color:#1b2f6b;border-width:1.5px}
+#s-rec .rec-tl{font-size:12.5px;font-weight:700;color:var(--ink-muted)}#s-rec .rec-tv{font-size:28px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+#s-rec .rec-gv{font-size:20px;font-weight:700;color:#1b2f6b;line-height:1.6}#s-rec .rec-ts{font-size:12px;color:var(--ink-muted)}
+#s-rec .rec-ref{text-align:center;font-size:12.5px;color:var(--ink-muted);margin-bottom:8px}
+#s-rec .rec-sh{font-weight:700;font-size:14px;margin:14px 0 6px}#s-rec .rec-sh small{font-weight:400;color:var(--ink-muted);font-size:12px}
+#s-rec .rec-dist{display:flex;height:24px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700;color:#fff}#s-rec .rec-dist span{display:flex;align-items:center;justify-content:center;min-width:18px}
+#s-rec .d0{background:#b42520}#s-rec .d1{background:#e8590c}#s-rec .d2{background:#8d99a6}#s-rec .d3{background:#1b2f6b}
+#s-rec .rec-dl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-muted);margin-top:4px}#s-rec .rec-dl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#s-rec .r100{color:#1b2f6b}#s-rec .r90{color:#495057}#s-rec .r80{color:#c05a0c}#s-rec .r0{color:#b42520}
+#s-rec table.rec-tb{width:100%;border-collapse:collapse;font-size:13px}#s-rec .rec-tb th{font-size:12px;color:var(--ink-muted);font-weight:700;text-align:right;padding:4px 6px;border-bottom:1px solid var(--border)}#s-rec .rec-tb th:first-child{text-align:left}
+#s-rec .rec-tb td{padding:5px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}#s-rec .rec-tb td.nm{text-align:left;white-space:normal;overflow-wrap:anywhere}#s-rec .rec-tb small{display:block;color:var(--ink-faint);font-size:11px}
+#s-rec .rec-tb .kbc{color:var(--ink-muted)}
+#s-rec a.rec-nv{color:var(--ink);text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}#s-rec a.rec-nv:hover{color:var(--accent)}#s-rec .rec-nvi{font-size:11px;color:var(--ink-faint);margin-left:2px}
+#s-rec .rec-kb,#s-rec .rec-w6{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}#s-rec .rec-kb{background:var(--info-bg);color:var(--info)}#s-rec .rec-w6{background:var(--neutral-bg);color:var(--ink-muted)}
+#s-rec .tag.warn{background:#fdecea;color:#b42520}
+#s-rec .rec-kbi{text-align:center;font-size:15px;margin:8px 0}#s-rec .rec-kbi small{color:var(--ink-muted);font-size:12px}
+#s-rec .rec-per{margin-top:10px}#s-rec #recc{touch-action:pan-y}
+@media (max-width:560px){#s-rec .rec-bg{grid-template-columns:repeat(2,minmax(0,1fr))}#s-rec .rec-tiles{grid-template-columns:1fr 1fr}#s-rec .rec-gap{grid-column:1/-1;order:3;padding:6px}#s-rec .rec-gv{line-height:1.3}#s-rec .rec-tv{font-size:24px}#s-rec .rec-tb td,#s-rec .rec-tb th{padding:4px 3px}}
 </style>
 <style id="mktnav-css">
 .mktnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 12px;background:#F4F7F9;border-bottom:1px solid #DCE3E9;font-size:13px;line-height:1.3}
@@ -756,6 +781,11 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
         <div class="rd4w" id="unread"></div>
         <div id="unc"></div>
       </div>
+    </section>
+    <section class="card anaOnly" id="s-rec" data-chg="회복률">
+      <span class="anc" id="회복률"></span>
+      <h3>전고점 대비 회복률 <span class="tag weak">시험</span> <span id="recTip"></span></h3>
+      <div id="rec"></div>
     </section>
     <section class="card anaOnly" id="s-kbw" data-chg="주간흐름">
       <span class="anc" id="주간흐름"></span>
@@ -846,7 +876,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
   </main>
 </div>
 <nav class="quick" aria-label="바로가기">
-  <a href="#s-multi">멀티 차트</a><a href="#s-kbw">주간 흐름(KB)</a><a href="#s-eng" class="dpn">수요 흐름 진단</a><a href="#s-sig">시장 신호등</a><a href="#s-ld">선행지표</a><a href="#s-lead">대장 비교</a><a href="#s-grp">가격대·년식</a><a href="#s-lq">유동성</a><a href="#s-jr">전세가율</a>
+  <a href="#s-multi">멀티 차트</a><a href="#s-rec">회복률</a><a href="#s-kbw">주간 흐름(KB)</a><a href="#s-eng" class="dpn">수요 흐름 진단</a><a href="#s-sig">시장 신호등</a><a href="#s-ld">선행지표</a><a href="#s-lead">대장 비교</a><a href="#s-grp">가격대·년식</a><a href="#s-lq">유동성</a><a href="#s-jr">전세가율</a>
 </nav>
 <div id="tip"></div>
 <div id="pop" role="dialog"></div>
@@ -3633,12 +3663,73 @@ function renderEnr19(){ const box = $('#enr19'); if (!box || !ENR19_ON) return; 
 <div class="fn">값 출처: 입주 = 국토부 주택건설실적(${sdn} 시도, ${sp ? yl19(sp.L) : '—'}까지${sp && sp.estPct != null ? `, ${sp.ny}년은 착공 기반 추정` : ''}) · 평소 = 30년 평균 · 금리 = 한국은행(기준금리 ${yl19(n.bt)}, 주담대 ${yl19(n.mt)}까지) · 월세 = KB 월세지수 1년 변화 · 전세수급 = KB · 전세가율 = KB${isSub && D.kbOwn ? `(${nm})` : ''} · 대장 = KB 선도아파트 50(전국) 1년 변화${isSub ? ` · 월세·전세수급은 ${sdn} 값` : ''}. 24·12·6개월 전은 금리(주담대) 마지막 달에서 셌고, 입주는 입주 마지막 달에서 셌어요. 쉬운 말은 정해진 규칙으로 자동으로 써요(입주 90% 미만 모자람 · 110% 넘으면 많음, 주담대 ±0.15%p, 전세가율 ±0.5%p).${(() => { const B = JR29_ON ? jrBar29(D) : null; return B ? ` ③ 전세 칸 막대: 위 끝 = 이 지역 전세가율 과거 최고, 아래 끝 = 과거 최저, 점선 = ${B.gb ? '장기 평균(아래 그릇 판정과 같은 평균)' : '장기 평균'} — KB ${yl19(B.a)}~${yl19(B.b)} 전체 기간${D.kbOwn ? '' : `, ${sdn} 값`}. ④ 매매 칸: 매매지수 = KB 매매지수(전고점 = 이 지역 KB 전체 기간 최고, 없으면 시도 값) · 갭 = 100 − KB 전세가율(매매가 대비 %) · 매매 그릇 = 아래 계기판 값 · 대장 = KB 선도아파트50 · 주간 매매 = KB 주간. 위 한 줄 판독은 전세가율이 평균보다 1%p 넘게 높은지, 매매가 전고점 대비 −2% 안인지로 정해요.` : ''; })()}</div>`;
   const ib = box.querySelector('.i19'), tp = box.querySelector('.tip19'); if (ib && tp) ib.onclick = () => { tp.hidden = !tp.hidden; ib.setAttribute('aria-expanded', String(!tp.hidden)); };
 }
+// ---------- 작업 2011(시험): 전고점 대비 회복률 — 선도(대장 바구니) vs 중위 단지, 수도권 시도·시·구 ----------
+// 자료 = data/회복률/<코드>.json(build_recovery_2011.py, 실거래 + KB 일반가). 수도권 밖은 KB 매매지수(이미 받은 자료)만으로 시도 회복률.
+const REC2011_ON = true;
+const REC2011 = {};   // 코드 → 자료(받은 것 기억)
+const REC2011_INFO = '전고점 = 2021-01~2022-12 달별 실거래 중앙값 중 가장 높은 달(단지 대표 전용 ±3㎡ 같은 타입). 같은 타입 전고점이 없으면 모든 타입을 ㎡당 가격 × 대표 전용으로 환산. '
+  + '현재 = 최근 3개월(2026-10~12) 실거래 중앙값 → 2건 미만이면 6개월(2026-07~12) → 그래도 모자라면 KB 일반가(2026-11) ÷ KB 2021~22 최고(“KB” 표시). 회복률 = 현재 ÷ 전고점. '
+  + '해제(취소) 신고·직거래는 뺌. 튀는 거래: 앞뒤 4건씩(±6개월 안) 이웃 거래 중앙값보다 15% 넘게 높거나 낮으면 뺌(이웃 3건 미만이면 그대로 둠). '
+  + '선도 = 대장단지(실거래) 바구니와 같은 규칙(500세대 이상 중 2023~25 ㎡당 실거래 중앙값 상위 15%, 최소 10곳), 서울 전체 = 계산기 선도단지 25곳, 경기·인천 전체 = 시도 상위 15%. 대장 지수가 없는 구는 ㎡당 가격 상위 단지를 “임시 대장”으로. '
+  + '중위 = 200세대 이상 중 선도를 뺀 단지(5곳 미만이면 표본 적음). 대장 1곳 = 선도 중 ㎡당 가격이 가장 높은 단지. '
+  + '호가(매물 가격)는 쓰지 않습니다. KB 시세 회복률은 같은 단지 KB 일반가로 잰 참고값입니다.';
+const REC_MET = new Set(['26', '27', '29', '30', '31']);   // 부산·대구·광주·대전·울산(광역시)
+const recPct = r => r == null ? '—' : Math.round(r * 1000) / 10 + '%';
+const recMan = v => { if (v == null) return '—'; const e = v / 10000; return e >= 1 ? (Math.round(e * 100) / 100).toFixed(2).replace(/\.?0+$/, '') + '억' : Math.round(v).toLocaleString() + '만'; };
+const recYM = t => t ? String(t).slice(0, 4) + '.' + String(t).slice(4, 6) : '';
+const recYMD = t => t ? String(t).slice(0, 4) + '.' + String(t).slice(4, 6) + '.' + String(t).slice(6, 8) : '';
+const recEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// 네이버 부동산 바로가기 — 계산기(묶음 L74 extLinksL74)와 같은 방식: 단지 번호(naverComplexNo)가 있으면 단지 페이지, 없으면 이름 검색(괄호·쉼표·공백 뺌). 링크만, 네이버에서 아무것도 받지 않음
+const REC_NV = {page:'https://fin.land.naver.com/complexes/', search:'https://fin.land.naver.com/search?q='};
+const recNvQ = nm => String(nm || '').replace(/\((25|34)평\)$/, '').replace(/\(대표\d*평\)$/, '').replace(/[(),·]/g, '').replace(/\s+/g, '').replace(/\.$/, '');
+const recNvUrl = c => c.nv ? REC_NV.page + encodeURIComponent(c.nv) : REC_NV.search + encodeURIComponent(recNvQ(c.nm));
+const recLink = c => `<a class="rec-nv" href="${recEsc(recNvUrl(c))}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="네이버 부동산에서 ${recEsc(c.nm)} 매물 보기(새 탭)">${recEsc(c.nm)}<span class="rec-nvi" aria-hidden="true">↗</span></a>`;
+const recSrc = c => (c.src === 'KB' ? '<span class="rec-kb">KB</span>' : c.win === 6 ? '<span class="rec-w6">6개월</span>' : '') + (c.src !== 'KB' && c.mode === 'conv' ? '<span class="rec-w6" title="같은 타입 거래가 모자라 모든 타입을 ㎡당 가격 × 대표 전용으로 환산">환산</span>' : '');
+const recCls = r => r == null ? '' : r >= 1 ? 'r100' : r >= .9 ? 'r90' : r >= .8 ? 'r80' : 'r0';
+function recKbIdx(c){ const o = (KB[c] || {})['매매지수'] || {}; let pk = null, pm = null; Object.keys(o).forEach(t => { const v = o[t] && o[t][0]; if (+t >= 202101 && +t <= 202212 && v > 0 && (pk == null || v > pk)){ pk = v; pm = t; } });
+  const ks = Object.keys(o).filter(t => o[t] && o[t][0] > 0).sort(), lt = ks[ks.length - 1]; return pk && lt ? {r:o[lt][0] / pk, pm, lt} : null; }
+function recLeadIdx(c){ const o = (LEAD['지수'] || {})[c]; if (!o) return null; let pk = null, pm = null; Object.keys(o).forEach(t => { const v = o[t]; if (+t >= 202101 && +t <= 202212 && v[1] > 0 && (pk == null || v[0] > pk)){ pk = v[0]; pm = t; } });
+  const ks = Object.keys(o).filter(t => o[t][1] > 0).sort(), lt = ks[ks.length - 1]; return pk && lt ? {r:o[lt][0] / pk, pm, lt} : null; }
+function renderRec(){ const box = $('#rec'); if (!box || !REC2011_ON) return; const c = code, sd = String(c).slice(0, 2);
+  { const tp = $('#recTip'); if (tp && !tp.firstChild) tp.innerHTML = TIP(REC2011_INFO); }
+  if (LOCAL116(c)){ const S = recKbIdx(sd), met = REC_MET.has(sd);
+    box.innerHTML = `<div class="rec-kbi">${S ? `<b>${recEsc(row(sd) ? row(sd).n : sd)}</b> KB 매매지수 기준 전고점 대비 <b class="${recCls(S.r)}">${recPct(S.r)}</b> <small>(${recYM(S.lt)} ÷ 2021~22 최고 ${recYM(S.pm)})</small>` : 'KB 매매지수 자료 없음'}${met ? ' <span class="tag weak">후보 기준 — 최근 실거래 수집 후</span>' : ''}</div>`
+      + `<div class="empty rec-ph">선도·중위 단지 회복률: 자료 준비 중 (${met ? '광역시' : '지방'} 최근 실거래 수집 후)</div>`; return; }
+  const D = REC2011[c];
+  if (D === undefined){ box.innerHTML = '<div class="empty">불러오는 중…</div>'; REC2011[c] = null;
+    fetch('./data/' + encodeURIComponent('회복률') + '/' + encodeURIComponent(c + '.json')).then(r => r.ok ? r.json() : false).then(j => { REC2011[c] = j || false; if (code === c) renderRec(); }).catch(() => { REC2011[c] = false; if (code === c) renderRec(); }); return; }
+  if (D === null){ box.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  if (D === false){ box.innerHTML = '<div class="empty">이 지역은 회복률 자료가 없습니다(계산기 단지 실거래 없음).</div>'; return; }
+  const L = D.lead, M = D.mid, B = D.boss, ki = recKbIdx(c), li = recLeadIdx(c), tmp = /임시/.test(D.kind);
+  const tile = (ttl, o, sub, few) => `<div class="rec-t"><div class="rec-tl">${ttl}</div><div class="rec-tv ${recCls(o.med)}">${recPct(o.med)}</div><div class="rec-ts">${sub}${few ? ' <span class="tag warn">표본 적음</span>' : ''}</div>${o.kb != null ? `<div class="rec-ts">KB 시세로는 ${recPct(o.kb)}</div>` : ''}</div>`;
+  const gap = D.gap == null ? '—' : (D.gap > 0 ? '+' : '') + D.gap.toFixed(1) + '%p';
+  const bossH = B ? `<div class="rec-boss"><div class="rec-bt">대장 1곳 ${tmp ? '<span class="tag weak">임시 대장</span>' : ''}</div><div class="rec-bn">${recLink(B)} <small>${recEsc(B.dong || '')} · ${B.hh ? B.hh.toLocaleString() + '세대' : ''} · 전용 ${B.ar}㎡</small></div>`
+    + `<div class="rec-bg"><span>전고점 <b>${recMan(B.pk)}</b> <small>${recYM(B.pkm)}</small></span><span>최근 거래 <b>${B.last ? recMan(B.last[1]) : '—'}</b> <small>${B.last ? recYMD(B.last[0]) + ' · ' + (Math.round(B.last[2] * 10) / 10) + '㎡' : ''}</small></span><span>현재 <b>${recMan(B.cur)}</b> <small>${B.src === 'KB' ? 'KB 일반가' : B.win + '개월 중앙값'}</small></span><span>회복 <b class="${recCls(B.r)}">${recPct(B.r)}</b></span></div></div>` : '';
+  const dn = D.dist, dt = dn.reduce((a, b) => a + b, 0) || 1, DL = ['80% 미만', '80~90%', '90~100%', '100% 이상(전고점 돌파)'], DC = ['d0', 'd1', 'd2', 'd3'];
+  const distH = `<div class="rec-dist" role="img" aria-label="회복률 분포 ${DL.map((l, i) => l + ' ' + dn[i] + '곳').join(', ')}">${dn.map((n, i) => n ? `<span class="${DC[i]}" style="flex:${n}">${n}</span>` : '').join('')}</div><div class="rec-dl">${DL.map((l, i) => `<span><i class="${DC[i]}"></i>${l} ${dn[i]}곳</span>`).join('')}</div>`;
+  const row1 = x => `<tr><td class="nm">${recLink(x)}</td><td class="num">${recMan(x.pk)}<small>${recYM(x.pkm)}</small></td><td class="num">${recMan(x.cur)}${recSrc(x)}</td><td class="num ${recCls(x.r)}"><b>${recPct(x.r)}</b></td><td class="num kbc">${x.kb ? recPct(x.kb.r) : '—'}</td></tr>`;
+  const tbl = (rows, cap) => rows.length ? `<div class="scroll"><table class="rec-tb"><tr><th>${cap}</th><th>전고점</th><th>현재</th><th>회복</th><th>KB 시세</th></tr>${rows.map(row1).join('')}</table></div>` : '<div class="cap">해당 단지 없음</div>';
+  const wn = D.win || {}, per = `현재 기간: 3개월 ${wn['3'] || 0}곳 · 6개월 ${wn['6'] || 0}곳 · KB ${wn['KB'] || 0}곳`;
+  box.innerHTML = `<div class="cap">${recEsc(D.kind)} · 기준 ${recYM(D.asof)} 실거래 · 전고점 = 2021~22${D.gap22 ? ' · <span class="tag warn">이 구는 2022-01~2026-03 실거래가 비어 전고점이 2021년만</span>' : ''}</div>` + bossH
+    + `<div class="rec-tiles">${tile('선도' + (tmp ? '(임시 대장)' : ''), L, `중앙값 · ${L.n}곳${L.n_all > L.n ? ` <small>(바구니 ${L.n_all}곳 중 전고점 있는 곳)</small>` : ''}`, L.n < 3)}<div class="rec-gap"><div class="rec-tl">차이</div><div class="rec-gv">${gap}</div><div class="rec-ts">선도 − 중위</div></div>${tile('중위', M, `중앙값 · 200세대 이상 ${M.n}곳`, M.few)}</div>`
+    + `<div class="rec-ref">${ki ? `KB 매매지수 ${recPct(ki.r)} <small>(${recYM(ki.lt)})</small>` : ''}${li ? ` · ${recEsc(leadName(c))} 지수 ${recPct(li.r)} <small>(${recYM(li.lt)})</small>` : ''}</div>`
+    + `<div class="rec-sh">회복률 분포 <small>선도 + 중위 ${dt}곳</small></div>` + distH
+    + `<div class="rec-sh">회복률 추이 <small>월별 3개월 창 중앙값 ÷ 전고점 · 최근 24개월</small></div>${leg([{name:'선도', col:COL.lead}, {name:'중위(점선)', col:'#c97a1a'}])}<div id="recc"></div>`
+    + `<div class="rec-sh">선도 회복 상위 5곳 <small>이름을 누르면 네이버 부동산 매물(새 탭)</small></div>` + tbl(D.top, '단지')
+    + `<details class="more"><summary>선도 바구니 전체(${L.list.length}곳) · 중위 낮은·높은 5곳 ▾</summary>${tbl(L.list.filter(x => x.r != null), '선도 단지')}${L.list.some(x => x.r == null) ? `<div class="cap">전고점·현재 자료 없음: ${L.list.filter(x => x.r == null).map(x => recEsc(x.nm)).join(', ')}</div>` : ''}${tbl(M.low || [], '중위 낮은 5곳')}${tbl(M.high || [], '중위 높은 5곳')}</details>`
+    + `<div class="cap rec-per">${per} · KB = 같은 단지 KB 일반가 ÷ KB 2021~22 최고 · 6개월 = 최근 3개월 거래가 2건 미만 · 환산 = 다른 타입을 ㎡당 가격으로 환산(오차 큼)</div>`;
+  const toS = o => { const v = YM.map(t => { const x = o[t]; return x && x[0] != null ? Math.round(x[0] * 1000) / 10 : null; }); return v; };
+  const S = [{v:toS(D.trend.lead), name:'선도', col:COL.lead, type:'line', ax:'p', pct:true}, {v:toS(D.trend.mid), name:'중위', col:'#c97a1a', type:'line', ax:'p', pct:true, ls:'6 3'}];
+  if (S.every(s => s.v.every(x => x == null))){ $('#recc').innerHTML = '<div class="cap">추이를 그릴 거래가 모자랍니다.</div>'; return; }
+  try { dual($('#recc'), S, {a:202501, b:D.asof, h:240, axisR:'전고점 대비 %', hlines:[{v:100, col:INK, dash:'4 4', t:'100% = 전고점', ax:'p'}], label:'전고점 대비 회복률 추이'}); } catch (e){ console.error('renderRec', e); $('#recc').innerHTML = ''; }
+}
+
 function renderAll(){
   const r = row(code); const path = [...ancestors(code), code].map(c => SHORT[c] || row(c).n).join(' > ');
   $('#title').textContent = path; document.title = path + ' · 지역 분석';
   $('#tsub').innerHTML = r.note ? TIP(r.note) : '';   // 시장 40: 회색 부제 → ⓘ
   $('#treeBtn').textContent = '지역: ' + r.n + ' ▾';
-  [renderTree, renderChips, renderMulti, renderKbw83, renderEng, renderEnr19, renderSig, renderLd, renderLead, renderGrp, renderJr].forEach(f => { try { f(); } catch (e){ console.error(f.name, e); } }); local116();   // 작업83: renderKbw83 · 시장 22: 전세가율 셋째 칸이 고른 지역을 따라가게(전에는 처음 지역에 멈춤)
+  [renderTree, renderChips, renderMulti, renderRec, renderKbw83, renderEng, renderEnr19, renderSig, renderLd, renderLead, renderGrp, renderJr].forEach(f => { try { f(); } catch (e){ console.error(f.name, e); } }); local116();   // 작업83: renderKbw83 · 시장 22: 전세가율 셋째 칸이 고른 지역을 따라가게(전에는 처음 지역에 멈춤)
 }
 // ---------- 이번에 바뀐 곳: NEW 배지 · 강조 테두리 · 목록(설정 = 위 SHOW_NEW · CHANGES) ----------
 let NEWON = SHOW_NEW;
