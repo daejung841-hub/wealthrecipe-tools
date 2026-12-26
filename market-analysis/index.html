@@ -6,7 +6,7 @@
 <script src="../gate.js"></script>
 <script>if (/\.github\.io$/.test(location.hostname)) requireSiteAuth('../index.html');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>시황 분석</title>
+<title>시장분석</title>
 <script src="앱이름.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -397,14 +397,14 @@ body.moMode #regions{visibility:hidden}
 </style>
 </head>
 <body>
-<nav class="mktnav" aria-label="이동"><a href="../index.html" class="mk-home" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a><span class="sep">·</span><a href="index.html" class="on" aria-current="page">시황 분석</a><a href="지역분석.html">지역 분석</a></nav>
+<nav class="mktnav" aria-label="이동"><a href="../index.html" class="mk-home" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a><span class="sep">·</span><a href="index.html" class="on" aria-current="page">시장분석</a><a href="지역분석.html">지역 분석</a></nav>
 <header><div class="wrap">
-  <h1><span id="appName">시황 분석</span></h1>
+  <h1><span id="appName">시장분석</span></h1>
   <div class="regions" id="regions" role="group" aria-label="지역 선택"></div>
 </div></header>
 <main class="wrap">
   <!-- 시장 42: 탭 [지금 시황](원래 화면) / [지표 모아 보기](지표모아보기.js) -->
-  <div class="mkttabs" id="mktTabs" role="tablist" aria-label="시황 분석 보기"><button role="tab" data-t="now" aria-selected="true">지금 시황</button><button role="tab" data-t="mo" aria-selected="false">지표 모아 보기</button></div>
+  <div class="mkttabs" id="mktTabs" role="tablist" aria-label="시장분석 보기"><button role="tab" data-t="now" aria-selected="true">지금 시황</button><button role="tab" data-t="mo" aria-selected="false">지표 모아 보기</button></div>
   <section id="mo" class="mobox" aria-label="지표 모아 보기"></section>
   <!-- 시장 32: 맨 위 = 지금 시황 한 줄(결론) → 바로 아래 근거 = 지금 위치 -->
   <section id="sec_head"><h2>지금 시황 한 줄 <span class="sub" id="headsub"></span></h2><div class="headline" id="headline">자료를 읽는 중…</div><div class="sumgrid" id="sumgrid"></div></section>
@@ -490,7 +490,7 @@ const TIP = t => `<span class="tip" tabindex="0" role="button" aria-label="설�
 // 쓰는 법: `체력${TIP('선도단지 대비 평소보다 얼마나 싸게 거래되는지. **0보다 높을수록 저평가**가 큽니다.')}`
 // 설명은 2~3문장: ① 이게 뭔지 ② 높으면/낮으면 무슨 뜻 ③ 왜 중요한지. **굵게**는 노란 글자.
 // 시장 32: 툴 이름은 앱이름.js 한 곳에서(없으면 기본값)
-const APP_NAME = window.APP_NAME || '시황 분석';
+const APP_NAME = window.APP_NAME || '시장분석';
 document.title = APP_NAME; document.getElementById('appName').textContent = APP_NAME;
 // 시장 35: 검증 칸 이름은 이 한 곳에서만 바꿈(화면의 data-vt 자리를 모두 채움)
 const VERIFY_TITLE = '검증 완료 규칙';
@@ -1507,5 +1507,6 @@ Promise.all([fetch(D('모음표_화면용.csv')).then(r => r.ok ? r.text() : Pro
 }).catch(e => { $('#concl').textContent = '자료를 읽지 못했습니다: ' + e; });
 </script>
 <script src="지표모아보기.js"></script>
+<script src="시장분석_탭.js"></script><!-- 작업2015: 5탭(?tabs=0 이면 꺼짐) -->
 </body>
 </html>

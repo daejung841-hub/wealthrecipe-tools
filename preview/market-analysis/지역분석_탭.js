@@ -2,7 +2,9 @@
 // 새로 그리는 그림은 이미 있는 자료·함수(seriesOf · unPick · dual)를 그대로 써서 칸만 새로 만든 것(가격 큰 그림, 입주·미분양·전세수급 세 칸, 인허가·착공).
 // 지역분석.html 맨 아래 본문 <script> 뒤에서 읽음. 주소에 ?tabs=0 이면 아무것도 안 함(예전 긴 화면 그대로).
 (() => {
-  if (/[?&]tabs=0(&|$)/.test(location.search)) return;
+  // TOP 30 비공개면(아래 스위치) ?tabs=0 긴 화면에서도 위쪽 [TOP 30] 단추를 숨김
+  if (/[?&]tabs=0(&|$)/.test(location.search)){ const pv = /\/preview\//.test(location.pathname), on = typeof window.TOP30_PUBLIC === 'boolean' ? window.TOP30_PUBLIC : pv;
+    if (!on){ const b = document.getElementById('tabT'); if (b) b.hidden = true; } return; }
   const $ = s => document.querySelector(s);
   // ---- 탭 정의(이름은 여기 한곳). key = 주소 #뒤, short = 휴대폰 이름 ----
   const TABS = [
@@ -13,9 +15,9 @@
   ];
   // ---- TOP 30 공개 스위치 ----
   // 실제 사이트에선 기본 꺼짐(회원에게 TOP 30 공개는 따로 승인). 시험 주소(/preview/)에선 켜짐.
-  // 켜려면 config.js 에 한 줄: window.TOP30_PUBLIC = true;  (끄려면 false). 확인용: 주소 끝 ?top30=0 / ?top30=1
-  const T30Q = (location.search.match(/[?&]top30=([01])/) || [])[1];
-  const TOP30_ON = T30Q != null ? T30Q === '1' : typeof window.TOP30_PUBLIC === 'boolean' ? window.TOP30_PUBLIC : /\/preview\//.test(location.pathname);
+  // 켜려면 config.js 에 한 줄: window.TOP30_PUBLIC = true;  (끄려면 false). 확인용(시험 주소만): 주소 끝 ?top30=0 / ?top30=1
+  const PV70 = /\/preview\//.test(location.pathname), T30Q = PV70 ? (location.search.match(/[?&]top30=([01])/) || [])[1] : null;   // 주소로 켜고 끄기는 시험 주소에서만
+  const TOP30_ON = T30Q != null ? T30Q === '1' : typeof window.TOP30_PUBLIC === 'boolean' ? window.TOP30_PUBLIC : PV70;
   if (!TOP30_ON){ TABS.splice(TABS.findIndex(t => t.key === '저평가'), 1); }
   // 옛 탭 주소(12/26 1차 6탭) → 새 탭
   const OLDTAB = {'한눈에':'종합', '물들어왔나':'가격', '공급':'수급', '전세힘':'가격', '돈과신호':'종합', ...(TOP30_ON ? {} : {'저평가':'종합', 's-top':'종합', 'TOP30':'종합'})};
@@ -106,7 +108,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   mk('pp70', 'card', '<h3>인허가 → 착공 <small class="cap70">시도 단위 · 착공 뒤 약 2.5~3년에 입주(위 첫 칸)</small></h3><div class="cap70"><i class="lg70 b" data-c="prm"></i>인허가 · <i class="lg70 b" data-c="stt"></i>착공 · 회색 칠 = 추정</div><div id="pp70c"></div>');
   mk('vl70', 'vl70', '');
   mk('fold70', 'card fold70', '<div class="fh70"><b>신호등 · 선행지표</b><span id="fold70t" class="ft70"></span><button type="button" id="fold70b" aria-expanded="false">펼치기 ▾</button></div><div class="fb70" id="fold70body"></div>');
-  mk('mac70', 'mac70', '<a href="index.html#금리">금리 · 통화량 · 물가 같은 거시 지표는 <b>시장분석</b>에서 봐요 →</a>');
+  mk('mac70', 'mac70', '<a href="index.html#금리경제">금리 · 통화량 · 물가 같은 거시 지표는 <b>시장분석</b>에서 봐요 →</a>');
   { const fb = $('#fold70body'); ['#s-sig', '#s-ld'].forEach(s => { const e = $(s); if (e) fb.appendChild(e); }); }
   { const v = $('#vl70'); ['#volWrap', '#lsWrap'].forEach(s => { const e = $(s); if (e){ const w = document.createElement('section'); w.className = 'card wrap70'; w.appendChild(e); v.appendChild(w); } }); }
   // 미분양 보조 칸: 단추·단위·읽는 법은 세 칸 그림으로 옮기고, 원래 칸(같은 자료 그림)은 안 보이는 보관함으로
