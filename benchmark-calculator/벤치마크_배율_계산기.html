@@ -2419,7 +2419,8 @@ function crossPlaceL85(chart, box, idx){
   const minL = ox + ca.left, maxL = ox + ca.right - w;
   const left = maxL < minL ? minL : Math.max(minL, Math.min(maxL, ox + x - w / 2));
   box.style.left = Math.round(left) + 'px';
-  box.style.top = Math.round(Math.max(oy, oy + ca.top - h - 6)) + 'px';
+  const lgT = chart.legend && chart.legend.height > 0 && ((chart.options.plugins || {}).legend || {}).position === 'top' ? chart.legend.top : ca.top;   // 작업2015: 범례가 그래프 위면 상자는 범례 위(범례를 가리지 않게)
+  box.style.top = Math.round(Math.max(oy, oy + lgT - h - 6)) + 'px';
   box.dataset.crossEdgeL85 = left <= minL + 0.5 ? 'left' : left >= maxL - 0.5 ? 'right' : 'mid';
 }
 const crossLinePluginL85 = {
@@ -16131,6 +16132,7 @@ function benchJeonseRatioChartConfig(bench, target){
   return jeonseRatioChartConfig(entries, false, false, true, true);
 }
 
+// 작업2015(12/26): 범례는 그래프 바로 위(왼쪽 맞춤) — 대표님 '범례는 그래프 바로 위에 한 세트로'
 function multiChartConfig(entry, flags){
   flags = flags || {};
   const rows = entry.complex.rows;
@@ -16165,7 +16167,7 @@ function multiChartConfig(entry, flags){
       interaction:{ mode:'index', intersect:false },
       layout:{ padding:{ top: CHART_EXT_TOOLTIP_RESERVED_TOP_MAIN } },
       plugins:{
-        legend:{ position:'bottom', labels:{ color:fontColor, boxWidth:10, boxHeight:10, usePointStyle:true, font:{ family:"'Noto Sans KR'", size:11.5 } } },
+        legend:{ position:'top', align:'start', labels:{ color:fontColor, boxWidth:10, boxHeight:10, usePointStyle:true, font:{ family:"'Noto Sans KR'", size:11.5 } } },
         tooltip:{ callbacks:{ label:(ctx)=> ctx.dataset.label+': '+(ctx.dataset.yAxisID==='y1' ? (ctx.parsed.y==null?'—':ctx.parsed.y.toFixed(1)+'%') : fmtEok(ctx.parsed.y)) } }
       },
       scales:{
@@ -16209,7 +16211,7 @@ function chartOptions(tooltipFmt, reservedTop){
     responsive:true, maintainAspectRatio:false,
     interaction:{ mode:'index', intersect:false },
     plugins:{
-      legend:{ position:'bottom', labels:{ color:fontColor, boxWidth:10, boxHeight:10, usePointStyle:true, font:{ family:"'Noto Sans KR'", size:11.5 } } },
+      legend:{ position:'top', align:'start', labels:{ color:fontColor, boxWidth:10, boxHeight:10, usePointStyle:true, font:{ family:"'Noto Sans KR'", size:11.5 } } },
       tooltip:{ callbacks:{ label:(ctx)=> {
         let s = ctx.dataset.label+': '+tooltipFmt(ctx.parsed.y);
         if (ctx.dataset._carriedLabels && ctx.dataset._carriedLabels.has(ctx.label)) s += ' (표본 부족으로 이전 값 유지)';
