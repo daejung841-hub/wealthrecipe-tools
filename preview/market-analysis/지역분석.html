@@ -3789,7 +3789,7 @@ const TOP_CALC = '../benchmark-calculator/' + encodeURIComponent('벤치마크_�
 const topCalcUrl = o => TOP_CALC + '?' + encodeURIComponent('단지') + '=' + encodeURIComponent(o.id) + (o.kan === 25 ? '&' + encodeURIComponent('평형') + '=25' : '');
 function topLoad(){ if (TOP !== undefined) return; TOP = null; TOPSUM = null;
   const D = n => './data/' + encodeURIComponent('회복률') + '/' + encodeURIComponent(n);
-  Promise.all([fetch(D('_top30후보.json')).then(r => r.ok ? r.json() : false), fetch(D('_목록.json')).then(r => r.ok ? r.json() : false)])
+  Promise.all([fetch(D('top30후보.json')).then(r => r.ok ? r.json() : false), fetch(D('목록.json')).then(r => r.ok ? r.json() : false)])
     .then(([a, b]) => { TOP = a || false; TOPSUM = b || false; if (MODE === 't') renderTop(); }).catch(() => { TOP = false; TOPSUM = false; if (MODE === 't') renderTop(); }); }
 function renderTop(){ const box = $('#top'); if (!box) return;
   { const tp = $('#topTip'); if (tp && !tp.firstChild) tp.innerHTML = TIP(TOP_INFO); }

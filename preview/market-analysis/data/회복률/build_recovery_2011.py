@@ -11,7 +11,7 @@
   preview/market-analysis/data/지역/지역트리.json    지역 코드
 출력
   preview/market-analysis/data/회복률/<코드>.json    지역 하나씩
-  preview/market-analysis/data/회복률/_목록.json     지역 요약 + 검토 목록
+  preview/market-analysis/data/회복률/목록.json     지역 요약 + 검토 목록
 
 방법(화면 ⓘ와 같은 글)
   거래: 해제(취소) 신고 거래·직거래 뺌. 단지 대표 전용(seed) ±3㎡ 같은 타입 거래를 먼저 씀.
@@ -308,7 +308,7 @@ def main():
                          'mid': o['mid']['med'], 'mn': o['mid']['n'], 'gap': o['gap']}
     # 단지별 회복률(저평가·고평가 TOP 30 표에서 씀): id → 회복률·출처·창·지역 코드·선도(어느 구·시 바구니에라도 들었으면 1)
     per = {c['id']: {'r': c.get('r'), 's': c.get('src'), 'w': c.get('win'), 'g': c['reg'], 'L': 1 if c['id'] in LEAD_IDS else 0} for c in allc}
-    json.dump(per, open(os.path.join(OUT, '_단지회복.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(per, open(os.path.join(OUT, '단지회복.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for c in allc:
         if c.get('r') is not None and (c['r'] < .6 or c['r'] > 1.3) and c['hh'] >= 200:
             review.append({'nm': c['nm'], 'reg': c['reg'][-1], 'hh': c['hh'], 'r': c['r'], 'pk': c.get('pk'), 'pkm': c.get('pkm'),
@@ -317,7 +317,7 @@ def main():
     meta = {'_설명': __doc__.strip().split('\n\n')[2] if False else '작업 2011 회복률(시험) — build_recovery_2011.py', 'asof': NOW, 'kb': KB_NOW,
             '단지 수': len(allc), '회복률 있음': sum(1 for c in allc if c.get('r') is not None),
             '지역': summary, '검토': review}
-    json.dump(meta, open(os.path.join(OUT, '_목록.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(meta, open(os.path.join(OUT, '목록.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     # 손 확인용 덤프(커밋 안 함)
     if len(sys.argv) > 1:
         json.dump(allc, open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False)

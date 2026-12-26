@@ -7,9 +7,9 @@
   benchmark-calculator/complex_index.json      계산기 단지 색인(34평 칸): [현재가, 적정가, 상승 여력, 배지, 동조율 등급, 시세 개월 수, 지역]
   benchmark-calculator/complex_index_25.json   같은 색인(25평 칸) — 34평 칸이 없는 단지만 씀(11-12 선정 규칙과 같음)
   benchmark-calculator/seedComplexes.js / seedComplexes25.js   세대수·준공·대표 전용·지역
-  preview/market-analysis/data/회복률/_단지회복.json          build_recovery_2011.py 출력(단지 회복률·선도 여부)
+  preview/market-analysis/data/회복률/단지회복.json          build_recovery_2011.py 출력(단지 회복률·선도 여부)
 출력
-  preview/market-analysis/data/회복률/_top30후보.json
+  preview/market-analysis/data/회복률/top30후보.json
 
 괴리율 = (현재가 − 적정가) ÷ 적정가 × 100  (음수 = 적정가보다 쌈 = 저평가 쪽, 공지 탭 '저평가 기록'의 적정가대비%와 같은 식)
 후보 풀(문턱 적용 전): 계산기 배지가 '저평가' 또는 '고평가'(판단 보류·주의·이력 부족 뺌) · 1,000세대 이상 ·
@@ -35,7 +35,7 @@ def main():
     m34, m25 = idx34.pop('_meta'), idx25.pop('_meta')
     s34 = {e['id']: e for e in R.parse_seed(os.path.join(R.BC, 'seedComplexes.js'))}
     s25 = {e['id']: e for e in R.parse_seed(os.path.join(R.BC, 'seedComplexes25.js'))}
-    rec = json.load(open(os.path.join(HERE, '_단지회복.json'), encoding='utf-8'))
+    rec = json.load(open(os.path.join(HERE, '단지회복.json'), encoding='utf-8'))
     S25 = set(R.seoul25())
     names = {r['c']: r['n'] for r in R.TREE}
     rows, ex = [], []
@@ -75,14 +75,14 @@ def main():
                       '고평가': sum(1 for o in z if o['b'] == '고평가' and (k == '수도권' or o['g'][0] == c))}
                   for k, c in (('수도권', None), ('서울', '11'), ('경기', '41'), ('인천', '28'))}
     out = {'meta': {'기준월': m34.get('기준월'), '출처': '계산기 단지 색인 complex_index.json(34평 칸) · complex_index_25.json(34평 칸 없는 단지만)',
-                    '색인seedHashes': m34.get('seedHashes'), '회복률': '_단지회복.json(build_recovery_2011.py)',
+                    '색인seedHashes': m34.get('seedHashes'), '회복률': '단지회복.json(build_recovery_2011.py)',
                     '괴리율': '(현재가 − 적정가) ÷ 적정가 × 100, 음수 = 적정가보다 쌈',
                     '풀': f'배지 저평가·고평가 · {HH_MIN:,}세대 이상 · 동조율 좋음 이상 · 수도권',
                     '제외': f'준공 {NEW_FROM}년 이후(5년 이하) · 특수 단지(트리마제) · 대표 전용 {SMALL_M2}㎡ 미만',
                     '선도표시': '어느 구·시 대장 바구니(build_recovery_2011)나 계산기 선도 25곳에 든 단지 — 고평가 배지는 판정 참고용',
                     '빠진수': dict(cnt), '후보': len(rows), '제외수': len(ex)},
            'thr': thr, 'rows': rows, 'ex': ex}
-    json.dump(out, open(os.path.join(HERE, '_top30후보.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(out, open(os.path.join(HERE, 'top30후보.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('후보', len(rows), '제외', len(ex), dict(cnt))
     for t in THRS: print(t, thr[t])
 
