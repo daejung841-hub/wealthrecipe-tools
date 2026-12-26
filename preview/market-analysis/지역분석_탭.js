@@ -1,25 +1,24 @@
-// 작업2015(12/26): 지역분석 탭 틀 — 큰 차트 하나 + 질문 6개 탭. 이 파일은 칸을 '옮기기'만 하고 숫자·계산은 건드리지 않음.
+// 작업2015(12/26): 지역분석 탭 틀 — 4탭(종합 · 가격 동향 · 수요와 공급 · 저평가 단지). 지금 칸은 옮기기만 하고 숫자·계산은 그대로.
+// 새로 그리는 그림은 이미 있는 자료·함수(seriesOf · unPick · dual)를 그대로 써서 칸만 새로 만든 것(가격 큰 그림, 입주·미분양·전세수급 세 칸, 인허가·착공).
 // 지역분석.html 맨 아래 본문 <script> 뒤에서 읽음. 주소에 ?tabs=0 이면 아무것도 안 함(예전 긴 화면 그대로).
 (() => {
   if (/[?&]tabs=0(&|$)/.test(location.search)) return;
   const $ = s => document.querySelector(s);
   // ---- 탭 정의(이름은 여기 한곳). key = 주소 #뒤, short = 휴대폰 이름 ----
   const TABS = [
-    {key:'한눈에', name:'한눈에', short:'한눈에'},
-    {key:'물들어왔나', name:'물 들어왔나', short:'물 들어옴'},
-    {key:'공급', name:'공급', short:'공급'},
-    {key:'전세힘', name:'전세 힘', short:'전세 힘'},
-    {key:'돈과신호', name:'돈과 신호', short:'돈·신호'},
-    {key:'저평가', name:'저평가 찾기', short:'저평가'},
+    {key:'종합', name:'종합', short:'종합'},
+    {key:'가격', name:'가격 동향', short:'가격 동향'},
+    {key:'수급', name:'수요와 공급', short:'수요·공급'},
+    {key:'저평가', name:'저평가 단지', short:'저평가 단지'},
   ];
+  // 옛 탭 주소(12/26 1차 6탭) → 새 탭
+  const OLDTAB = {'한눈에':'종합', '물들어왔나':'가격', '공급':'수급', '전세힘':'가격', '돈과신호':'종합'};
   // ---- 칸 → 탭(빠뜨림 검사 표와 같은 순서). 없는 칸은 건너뜀(다른 창 작업 전·후 모두 동작) ----
   const PLACE = [
-    ['#s-multi', '한눈에'], ['#s-rec', '한눈에'],
-    ['#s-rec70d', '물들어왔나'], ['#volWrap', '물들어왔나'], ['#lsWrap', '물들어왔나'], ['#s-lead', '물들어왔나'], ['#s-grp', '물들어왔나'],
-    ['@unc', '공급'],
-    ['#s-jr', '전세힘'], ['#s-eng', '전세힘'],
-    ['#s-sig', '돈과신호'], ['#s-ld', '돈과신호'], ['#s-kbw', '돈과신호'], ['#s-lq', '돈과신호'], ['#drWrap', '돈과신호'],
-    ['#s-top', '저평가'],
+    ['#sum70-종합', '종합'], ['#s-multi', '종합'], ['#s-rec', '종합'], ['#fold70', '종합'], ['#mac70', '종합'],
+    ['#sum70-가격', '가격'], ['#pr70', '가격'], ['#s-rec70d', '가격'], ['#s-jr', '가격'], ['#s-lead', '가격'], ['#s-grp', '가격'], ['#s-kbw', '가격'],
+    ['#sum70-수급', '수급'], ['#sd70', '수급'], ['#pp70', '수급'], ['#vl70', '수급'], ['#s-eng', '수급'],
+    ['#sum70-저평가', '저평가'], ['#s-top', '저평가'],
   ];
   const pick = s => { if (s[0] !== '@') return document.querySelector(s); const e = document.getElementById(s.slice(1)); return e ? e.closest('.subp') : null; };
   const main = $('main'), mtabs = $('.mtabs');
@@ -35,16 +34,34 @@
 .tab70 button[aria-selected=true]{background:var(--accent);color:#fff}
 .tab70 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tab70 .s{display:none}
+.jm70{position:relative;flex:0 0 auto;align-self:center;margin:0 0 0 auto}
+.jm70>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);border:1px solid var(--border-strong,#c9d3db);border-radius:8px;padding:6px 10px;white-space:nowrap}
+.jm70>summary::-webkit-details-marker{display:none}
+.jm70 .in{position:fixed;right:12px;z-index:70;background:#fff;border:1px solid #c9d3db;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;width:min(560px,calc(100vw - 24px));max-height:70vh;overflow:auto}
+.jm70 .in b{display:block;font-size:12px;color:var(--ink-muted,#5b6670);margin-bottom:2px}.jm70 .in a{display:block;font-size:13px;color:var(--ink);text-decoration:none;padding:3px 0}.jm70 .in a:hover{color:var(--accent)}
 .pane70.off{height:0;overflow:hidden;visibility:hidden;pointer-events:none}
 body.tabs70 nav.quick.off70{display:none!important}
 body.tabs70 .card{scroll-margin-top:calc(var(--hdr70,60px) + 64px)}
 .wrap70>.subp{margin:0;border:0;padding:0}
 body.topMode .tab70,body.topMode .pane70{display:none}
+#hold70{height:0;overflow:hidden;visibility:hidden;pointer-events:none}
+.sum70{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;margin:0 0 12px;font-size:14px}
+.sum70 .chk{margin:0;padding:0;border:0}.sum70 .sx70{color:var(--ink-muted,#5b6670);font-size:13px;margin-top:4px}.sum70 .sx70:empty{display:none}.sum70 .sx70 b{color:var(--ink)}
+.lg70{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin:0 4px 0 2px}.lg70.b{width:10px;height:10px;border-radius:2px}
+.cap70{font-size:12px;font-weight:400;color:var(--ink-muted,#5b6670)}
+.sdl70{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:10px 0 0;font-size:13.5px}.sdl70 small{color:var(--ink-muted,#5b6670);font-size:12px}
+.vl70{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}.vl70>.card{min-width:0}
+.fold70 .fh70{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.fold70 .ft70{flex:1 1 260px;font-size:13px;color:var(--ink-muted,#5b6670)}
+.fold70 .fh70 button{font:inherit;font-size:13px;font-weight:700;color:var(--accent);background:#fff;border:1px solid var(--border-strong,#c9d3db);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:34px}
+.fold70 .fb70{margin-top:10px}.fold70:not(.open) .fb70{height:0;overflow:hidden;visibility:hidden;margin:0}
+.fold70 .fb70>.card{box-shadow:none;border:0;padding:6px 0;margin:0}
+.mac70{margin:0 0 18px;font-size:13.5px}.mac70 a{display:block;padding:10px 14px;border:1px dashed var(--border-strong,#c9d3db);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--surface)}.mac70 a:hover{border-color:var(--accent);color:var(--accent)}
 body.cmpMode .tab70,body.cmpMode .pane70{display:none}
 @media (max-width:899px){
   .tab70{border-radius:0;margin:0 -12px 10px;border-left:0;border-right:0;box-shadow:none;padding:4px 8px}
   .tab70 .n{display:none}.tab70 .s{display:inline}
   .tab70 button{font-size:13.5px;padding:8px 11px}
+  .vl70{grid-template-columns:minmax(0,1fr)}
 }`;
   document.head.appendChild(css);
   // 회복률 '자세히' 칸은 원래 #s-rec 안에 있던 글이라, #s-rec 모양 규칙을 #s-rec70d에도 똑같이 붙임(모양만 복사, 내용 그대로)
@@ -57,7 +74,8 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   // 탭 줄
   const bar = document.createElement('div');
   bar.className = 'tab70 anaOnly'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', '지역 분석 탭');
-  bar.innerHTML = TABS.map((t, i) => `<button role="tab" type="button" id="tab70-${t.key}" data-t="${t.key}" aria-selected="${i === 0}" aria-controls="pane70-${t.key}"><span class="n">${t.name}</span><span class="s">${t.short}</span></button>`).join('');
+  bar.innerHTML = TABS.map((t, i) => `<button role="tab" type="button" id="tab70-${t.key}" data-t="${t.key}" aria-selected="${i === 0}" aria-controls="pane70-${t.key}"><span class="n">${t.name}</span><span class="s">${t.short}</span></button>`).join('')
+    + '<details class="jm70"><summary>바로 가기 ▾</summary><div class="in" id="jm70"></div></details>';
   mtabs.after(bar);
   // 탭 칸
   const panes = {};
@@ -67,6 +85,30 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   // 회복률: 한눈에 = 큰 숫자·한 줄 읽기·대장·추이 그래프, 물 들어왔나 = 나머지(분포·상위·바구니 전체 표). 같은 카드를 두 번 그리지 않고 그려진 칸을 나눠 옮김
   if ($('#rec')){ const d = document.createElement('section'); d.className = 'card anaOnly'; d.id = 's-rec70d'; d.hidden = true;
     d.innerHTML = '<h3>회복률 자세히 <span class="tag weak">시험</span> <small style="font-weight:400;color:var(--ink-muted)">분포 · 상위 단지 · 바구니 전체</small></h3><div id="rec70d"></div>'; main.appendChild(d); }
+  // ---- 새 칸(빈 틀) ----
+  const mk = (id, cls, html) => { const d = document.createElement('section'); d.id = id; d.className = cls + ' anaOnly'; d.innerHTML = html; main.appendChild(d); return d; };
+  TABS.forEach(t => mk('sum70-' + t.key, 'sum70', ''));
+  mk('pr70', 'card', '<h3>매매 · 전세 · 전세가율 <button class="info" data-i="multi" aria-label="설명 보기" aria-expanded="false" hidden>i</button></h3><div class="cap70">KB 매매·전세지수(기준 = 0%) · 전세가율(오른쪽 축) · 기간·기준점은 종합 탭 차트와 같이 움직여요</div><div id="pr70c"></div>');
+  mk('sd70', 'card', '<h3>입주 · 미분양 · 전세 수급 <small class="cap70">같은 달을 세 칸에 함께 표시 · 기간은 종합 탭과 같음</small></h3>'
+    + '<div class="sdl70"><b>입주</b> <small>막대 · 점선 = 적정 공급(균형선)</small></div><div id="sd70a"></div>'
+    + '<div class="sdl70"><b>미분양</b> <small>보라 = 전체 · 회색 막대 = 준공 후</small> <span id="sd70ul"></span></div><div id="sd70b"></div><div id="sd70ur"></div>'
+    + '<div class="sdl70"><b>전세 수급 · 전세지수</b> <small><i class="lg70" data-c="jsu"></i>전세수급(왼쪽 축, 시도) · <i class="lg70" data-c="jeon"></i>KB 전세지수 상승률(오른쪽) · 수급 100 위 = 전세 구하기 어려움</small></div><div id="sd70c"></div>');
+  mk('pp70', 'card', '<h3>인허가 → 착공 <small class="cap70">시도 단위 · 착공 뒤 약 2.5~3년에 입주(위 첫 칸)</small></h3><div class="cap70"><i class="lg70 b" data-c="prm"></i>인허가 · <i class="lg70 b" data-c="stt"></i>착공 · 회색 칠 = 추정</div><div id="pp70c"></div>');
+  mk('vl70', 'vl70', '');
+  mk('fold70', 'card fold70', '<div class="fh70"><b>신호등 · 선행지표</b><span id="fold70t" class="ft70"></span><button type="button" id="fold70b" aria-expanded="false">펼치기 ▾</button></div><div class="fb70" id="fold70body"></div>');
+  mk('mac70', 'mac70', '<a href="index.html#금리">금리 · 통화량 · 물가 같은 거시 지표는 <b>시장분석</b>에서 봐요 →</a>');
+  { const fb = $('#fold70body'); ['#s-sig', '#s-ld'].forEach(s => { const e = $(s); if (e) fb.appendChild(e); }); }
+  { const v = $('#vl70'); ['#volWrap', '#lsWrap'].forEach(s => { const e = $(s); if (e){ const w = document.createElement('section'); w.className = 'card wrap70'; w.appendChild(e); v.appendChild(w); } }); }
+  // 미분양 보조 칸: 단추·단위·읽는 법은 세 칸 그림으로 옮기고, 원래 칸(같은 자료 그림)은 안 보이는 보관함으로
+  { const ul = $('#sd70ul'); ['#unlab', '#unU'].forEach(s => { const e = $(s); if (e) ul.appendChild(e); }); const ur = $('#unread'); if (ur) $('#sd70ur').appendChild(ur); }
+  { const cu = $('#chk-un'); if (cu){ cu.style.margin = '4px 0 0'; $('#sd70b').before(cu); } }   // '안 팔린 새 집이 쌓이고 있나?' 결론 줄(본문이 그대로 씀)
+  // 거시(금리·M1/M2)는 시장분석으로 — 여기선 안 보이는 보관함(본문 코드가 그대로 그려도 화면엔 안 나옴)
+  const hold = document.createElement('div'); hold.id = 'hold70'; hold.setAttribute('aria-hidden', 'true'); hold.inert = true;
+  { const u = document.getElementById('unc'); const us = u ? u.closest('.subp') : null; [us, $('#drWrap'), $('#s-lq')].forEach(e => { if (e) hold.appendChild(e); }); }
+  main.appendChild(hold);
+  // 결론 줄: 원래 '집값이 오르고 있나'(chk-multi)는 종합, '앞으로 2년 입주'(chk-sup)는 수요와 공급 첫 줄로(내용은 본문이 그대로 씀)
+  { const a = $('#chk-multi'), b = $('#chk-sup'); if (a) $('#sum70-종합').appendChild(a); if (b) $('#sum70-수급').appendChild(b); }
+  TABS.forEach(t => $('#sum70-' + t.key).insertAdjacentHTML('beforeend', `<div class="sx70" id="sx70-${t.key}"></div>`));
   // 칸 옮기기: 큰 카드 안 보조 칸(매물·거래량·미분양·금리)은 각 탭에서 카드 모양을 갖추게 section으로 감쌈(id·내용 그대로)
   const moved = [];
   PLACE.forEach(([sel, key]) => { const el = pick(sel); if (!el || moved.includes(el)) return;
@@ -84,24 +126,82 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
         if (!mv.length) return;
         mo.disconnect(); det.innerHTML = ''; mv.forEach(e => det.appendChild(e)); sec.hidden = false; mo.observe(box, {childList:true}); };
       mo = new MutationObserver(split); mo.observe(box, {childList:true}); split(); } }
-  // 자리를 안 정한 anaOnly 칸(나중에 생긴 칸)은 한눈에 탭 끝으로 — 빠뜨려서 사라지는 일이 없게
-  [...main.querySelectorAll(':scope > section.anaOnly')].forEach(s => { panes['한눈에'].appendChild(s); console.info('탭70: 자리 안 정한 칸 → 한눈에', s.id); });
+  // 자리를 안 정한 anaOnly 칸(나중에 생긴 칸)은 종합 탭 끝으로 — 빠뜨려서 사라지는 일이 없게
+  [...main.querySelectorAll(':scope > section.anaOnly')].forEach(s => { panes['종합'].appendChild(s); console.info('탭70: 자리 안 정한 칸 → 종합', s.id); });
   // 한눈에: 차트가 첫 화면에 들어오게 '한눈에 보기' 카드는 차트 아래로(내용·동작 그대로)
   // 한눈에: 차트가 첫 화면에 들어오게 기간·지표 단추·추천 묶음·'한눈에 보기' 카드는 차트 아래로(내용·동작 그대로, 순서만)
-  { const xg = $('#xgrid'); if (xg){ let a = xg; ['#chk-multi', '#chk-sup', '#ctrlA', '#longnote', '#chips', '.xtopbar', '#glance'].forEach(s => { const e = document.querySelector('#s-multi ' + s); if (e){ a.after(e); a = e; } }); } const g = $('#glance'); if (g) g.open = false; }
-  Object.values(panes).forEach(p => { if (!p.querySelector('section')) p.insertAdjacentHTML('beforeend', '<section class="card empty70"><div class="empty">이 탭은 준비 중이에요.</div></section>'); });
+  { const xg = $('#xgrid'); if (xg){ let a = xg; ['#ctrlA', '#longnote', '#chips', '.xtopbar', '#glance'].forEach(s => { const e = document.querySelector('#s-multi ' + s); if (e){ a.after(e); a = e; } }); } const g = $('#glance'); if (g) g.open = false; }
+
   // 출처는 탭 아래 공통
   const src = main.querySelector(':scope > details.src'); if (src) main.appendChild(src);
   // 오른쪽 바로가기는 탭 줄이 대신함
   const quick = $('nav.quick'); if (quick) quick.classList.add('off70');
 
+  // ---- 새 그림 그리기(이미 있는 함수·자료만 씀) ----
+  const g = n => { try { return eval(n); } catch (e){ return undefined; } };   // 본문 전역(let/const) 읽기
+  const has = S => S.some(q => (q.v || []).some(x => x != null) || (q.yv && Object.keys(q.yv).length));
+  const none = (el, t) => { el.innerHTML = `<div class="empty" style="padding:14px 0">${t} 자료 없음</div>`; };
+  function drawMine(){
+    if (g('MODE') !== 'a' || !g('KB') || !Object.keys(g('KB')).length) return;
+    const c = g('code'), mob = innerWidth < 600, ML = mob ? 42 : 58, MR = Math.max(mob ? 42 : 58, 8 + AXW(mob)), H = mob ? 170 : 190;
+    // 가격 동향: 매매·전세·전세가율
+    try { const el = $('#pr70c'), S = seriesOf(new Set(['buy', 'jeon', 'jr']));
+      if (!has(S)) none(el, '가격'); else dual(el, S, {h:mob ? 260 : 320, label:'매매·전세·전세가율', base:true, noBaseLab:false, sync:'pr70'}); } catch (e){ console.error('탭70 가격', e); }
+    // 수요와 공급: 세 칸(같은 시간축·같은 왼쪽/오른쪽 여백·같은 달 함께 표시)
+    try { const el = $('#sd70a'), S = seriesOf(new Set(['cmp'])), bv = balVg(c);
+      const hl = bv ? [{ax:'L', v:bv, col:BAL, dash:'7 5', w:2, t:`적정 공급(균형선) ${(bv / 10000).toFixed(1)}만`, tc:BAL, bold:true, right:true}] : [];
+      if (!has(S)) none(el, '입주'); else dual(el, S, {h:H, ml:ML, mr:MR, axisL:'호(연간)', hlines:hl, base:true, noBaseLab:true, label:'입주', sync:'sd70', future:+SUP['_설명']['마지막 실적 달']}); } catch (e){ console.error('탭70 입주', e); }
+    try { const el = $('#sd70b'), u = unPick(c), UNd = g('UN') || {};
+      if (!u.cc || !UNd[u.cc]) el.innerHTML = `<div class="empty" style="padding:14px 0">${g('LATE_OK') ? '미분양 자료 없음' : '미분양 자료 불러오는 중…'}</div>`;
+      else { const o = UNd[u.cc], v = i => YM.map(t => o[t] ? o[t][i] : null), all = Object.values(o).map(x => x[0]).filter(x => x != null), avg = all.reduce((a, b) => a + b, 0) / all.length;
+        dual(el, [{name:'전체 미분양', col:'#cfc4f2', line:'#9b87e0', op:.75, type:'area', v:v(0)}, {name:'준공 후 미분양', col:'#a3aab6', type:'bar', bw:.45, op:.85, v:v(1)}],
+          {h:H, ml:ML, mr:MR, axisL:'호', base:true, noBaseLab:true, label:'미분양', sync:'sd70', hlines:[{ax:'L', v:avg, col:M1AVG, dash:'6 4', w:1.6, t:`평균 ${fmtHo(avg)}호`, tc:'#b42520', bold:true, right:true}]}); } } catch (e){ console.error('탭70 미분양', e); }
+    try { const el = $('#sd70c'), S = seriesOf(new Set(['jsu', 'jeon']));
+      if (!has(S)) none(el, '전세 수급'); else dual(el, S, {h:H + 20, ml:ML, mr:MR, base:true, noBaseLab:true, label:'전세 수급·전세지수', sync:'sd70', hlines:[{ax:'su', v:100, col:COL.jsu, dash:'3 3', w:1.4, t:'수급 100', tc:COL.jsu}]}); } catch (e){ console.error('탭70 전세수급', e); }
+    try { const el = $('#pp70c'), S = seriesOf(new Set(['prm', 'stt']));
+      if (!has(S)) none(el, '인허가·착공'); else dual(el, S, {h:mob ? 200 : 230, ml:ML, mr:MR, axisL:'호(연간)', base:true, noBaseLab:true, label:'인허가·착공', sync:'sd70', future:+SUP['_설명']['마지막 실적 달']}); } catch (e){ console.error('탭70 인허가', e); }
+    sums();
+  }
+  // 범례 색은 본문 색표(COL) 그대로
+  document.querySelectorAll('.lg70').forEach(e => { try { e.style.background = COL[e.dataset.c]; } catch (x){} });
+  // 탭 첫 줄(이미 계산된 값·본문 결론 글만. 새 예측 없음)
+  function sums(){
+    try { const c = g('code'), K = g('KB') || {}, f1 = v => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+      const lastOf = o => { const ks = Object.keys(o || {}).filter(t => o[t] && o[t][0] != null).sort(); return ks.length ? ks[ks.length - 1] : null; };
+      const yo = nm => { const o = (K[c] || {})[nm] || {}, t = lastOf(o); if (!t) return null; const p = String(+t - 100); return o[p] && o[p][0] ? {v:o[t][0] / o[p][0] * 100 - 100, t} : null; };
+      const r = document.querySelector('#rec .rec-read'), sg = $('#chk-sig'), ld = $('#chk-ld');
+      $('#sx70-종합').innerHTML = r ? '전고점 회복: ' + r.querySelector('b').textContent + ' · ' + (r.querySelector('span') || {textContent:''}).textContent : '';
+      $('#fold70t').textContent = [sg && sg.textContent.trim(), ld && ld.textContent.trim()].filter(Boolean).join(' · ').replace(/\s+/g, ' ').slice(0, 160);
+      const a = yo('매매지수'), b = yo('전세지수'), jr = (K[c] || {})['전세가율'] || {}, jt = lastOf(jr), js = jrStat(c);
+      $('#sx70-가격').innerHTML = [a && `KB 매매 1년 <b>${f1(a.v)}</b>`, b && `전세 1년 <b>${f1(b.v)}</b>`, jt && `전세가율 <b>${(+jr[jt][0]).toFixed(1)}%</b>${js && js.av != null ? ` (장기 평균 ${js.av.toFixed(1)}%)` : ''}`].filter(Boolean).join(' · ') + (a ? ` <small>(${String(a.t).slice(0, 4)}-${String(a.t).slice(4)} 기준)</small>` : '');
+      const u = unPick(c), UNd = g('UN') || {}, o = u.cc ? UNd[u.cc] : null; let un = '';
+      if (o){ const t = lastOf(o), all = Object.values(o).map(x => x[0]).filter(x => x != null), avg = all.reduce((p, q) => p + q, 0) / all.length; if (t) un = `미분양 <b>${fmtHo(o[t][0])}호</b>(평균 ${fmtHo(avg)}호, ${u.lab})`; }
+      const J = jsuS(c).v, ji = J.map((x, i) => x != null ? i : -1).filter(i => i >= 0).pop();
+      $('#sx70-수급').innerHTML = [un, ji != null && `전세 수급 <b>${J[ji].toFixed(1)}</b>(100 위 = 전세 부족, 시도)`].filter(Boolean).join(' · ');
+      $('#sx70-저평가').innerHTML = '계산기 판정(적정가)과 지금 시세의 차이로 줄 세운 <b>후보 명단</b>이에요. 단지 옆 단추로 네이버 매물·계산기를 바로 열어요.';
+    } catch (e){ console.warn('탭70 첫 줄', e); }
+  }
+  if (typeof window.renderMulti === 'function'){ const _rm = window.renderMulti; window.renderMulti = function(){ const r = _rm.apply(this, arguments); try { drawMine(); } catch (e){ console.error('탭70', e); } return r; }; }
+  { const rb = $('#rec'); if (rb) new MutationObserver(() => sums()).observe(rb, {childList:true}); }
+  // 신호등·선행지표 접기(높이 0으로만 접어 그래프 폭 유지)
+  { const f = $('#fold70'), b = $('#fold70b'); b.onclick = () => { const o = !f.classList.contains('open'); f.classList.toggle('open', o); b.setAttribute('aria-expanded', o); b.textContent = o ? '접기 ▴' : '펼치기 ▾'; }; }
+  // ---- 바로 가기(묶음 목차): 탭마다 칸 제목. 첫 줄 요약 칸은 뺌 ----
+  const NAMEFIX = {'s-multi':'큰 차트', 'fold70':'신호등 · 선행지표', 'vl70':'거래량 · 매물', 'mac70':''};
+  function jump(){ const box = $('#jm70'); if (!box) return;
+    box.innerHTML = TABS.map(t => `<div><b>${t.name}</b>` + [...panes[t.key].children].filter(e => !e.classList.contains('sum70') && !e.hidden).map(e => {
+        let n = NAMEFIX[e.id]; if (n === '') return ''; if (n == null){ const h = e.querySelector('h3, h2, .subh, summary'); n = h ? ((h.childNodes[0] && h.childNodes[0].textContent.trim()) || h.textContent.trim()) : ''; }
+        n = (n || '').replace(/\s+/g, ' ').slice(0, 24); if (!n) return ''; if (!e.id) e.id = 'j70-' + Math.random().toString(36).slice(2, 7);
+        return `<a href="#${e.id}" data-t="${t.key}">${n.replace(/</g, '&lt;')}</a>`; }).join('') + '</div>').join('');
+    box.onclick = ev => { const a = ev.target.closest('a[data-t]'); if (!a) return; ev.preventDefault(); box.closest('details').open = false; go(a.dataset.t);
+      const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) setTimeout(() => _siv.call(el, {block:'start'}), 30); }; }
+  { const d = bar.querySelector('.jm70'); d.addEventListener('toggle', () => { if (d.open){ jump(); const r = d.getBoundingClientRect(); $('#jm70').style.top = (r.bottom + 6) + 'px'; } }); }
   // ---- 보이기 ----
   // 숨은 탭은 높이 0·안 보이게만 함(display:none이면 그래프 폭이 0이 되어 찌그러짐). 폭은 그대로라
   // 그래서 지역을 바꿀 때 숨은 탭 그래프도 바른 폭으로 그려짐. 열 때 폭이 달라졌으면(창 크기 바뀜) 그 탭만 다시 그림.
   let cur = null;
   const RERENDER = {
-    '한눈에': ['renderMulti'], '물들어왔나': ['renderMulti', 'renderRec', 'renderLead', 'renderGrp'], '공급': ['renderMulti'],
-    '전세힘': ['renderJr', 'renderEng'], '돈과신호': ['renderMulti', 'renderSig', 'renderLd', 'renderKbw83', 'renderLq'], '저평가': [],
+    '종합': ['renderMulti', 'renderRec', 'renderSig', 'renderLd'], '가격': ['renderMulti', 'renderRec', 'renderJr', 'renderLead', 'renderGrp', 'renderKbw83'],
+    '수급': ['renderMulti', 'renderEng'], '저평가': [],
   };
   const wAt = {};
   const call = n => { try { if (typeof window[n] === 'function') window[n](); } catch (e){ console.error('탭70', n, e); } };
@@ -124,7 +224,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   if (typeof window.renderAll === 'function'){ const _ra = window.renderAll; window.renderAll = function(){ const r = _ra.apply(this, arguments); if (cur === '저평가') topNow(); return r; }; }
   const urlFor = key => location.pathname + location.search + '#' + encodeURIComponent(key);
   const go = (k, push) => { if (k === cur) return; if (push !== false) history.pushState({tab70:k}, '', urlFor(k)); show(k); };
-  bar.addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; go(b.dataset.t);
+  bar.addEventListener('click', e => { const b = e.target.closest('button[role=tab]'); if (!b) return; go(b.dataset.t);
     const top = bar.getBoundingClientRect().top + scrollY - 4; if (scrollY > top) scrollTo({top}); });   // 아래에서 바꾸면 탭 줄 위치로
   bar.addEventListener('keydown', e => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault();
     const i = TABS.findIndex(t => t.key === cur), j = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
@@ -133,7 +233,8 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   // ---- 숨은 탭 안 칸으로 스크롤하려 하면(한눈에 보기 배지·이번에 바뀐 곳·옛 주소) 그 탭을 먼저 엶 ----
   const paneOf = el => el && el.closest ? el.closest('.pane70') : null;
   const _siv = Element.prototype.scrollIntoView;
-  Element.prototype.scrollIntoView = function(o){ const p = paneOf(this); if (p && p.classList.contains('off')) go(p.dataset.t); return _siv.call(this, o); };
+  Element.prototype.scrollIntoView = function(o){ const p = paneOf(this); if (p && p.classList.contains('off')) go(p.dataset.t);
+    const f = this.closest && this.closest('.fold70'); if (f && !f.classList.contains('open')) $('#fold70b').click(); return _siv.call(this, o); };
 
   // ---- 주소: #탭이름, 옛 #칸이름(#s-kbw · #회복률 · #거래량 · #임계점계기판 …)은 그 칸이 든 탭 ----
   const OLD = {'임계점계기판':'s-eng', '에너지판':'s-eng', 's-multi':'s-multi'};
@@ -141,6 +242,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
     const h = decodeURIComponent(location.hash.slice(1));
     if (!h) return null;
     if (panes[h]) return {tab:h};
+    if (OLDTAB[h]) return {tab:OLDTAB[h]};
     const el = document.getElementById(OLD[h] || h); const p = paneOf(el);
     return p ? {tab:p.dataset.t, el} : null;
   }

@@ -10,7 +10,7 @@
 <script>if (/\.github\.io$/.test(location.hostname)) requireSiteAuth('../index.html');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>지역 분석</title>
-<script src="../../market-analysis/앱이름.js"></script>
+<script>window.APP_NAME = '시장분석';   // 작업2015 미리보기: 시황 분석 → 시장분석</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -733,7 +733,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 </style>
 </head>
 <body>
-<nav class="mktnav" aria-label="이동"><a href="../../index.html" class="mk-home" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a><span class="sep">·</span><a href="index.html">시황 분석</a><a href="지역분석.html" class="on" aria-current="page">지역 분석</a></nav>
+<nav class="mktnav" aria-label="이동"><a href="../../index.html" class="mk-home" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a><span class="sep">·</span><a href="index.html">시장분석</a><a href="지역분석.html" class="on" aria-current="page">지역 분석</a></nav>
 <header class="top">
   <h1>지역 분석</h1>
   <button id="treeBtn" aria-haspopup="dialog">지역 선택 ▾</button>
@@ -906,7 +906,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 <script>
 const D = n => 'data/지역/' + encodeURIComponent(n);
 // 시장 32: 툴 이름은 앱이름.js 한 곳에서(없으면 기본값)
-const APP_NAME = window.APP_NAME || '시황 분석';
+const APP_NAME = window.APP_NAME || '시장분석';
 document.getElementById('backLink').textContent = '← ' + APP_NAME;
 // 시장 32: 툴팁 — TIP('설명') 이 ⓘ 표시를 돌려줌. PC는 마우스 올리면, 휴대폰은 누르면 뜸(다시 누르거나 바깥 누르면 닫힘). 화면 밖으로 안 잘리게 자리 잡음. **굵게** = 노란 글자
 const TIPESC = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
