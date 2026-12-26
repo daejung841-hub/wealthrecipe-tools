@@ -3786,7 +3786,7 @@ const TOP_INFO = '판정·적정가·현재가는 계산기(벤치마크 배율 
   + '전고점 회복률은 위 회복률 카드와 같은 계산. 지방은 적정가 로직을 아직 정하지 않아 TOP 30이 없습니다.';
 let TOP = undefined, TOPSUM = undefined, TOP_VIEW = null, TOP_THR = 10;
 const TOP_CALC = '../benchmark-calculator/' + encodeURIComponent('벤치마크_배율_계산기.html');
-const topCalcUrl = o => TOP_CALC + '?' + encodeURIComponent('단지') + '=' + encodeURIComponent(o.id) + (o.kan === 25 ? '&' + encodeURIComponent('평형') + '=25' : '');
+const topCalcUrl = o => cxCalcUrl(o.id, o.kan);   // 작업 2015: 단추와 같은 라이브 계산기로
 function topLoad(){ if (TOP !== undefined) return; TOP = null; TOPSUM = null;
   const D = n => './data/' + encodeURIComponent('회복률') + '/' + encodeURIComponent(n);
   Promise.all([fetch(D('top30후보.json')).then(r => r.ok ? r.json() : false), fetch(D('목록.json')).then(r => r.ok ? r.json() : false)])
