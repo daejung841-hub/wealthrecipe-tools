@@ -39,7 +39,7 @@ PEAK_A, PEAK_B = 202101, 202212
 NOW = 202612                    # 실거래 자료 마지막 달
 KB_NOW = 202611
 SEL_A, SEL_B = 202301, 202512   # 선도 고르기 3년
-TREND_A = 202501                # 추이 24개월
+TREND_A = 200601                # 추이: 실거래 자료 처음(2006-01)부터 — 화면에서 2년·5년·10년·전체로 고름
 TYPE_TOL = 3.0
 _ot = os.environ.get('REC_OUT_TOL', '0.15')
 OUT_TOL = None if _ot == 'off' else float(_ot)   # 튀는 거래 문턱(비교 실행: 0.20 / off)
@@ -231,6 +231,8 @@ def slim(c):
     if c.get('kb'): o['kb'] = c['kb']
     return {k: v for k, v in o.items() if v is not None}
 
+LEAD_IDS = set()
+
 def main():
     seed = parse_seed(os.path.join(BC, 'seedComplexes.js'))
     have = set(f[:-5] for f in os.listdir(TR_NEW))
@@ -298,11 +300,15 @@ def main():
         # 중위 하위·상위 몇 곳(목록 클릭용)
         o['mid']['low'] = [slim(c) for c in sorted(mv, key=lambda c: c['r'])[:5]]
         o['mid']['high'] = [slim(c) for c in sorted(mv, key=lambda c: -c['r'])[:5]]
-        o['s25'] = [c['nm'] for c in bk if c['nm'] in S25]   # 계산기 선도 25곳과 겹치는 단지
+        o['s25'] = [c['nm'] for c in bk if c['nm'] in S25]
+        if code not in ('11', '28', '41'): LEAD_IDS.update(c['id'] for c in bk)   # 계산기 선도 25곳과 겹치는 단지
         json.dump(o, open(os.path.join(OUT, code + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         summary[code] = {'n': node['n'], 'kind': kind, 'lead': o['lead']['med'], 'ln': o['lead']['n'],
                          'kbn': win_ct.get(0, 0), 'all': len(both), 's25': len(o['s25']), 'bk': len(bk),
                          'mid': o['mid']['med'], 'mn': o['mid']['n'], 'gap': o['gap']}
+    # 단지별 회복률(저평가·고평가 TOP 30 표에서 씀): id → 회복률·출처·창·지역 코드·선도(어느 구·시 바구니에라도 들었으면 1)
+    per = {c['id']: {'r': c.get('r'), 's': c.get('src'), 'w': c.get('win'), 'g': c['reg'], 'L': 1 if c['id'] in LEAD_IDS else 0} for c in allc}
+    json.dump(per, open(os.path.join(OUT, '_단지회복.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for c in allc:
         if c.get('r') is not None and (c['r'] < .6 or c['r'] > 1.3) and c['hh'] >= 200:
             review.append({'nm': c['nm'], 'reg': c['reg'][-1], 'hh': c['hh'], 'r': c['r'], 'pk': c.get('pk'), 'pkm': c.get('pkm'),
