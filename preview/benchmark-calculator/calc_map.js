@@ -111,9 +111,11 @@
   const L106_BAND = { 34: [78, 89], 25: [53, 65] };
   function slotArea106(id, p){ let a = null; try { const s = typeof slotAreaL69 === 'function' ? slotAreaL69(id, p) : null; if (s && s[1]) a = s[1] + .5; } catch (e) {}
     if (a == null){ const c = window.SEED_CHIPS && window.SEED_CHIPS[id]; a = c ? (p === 25 ? c[5] && c[5][0] : c[4] && c[4][0]) : null; } return a || null; }
-  const kbOn106 = (id) => { if (!l106() || !id) return false; return [34, 25].some(p => { const a = slotArea106(id, p); return a != null && (a < L106_BAND[p][0] || a > L106_BAND[p][1]); }); };
+  const kbOn106 = (id) => { if (!l106() || !id) return false; if (window.K742_PY && window.K742_PY[id]) return true;   // 시험 k742: 실거래 평형 단추도 KB 평형 이름
+ return [34, 25].some(p => { const a = slotArea106(id, p); return a != null && (a < L106_BAND[p][0] || a > L106_BAND[p][1]); }); };
   // 칸(34·25) 시세 타입의 KB 평형 이름 — 못 찾으면 칸 이름 그대로
   function slotPy106(id, p){
+    if (window.K742_PY && window.K742_PY[id]) return window.K742_PY[id];   // 시험 k742: 대표 평형
     if (!kbOn106(id)) return p;
     const a = slotArea106(id, p), py = a ? kbPy106(id, a, a) : null; return py || p;
   }
@@ -926,7 +928,7 @@
     LIGHT = L;
     const RTS101 = new Set(L.rt || []);   // 묶음 L101: 판정에 최근 실거래를 쓴 칸(가벼운 파일에 미리 적어 둠)
     L.cx.forEach(r => { const s = L.s[r[0]]; if (!s) return; const id = s[0] || s[1];
-      const it = { id, name: s[1], region: s[4] || '', lat: r[1] / 1e5, lng: r[2] / 1e5, units: s[5] || 0, built: s[6] || null, light: { p: r[5], cur: r[3], badge: L.bands[r[4]], rt: RTS101.has(r[5] + '|' + id) ? 1 : 0, fair: r[6] == null ? null : r[6] },
+      const it = { id, name: s[1], region: s[4] || '', lat: r[1] / 1e5, lng: r[2] / 1e5, units: s[5] || 0, built: s[6] || null, light: { p: r[5], cur: r[3], badge: L.bands[r[4]], rt: RTS101.has(r[5] + '|' + id) ? 1 : 0, fair: r[6] == null ? null : r[6], py: r[5] === 0 && window.K742_PY ? (window.K742_PY[id] || null) : null },   // 시험 k742: 평형 자리 0 = 대표 평형(py)
         l25: r.length > 7 ? { p: 25, cur: r[7], badge: L.bands[r[8]], rt: RTS101.has('25|' + id) ? 1 : 0, fair: r[9] == null ? null : r[9] } : null };   // 묶음 L89: 34평 단지의 25평 칸(가벼운 파일 v4)
       items.push(it); itemsById.set(id, it); });
   }
@@ -1014,7 +1016,7 @@
   }
   function nmTipL96(it){ const s = nmSubL96(it); return '<span class="nmt"><span class="n1">' + esc(it.name) + '</span>' + (s ? '<span class="n2">' + esc(s) + '</span>' : '') + '</span>'; }
   function bubble(it, f, detail, info){
-    const [, , col] = bandOf(f.badge), price = eok(f.cur) + (f.p === 25 ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">25평</small>' : '');
+    const [, , col] = bandOf(f.badge), price = eok(f.cur) + (f.p === 25 ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">25평</small>' : (f.p === 0 && f.py ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">' + f.py + '평</small>' : ''));
     const inf = info ? infoText(it) : '';
     const rtm = f.rt ? '<i class="rt101" title="판정에 최근 실거래 사용">실거래</i>' : '';   // 묶음 L101
     const body = detail ? `<span class="col"><b>${price}</b><span class="nm">${esc(it.name)}</span>${inf ? `<span class="if">${esc(inf)}</span>` : ''}${rtm}</span>` : `<b>${price}</b>${rtm}`;
@@ -1023,7 +1025,7 @@
     return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}" style="--b:${col}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}>${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it) : ''}</div>`;
   }
   function boxOf(it, f, detail, info){   // 겹침 판단용 크기(글자 수로 어림 — 말풍선은 글자에 맞춰 늘어나므로 넘치지 않음)
-    const t = eok(f.cur).length * 7.4 + (f.p === 25 ? 18 : 0); const nm = detail ? Math.min(96, it.name.length * 9) : 0;
+    const t = eok(f.cur).length * 7.4 + (f.p === 25 ? 18 : (f.p === 0 && f.py ? 18 : 0)); const nm = detail ? Math.min(96, it.name.length * 9) : 0;
     const inf = info ? Math.min(112, infoText(it).length * 5.6) : 0;
     return [20 + Math.max(t, nm, inf) + (detail && rtTagOf(it.id) ? 44 : 0), detail ? (info && infoText(it) ? 47 : 36) : 22];   // 정보 줄이 있으면 약 1/3 높게, 실거래 꼬리표는 옆으로
   }
@@ -1663,7 +1665,7 @@
     });
     showPanel();
     if (rate94()) setTimeout(() => { try { const c = (seedEntryById(it.id) || {}).regionCity; loadRateL94(c === '서울' || c === '인천' ? c : '경기'); } catch (e) {} }, 1500);   // 묶음 L94: 그 단지 시도의 진학률 파일만, 패널을 연 뒤 잠깐 뒤
-    if (RT.on()){ const kv = infoP(it, p) || (f.p === p ? f : null); renderRT(it, p, kv ? kv.cur : null); }   // 지도 1-2: 실거래 칸(가격 상자 왼쪽 = 이 평형 KB 현재가)
+    if (RT.on()){ const kv = infoP(it, p) || (f.p === p ? f : null); renderRT(it, p, kv ? kv.cur : (f.p === 0 && f.cur != null ? f.cur : null)); }   // 지도 1-2: 실거래 칸(가격 상자 왼쪽 = 이 평형 KB 현재가) · 시험 k742: 대표 평형 KB 현재가
     // 묶음 L86: 시세 이력을 아직 받는 중이면 다 받은 뒤 진단 화면을 띄운다(패널 안 계산기가 같은 파일을 두 번 받지 않게 — 받은 파일을 그대로 씀)
     const mount = () => { if (selId !== it.id || !panel.contains(panel.querySelector('.cm84-body'))) return; fr.src = url; panel.querySelector('.cm84-body').appendChild(fr); };
     if (seedsPending()){
@@ -1944,7 +1946,7 @@
   // 묶음 L86: 한 줄 요약 — 진단 화면과 같은 값(가벼운 파일에 미리 계산), 적정가는 진단 화면에 숫자가 보일 때만
   function summaryLine(g){
     const fe = (v) => typeof fmtEok === 'function' ? fmtEok(v) : eok(v), [, , col] = bandOf(g.badge);
-    return `<div class="cm84-sum"><span>현재가 <b>${fe(g.cur)}</b>${g.p === 25 ? ' <small>(25평)</small>' : ''}</span><span class="bd" style="background:${col}">${esc(g.badge)}</span>${g.rt ? '<i class="rt101" title="판정에 최근 실거래 사용">실거래</i>' : ''}${g.fair != null ? `<span class="fr">적정가 약 <b>${fe(g.fair)}</b></span>` : ''}</div>`;
+    return `<div class="cm84-sum"><span>현재가 <b>${fe(g.cur)}</b>${g.p === 25 ? ' <small>(25평)</small>' : (g.p === 0 && g.py ? ' <small>(' + g.py + '평' + (g.badge === '판단 보류' ? ' · 시세만' : ' · 대표 평형 판정 시험') + ')</small>' : '')}</span><span class="bd" style="background:${col}">${esc(g.badge)}</span>${g.rt ? '<i class="rt101" title="판정에 최근 실거래 사용">실거래</i>' : ''}${g.fair != null ? `<span class="fr">적정가 약 <b>${fe(g.fair)}</b></span>` : ''}</div>`;
   }
   function closePanel(){ back97 = []; exitFull(); delete panel.dataset.id; panel.classList.remove('on', 'full', 'twv', 'back'); mainEl.classList.remove('pon'); panel.innerHTML = ''; selId = null; layoutL87(); setTimeout(resize, 30); }
   // PC: 패널 가장자리를 끌어 넓이 조절(이 브라우저에서 기억). 묶음 L85_LEFT면 패널이 왼쪽이라 손잡이는 패널 오른쪽 끝
@@ -2237,16 +2239,16 @@
     src: '국토교통부 실거래가 공개 자료', listN: 20, boxMonths: 3, boxMin: 3, same: 3, band: { 34: [81, 86], 25: [56, 62] }, bandPad: 3,
     on: () => { try { return !!(BUNDLES.L84_RT && l87()); } catch (e) { return false; } } };
   try { if (BUNDLES.L126) RT.base = '지도자료_202612/'; } catch (e) {}
-  const RT_K65 = '../preview/benchmark-calculator/지도자료_202612/';   // 시험 k65(12-25): 실거래 색인·새로 이은 단지 파일·KB 없는 단지 요약은 시험 주소 폴더에서   // 묶음 L126(구현24): 국토부 11-19 수집·끝 달 202611(v5, 라이브 seed) — 전세 파일은 202610 것 그대로 복사
+  const RT_K65 = '../preview/benchmark-calculator/지도자료_202612/';   // 시험 k742(12-26): 실거래 색인(라이브 + 새 단지)·새 단지 파일은 시험 주소 폴더에서(KB 없는 단지 요약은 라이브 파일)   // 묶음 L126(구현24): 국토부 11-19 수집·끝 달 202611(v5, 라이브 seed) — 전세 파일은 202610 것 그대로 복사
   let RTX = null, rtIdxLoad = null, KBL = null, kblLoad = null;
   const rtCache = new Map();
   const assetU = (f) => typeof assetUrlL52 === 'function' ? assetUrlL52(f) : f;
   function loadTradeIdx(){
     if (!RT.on()) return Promise.resolve(null); if (rtIdxLoad) return rtIdxLoad;
-    rtIdxLoad = loadScript(assetU(RT_K65 + 'map_trade_idx_k65.js')).then(() => { RTX = window.MAP_TRADE_IDX || null; if (RTX){ RTX._noOld = new Set(RTX.noOld || []); RTX._k65r = new Set(RTX.k65r || []); RTX._k65o = new Set(RTX.k65o || []); } drawCx(); if (l126()) fillGot126(); return RTX; }, () => { RTX = null; return null; });
+    rtIdxLoad = loadScript(assetU(RT_K65 + 'map_trade_idx_k742.js')).then(() => { RTX = window.MAP_TRADE_IDX || null; if (RTX){ RTX._noOld = new Set(RTX.noOld || []); RTX._k65r = new Set(RTX.k742r || []); RTX._k65o = new Set(RTX.k742o || []); } drawCx(); if (l126()) fillGot126(); return RTX; }, () => { RTX = null; return null; });
     return rtIdxLoad;
   }
-  const rtFile = (dir, id) => (RTX && (dir === RT93.old ? RTX._k65o : RTX._k65r) && (dir === RT93.old ? RTX._k65o : RTX._k65r).has(id) ? RT_K65 + 'k65_' : RT.base) + dir + encodeURIComponent(id) + '.json' + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '');
+  const rtFile = (dir, id) => (RTX && (dir === RT93.old ? RTX._k65o : RTX._k65r) && (dir === RT93.old ? RTX._k65o : RTX._k65r).has(id) ? RT_K65 + 'k742_' : RT.base) + dir + encodeURIComponent(id) + '.json' + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '');
   // 묶음 L93: 직거래 칸을 더한 판(지도자료 v3 — 옛 6칸과 나머지는 한 글자도 같음). 열 이름으로 읽으므로 L93을 꺼도 이 폴더를 그대로 씀(옛 폴더는 올리지 않음)
   // 묶음 L94 추가(11-06): 분석 탭 최신판 결과_20년_202610(monthly_map 첫 실행, 2006-01~2026-10, 같은 7칸)으로 — 지도자료_202610\단지별·단지별_이전(학구도·진학률은 지도자료_202609 그대로)
   const RT93 = { recent: '단지별/', old: '단지별_이전/' };
@@ -2265,6 +2267,7 @@
   const rtTagHtml = (t) => t ? `<span class="rtg ${t[0] > 0 ? 'up' : 'dn'}">실거래${t[0] > 0 ? '↑' : '↓'}</span>` : '';
   // 같은 평형대(칸 기준 전용㎡ ±3㎡ — 분석 탭 꼬리표와 같은 잣대): 146 예외 칸이면 실제 면적, 아니면 칩의 seed 시세 타입 면적, 없으면 칸 기준 범위
   function slotBandRT(id, p){
+    const k742 = window.K742_RT && window.K742_RT[id]; if (k742) return [k742[0] - RT.bandPad, k742[1] + RT.bandPad];   // 시험 k742: 34·25평 칸이 없는 새 단지 = 대표 평형 면적
     try { const a = typeof slotAreaL69 === 'function' ? slotAreaL69(id, p) : null; if (a && a[1]) return [a[1] - RT.bandPad, a[1] + 1 + RT.bandPad]; } catch (e) {}
     try { const c = window.SEED_CHIPS && window.SEED_CHIPS[id], m = c ? (p === 25 ? c[5] && c[5][0] : c[4] && c[4][0]) : null; if (m) return [m - RT.bandPad, m + RT.bandPad]; } catch (e) {}
     return RT.band[p] || RT.band[34];
@@ -3727,7 +3730,7 @@
   // KB 없는 단지(검색창·패널만 — 자료에 좌표가 없어 지도 말풍선은 놓지 못함): 이름·동 이름으로 찾고 "실거래만" 표시, 패널은 면적 구간별 최근 6개월 거래
   function loadKbless(){
     if (!RT.on()) return Promise.resolve(null); if (kblLoad) return kblLoad;
-    kblLoad = fetch(RT_K65 + 'KB없는단지_실거래요약_k65.json' + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '')).then(r => r.ok ? r.json() : null).then(j => { KBL = j; return j; }, () => null);
+    kblLoad = fetch(RT_K65 + 'KB없는단지_실거래요약_k742.json' + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '')).then(r => r.ok ? r.json() : null).then(j => { KBL = j; return j; }, () => null);
     return kblLoad;
   }
   function kblessSearch(qq){
