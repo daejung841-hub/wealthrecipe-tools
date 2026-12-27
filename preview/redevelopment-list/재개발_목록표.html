@@ -2894,14 +2894,16 @@ tr.dmp-me td{background:var(--accent-soft);font-weight:600;}
   function zoneLinks(r){
     const id = r[EXT_ID_FIELD];
     const ext = extIdOk(id) ? EXT_LINK.base + id : null;
-    const naver = (typeof r.lat === 'number' && typeof r.lng === 'number') ? (naverMobile() ? `${NAVER_LINK.mBase}?center=${r.lng}-${r.lat}&zoom=17` : `${NAVER_LINK.base}?ms=${r.lat},${r.lng},17&a=VL:DDDGG&b=A1&e=RETAIL`) : null;   // 휴대폰 지도 주소는 경도-위도 순서
+    const naver = (typeof r.lat === 'number' && typeof r.lng === 'number') ? (naverMobile() ? `${NAVER_LINK.mBase}?center=${r.lng}-${r.lat}&zoom=17` : `${NAVER_LINK.base}?ms=${r.lat},${r.lng},17&a=VL:DDDGG:SGJT&b=A1&e=RETAIL`) : null;   // 휴대폰 지도 주소는 경도-위도 순서
     // 구역선 플러그인용 표시(# 뒤 글자는 네이버 서버로 전송되지 않음). 값 = 시트|구역명|하위코드 (목록표 #zone= 과 같은 값)
     const wr = naver ? naver + '#wr_zone=' + encodeURIComponent([r.sheet || '', r.name || '', r.subCode === null || r.subCode === undefined ? '' : String(r.subCode)].join('|')) : null;
     return [[EXT_LINK.label, ext], [NAVER_LINK.label, wr]].filter(([, u]) => u);
   }
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-wr-link]'); if (a) a.href = a.href.replace(/&wr_t=\d+/, '') + '&wr_t=' + Date.now(); }, true);
   function linksHtml(r){
     const L = zoneLinks(r); if (!L.length) return '';   // 버튼이 하나도 없으면 줄 전체를 그리지 않음
-    return `<div class="dmp-links" id="dmpLinks"><div class="dmp-links-row">${L.map(([t, u]) => `<a class="dmp-lk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(t)}</a>`).join('')}</div>`
+    // 구역선 플러그인 0.2.7: 누를 때마다 #...&wr_t=누른 시각 → 플러그인이 '새로 누른 링크'로 알고 매물 정리를 한 번만 시작(같은 링크로 새로고침하면 다시 안 함)
+    return `<div class="dmp-links" id="dmpLinks"><div class="dmp-links-row">${L.map(([t, u]) => `<a class="dmp-lk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"${u.includes('#wr_zone=') ? ' data-wr-link' : ''}>${esc(t)}</a>`).join('')}</div>`
       + (L.some(([t]) => t === NAVER_LINK.label) && naverMobile() ? `<div class="dmp-links-note" data-nv-mnote>휴대폰 지도는 아파트로 열려요. 위쪽 필터에서 '빌라·주택'을 골라 주세요.</div>` : '')   // 19차 보완: 휴대폰에서만
       + `<div class="dmp-links-note">각 사이트의 자세한 정보는 해당 사이트 이용 조건에 따라 로그인이 필요할 수 있습니다.</div></div>`;
   }
