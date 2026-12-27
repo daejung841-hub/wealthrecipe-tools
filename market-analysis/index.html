@@ -99,7 +99,7 @@ svg text{fill:var(--ink-muted);font-size:11px;font-family:inherit}
 .legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
 .legend i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}
 .legend i.sw{width:12px;height:12px;border-radius:3px}
-#tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--ink);display:none;z-index:9;min-width:170px;box-shadow:0 6px 18px rgba(24,36,48,.16)}
+#tip{position:fixed;pointer-events:none;z-index:60!important;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--ink);display:none;z-index:9;min-width:170px;box-shadow:0 6px 18px rgba(24,36,48,.16)}
 #tip .r{display:flex;justify-content:space-between;gap:12px}
 #tip .k{display:inline-flex;align-items:center;gap:6px;color:var(--ink2)}
 #tip .k i{width:10px;height:3px;border-radius:2px;display:inline-block}
@@ -360,7 +360,7 @@ body.moMode #regions{visibility:hidden}
 .mo-lg .dl i{width:16px;height:0;border-radius:0;border-top:2px dashed var(--ink-muted)}
 .mo-svg{display:block;max-width:100%;cursor:crosshair}
 .mo-gl{stroke:var(--grid);stroke-width:1}.mo-ax{font-size:10.5px;fill:var(--ink-muted)}
-.mo-xh{stroke:var(--ink-muted);stroke-width:1;stroke-dasharray:3 3}
+.mo-xh{stroke:var(--ink-muted);stroke-width:1;opacity:.6}
 .mo-tip{position:fixed;z-index:50;display:none;background:var(--surface);border:1px solid var(--border-strong);border-radius:9px;box-shadow:var(--shadow);padding:7px 10px;font-size:12.5px;pointer-events:none;min-width:170px}
 .mo-tip .h{font-weight:700;margin-bottom:3px}.mo-tip .r{display:flex;align-items:center;gap:8px}.mo-tip .r span{display:inline-flex;align-items:center;gap:5px}.mo-tip .r b{margin-left:auto;font-variant-numeric:tabular-nums}.mo-tip .r small{color:var(--ink-muted);font-size:11px}
 .mo-h3{font-size:15px;margin:16px 0 6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -428,7 +428,7 @@ body.moMode #regions{visibility:hidden}
   <div id="folded"></div>
   <details><summary>지표 골라 보기 <span class="sub">2011-01 ~ <span id="ymlast">2026-10</span> · 최대 3개 · 단위가 다르면 칸을 나눠 그림</span></summary><div class="in">
     <div class="box"><div class="chips" id="chips"></div><div id="ts"></div>
-    <div class="note">색은 지역 분석 화면과 같은 지표 색입니다. 전세대출 금리는 늘 점선(지역 분석과 같음)이고, 그중 2015-01 전 추정 금리 구간은 잔 점선입니다. 다른 지표의 점선 = 2015-01 전 추정 금리로 만든 "전세 vs 월세"(참고), 2012-08~2015-12 KB 공식 대용(KB 단지 기반). 실거래 전환율은 2020-12까지 계약 구분 없는 방식.</div></div></div></details>
+    <div class="note">색은 지역 분석 화면과 같은 지표 색입니다. 점선은 평균에만 씁니다. 2015-01 전 전세대출 추정 금리 구간은 옅은 선입니다. 다른 지표의 옅은 선 = 2015-01 전 추정 금리로 만든 "전세 vs 월세"(참고), 2012-08~2015-12 KB 공식 대용(KB 단지 기반). 실거래 전환율은 2020-12까지 계약 구분 없는 방식.</div></div></div></details>
   <section id="sec_rel"><h2><span id="relName">검증된 이론</span> <span class="sub">두 지표를 한 그림에 겹쳐, 같이 움직이는 모습을 봅니다</span></h2>
     <div class="box"><div class="panel-t" style="margin-top:0;font-weight:700;color:var(--ink)">① 전세대출 금리 → 1~2개월 뒤 전세 수급 지수<i data-t="sup"></i></div>
       <div class="figh" style="margin-top:6px"><div class="seg" id="ov1seg" role="group" aria-label="겹쳐 보기"></div></div>
@@ -451,7 +451,7 @@ body.moMode #regions{visibility:hidden}
       <li id="src_ecos">한국은행 ECOS(2026-09까지): 예금은행 신규취급 전세자금대출·주택담보대출 금리, 기준금리(2026-10까지), M2 평잔</li>
       <li id="src_rt">국토교통부 아파트 매매·전월세 실거래(2026-10 신고분까지): 선도단지 실거래 지수(계산기 서울 선도단지 25곳, 같은 단지·평형끼리 ㎡당 가격 3개월 중앙값 비교), 실거래 전환율</li>
       <li class="blank" id="src_gap">공표 전: 2026-10 전세대출·주담대 금리, M2 → "전세 vs 월세"·"사서 세 놓으면"은 2026-09까지</li>
-      <li>2015-01 전 전세대출 금리는 기사 기준점으로 만든 추정값입니다. 그림에서 점선, 그 구간 배경은 흐리게 표시합니다.</li>
+      <li>2015-01 전 전세대출 금리는 기사 기준점으로 만든 추정값입니다. 그림에서 옅은 선, 그 구간 배경은 흐리게 표시합니다.</li>
       <li id="src_p8">국토교통부 아파트 전월세 실거래(2021-06~2026-09, 신규·갱신·청구권 구분 칸): 지금 전세 압력 칸. 2026-07~09는 늦은 신고로 바뀔 수 있음</li>
       <li class="blank" id="src_upd">결과표·검증된 이론·저울의 회색·초록 구간 평균 비교 숫자는 연구(2026-10 자료) 값입니다. 월간 갱신 때 다시 계산하지 않습니다. 회색 구간은 두 저울 모두 지역 분석과 같은 "2개월 연속" 기준으로 셉니다. 전세대출 쪽은 회색 달이 모두 2개월 이상이라 연구 숫자 그대로이고, 주담대(매수) 쪽은 1개월짜리 회색 달이 있던 강북14만 2개월 기준으로 다시 낸 연구 값(2026-11)을 씁니다.</li>
       <li class="blank">"검증된 이론"의 겹친 그림: 전망 지수는 KB 월간 엑셀(서울), 선도단지 실거래 3개월 변화는 선도단지 실거래 지수 연구 파일 값을 그대로 옮겨 그렸습니다(새 계산 없음).</li>
@@ -464,6 +464,18 @@ body.moMode #regions{visibility:hidden}
 </main>
 <div id="tip"></div>
 <script>
+// 작업2021(12/27 대표님): 그래프 값 상자(말풍선) 자리 — 손가락·마우스를 위아래로 따라가지 않고 좌우(x)만 따라감.
+//   세로 자리 = 그래프 바로 위(그래프 바깥 한 줄 자리, 선을 가리지 않게). 위에 자리가 없으면 그래프 바로 아래, 둘 다 없으면 화면 맨 위.
+//   좌우 = x 오른쪽, 오른쪽 끝을 넘으면 x 왼쪽으로 뒤집고, 화면 안쪽으로 붙임(잘리지 않게). host = 그래프(여럿이면 [묶음, 그 그래프] 순서로 자리 찾기)
+window.TIPX = function(tip, host, cx){
+  const H = [].concat(host).filter(Boolean); if (!tip || !H.length) return;
+  const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, w = tip.offsetWidth, h = tip.offsetHeight, G = 6, M = 6;
+  let L = cx + 12; if (L + w > vw - M) L = cx - w - 12; L = Math.max(M, Math.min(vw - w - M, L));
+  let T = null;
+  for (const e of H){ const r = e.getBoundingClientRect(); if (r.top - h - G >= M){ T = r.top - h - G; break; } if (r.bottom + G + h <= vh - M){ T = r.bottom + G; break; } }
+  if (T == null) T = M;
+  tip.style.left = Math.round(L) + 'px'; tip.style.top = Math.round(T) + 'px';
+};
 // 시장 32: 툴팁 — TIP('설명') 이 ⓘ 표시를 돌려줌. PC는 마우스 올리면, 휴대폰은 누르면 뜸(다시 누르거나 바깥 누르면 닫힘). 화면 밖으로 안 잘리게 자리 잡음
 const TIPESC = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TIP = t => `<span class="tip" tabindex="0" role="button" aria-label="설명 보기" data-tip="${TIPESC(t)}">i</span>`;
@@ -644,7 +656,7 @@ const RD47_ONE = true;
 const MOREB56_ON = true;
 const RDC =cards => `<div class="rdk${RD47_ONE ? ' rd47' : ''}" role="list" aria-label="그래프 읽는 법">${cards.map(c => `<div class="rc" role="listitem"${RD47_ONE && c.s ? ` title="${String(c.s).replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}"` : ''}>${c.ico}<div><b class="${c.cls}">${c.t}</b>${RD47_ONE ? '' : c.s}</div></div>`).join('')}</div>`;
 // 저울 그림(전세 vs 월세 · 사서 세 놓으면): 위 칸 = 금리 선 vs KB 전환율 선 + 회색·초록 배경, 아래 칸 기준선(100·0)
-function rdFig(key){ const K = ind('kb'), R = ind(key === 'jw' ? 'jl' : 'mo'), kl = rdLn('flat', K.c), rl = d => rdLn(d, R.c, {w:2, da:R.ls}), rn = key === 'jw' ? '금리' : '주담대 금리';
+function rdFig(key){ const K = ind('kb'), R = ind(key === 'jw' ? 'jl' : 'mo'), kl = rdLn('flat', K.c), rl = d => rdLn(d, R.c, {w:2}), rn = key === 'jw' ? '금리' : '주담대 금리';
   const base = (k, up) => RDV(rdLn('flat', '#93A1AC', {w:1.5}) + rdLn(up ? 'up' : 'dn', ind(k).c, {w:2}) + rdDot(up ? '#C2410C' : '#1E8E5A'));
   return RDC([{ico:RDV(rdZone('r') + kl + rl('up') + rdDot('#61707D')), cls:'gr', t:`▲ ${rn}가 전환율 위로 → 회색 구간`,
       s:key === 'jw' ? '전세대출 이자가 월세보다 비쌈(2개월 연속) → 전세가·전세 수급이 약해지는 쪽' : '빌려 사서 세 놓으면 이자가 월세보다 큼(2개월 연속) → 매수 부담'},
@@ -673,9 +685,9 @@ const rdM2 = () => { const tr = rdLn('M2,8 L44,22', '#8796A3', {w:1.5, da:'5 4'}
   return RDC([{ico:RDV(tr + rdLn('M2,10 C14,10 30,9 44,12', '#56636F', {w:1.6}) + '<circle cx="42" cy="12" r="3" fill="var(--warm)"/>'), cls:'up', t:'▲ 실선이 추세선 위 → 비싼 편', s:'규칙: 1~3년 뒤 서울 선도단지 상승이 약했음'},
     {ico:RDV(tr + rdLn('M2,12 C14,20 30,26 44,28', '#56636F', {w:1.6}) + '<circle cx="42" cy="27.5" r="2.5" fill="var(--warm)"/>'), cls:'dn', t:'▼ 실선이 추세선 아래 → 싼 편', s:'반대로 움직이는 관계라 1~3년 뒤 상승이 컸던 쪽'}]); };
 // 검증 카드 ② 작은 그림(매매 전망 지수 파랑 · 점선 100)
-const rdOut = () => { const b = rdLn('flat', '#9AA8B4', {w:1.5, da:'3 3'});
-  return RDC([{ico:RDV(b + rdLn('up', '#1f5fd6', {w:2})), cls:'up', t:'▲ 파랑이 점선(100) 위', s:'오를 거라는 응답이 더 많음 · 몇 달 연속 오르면 약 3개월 뒤 선도단지도 오르는 쪽'},
-    {ico:RDV(b + rdLn('dn', '#1f5fd6', {w:2})), cls:'dn', t:'▼ 파랑이 점선(100) 아래', s:'내릴 거라는 응답이 더 많음 · 몇 달 연속 내리면 약 3개월 뒤 선도단지도 약해지는 쪽'}]); };
+const rdOut = () => { const b = rdLn('flat', '#9AA8B4', {w:1.3});
+  return RDC([{ico:RDV(b + rdLn('up', '#1f5fd6', {w:2})), cls:'up', t:'▲ 파랑이 회색 선(100) 위', s:'오를 거라는 응답이 더 많음 · 몇 달 연속 오르면 약 3개월 뒤 선도단지도 오르는 쪽'},
+    {ico:RDV(b + rdLn('dn', '#1f5fd6', {w:2})), cls:'dn', t:'▼ 파랑이 회색 선(100) 아래', s:'내릴 거라는 응답이 더 많음 · 몇 달 연속 내리면 약 3개월 뒤 선도단지도 약해지는 쪽'}]); };
 const zShort = z => z.startsWith('회색 구간') ? '회색 구간: 대출금리 > 전환율 2개월+' : z.startsWith('회색 확인') ? '회색 확인 중: 대출금리 > 전환율 1개월' : z.startsWith('초록') ? '초록 구간: 전환율 > 대출금리' : z;
 let CARDS = {};   // 시장 37: 요약판이 쓰는 칸별 결론·숫자(위 칸들이 그릴 때 채움)
 // ---------- 시장 40: 그림 부품(값은 화면이 이미 계산한 것만) ----------
@@ -710,7 +722,7 @@ function spark(lines, base){ const W = 200, H = 46, all = lines.flatMap(l => l.v
   const rng = l => { const a = (sep && l.own ? l.v.filter(x => x != null) : all); let lo = Math.min(...a), hi = Math.max(...a); if (hi - lo < 1e-9){ lo -= 1; hi += 1; } return [lo, hi]; };
   const Y = (v, l) => { const [lo, hi] = rng(l), k = (v - lo) / (hi - lo); return 4 + (H - 8) * (l.inv ? k : 1 - k); }, X = i => 2 + (W - 8) * i / Math.max(1, n - 1);
   let o = `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="최근 흐름">`;
-  if (base != null){ const y = Y(base, lines[0]); o += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#9AA8B4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`; }
+  if (base != null){ const y = Y(base, lines[0]); o += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#9AA8B4" vector-effect="non-scaling-stroke"/>`; }
   lines.forEach(l => { const pts = l.v.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v, l).toFixed(1)}`).filter(Boolean); o += `<polyline points="${pts.join(' ')}" fill="none" stroke="${l.c}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
     const j = l.v.length - 1; if (l.v[j] != null) o += `<circle cx="${X(j)}" cy="${Y(l.v[j], l)}" r="3" fill="${l.c}"/>`; });
   return o + '</svg>'; }
@@ -848,12 +860,12 @@ function stack(el, panels, bg){
         const d = !!(se.dash && (se.dash[i - 1] || se.dash[i]));
         if (!cur || cur.d !== d){ cur = {d, p:`M${X(i - 1).toFixed(1)},${Y(a).toFixed(1)}`}; segs.push(cur); }
         cur.p += `L${X(i).toFixed(1)},${Y(b).toFixed(1)}`; }
-      segs.forEach(g => { const da = se.ls ? (g.d ? '1.5 3.5' : se.ls) : (g.d ? '4 4' : '');
-        s += `<path d="${g.p}" fill="none" stroke="${se.color}" stroke-width="${se.w || 2}" ${da ? `stroke-dasharray="${da}"` : ''} stroke-linejoin="round"/>`; });
+      // 작업2021c(12/27 대표님): 점선 = '평균'만 → 지표 선은 실선, 추정 구간은 옅은 실선
+      segs.forEach(g => { s += `<path d="${g.p}" fill="none" stroke="${se.color}" stroke-width="${se.w || 2}"${g.d ? ' opacity=".4"' : ''} stroke-linejoin="round"/>`; });
     });
     s += `<line class="xh" x1="0" x2="0" y1="${MT}" y2="${H - MB}" stroke="#61707D" stroke-width="1" style="display:none"/>`;
     s += `<rect x="${ML}" y="${MT}" width="${W - ML - MR}" height="${H - MT - MB}" fill="transparent"/></svg>`;
-    html += `<div class="panel-t">${p.title}</div><div class="legend">${p.series.map(se => `<span>${se.ls ? `<i class="dash" style="color:${se.color}"></i>` : `<i style="background:${se.color}"></i>`}${se.name}</span>`).join('')}</div>` + s;
+    html += `<div class="panel-t">${p.title}</div><div class="legend">${p.series.map(se => `<span><i style="background:${se.color}"></i>${se.name}</span>`).join('')}</div>` + s;
     P.push(p);
   });
   el.innerHTML = html;
@@ -866,7 +878,7 @@ function stack(el, panels, bg){
       const c = bg && bg[i]; const tag = c ? `<span style="color:${c[0] === 'b' ? 'var(--greent)' : 'var(--grayt)'}">${c[0] === 'r' ? '회색 구간' : c[0] === 'p' ? '회색 확인 중(1개월, 2개월 연속이면 회색 구간)' : '초록 구간'}${c[1] === '0' ? '(추정 금리)' : ''}</span>` : '';
       const tip = $('#tip'); tip.innerHTML = `<div style="margin-bottom:4px;color:var(--ink3)">${fmtYM(YMS[i])} ${tag}</div>` + rows.join('') + (rows.join('').includes(' *') ? '<div style="color:var(--ink3);margin-top:4px">* 추정·대용 구간</div>' : '');
       tip.style.display = 'block'; const tx = (e.touches ? e.touches[0].clientX : e.clientX), ty = (e.touches ? e.touches[0].clientY : e.clientY);
-      tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, tx + 14)) + 'px'; tip.style.top = Math.max(8, ty - tip.offsetHeight - 12) + 'px'; };
+      TIPX(tip, [el, svg], r.left + X(i)); };   // 작업2021: 좌우만 따라감(그래프 위 자리)
     svg.addEventListener('mousemove', move); svg.addEventListener('touchmove', move, {passive:true});
     const out = () => { $('#tip').style.display = 'none'; el.querySelectorAll('.xh').forEach(l => l.style.display = 'none'); };
     svg.addEventListener('mouseleave', out); svg.addEventListener('touchend', out);
@@ -926,7 +938,7 @@ function renderFig(key, host, folded){
   const tag = v.strict ? '<span class="tag ok">뚜렷함</span>' : v.rule ? '<span class="tag weak">약함</span>' : '<span class="tag no">차이 없음</span>';
   const why = v.strict ? '' : v.rule ? '5개 지역 중 4곳 이상 같은 방향이지만, 서울에서 우연히도 이만한 차이가 날 확률이 100번 중 10번 이상이라 뚜렷하지 않음' : '지역 방향이 엇갈림';
   const head = `<div class="figh"><div class="seg" data-f="${key}" role="group" aria-label="시차">${[0,3,6].map(l => `<button aria-pressed="${LAG[key] === l}" data-l="${l}">${l ? l + '개월 뒤부터' : '같은 달'}</button>`).join('')}</div>
-    <div class="legend">${RDUP(key) ? '' : `<span><i class="sw" style="background:var(--gray)"></i>${c.red.split('(')[0]}${TIP(c.red + ' — ' + (TIPS.gray || ''))}</span>`}<span><i class="sw" style="background:var(--gray);opacity:.45"></i>회색 확인 중${TIP('1개월만 높음')}</span>${RDUP(key) ? '' : `<span><i class="sw" style="background:var(--green)"></i>${c.blue.split('(')[0]}${TIP(c.blue + ' — ' + (TIPS.green || ''))}</span>`}${key === 'jw' ? `<span><i style="background:repeating-linear-gradient(90deg,${ind('jl').c} 0 2px,transparent 2px 6px)"></i>2015 전 추정 금리${TIP('잔 점선, 배경 흐림')}</span>` : ''}</div></div>`;
+    <div class="legend">${RDUP(key) ? '' : `<span><i class="sw" style="background:var(--gray)"></i>${c.red.split('(')[0]}${TIP(c.red + ' — ' + (TIPS.gray || ''))}</span>`}<span><i class="sw" style="background:var(--gray);opacity:.45"></i>회색 확인 중${TIP('1개월만 높음')}</span>${RDUP(key) ? '' : `<span><i class="sw" style="background:var(--green)"></i>${c.blue.split('(')[0]}${TIP(c.blue + ' — ' + (TIPS.green || ''))}</span>`}${key === 'jw' ? `<span><i style="background:repeating-linear-gradient(90deg,${ind('jl').c} 0 2px,transparent 2px 6px)"></i>2015 전 추정 금리${TIP('옅은 선, 배경 흐림')}</span>` : ''}</div></div>`;
   // 시장 45(4번): 전세 vs 월세 저울은 그래프 위 설명을 '읽는 법' 카드(.rdk)로 — 카드와 겹치는 범례(회색 구간·초록 구간 설명)는 뺌, 카드에 없는 '회색 확인 중'·'2015 전 추정 금리'만 남김
   const v3 = verdictOf(key, 3), ps = v3.rs.map(r => r.p).filter(p => p != null), pr = ps.length ? `${pN(Math.min(...ps))}~${pN(Math.max(...ps))}번` : '—';
   const rule = key === 'buy' ? `<div class="note"><b>접은 기준</b>(대표님 확인): 5개 지역 중 4곳 이상 같은 방향 + 공식 금리만으로도 같은 방향 + 서울에서 우연히 이만한 차이가 날 확률 100번 중 10번 미만, 셋을 모두 만족해야 위로 올립니다. ${v3.strict ? `이 그림은 셋을 모두 만족해 위로 올렸습니다(서울 100번 중 ${pr}, 3개월 뒤).` : v3.rule ? `이 그림은 앞의 둘은 만족하지만 서울에서 100번 중 ${pr}(3개월 뒤)라 접었습니다.` : `이 그림은 지역 방향이 엇갈려 접었습니다.`}</div>` : '';
@@ -1188,7 +1200,7 @@ function m2Fig(){ const W = 300, H = 100, L = 6, R = 50, T = 8, B = 16, x0 = 198
   const pts = M11L.v.map((v, i) => `${X(M11L.y0 + i).toFixed(1)},${Y(v).toFixed(1)}`).concat(`${X(M11L.now.x).toFixed(1)},${Y(M11L.now.v).toFixed(1)}`);
   const [a, b] = M11L.tr, nx = X(M11L.now.x), ny = Y(M11L.now.v), ty = Y(b[1]);
   return `<svg class="c3m" viewBox="0 0 ${W} ${H}" role="img" aria-label="풀린 돈 대비 집값 비중과 40년 내려가는 추세선(1986~2026)">
-    <line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${ty}" stroke="#8796A3" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${ty}" stroke="#8796A3" stroke-width="1.3" opacity=".7"/>
     <polyline points="${pts.join(' ')}" fill="none" stroke="#56636F" stroke-width="1.6" stroke-linejoin="round"/>
     <line x1="${nx}" y1="${ty}" x2="${nx}" y2="${ny}" stroke="var(--warm)" stroke-width="1.5"/>
     <circle cx="${nx}" cy="${ny}" r="3.5" fill="var(--warm)"/>
@@ -1280,7 +1292,7 @@ function renderSimple(){
       vcfirst:jrp ? {gfx:posBarV('jr', jrp, 'cool', 'mid') + ((R => R ? `<div class="sx">최저 ${fvU(R.min, 'ratio')}(${Math.floor(R.minT / 100)}년) · 최고 ${fvU(R.max, 'ratio')}(${Math.floor(R.maxT / 100)}년)</div>` : '')(rangeOf('jr', jrp))), ri:`지금은 과거보다 <b>${jrp.p <= POS_LO ? '낮은 쪽' : jrp.p >= POS_HI ? '높은 쪽' : '가운데쯤'}</b>(위치 ${jrp.p.toFixed(0)}) — 규칙대로라면 ${jrp.p <= POS_LO ? '몇 년에 걸쳐 서서히 올라옴' : jrp.p >= POS_HI ? '몇 년에 걸쳐 서서히 내려옴' : '쏠림 없음'}`} : null,
       vc1:jl && kbv != null ? {gfx:spark([{v:jl24, c:OV1_RATE_C, own:true}, {v:su24, c:OV1_SUP_C, own:true, inv:true}]) + `<div class="pbl"><span style="color:${OV1_RATE_C}">― 전세대출 금리</span><span style="color:${OV1_SUP_C}">― 전세 수급(뒤집음) · 최근 2년</span></div>` + rdOv1(),
         ri:`지금은 <b>${grayW}</b> — 규칙대로라면 3개월 뒤 전세 수급이 ${jSide < 0 ? '초록 구간 때보다 약한 쪽' : '회색 구간 때보다 강한 쪽'}`} : null,
-      vc2:O12 ? {gfx:spark([{v:O12.v, c:'#1f5fd6'}], 100) + `<div class="pbl"><span>${fmtYM(O12.t[0])}</span><span>매매 전망 지수 · 점선 100 = 기준</span><span>${fmtYM(O12.t[O12.t.length - 1])}</span></div>` + rdOut(),
+      vc2:O12 ? {gfx:spark([{v:O12.v, c:'#1f5fd6'}], 100) + `<div class="pbl"><span>${fmtYM(O12.t[0])}</span><span>매매 전망 지수 · 회색 선 100 = 기준</span><span>${fmtYM(O12.t[O12.t.length - 1])}</span></div>` + rdOut(),
         ri:both ? `지금은 전망 지수가 <b>3개월 연속 내려감</b> — 규칙대로라면 ${GI ? '' : '약 3개월 뒤 '}${LDW}가 약해지는 쪽` : bothUp ? `지금은 전망 지수가 <b>3개월 연속 오름</b> — 규칙대로라면 ${GI ? '' : '약 3개월 뒤 '}${LDW}가 세지는 쪽` : `지금은 전망 방향이 <b>엇갈림</b> — 규칙으로 볼 신호 없음`} : null,
       vc3:{gfx:posBar(M11.rawP, 'warm', 'mid', [{p:M11.rawP, tone:'cool', lab:'①'}, {p:M11.trP, tone:'warm', lab:'②'}]) +
           `<div class="c3lg"><span><i style="background:var(--cool)"></i>① ${M2T1()}</span><span><i style="background:var(--warm)"></i>② ${M2T2()}</span></div>` + m2Fig(),
@@ -1373,7 +1385,7 @@ function overlay(el, o){
   for (let i = i0; i <= i1; i++){ const t = YMS[i]; if (t % 100 === 1 && Math.floor(t / 100) % (mob ? 3 : 2) === 0) s += `<text x="${X(i)}" y="${H - 5}" text-anchor="middle">${Math.floor(t / 100)}</text>`; }
   const path = (v, Y) => { let d = '', pen = false; for (let i = i0; i <= i1; i++){ if (v[i] == null){ pen = false; continue; } d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v[i]).toFixed(1)}`; pen = true; } return d; };
   s += `<path d="${path(bv, Yb)}" fill="none" stroke="${o.b.color}" stroke-width="2.2" stroke-linejoin="round"/>`;
-  s += `<path d="${path(o.a.v, Ya)}" fill="none" stroke="${o.a.color}" stroke-width="2.2" stroke-linejoin="round"${o.a.ls ? ` stroke-dasharray="${o.a.ls}"` : ''}/>`;
+  s += `<path d="${path(o.a.v, Ya)}" fill="none" stroke="${o.a.color}" stroke-width="2.2" stroke-linejoin="round"/>`;   // 작업2021c: 점선 = 평균만
   s += `<line class="xh" x1="0" x2="0" y1="${MT}" y2="${H - MB}" stroke="#61707D" style="display:none"/><rect x="${ML}" y="${MT}" width="${W - ML - MR}" height="${ph}" fill="transparent"/></svg>`;
   const lg = `<div class="legend"><span><i style="background:${o.a.color}"></i>${o.a.name} <span class="blank">(왼쪽 축)</span></span><span><i style="background:${o.b.color}"></i>${o.shift ? o.bShiftName : o.b.name} <span class="blank">(오른쪽 축${o.b.inv ? ', 위아래 뒤집음' : ''})</span></span></div>`;
   el.innerHTML = lg + s;
@@ -1384,8 +1396,7 @@ function overlay(el, o){
     const tip = $('#tip'); tip.innerHTML = `<div style="margin-bottom:4px;color:var(--ink3)">${fmtYM(YMS[i])}</div>` +
       `<div class="r"><span class="k"><i style="background:${o.a.color}"></i>${o.a.name}</span><b>${o.a.v[i] != null ? o.a.v[i].toFixed(o.a.d) + (o.a.u || '') : '—'}</b></div>` +
       `<div class="r"><span class="k"><i style="background:${o.b.color}"></i>${o.b.name}${o.shift && i + o.shift <= i1 ? ` (${fmtYM(YMS[i + o.shift])})` : ''}</span><b>${bv[i] != null ? bv[i].toFixed(o.b.d) + (o.b.u || '') : '—'}</b></div>`;
-    tip.style.display = 'block'; const tx = e.touches ? e.touches[0].clientX : e.clientX, ty = e.touches ? e.touches[0].clientY : e.clientY;
-    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, tx + 14)) + 'px'; tip.style.top = Math.max(8, ty - tip.offsetHeight - 12) + 'px'; };
+    tip.style.display = 'block'; TIPX(tip, svg, r.left + X(i)); };   // 작업2021: 좌우만 따라감(그래프 위 자리)
   const out = () => { $('#tip').style.display = 'none'; svg.querySelector('.xh').style.display = 'none'; };
   svg.addEventListener('mousemove', move); svg.addEventListener('touchmove', move, {passive:true}); svg.addEventListener('mouseleave', out); svg.addEventListener('touchend', out);
 }

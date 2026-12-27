@@ -59,7 +59,7 @@ body.topMode .tab70,body.topMode .pane70{display:none}
 #hold70{height:0;overflow:hidden;visibility:hidden;pointer-events:none}
 .sum70{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;margin:0 0 12px;font-size:14px}
 .sum70 .chk{margin:0;padding:0;border:0}.sum70 .sx70{color:var(--ink-muted,#5b6670);font-size:13px;margin-top:4px}.sum70 .sx70:empty{display:none}.sum70 .sx70 b{color:var(--ink)}
-.lg70{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin:0 4px 0 2px}.lg70.b{width:10px;height:10px;border-radius:2px}
+.lg70{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin:0 4px 0 2px}.lg70.jra70{height:0;border-top:2px dashed #7d15388c;background:none!important}#pr70b{margin:2px 0 4px}#pr70b .tbtn{margin-left:4px}.lg70.b{width:10px;height:10px;border-radius:2px}
 .cap70{font-size:12px;font-weight:400;color:var(--ink-muted,#5b6670)}
 .sdl70{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:10px 0 0;font-size:13.5px}.sdl70 small{color:var(--ink-muted,#5b6670);font-size:12px}
 .vl70{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}.vl70>.card{min-width:0}
@@ -71,7 +71,7 @@ body.topMode .tab70,body.topMode .pane70{display:none}
 .ev70{font:inherit;font-size:12.5px;font-weight:700;color:var(--accent);background:#fff;border:1px solid var(--border-strong,#c9d3db);border-radius:8px;padding:3px 10px;cursor:pointer;white-space:nowrap}.ev70:hover{border-color:var(--accent)}
 .evr70{margin:6px 0 2px;text-align:center}
 .cj70{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--border-strong,#c9d3db);border-radius:999px;padding:2px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.cj70[aria-pressed=false]{color:var(--ink-muted,#5b6670);opacity:.65}.cj70 i{display:inline-block;width:16px;border-top:2px dashed #e8590c}.cj70 small{font-size:11px;color:#e8590c;font-weight:700}
+.cj70[aria-pressed=false]{color:var(--ink-muted,#5b6670);opacity:.65}.cj70 i{display:inline-block;width:16px;border-top:2px solid #e8590c}.cj70 small{font-size:11px;color:#e8590c;font-weight:700}
 #sd70cjn{margin:8px 0 0;color:#8a5a00}
 .pane70[data-t="진단"] .card .empty{padding:8px 0!important;min-height:0}
 .mac70{margin:0 0 18px;font-size:13.5px}.mac70 a{display:block;padding:10px 14px;border:1px dashed var(--border-strong,#c9d3db);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--surface)}.mac70 a:hover{border-color:var(--accent);color:var(--accent)}
@@ -109,9 +109,9 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   // ---- 새 칸(빈 틀) ----
   const mk = (id, cls, html) => { const d = document.createElement('section'); d.id = id; d.className = cls + ' anaOnly'; d.innerHTML = html; main.appendChild(d); return d; };
   TABS.forEach(t => mk('sum70-' + t.key, 'sum70', ''));
-  mk('pr70', 'card', '<h3>매매 · 전세 · 전세가율 <button class="info" data-i="multi" aria-label="설명 보기" aria-expanded="false" hidden>i</button></h3><div class="cap70">KB 매매·전세지수(기준 = 0%) · 전세가율(오른쪽 축) · 기간·기준점은 종합 탭 차트와 같이 움직여요</div><div class="cap70 lgrow70"><i class="lg70" data-c="buy"></i>KB 매매 · <i class="lg70" data-c="jeon"></i>KB 전세 · <i class="lg70" data-c="jr"></i>전세가율(오른쪽)</div><div id="pr70c"></div>');
+  mk('pr70', 'card', '<h3>매매 · 전세 · 전세가율 <button class="info" data-i="multi" aria-label="설명 보기" aria-expanded="false" hidden>i</button></h3><div class="cap70">KB 매매·전세지수(기준 = 0%) · 전세가율(오른쪽 축) · 기간·기준점은 종합 탭 차트와 같이 움직여요</div><div class="cap70 base70" id="pr70b"></div><div class="cap70 lgrow70"><i class="lg70" data-c="buy"></i>KB 매매 · <i class="lg70" data-c="jeon"></i>KB 전세 · <i class="lg70" data-c="jr"></i>전세가율(오른쪽) · <i class="lg70 jra70"></i>전세가율 평균(점선)</div><div id="pr70c"></div>');
   mk('sd70', 'card', '<h3>입주 · 미분양 · 전세 수급 <small class="cap70">같은 달을 세 칸에 함께 표시 · 기간은 종합 탭과 같음</small></h3>'
-    + '<div class="cap70" id="sd70cjn" hidden></div><div class="sdl70"><b>입주</b> <small>막대 · 점선 = 적정 공급(균형선)</small> <span id="sd70cj"></span></div><div id="sd70a"></div>'
+    + '<div class="cap70" id="sd70cjn" hidden></div><div class="sdl70"><b>입주</b> <small>막대 · 진한 가로선 = 적정 공급(균형선)</small> <span id="sd70cj"></span></div><div id="sd70a"></div>'
     + '<div class="sdl70"><b>미분양</b> <small>보라 = 전체 · 회색 막대 = 준공 후</small> <span id="sd70ul"></span></div><div id="sd70b"></div><div id="sd70ur"></div>'
     + '<div class="sdl70"><b>전세 수급 · 전세지수</b> <small><i class="lg70" data-c="jsu"></i>전세수급(왼쪽 축, 시도) · <i class="lg70" data-c="jeon"></i>KB 전세지수 상승률(오른쪽) · 수급 100 위 = 전세 구하기 어려움</small></div><div id="sd70c"></div>');
   mk('pp70', 'card', '<h3>인허가 → 착공 <small class="cap70">시도 단위 · 착공 뒤 약 2.5~3년에 입주(위 첫 칸)</small></h3><div class="cap70"><i class="lg70 b" data-c="prm"></i>인허가 · <i class="lg70 b" data-c="stt"></i>착공 · 회색 칠 = 추정</div><div id="pp70c"></div>');
@@ -177,8 +177,11 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
     if (g('MODE') !== 'a' || !g('KB') || !Object.keys(g('KB')).length) return;
     const c = g('code'), mob = innerWidth < 600, ML = mob ? 42 : 58, MR = Math.max(mob ? 42 : 58, 8 + AXW(mob)), H = mob ? 170 : 190;
     // 가격 동향: 매매·전세·전세가율
-    try { const el = $('#pr70c'), S = seriesOf(new Set(['buy', 'jeon', 'jr']));
-      if (!has(S)) none(el, '가격'); else dual(el, S, {h:mob ? 260 : 320, label:'매매·전세·전세가율', base:true, noBaseLab:false, sync:'pr70'}); } catch (e){ console.error('탭70 가격', e); }
+    // 작업2021(12/27 대표님): 그래프에서 달을 누르면 그 달이 기준(= 0%)으로 다시 그림 · '기준 ○년 ○월' + [처음으로] · 휴대폰은 짧게 톡 = 기준, 누른 채 끌기 = 값만
+    //   전세가율 = 그 지역 전체 기간 평균 점선(같은 색, 옅게)과 지금 값이 평균보다 몇 %p 위·아래인지(평균 = 멀티 차트 '전세가율 평균'과 같은 값)
+    try { const el = $('#pr70c'), S = seriesOf(new Set(['buy', 'jeon', 'jr'])), jl = typeof jrLines === 'function' ? jrLines(c, false) : null, ja = jl && jl.lines && jl.lines[0];
+      const hl = ja ? [Object.assign({}, ja, {col:COL.jr + '8c', dash:'4 4', w:1.4, t:`전세가율 평균 ${ja.v.toFixed(1)}%`, right:true})] : [];
+      if (!has(S)) none(el, '가격'); else dual(el, S, {h:mob ? 260 : 320, label:'매매·전세·전세가율', base:true, baseSet:true, noBaseLab:false, sync:'pr70', hlines:hl}); pr70Info(c, ja); } catch (e){ console.error('탭70 가격', e); }
     // 수요와 공급: 세 칸(같은 시간축·같은 왼쪽/오른쪽 여백·같은 달 함께 표시)
     try { const el = $('#sd70a'), S = seriesOf(new Set(['cmp'])), bv = balVg(c), cj = cjEst(c);
       cjUi(c, cj); if (cj && CJ_ON && has(S)) S.push({name:'착공 추정', col:CJC, tc:CJC, type:'yline', yv:cj.yv});
@@ -195,6 +198,14 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
       if (!has(S)) none(el, '인허가·착공'); else dual(el, S, {h:mob ? 200 : 230, ml:ML, mr:MR, axisL:'호(연간)', base:true, noBaseLab:true, label:'인허가·착공', sync:'sd70', future:+SUP['_설명']['마지막 실적 달']}); } catch (e){ console.error('탭70 인허가', e); }
     sums();
   }
+  function pr70Info(c, ja){ const b = $('#pr70b'); if (!b) return; const B = g('BASE'), y0 = g('Y0'), ym = t => `${Math.floor(t / 100)}년 ${t % 100}월`;
+    const o = ((g('KB') || {})[c] || {})['전세가율'] || {}, ks = Object.keys(o).filter(t => o[t] && o[t][0] != null).sort(), t = ks[ks.length - 1], nv = t ? +o[t][0] : null;
+    const d = nv != null && ja ? (Math.round(nv * 10) - Math.round(ja.v * 10)) / 10 : null;
+    b.innerHTML = (B ? `기준 <b>${ym(B)}</b> = 0% <button type="button" class="tbtn" data-r70="1">처음으로</button>` : `기준 = 기간 시작(<b>${y0}년 1월</b>) = 0%`)
+      + ((m0 => m0 ? ` <small>· 이 지역 KB 자료 ${Math.floor(m0 / 100)}년 ${m0 % 100}월부터</small>` : '')(typeof kbFirst === 'function' ? kbFirst(c) : null))   // 작업2021e
+      + ` <small>· 그래프에서 달을 누르면(휴대폰은 짧게 톡) 그 달이 기준 · 누른 채 옆으로 끌면 값만 봐요</small>`
+      + (d != null ? `<br>전세가율 지금 <b>${nv.toFixed(1)}%</b> <small>(${String(t).slice(0, 4)}-${String(t).slice(4)})</small> · 평균 ${ja.v.toFixed(1)}%보다 <b style="color:${d >= 0 ? '#b42520' : '#1c5fb8'}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p</b>` : '');
+    const r = b.querySelector('[data-r70]'); if (r) r.onclick = () => { BASE = null; baseChanged(); }; }
   // ---- 입주 칸 '착공 추정'(점선, 추정): 작업119(12/26) res_2차.json 입주예정점검의 시도별 착공→입주 시차(개월)를 그대로 쓰고,
   //   착공당입주 비율(평년 맞춤)은 follow2.py와 같은 식으로 같은 자료(공급_시장18)에서 다시 셈 → 연도별 = 비율 × (그해 각 달의 시차 전 착공 합).
   //   수도권·시차 없는 시도·착공 자료 없는 곳은 아무것도 안 바뀜. 입주 칸이 구·시 값일 때(시도 값과 단위가 다름)도 안 그림.

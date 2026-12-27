@@ -131,6 +131,7 @@ main{min-width:0}
 .clg i{display:inline-block;width:14px;height:3px;border-radius:2px}
 .clg i.bar{width:10px;height:9px;border-radius:2px}
 .clg i.dl{height:0;border-top:2px dashed;background:none!important}
+.clg i.hl0{height:0;border-top:1.5px solid;background:none!important;opacity:.8}   /* 작업2021c: 평균 아닌 가로 기준선 = 옅은 실선 */
 .clg i.dot{width:8px;height:8px;border-radius:50%}
 #multi{margin-top:2px}
 .subp{margin-top:6px;border-top:1px dashed var(--border);padding-top:6px}
@@ -877,7 +878,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
       <div class="chk" id="chk-jr"></div>
       <div class="rd4w" id="jrread"></div>
       <div class="jr3" id="jr"></div>
-      <details class="glh"><summary>그래프 읽는 법</summary><div class="in">점선 = 그 지역 장기 평균(자료 전 기간) · 주황 점선 = 바닥권(과거 값 중 낮은 쪽 5분의 1)</div></details>
+      <details class="glh"><summary>그래프 읽는 법</summary><div class="in">점선 = 그 지역 장기 평균(자료 전 기간) · 주황 실선 = 바닥권(과거 값 중 낮은 쪽 5분의 1)</div></details>
     </section>
     <details class="src"><summary>출처</summary>
       <ul>
@@ -901,6 +902,18 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
 <div id="tip"></div>
 <div id="pop" role="dialog"></div>
 <script>
+// 작업2021(12/27 대표님): 그래프 값 상자(말풍선) 자리 — 손가락·마우스를 위아래로 따라가지 않고 좌우(x)만 따라감.
+//   세로 자리 = 그래프 바로 위(그래프 바깥 한 줄 자리, 선을 가리지 않게). 위에 자리가 없으면 그래프 바로 아래, 둘 다 없으면 화면 맨 위.
+//   좌우 = x 오른쪽, 오른쪽 끝을 넘으면 x 왼쪽으로 뒤집고, 화면 안쪽으로 붙임(잘리지 않게). host = 그래프(여럿이면 [묶음, 그 그래프] 순서로 자리 찾기)
+window.TIPX = function(tip, host, cx){
+  const H = [].concat(host).filter(Boolean); if (!tip || !H.length) return;
+  const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, w = tip.offsetWidth, h = tip.offsetHeight, G = 6, M = 6;
+  let L = cx + 12; if (L + w > vw - M) L = cx - w - 12; L = Math.max(M, Math.min(vw - w - M, L));
+  let T = null;
+  for (const e of H){ const r = e.getBoundingClientRect(); if (r.top - h - G >= M){ T = r.top - h - G; break; } if (r.bottom + G + h <= vh - M){ T = r.bottom + G; break; } }
+  if (T == null) T = M;
+  tip.style.left = Math.round(L) + 'px'; tip.style.top = Math.round(T) + 'px';
+};
 const D = n => 'data/지역/' + encodeURIComponent(n);
 // 시장 32: 툴 이름은 앱이름.js 한 곳에서(없으면 기본값)
 const APP_NAME = window.APP_NAME || '시장분석';
@@ -1129,8 +1142,8 @@ const IND = [
   {k:'vol',  g:'거래', name:'거래량',           col:COL.vol,  w:2.6, type:'line', ax:'vol', get:c => volS(c), desc:'아파트 매매 실거래 신고 건수(월, 마지막 2개월은 덜 셈이라 뺌). 거래량은 방향을 만드는 원인이 아니라, 쌓인 힘(체력)을 실제 가격 움직임으로 바꾸는 방아쇠입니다. 거래가 터지거나 끊길 때 전환이 시작되는 경우가 많습니다.'},
   {k:'lst',  g:'거래', name:'매매 매물',        col:COL.lst,  ls:LS_DASH.lst, type:'line', ax:'lst', get:c => lstS(c), desc:'아실 매매 매물 수(월 평균, 2023-11~)'},
   // 시장 44(16): 매물 칸 자료(매물_아실_시장20.json 월 평균)를 그대로 — 같은 모양(점선·같은 축), 선 색만 다르게
-  {k:'lsj',  g:'거래', name:'전세 매물',        col:COL.lsj,  ls:LS_DASH.lst, type:'line', ax:'lst', get:c => lstS(c, 1), desc:'아실 전세 매물 수(월 평균, 2023-11~). 서울은 2026-06 집계 변경 추정(세로 점선)'},
-  {k:'lsw',  g:'거래', name:'월세 매물',        col:COL.lsw,  ls:LS_DASH.lst, type:'line', ax:'lst', get:c => lstS(c, 2), desc:'아실 월세 매물 수(월 평균, 2023-11~). 서울은 2026-06 집계 변경 추정(세로 점선)'},
+  {k:'lsj',  g:'거래', name:'전세 매물',        col:COL.lsj,  ls:LS_DASH.lst, type:'line', ax:'lst', get:c => lstS(c, 1), desc:'아실 전세 매물 수(월 평균, 2023-11~). 서울은 2026-06 집계 변경 추정(세로 선)'},
+  {k:'lsw',  g:'거래', name:'월세 매물',        col:COL.lsw,  ls:LS_DASH.lst, type:'line', ax:'lst', get:c => lstS(c, 2), desc:'아실 월세 매물 수(월 평균, 2023-11~). 서울은 2026-06 집계 변경 추정(세로 선)'},
   {k:'cmp',  g:'물량', name:'입주', nm:c => GUSUP51_LABEL && gs48ok(c) ? '입주(구·시 추정)' : '입주', col:COL.cmp,  tc:'#2b8a5e', type:'ybar', sup:true, get:c => supYg(c), desc:'아파트 준공. 시도 = 국토부, 구·시 = K-apt 사용승인 세대수 × 시도 보정(시장 25). 빗금 = 추정(시도: 착공으로 민 값, 구·시: 입주예정)'},
   {k:'dem',  g:'물량', name:'균형선(30년)', nm:c => LOCAL116(c) ? `균형선(${(((supD(c) || {})['균형선_기간']) || '15년').replace(/\(|\)/g, ' ').trim()})` : '균형선(30년)',     col:COL.dem,  type:'hl',   sup:true, desc:'1996~2025 연 입주 평균'},
   {k:'prm',  g:'물량', name:'인허가', nm:c => pm59ok() ? '인허가(40㎡ 초과)' : '인허가', col:COL.prm,  tc:'#7d8a97', type:'ybar', sup:true, get:c => prmY(c), desc:'아파트 인허가(국토부)'},
@@ -1143,8 +1156,8 @@ function lstS(c, j = 0){ const p = lsPick2(c), o = p.cc ? ((LS['지역'] || {})[
 // 시장 44(16): 매물 단추 — 자료가 없으면 흐리게 + 이유(ⓘ)
 const LSKEYS = ['lst', 'lsj', 'lsw'];
 const lsNoData = c => !LATE_OK ? '매물 자료를 불러오는 중입니다.' : !lsPick2(c).cc || !((LS['지역'] || {})[lsPick2(c).cc] || {})['월'] ? '이 지역(과 상위 시·도)은 아실 매물 집계가 없어 그릴 수 없습니다(매물 자료는 2023-11~, 93개 지역).' : null;
-// 시장 44(16): 매물 선의 "집계 변경 추정" 세로 점선(매물 칸과 같은 규칙: 서울 전세·월세)
-// 시장 45(6): 인천(28…)을 고르면 매물 선(매매·전세·월세)에 "신설 구 집계 시작"(2026-07, 인천 신설 4개 구 자료 시작) 세로 점선 — 같은 모양 재사용
+// 시장 44(16): 매물 선의 "집계 변경 추정" 세로 선(매물 칸과 같은 규칙: 서울 전세·월세)
+// 시장 45(6): 인천(28…)을 고르면 매물 선(매매·전세·월세)에 "신설 구 집계 시작"(2026-07, 인천 신설 4개 구 자료 시작) 세로 선 — 같은 모양 재사용
 const LS_INC45 = {t:202607, w:'2026-07-01', lab:'신설 구 집계 시작'};
 function lsVlines(set, c){ if (String(c).slice(0, 2) === '28') return LSKEYS.some(k => set.has(k)) ? [{t:LS_INC45.t, lab:LS_INC45.lab}] : [];
   if (!['lsj', 'lsw'].some(k => set.has(k)) || String(c).slice(0, 2) !== '11') return [];
@@ -1157,6 +1170,11 @@ const CIND = [{k:'buy', name:'KB 매매'}, {k:'jeon', name:'KB 전세'}, {k:'lea
 const CPAL = ['#2f6fe0', '#e8590c', '#1e8e5a', '#7c5cd6', '#b08900'];
 let CMP = ['11680', '11350', '41135'], CK = 'buy'; const CCOL = {};
 const row = c => TREE.find(x => x.c === c);
+// 작업2021e(12/27 대표님): 서울·광역시(시도)의 KB 매매·전세지수를 1986-01부터 — data/지역/kb_시도_장기.json(KB월간시계열 같은 기준 2026.01=100, 2000-01 앞만)을 빈 달에만 채움(지금 파일 값 그대로). 못 읽으면 지금처럼 2000~
+function kbLong86(j){ return fetch(D('kb_시도_장기.json')).then(r => r.ok ? r.json() : null).catch(() => null).then(L => { if (L) Object.keys(L).forEach(c => { if (c[0] === '_' || !j[c]) return; ['매매지수', '전세지수'].forEach(nm => { const src = L[c][nm], dst = j[c][nm]; if (!src || !dst) return; Object.keys(src).forEach(t => { if (dst[t] == null) dst[t] = [src[t], 0]; }); }); }); return j; }); }
+// 그 지역 KB 매매지수 첫 달(시도 서울·광역시 1986-01, 그 밖 2000-01 이후) · '전체' 시작 연도
+const kbFirst = c => { const o = (KB[c] || {})['매매지수'] || {}; let m = null; for (const t in o) if (o[t] && o[t][0] != null && (m == null || +t < m)) m = +t; return m; };
+const YFIRST = () => { const m = kbFirst(code); return m && m < 200001 ? Math.floor(m / 100) : 2000; };
 function kbS(c, nm){ const o = (KB[c] || {})[nm] || {}; return {v:YM.map(t => o[t] ? o[t][0] : null), dash:YM.map(t => !!(o[t] && o[t][1]))}; }
 // 거래 단지 0곳인 달은 빈칸(끊어 그림)
 function siS(c, nm){ const o = (SI[c] || {})[nm] || {}; return {v:YM.map(t => o[t] && o[t][1] > 0 ? o[t][0] : null), n:YM.map(t => o[t] ? o[t][1] : null)}; }
@@ -1423,14 +1441,15 @@ function dual(el, series, opt = {}){
   // 수요선(인구, 연 단위 계단 점선)
   S.filter(q => q.type === 'yline').forEach(q => { if (!tl) return; let p = '';
     yrs.forEach(y => { const v = q.yv[y]; if (v == null) return; const [x0, x1] = ySpan(y), yy = YL(v).toFixed(1); p += (p ? `L${x0.toFixed(1)},${yy}` : `M${x0.toFixed(1)},${yy}`) + `L${x1.toFixed(1)},${yy}`; });
-    if (p) s += `<path d="${p}" fill="none" stroke="${q.col}" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"/>`; });
+    if (p) s += `<path d="${p}" fill="none" stroke="${q.col}" stroke-width="1.8" opacity=".8" stroke-linejoin="round"/>`; });   // 작업2021c: 점선 = 평균만 → 연 계단선은 실선
   // 평균선(점선)
-  hl.forEach(h => { const yy = yH(h); if (yy == null) return; s += `<line x1="${ML}" x2="${W - MR}" y1="${yy}" y2="${yy}" stroke="${h.col}" stroke-dasharray="${h.dash || '6 4'}" stroke-width="${h.w || 1.6}"/>`;
-    if (h.t && !h.halo) s += `<text x="${h.right ? W - MR - 6 : ML + 6}" y="${h.below ? yy + 14 : yy - 6}" ${h.right ? 'text-anchor="end"' : ''} font-size="${FS - .5}" font-weight="${h.bold ? 700 : 500}" fill="${h.tc || h.col}" paint-order="stroke" stroke="#fff" stroke-width="3.5">${h.t}</text>`; });
-  // 세로 점선(집계 변경 추정 등)
+  // 작업2021c(12/27 대표님): 점선 = '평균'만. 평균이 아닌 가로선(균형선·수급 100·최고·최저·바닥권 등)은 옅은 실선
+  const HLAB = []; hl.forEach(h => { const yy = yH(h); if (yy == null) return; const av = isAvgL(h); s += `<line x1="${ML}" x2="${W - MR}" y1="${yy}" y2="${yy}" stroke="${h.col}"${av ? ` stroke-dasharray="${h.dash || '6 4'}"` : ' opacity=".75"'} stroke-width="${av ? (h.w || 1.6) : Math.min(h.w || 1.6, 1.4)}"/>`;
+    if (h.t && !h.halo) HLAB.push({h, yy}); });   // 작업2021c: 이름표는 선을 다 그린 뒤 빈자리에(아래 '가로선 이름표')
+  // 세로 선(집계 변경 추정 등)
   (opt.vlines || []).forEach(v => { const j = ts.indexOf(v.t); if (j < 0) return; const vx = X(j);
     const lf = vx + 4 + v.lab.length * 10.5 > W - MR;   // 시장 45(6): 오른쪽 끝을 넘으면 글자를 선 왼쪽에
-    s += `<line x1="${vx}" x2="${vx}" y1="${MT}" y2="${B}" stroke="#61707d" stroke-width="1.2" stroke-dasharray="3 3"/><text x="${lf ? vx - 4 : vx + 4}" y="${MT + 11}"${lf ? ' text-anchor="end"' : ''} font-size="10.5" fill="#61707d" paint-order="stroke" stroke="#fff" stroke-width="3">${v.lab}</text>`; });
+    s += `<line x1="${vx}" x2="${vx}" y1="${MT}" y2="${B}" stroke="#61707d" stroke-width="1" opacity=".7"/><text x="${lf ? vx - 4 : vx + 4}" y="${MT + 11}"${lf ? ' text-anchor="end"' : ''} font-size="10.5" fill="#61707d" paint-order="stroke" stroke="#fff" stroke-width="3">${v.lab}</text>`; });
   // 시장 24: 두 선 사이 옅은 칠(전환율이 대출금리보다 높으면 = 월세가 더 비쌈 → 옅은 초록, 반대 → 옅은 회색)
   S.filter(q => q.type === 'line' && q.band).forEach(a => { const b = S.find(q => q.type === 'line' && q.name === a.band); if (!b || axKey(a) !== axKey(b)) return;
     for (let i = 0; i < N - 1; i++){ const a0 = a.vv[i], a1 = a.vv[i + 1], b0 = b.vv[i], b1 = b.vv[i + 1]; if ([a0, a1, b0, b1].some(v => v == null)) continue;
@@ -1441,7 +1460,16 @@ function dual(el, series, opt = {}){
       const d = !!(l.dd && l.dd[i]) || !!l.dashAll;
       if (!cur || cur.d !== d){ cur = {d, p:[]}; if (segs.length && i > 0 && l.vv[i - 1] != null) cur.p.push([X(i - 1), yOf(l, l.vv[i - 1])]); segs.push(cur); }
       cur.p.push([X(i), yOf(l, v)]); }
-    segs.forEach(g => { if (g.p.length > 1) s += `<path data-k="${l.k || ""}" d="${smooth(g.p)}" fill="none" stroke="${l.col}" stroke-width="${l.w || (mob ? 2.4 : 2.8)}" ${g.d ? 'stroke-dasharray="5 4"' : l.ls ? `stroke-dasharray="${l.ls}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`; }); });
+    segs.forEach(g => { if (g.p.length > 1) s += `<path data-k="${l.k || ""}" d="${smooth(g.p)}" fill="none" stroke="${l.col}" stroke-width="${l.w || (mob ? 2.4 : 2.8)}" ${g.d ? 'opacity=".45"' : opt.keepLs && l.ls ? `stroke-dasharray="${l.ls}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`; }); });   // 작업2021c: 점선 = 평균만 → 이음(추정) 구간은 옅은 실선, 점선이던 지표 선은 실선
+  // 작업2021c(12/27 대표님): 가로선 이름표(평균 등)를 선 위가 아니라 빈자리로 — 선의 점·다른 가로선·이미 놓은 글자와 덜 겹치는 자리(원래 자리부터 시험)
+  if (HLAB.length){ const P = []; S.filter(q => q.type === 'line').forEach(l => { let pv = null; for (let i = 0; i < N; i++){ const v = l.vv[i]; if (v == null){ pv = null; continue; } const p = [X(i), yOf(l, v)]; if (pv) for (let t = 1; t < 4; t++) P.push([pv[0] + (p[0] - pv[0]) * t / 4, pv[1] + (p[1] - pv[1]) * t / 4]); P.push(p); pv = p; } });
+    const HYs = HLAB.map(o => o.yy), TK = [], fs = FS - .5, tw = t => [...String(t).replace(/<[^>]+>/g, '')].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs * .98 : fs * .6), 0) + 4;
+    const bad = (l, t, r, b, own) => (l < ML - 1 || r > W - MR + 1 || t < MT - 1 || b > B + 1) ? 1e6 : TK.some(q => !(r < q[0] || l > q[2] || b < q[1] || t > q[3])) ? 1e5 : P.filter(([x, y]) => x >= l - 2 && x <= r + 2 && y >= t - 2 && y <= b + 2).length * 50 + HYs.filter(y => y >= t - 1 && y <= b + 1).length * 60;
+    HLAB.forEach(({h, yy}) => { const w = tw(h.t), c = [], xs = []; for (let j = 0; j <= 8; j++) xs.push(h.right ? W - MR - 6 - (W - ML - MR - 12) * j / 8 : ML + 6 + (W - ML - MR - 12) * j / 8);
+      [0, 1, 2, 3].forEach(r => xs.forEach(x => { const up = yy - 6 - r * 14, dn = yy + 14 + r * 14; c.push([x, h.below ? dn : up, r], [x, h.below ? up : dn, r]); }));
+      let best = null, bs = 1e9; c.forEach(([x, y, r], ci) => { const l = h.right ? x - w : x, sc = bad(l, y - fs, l + w, y + 3) + r * 45 + ci * .01; if (sc < bs){ bs = sc; best = [x, y, l]; } });
+      TK.push([best[2], best[1] - fs, best[2] + w, best[1] + 3]);
+      s += `<text x="${best[0].toFixed(1)}" y="${best[1].toFixed(1)}" ${h.right ? 'text-anchor="end"' : ''} font-size="${fs}" font-weight="${h.bold ? 700 : 500}" fill="${h.tc || h.col}" paint-order="stroke" stroke="#fff" stroke-width="3.5">${h.t}</text>`; }); }
   // 시장 35: 화살표(봉우리 → 해소) — arrows:[{t1, v1, t2, v2, t, col}], 선 위쪽에 살짝 띄워 그림
   (opt.arrows || []).forEach((a, ai) => { const j1 = ts.indexOf(a.t1), j2 = ts.indexOf(a.t2), k = AX[0]; if (j1 < 0 || j2 < 0 || !YF[k]) return;
     const col = a.col || '#1E8E5A', x1 = X(j1), x2 = X(j2), y1 = YF[k](a.v1) - 10, y2 = YF[k](a.v2) - 10, mid = `marker-end="url(#${hid}_ar${ai})"`;
@@ -1459,7 +1487,7 @@ function dual(el, series, opt = {}){
   ends.forEach(e => { const ew = e.q.endName ? (mob ? 38 : (e.q.endName.length + 6) * FS * .78) : 50, x = Math.min(X(e.j) + 6, W - MR - 4); s += `<text x="${x}" y="${e.q.endName && !mob && X(e.j) + ew > W - MR ? e.y - 8 : e.y + 4}" ${X(e.j) + ew > W - MR ? 'text-anchor="end"' : ''} font-size="${FS - .5}" font-weight="700" fill="${e.q.col}" paint-order="stroke" stroke="#fff" stroke-width="3.5">${e.q.endName ? `${mob ? '' : e.q.endName + ' '}${e.q.vv[e.j].toFixed(2)}%p` : sgn(e.q.vv[e.j]) + '%'}</text>`; });
   // 기준점
   const bi0 = opt.base && BASE ? ts.indexOf(BASE) : -1;
-  if (bi0 >= 0){ const bx = X(bi0); s += `<line x1="${bx}" x2="${bx}" y1="${opt.noBaseLab ? 2 : MT - 4}" y2="${B}" stroke="${INK}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+  if (bi0 >= 0){ const bx = X(bi0); s += `<line x1="${bx}" x2="${bx}" y1="${opt.noBaseLab ? 2 : MT - 4}" y2="${B}" stroke="${INK}" stroke-width="1.2" opacity=".75"/>`;   // 작업2021c: 기준 세로선 = 실선
     if (!opt.noBaseLab){ const lab = `기준 ${fmtYM(BASE)}`, tw = lab.length * 7 + 14, lx = Math.max(ML + tw / 2, Math.min(W - MR - tw / 2, bx));
       s += `<rect x="${lx - tw / 2}" y="${MT - 2}" width="${tw}" height="20" rx="10" fill="${INK}"/><text x="${lx}" y="${MT + 12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${lab}</text>`; } }
   // 시장 43: halo 가로선 글자(전세가율 최고·최저)는 막대·선을 다 그린 뒤 맨 위에, 굵은 흰 테두리로
@@ -1505,8 +1533,7 @@ function dual(el, series, opt = {}){
     let rows = rowsAt(i); others().forEach(o => { const r = o._svg._markT(ts[i]); if (r) rows += `<div class="r sep2"><small>${o._label || '다른 차트'}</small></div>` + r; });
     const bl = opt.baseLab ? ` <small>· ${opt.baseLab}</small>` : opt.base && BASE ? ` <small>· 기준 ${fmtYM(BASE)} 대비</small>` : '';
     const tip = $('#tip'); tip.innerHTML = `<div class="d">${fmtYM(ts[i])}${bl}</div>${rows}${opt.tipNote ? `<div class="r"><small>${opt.tipNote}</small></div>` : ''}`; tip.style.display = 'block';
-    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px';
-    tip.style.top = Math.max(8, Math.min(innerHeight - tip.offsetHeight - 8, e.clientY - tip.offsetHeight - 14 < 8 ? e.clientY + 18 : e.clientY - tip.offsetHeight - 14)) + 'px'; };
+    TIPX(tip, svg, svg.getBoundingClientRect().left + X(i)); };   // 작업2021: 좌우만 따라감(그래프 위 자리, 선을 가리지 않음)
   const hide = () => { $('#tip').style.display = 'none'; xh.style.display = 'none'; dots.innerHTML = ''; others().forEach(o => o._svg._unmark()); };
   // 구간 드래그: 누른 채 옆으로 끌면 그 구간 상승률(원래 지수 기준)
   const dr = svg.querySelector('.drag'); let d0 = null, dragged = false;
@@ -1515,18 +1542,22 @@ function dual(el, series, opt = {}){
     const rows = S.filter(q => q.type === 'line' && q.idx).map(q => { const src = q.rr || q.vv; const va = src[a], vb = src[b]; if (va == null || vb == null) return '';
       return `<div class="r"><span class="k"><i style="background:${q.col}"></i>${q.name}</span><b>${sgn((vb / va - 1) * 100)}%</b></div>`; }).join('');
     const tip = $('#tip'); tip.innerHTML = `<div class="d">구간 ${fmtYM(ts[a])} → ${fmtYM(ts[b])} 상승률</div>${rows || '<div class="r"><small>가격 선이 없습니다</small></div>'}${done ? '' : '<div class="r"><small>손을 떼면 고정</small></div>'}`; tip.style.display = 'block';
-    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px'; return true; };
+    TIPX(tip, svg, e.clientX); return true; };   // 작업2021: 좌우만
   svg.addEventListener('pointermove', e => { if (opt.drag && d0 != null && e.buttons){ if (dragShow(e)) dragged = true; return; } if (e.pointerType === 'mouse' || e.buttons) show(e); });   // 작업2006b: 휴대폰도 누른 채 옆으로 끌면 말풍선이 따라감(금리 그래프와 같게) — 세로는 svg touch-action:pan-y라 그대로 스크롤
-  svg.addEventListener('pointerdown', e => { if (opt.drag && e.pointerType === 'mouse'){ d0 = idxAt(e); dragged = false; } show(e); e.stopPropagation(); });
+  let tap0 = null;   // 작업2021: baseSet 그래프 — 짧게 누름(톡) = 기준 바꿈, 누른 채 옆으로 끌기·길게 누름 = 값만 봄
+  svg.addEventListener('pointerdown', e => { tap0 = {x:e.clientX, y:e.clientY, t:Date.now()}; if (opt.drag && e.pointerType === 'mouse'){ d0 = idxAt(e); dragged = false; } show(e); e.stopPropagation(); });
   svg.addEventListener('pointerup', e => { if (opt.drag && d0 != null && dragged){ dragShow(e, true); } d0 = null; });
   svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !dragged) hide(); });
   svg.addEventListener('click', e => { if (dragged){ dragged = false; return; }
     // 시장 45 추가2: "선 바로 위(7px 안)를 누르면 그 선을 끔"(시장 22)을 없앰 — 말풍선을 보려고 누르거나 기준점을 찍다가
     //   가장 가까운 선(누른 선이 아닐 수도 있음)이 꺼지고, 지표 단추는 켜진 채라 기간을 바꿔도 돌아오지 않던 원인. 끄고 켜기는 범례 이름·지표 단추로만
-    if (!opt.base) return; const t = ts[idxAt(e)]; BASE = BASE == null ? t : null; baseChanged(); });
+    if (!opt.base) return; const t = ts[idxAt(e)];
+    if (opt.baseSet){ if (tap0 && (Math.abs(e.clientX - tap0.x) > 8 || Math.abs(e.clientY - tap0.y) > 12 || Date.now() - tap0.t > 600)) return; if (t === BASE) return; BASE = t; baseChanged(); return; }   // 작업2021: 누를 때마다 그 달이 기준(해제는 '처음으로')
+    BASE = BASE == null ? t : null; baseChanged(); });
   svg._hide = hide;
 }
 document.addEventListener('pointerdown', () => { $('#tip').style.display = 'none'; document.querySelectorAll('svg .xh').forEach(x => x.style.display = 'none'); document.querySelectorAll('svg .dots').forEach(x => x.innerHTML = ''); });
+const isAvgL = h => !!(h && (h.avg || /평균/.test(String(h.t || '') + String(h.tipName || ''))));   // 작업2021c: 평균선인가(점선은 평균만)
 const leg = S => `<div class="legend">${S.map(s => `<span><i class="${s.dash === true ? 'dash' : ''}" style="${s.dash === true ? 'border-color:' + s.col : 'background:' + s.col}"></i>${s.name}</span>`).join('')}</div>`;
 // 차트 오른쪽 위 작은 범례 한 줄(시장 22: key를 주면 눌러서 끄고 켜는 범례, 꺼진 것은 흐리게)
 // 시장 32: 범례 이름 옆 툴팁(바로 이해되지 않는 지표만)
@@ -1596,7 +1627,7 @@ function chipsHTML(set, fk = 'm'){ const su = supUnit(code); let html = '', g0 =
     const tag = t48 != null ? (t48 ? ` <small>(${t48})</small>` : '') : I.k === 'rro' && rp && rp !== String(code) ? ` <small>(${cname(rp)} 값)</small>` : op && op !== String(code) ? ` <small>(${SHORT[op] || cname(op)} 값)</small>` : (I.sup || I.sido) && su ? ` <small>(${su})</small>` : I.nat ? ' <small>(전국)</small>' : '';
     const sw = dl ? `border-color:${I.col}` : `background:${I.col}`;
     const nd = (LSKEYS.includes(I.k) ? lsNoData(code) : null) || nd116(I.k, code), col2 = I.k === 'jr' || I.k === 'cv' || I.k === 'ln';   // 시장 44: 매물 자료 없음 = 흐리게(켜져 있으면 끌 수는 있게) · 전환율·금리 = 아래 [평균]
-    html += (col2 ? '<span class="jrcol">' : '') + `<button data-k="${I.k}" aria-pressed="${on}"${nd && (!on || LOCAL116(code)) ? ' disabled class="nod"' : ''} title="${(nd || info4Text(I.k) || I.desc || '').replace(/"/g, '&quot;')}"><span class="c ${I.type === 'ybar' ? 'bar' : dl ? 'dl' : ''}" style="${sw}"></span>${nameOf(I, code)}${tag}</button>${nd ? TIP(nd) : ''}${I.k === 'cmp' && GUSUP51_LABEL && gs48ok(code) ? TIP(GUSUP55_INFO) : ''}${I.k === 'dem' && gr61(code) && gs48ok(code) ? TIP(GR61_INFO) : ''}${I.k === 'rown' ? TIP(rownInfo(code)) : ''}${I.k === 'prm' && pm59ok() ? TIP(pm59Info(code)) : ''}${I.k === 'rfeel' ? TIP('체감선 = 실제 계약 중앙값(신축이 늘면 같이 오름) · 우리 지수 = 같은 집끼리 비교한 변화') : ''}${I.k === 'rshare' ? TIP('월세 비중 = 월세 건수 ÷ (전세 + 월세 건수). 점선(2021년~)은 갱신 계약이 따로 신고되기 시작한 뒤라 그 앞뒤를 이어서 읽으면 안 됩니다. 시도 값(구를 골라도 같은 시도 값)') : ''}${I.k === 'jr' ? jrxHTML(set) + '</span>' : I.k === 'cv' || I.k === 'ln' ? avxHTML(set, I.k) + '</span>' : ''}${I.k === 'ln' && FIN47_ON ? finHTML(set, fk) : ''}`; });
+    html += (col2 ? '<span class="jrcol">' : '') + `<button data-k="${I.k}" aria-pressed="${on}"${nd && (!on || LOCAL116(code)) ? ' disabled class="nod"' : ''} title="${(nd || info4Text(I.k) || I.desc || '').replace(/"/g, '&quot;')}"><span class="c ${I.type === 'ybar' ? 'bar' : dl ? 'dl' : ''}" style="${sw}"></span>${nameOf(I, code)}${tag}</button>${nd ? TIP(nd) : ''}${I.k === 'cmp' && GUSUP51_LABEL && gs48ok(code) ? TIP(GUSUP55_INFO) : ''}${I.k === 'dem' && gr61(code) && gs48ok(code) ? TIP(GR61_INFO) : ''}${I.k === 'rown' ? TIP(rownInfo(code)) : ''}${I.k === 'prm' && pm59ok() ? TIP(pm59Info(code)) : ''}${I.k === 'rfeel' ? TIP('체감선 = 실제 계약 중앙값(신축이 늘면 같이 오름) · 우리 지수 = 같은 집끼리 비교한 변화') : ''}${I.k === 'rshare' ? TIP('월세 비중 = 월세 건수 ÷ (전세 + 월세 건수). 옅은 선(2021년~)은 갱신 계약이 따로 신고되기 시작한 뒤라 그 앞뒤를 이어서 읽으면 안 됩니다. 시도 값(구를 골라도 같은 시도 값)') : ''}${I.k === 'jr' ? jrxHTML(set) + '</span>' : I.k === 'cv' || I.k === 'ln' ? avxHTML(set, I.k) + '</span>' : ''}${I.k === 'ln' && FIN47_ON ? finHTML(set, fk) : ''}`; });
   return html + '</span>'; }
 // 시장 47(4): [금융지표] 단추 + 팝업(한국 / 미국 두 칸, 각 지표 켜고 끔, 기존 전세대출 금리도 함께)
 // 작업48: 새 지표 ⓘ = 출처 · 기준 · 최신 자료 월(금융지표.json 설명 칸)
@@ -1716,12 +1747,12 @@ const RDW = cards => cards.length ? `<div class="lsread sm rd4">${cards.join('')
 function multiCards(set, S, off, band){
   const has = k => { const q = S.find(x => x.k === k); if (!q || off.has(q.name)) return false; return q.yv ? Object.keys(q.yv).length > 0 : (q.v || []).some(x => x != null); }, C = [];
   if (has('cmp') && set.has('dem') && balV(code) && !off.has('균형선(30년)')){
-    C.push(RC(SV(sBars(true, MINT) + sH(13, BAL, '7 5', 2)), 'dn', '▼ 막대가 균형선 아래 → 공급 부족', '새 집이 모자람 → 전세 압력(전세가 오르기 쉬움)'),
-           RC(SV(sBars(false, MINT) + sH(13, BAL, '7 5', 2)), 'up', '▲ 막대가 균형선 위 → 공급 많음', '새 집이 넘침 → 전세 약세'));
+    C.push(RC(SV(sBars(true, MINT) + sH(13, BAL, '', 2)), 'dn', '▼ 막대가 균형선 아래 → 공급 부족', '새 집이 모자람 → 전세 압력(전세가 오르기 쉬움)'),
+           RC(SV(sBars(false, MINT) + sH(13, BAL, '', 2)), 'up', '▲ 막대가 균형선 위 → 공급 많음', '새 집이 넘침 → 전세 약세'));
   }
   if (has('jsu')){
-    C.push(RC(SV(sH(15, COL.jsu, '3 3', 1.4) + sP(CV.hi, COL.jsu)), 'up', '▲ 전세수급이 100 위', '전세 구하기 어려움(전세 부족) → 전세가 오르기 쉬움'),
-           RC(SV(sH(15, COL.jsu, '3 3', 1.4) + sP(CV.lo, COL.jsu)), 'dn', '▼ 전세수급이 100 아래', '전세 남음(구하기 쉬움) → 전세가 약함'));
+    C.push(RC(SV(sH(15, COL.jsu, '', 1.2) + sP(CV.hi, COL.jsu)), 'up', '▲ 전세수급이 100 위', '전세 구하기 어려움(전세 부족) → 전세가 오르기 쉬움'),
+           RC(SV(sH(15, COL.jsu, '', 1.2) + sP(CV.lo, COL.jsu)), 'dn', '▼ 전세수급이 100 아래', '전세 남음(구하기 쉬움) → 전세가 약함'));
   }
   if (has('jr') && !off.has('전세가율 평균') && jrStat(code)){
     C.push(RC(SV(sH(15, COL.jr, '6 4', 1.6) + sP(CV.hi, COL.jr, LS_DASH.jr)), 'up', '▲ 전세가율이 평균선 위', '전세가가 매매가를 받치는 힘 큼(갭 작음)'),
@@ -1754,8 +1785,8 @@ function drawChart(set, plotEl, clgEl, badgeEl, offKey, label, h, rdEl, redraw =
   hlines.push(...favLines(set, off));   // 작업51: 금융지표 [평균] 칩 선(같은 색 점선, 범례·말풍선에는 안 넣음)
   // 범례: 왼쪽 축 지표는 왼쪽, 오른쪽 축 지표는 오른쪽
   const AXO = axOrder(S.filter(q => !off.has(q.name)), hlines), side = k => k === AXO[0] ? 'L' : 'R';
-  S.forEach(q => items.push({name:q.name, col:q.col, cls:q.type === 'ybar' ? 'bar' : q.ls ? 'dl' : '', side:side(q.type === 'line' ? axKey(q) : 'L')}));
-  hlines.forEach(h => { if (h.tipName) items.push({name:h.tipName, col:h.col, cls:'dl', side:side(h.ax || 'L')}); });
+  S.forEach(q => items.push({name:q.name, col:q.col, cls:q.type === 'ybar' ? 'bar' : '', side:side(q.type === 'line' ? axKey(q) : 'L')}));
+  hlines.forEach(h => { if (h.tipName) items.push({name:h.tipName, col:h.col, cls:isAvgL(h) ? 'dl' : 'hl0', side:side(h.ax || 'L')}); });
   const band = S.some(q => q.k === 'cv') && S.some(q => q.k === 'ln') && !off.has('전월세 전환율') && !off.has('전세대출 금리');
   const hl2 = hlines.filter(h => !off.has(h.tipName || ''));
   const L = items.filter(x => x.side === 'L'), R = items.filter(x => x.side === 'R');
@@ -1869,7 +1900,7 @@ const DRS = [
 const DROFF = new Set(DRS.map(s => s.k).filter(k => !DRON0.includes(k)));
 const DRSPC = '#5C677D';   // 장단기 금리차(10년−3년) 아래 작은 칸 — 작업K28: 물가·고용(보라)과 겹치지 않게 회청색
 // 작업K28(12-21, 대표님 "가시성이 안 좋거든? 그냥 색상을 다르게"): 선 색 = 단추 묶음 색 계열(한국 금리 파랑 · 미국 금리 빨강 · 대출·전세 초록 · 물가·고용 보라), 같은 묶음 안은 진하기 + 선 모양. 단추 견본도 선 모양 그대로
-const drSw = (col, ls, w) => `<svg class="cs" width="16" height="6" aria-hidden="true"><line x1="0" y1="3" x2="16" y2="3" stroke="${col}" stroke-width="${Math.max(2.2, w || 2)}"${ls ? ` stroke-dasharray="${ls}"` : ''}/></svg>`;
+const drSw = (col, ls, w) => `<svg class="cs" width="16" height="6" aria-hidden="true"><line x1="0" y1="3" x2="16" y2="3" stroke="${col}" stroke-width="${Math.max(2.2, w || 2)}"/></svg>`;   // 작업2021c: 점선 = 평균만 → 지표 칩도 실선
 const drMD = t => +t.slice(4, 6) + '/' + +t.slice(6);
 const drD = t => `${t.slice(2, 4)}.${t.slice(4, 6)}.${t.slice(6)}(${'일월화수목금토'[new Date(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6)).getDay()]})`;
 const drSido = () => { const sd = code === 'SDK' ? 'SDK' : String(code).slice(0, 2); return {sd, nm:SHORT[sd] || cname(sd)}; };
@@ -1936,7 +1967,7 @@ function renderDR(){ const box = $('#drWrap'); if (!box) return; if (!DR || !DR.
   s += `<line x1="${ML}" x2="${W - MR}" y1="${B1}" y2="${B1}" stroke="#c6d0d7"/>`;
   const path = (v, Yf, step) => { let d = '', pen = false; v.forEach((x, i) => { if (x == null){ pen = false; return; } const px = X(i).toFixed(1), y = Yf(x).toFixed(1);
     d += pen ? (step ? `H${px}V${y}` : `L${px},${y}`) : `M${px},${y}`; pen = true; }); return d; };
-  on.forEach(q => s += `<path d="${path(q.v, Y, q.step)}" fill="none" stroke="${q.col}" stroke-width="${q.w}"${q.ls ? ` stroke-dasharray="${q.ls}"` : ''} stroke-linejoin="round"/>`);
+  on.forEach(q => s += `<path d="${path(q.v, Y, q.step)}" fill="none" stroke="${q.col}" stroke-width="${q.ls ? Math.max(1.2, q.w - .4) : q.w}" stroke-linejoin="round"/>`);   // 작업2021c: 점선 = 평균만 → 미국 선도 실선(색으로 구분)
   // 작업K28: [평균] — 켠 선마다 고른 기간 평균(월 값은 그 기간에 든 달들의 평균) 점선 + 그래프 안 오른쪽 끝 "평균 3.12%"(겹치면 위아래로 밀어냄)
   on.forEach(q => { q.avg = null; if (!DRAVGK.has(q.k)) return; let a = [];   // 작업K31: 선마다
     if (q.mon){ const mm = new Map(); ts.forEach((t, i) => { const m = t.slice(0, 6); if (!mm.has(m) && q.v[i] != null) mm.set(m, q.v[i]); }); a = [...mm.values()]; }
@@ -1974,8 +2005,7 @@ function renderDR(){ const box = $('#drWrap'); if (!box) return; if (!DR || !DR.
       + on.map(q => `<div class="r"><span class="k"><i style="background:${q.col}"></i>${q.mon ? `${q.name} <small>(${q.sido ? sn + ' · ' : ''}${ym} 월 값)</small>` : q.name}</span><b>${q.v[i] == null ? (q.mon ? `<small>${lg ? '자료 없음' : '아직 안 나옴'}</small>` : '—') : q.v[i].toFixed(2) + '%'}${q.avg != null ? `<small class="dav">기간 평균 ${q.avg.toFixed(2)}%</small>` : ''}</b></div>`).join('')
       + (DRSPR ? `<div class="r"><span class="k"><i style="background:${DRSPC}"></i>장단기 금리차(10년−3년)</span><b>${sp[i] == null ? '—' : (sp[i] > 0 ? '+' : '') + sp[i] + 'bp'}</b></div>` : '')
       + (on.some(q => q.us && q.v[i] == null) ? '<div class="r"><small>미국은 휴장이거나 아직 안 나온 날</small></div>' : '');
-    tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px';
-    tip.style.top = Math.max(8, Math.min(innerHeight - tip.offsetHeight - 8, e.clientY - tip.offsetHeight - 14 < 8 ? e.clientY + 18 : e.clientY - tip.offsetHeight - 14)) + 'px'; };
+    tip.style.display = 'block'; TIPX(tip, svg, svg.getBoundingClientRect().left + X(i)); };   // 작업2021: 좌우만
   const hide = () => { tip.style.display = 'none'; xh.style.display = 'none'; dots.innerHTML = ''; };
   svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
 }
@@ -2005,7 +2035,7 @@ function wchart(el, c){
     if (pm === m || !(c.allM || (c.qtr ? (m === 1 || m === 7) : m === 1)) || X(i) - lx < (mob ? 36 : 46)) return; lx = X(i);   // 시장 44: 짧은 구간(조그)은 매달 글자
     s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="${FS}" fill="${TXC}">${m === 1 ? y : String(y).slice(2) + '.' + String(m).padStart(2, '0')}</text>`; }); }
   (c.vlines || []).forEach(v => { if (v.i < 0) return; const lf = X(v.i) + 4 + v.lab.length * 10.5 > W - MR;   // 시장 45(6): 오른쪽 끝을 넘으면 글자를 선 왼쪽에
-    s += `<line x1="${X(v.i)}" x2="${X(v.i)}" y1="${MT}" y2="${B}" stroke="#61707d" stroke-width="1.2" stroke-dasharray="3 3"/><text x="${lf ? X(v.i) - 4 : X(v.i) + 4}" y="${MT + 10}"${lf ? ' text-anchor="end"' : ''} font-size="10.5" fill="#61707d" paint-order="stroke" stroke="#fff" stroke-width="3">${v.lab}</text>`; });
+    s += `<line x1="${X(v.i)}" x2="${X(v.i)}" y1="${MT}" y2="${B}" stroke="#61707d" stroke-width="1" opacity=".7"/><text x="${lf ? X(v.i) - 4 : X(v.i) + 4}" y="${MT + 10}"${lf ? ' text-anchor="end"' : ''} font-size="10.5" fill="#61707d" paint-order="stroke" stroke="#fff" stroke-width="3">${v.lab}</text>`; });
   // 시장 29: c.front = 실제 값이 주인공(평균선은 얇고 옅게 뒤에, 실제 선은 진하고 두껍게 맨 앞)
   // 시장 32: c.avCol·c.maCol 이 있으면 평균선을 색으로 구분(옅게 하지 않고 실선) — 매물 칸: 1년 평균 = 파랑, 최근 3개월 평균 = 주황
   const AVC = c.avCol || INK, MAC = c.maCol || '#0B5A36', COLD = !!(c.avCol || c.maCol);
@@ -2033,7 +2063,7 @@ function wchart(el, c){
   if (!c.bars) segs.forEach(g => { if (g.length < 2) return;
     const solid = g.filter(i => !(c.inc && c.inc[i])), dash = g.filter((i, j) => (c.inc && c.inc[i]) || (c.inc && g[j + 1] != null && c.inc[g[j + 1]]));
     if (solid.length > 1) s += `<path d="${smooth(solid.map(i => [X(i), Y(vals[i])]))}" fill="none" stroke="${c.col}" stroke-width="${c.front ? (mob ? 2.8 : 3) : mob ? 2 : 2.2}" stroke-linejoin="round"/>`;
-    if (dash.length > 1) s += `<path d="M${dash.map(i => `${X(i).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join('L')}" fill="none" stroke="${c.col}" stroke-width="2" stroke-dasharray="4 3"/>`; });
+    if (dash.length > 1) s += `<path d="M${dash.map(i => `${X(i).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join('L')}" fill="none" stroke="${c.col}" stroke-width="2" opacity=".45"/>`; });   // 작업2021c: 옅은 실선
   // 평균선(점선, 이동평균이면 움직이는 선) · 시장 24: 12개월 평균 같은 보조 선(진한 실선) — c.front 가 아니면 실제 선 위에
   if (!c.front) s += avS + maS;
   if (c.ma3){ let p = ''; c.ma3.forEach((v, i) => { if (v == null) return; p += (p && c.ma3[i - 1] != null ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); }); if (p) s += `<path class="m3_47" d="${p}" fill="none" stroke="${c.ma3Col || c.col}" stroke-width="${mob ? 1.4 : 1.6}" stroke-linejoin="round"/>`;
@@ -2057,7 +2087,7 @@ function wchart(el, c){
       (a != null ? `<div class="r"><span class="k"><i style="background:${AVC}"></i>${c.avLab}</span><b>${fmtI(a)}${c.unit || ''}${c.noPct ? '' : ` <em>${sgn((vals[i] / a - 1) * 100)}%</em>`}</b></div>` : '') +
       (c.ma && c.ma[i] != null ? `<div class="r"><span class="k"><i style="background:${MAC}"></i>${c.maLab}</span><b>${fmtI(c.ma[i])}${c.unit || ''}</b></div>` : '') +
       (c.ma3 && c.ma3[i] != null ? `<div class="r"><span class="k"><i style="background:${c.ma3Col || c.col}"></i>3개월 평균</span><b>${fmtI(c.ma3[i])}${c.unit || ''}</b></div>` : '');
-    tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px'; };
+    tip.style.display = 'block'; TIPX(tip, svg, svg.getBoundingClientRect().left + X(i)); };   // 작업2021: 좌우만
   svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); });   // 작업2006b: 손가락 끌기 따라감
   svg.addEventListener('pointerdown', e => { show(e); e.stopPropagation(); });
   svg.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; xh.style.display = 'none'; dt.style.display = 'none'; });
@@ -2109,7 +2139,7 @@ function renderLs(ml, mr, h){
   $('#lslg').innerHTML = `<span style="display:inline-flex;gap:12px;flex-wrap:wrap;align-items:center"><span><i style="display:inline-block;width:18px;height:3px;background:${LSC_ACT};vertical-align:middle;margin-right:4px"></i><b>실제 매물 수</b>${TIP(TT.ls)}</span>` +
     `<span><i style="display:inline-block;width:18px;height:2px;background:${LSC_S};vertical-align:middle;margin-right:4px"></i>최근 3개월 평균${TIP(TT.lsAvgS)}</span>` +
     `<span><i style="display:inline-block;width:18px;height:2px;background:${LSC_L};vertical-align:middle;margin-right:4px"></i>${LSAVG === '①' ? '전체 기간 평균' : LSAVG === '26' ? '최근 6개월 평균' : '1년 평균'}${TIP(TT.lsAvgL)}</span>` +
-    `<span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #C2410C;vertical-align:middle;margin-right:4px"></i>두 평균선이 엇갈린 곳</span><span class="gray">세로 점선 = ${String(code).startsWith('28') ? '신설 구 집계 시작' : '집계 변경 추정'}</span></span>`;   // 시장 45(6): 인천은 신설 구 점선
+    `<span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #C2410C;vertical-align:middle;margin-right:4px"></i>두 평균선이 엇갈린 곳</span><span class="gray">세로 선 = ${String(code).startsWith('28') ? '신설 구 집계 시작' : '집계 변경 추정'}</span></span>`;   // 시장 45(6): 인천은 신설 구 점선
   const wv = ((LSW['지역'] || {})[p.cc]);
   // 시장 23: 조기 경보 줄은 회색 작은 글씨, "참고 · 검증 진행 중인 가설" 고정(색·굵은 글씨 없음)
   $('#lswarn').className = 'lswarn gr';
@@ -2330,7 +2360,7 @@ function drawMerged78(set, plotEl, clgEl, badgeEl, offKey, h, redraw){
   const items = S.map(q => ({name:q.name, col:q.col, cls:q.ls ? 'dl' : '', side:side(axKey(q))}));
   clgEl.innerHTML = `<span class="lgs lgL">${clg(items.filter(x => x.side === 'L'), offKey)}</span><span class="lgs lgR">${clg(items.filter(x => x.side === 'R'), offKey)}</span>`; bindTg(clgEl, offKey, redraw);
   const nR = Math.max(0, AXO.length - 1), ml = mob ? 42 : 58, mr = Math.max(mob ? 42 : 58, 8 + nR * AXW(mob)), rb = S.find(s => s.rb && s.baseT);
-  dual(plotEl, S.concat(maSeries77(S, offKey)), {label:'지역 비교 · 합쳐서', h, ml, mr, base:true, drag:true, off, onToggle:redraw,
+  dual(plotEl, S.concat(maSeries77(S, offKey)), {label:'지역 비교 · 합쳐서', keepLs:true, h, ml, mr, base:true, drag:true, off, onToggle:redraw,
     baseLab:rb ? `기준 ${fmtYM(BASE && BASE === rb.baseT ? BASE : rb.baseT)} = 0%${VIEW === 'log' ? ' · 비율로 보기' : ''}` : ''});
   gt77(plotEl, S, offKey, redraw);
 }
@@ -2600,10 +2630,10 @@ function renderSale(g){
         (q['D 순위'] != null ? `<div class="lb40 pr47">구 전체 흐름 기준 순위 <b>${q['D 순위']}/25</b>${TIP(PREP47_DTIP)}</div>` : ''); })());   // 갭메우기·방아쇠는 바로 위 핵심 체크 배지와 4단 줄에 이미 있음
   const why40 = WHY(`${histLine(HM)}<div class="conq">${conqLine(cc === 'SDK' ? null : o)}</div><div class="gray40">${[P.p1, P.p2, P.p4].map(k => k.x).join('<br>')}</div>`, `<div class="bdhead">${bdHead(P.nm, bv)}</div>`);
   $('#sig').innerHTML = `<div class="sgreg">${P.nm} · ${fmtYM(o['달'])} 단지 시세 기준</div>${head40}${sup67(cc)}<div class="ssteps">${steps}</div>
-    ${leg([{name:'저평가 지수', col:'#1f5fd6'}].concat(PCVON && pts.length ? [{name:'검산: 계산기로 직접 잰 값', col:PCC}] : [])).replace('저평가 지수</', '저평가 지수' + TIP('선도단지 대비 평소보다 얼마나 싸게 거래되는지를 %로 나타낸 값입니다. **0보다 높을수록 저평가**가 크고, 점선 0 = 평소 수준, 초록 점선 +5% = 저평가 큼 문턱입니다.') + '</')}${RDW([   // 시장 44(추가4): 읽는 법 그림 카드(파란 선 = 저평가 지수, 초록 점선 = +5%, 회색 점선 = 0)
-      RC(SV(sH(10, '#7cc4a0', '5 4', 1.4) + sH(20, '#b5c0c9', '2 3', 1.2) + sP('M2,9 C12,5 22,7 32,3 S40,4 44,3', '#1f5fd6')), 'up', `▲ 초록 점선(+${BODY_THR}%) 위`, SUP67_ON ? '저평가 큼 → 선도단지 대비 싸게 거래됨(참고)' : '저평가 큼 → 오를 여지가 큼'),
-      RC(SV(sH(10, '#7cc4a0', '5 4', 1.4) + sH(20, '#b5c0c9', '2 3', 1.2) + sP('M2,21 C12,18 22,22 32,19 S40,21 44,20', '#1f5fd6')), 'fl', '● 회색 점선(0) 근처', '평소 수준 → 선도단지와의 가격 차이가 평소와 비슷'),
-      RC(SV(sH(10, '#7cc4a0', '5 4', 1.4) + sH(20, '#b5c0c9', '2 3', 1.2) + sP('M2,22 C14,24 26,27 44,28', '#1f5fd6')), 'dn', '▼ 0 아래(−3% 이하)', '비싼 편 → 평소보다 비싸게 거래됨')])}<div id="sgc"></div>${why40}
+    ${leg([{name:'저평가 지수', col:'#1f5fd6'}].concat(PCVON && pts.length ? [{name:'검산: 계산기로 직접 잰 값', col:PCC}] : [])).replace('저평가 지수</', '저평가 지수' + TIP('선도단지 대비 평소보다 얼마나 싸게 거래되는지를 %로 나타낸 값입니다. **0보다 높을수록 저평가**가 크고, 회색 선 0 = 평소 수준, 초록 선 +5% = 저평가 큼 문턱입니다.') + '</')}${RDW([   // 시장 44(추가4): 읽는 법 그림 카드(파란 선 = 저평가 지수, 초록 점선 = +5%, 회색 점선 = 0)
+      RC(SV(sH(10, '#7cc4a0', '', 1.4) + sH(20, '#b5c0c9', '', 1.2) + sP('M2,9 C12,5 22,7 32,3 S40,4 44,3', '#1f5fd6')), 'up', `▲ 초록 선(+${BODY_THR}%) 위`, SUP67_ON ? '저평가 큼 → 선도단지 대비 싸게 거래됨(참고)' : '저평가 큼 → 오를 여지가 큼'),
+      RC(SV(sH(10, '#7cc4a0', '', 1.4) + sH(20, '#b5c0c9', '', 1.2) + sP('M2,21 C12,18 22,22 32,19 S40,21 44,20', '#1f5fd6')), 'fl', '● 회색 선(0) 근처', '평소 수준 → 선도단지와의 가격 차이가 평소와 비슷'),
+      RC(SV(sH(10, '#7cc4a0', '', 1.4) + sH(20, '#b5c0c9', '', 1.2) + sP('M2,22 C14,24 26,27 44,28', '#1f5fd6')), 'dn', '▼ 0 아래(−3% 이하)', '비싼 편 → 평소보다 비싸게 거래됨')])}<div id="sgc"></div>${why40}
     <details class="more2 pcvd"${PCVOPEN ? ' open' : ''}><summary>자세히 보기 ▾ 검산: 계산기로 직접 잰 값${TIP(TT.pcv)}</summary>
       <div class="pcvexp"><p>그래프 선은 매달 빠르게 계산한 근사치입니다.</p><p>주황 점은 정식 저평가 계산기를 그 시점(${(PCV['시점'] || [200606, 200706, 201306, 201906, 202006, 202106, 202306]).map(t => Math.floor(t / 100)).join('·')}년)으로 되돌려 직접 잰 값입니다.</p><p>선과 점이 가까우면 그래프를 믿어도 된다는 뜻이고, 2023년부터는 계산기 보정이 들어가 점이 조금 높게 나옵니다.</p></div>
       <div class="ctrl2"><div class="seg" id="pcvSeg"><button aria-pressed="${PCVON}">${PCVON ? '검산 점 숨기기' : '검산 점을 그래프에 찍기'}</button></div></div>
@@ -2615,7 +2645,7 @@ function renderSale(g){
     {a:200601, b:202612, h:220, axisR:'%', label:'저평가 지수', hlines:(nolab => [{v:0, col:'#b5c0c9', dash:'2 3', w:1, t:nolab ? '' : '0 = 평소 수준', right:true, below:true, tc:'#61707D'}, {v:BODY_THR, col:'#7cc4a0', dash:'5 4', w:1, t:nolab ? '' : '+5% = 저평가 큼', right:true, tc:'#1E8E5A'}])((PCVON || HM.length) && $('#sgc').clientWidth < 560), points:PCVON ? pts : [],
      bands:HM.map(h => ({a:h.a, b:h.b, col:'#FFE8CC', t:$('#sgc').clientWidth < 560 ? '' : ['지금과 비슷한', '저평가 수준'], tc:'#9C4A0A'})),
      arrows:HM.map(h => ({t1:h.tp, v1:h.P, t2:h.tm, v2:h.vm, t:$('#sgc').clientWidth < 560 ? '' : '저평가 해소', col:'#1E8E5A'}))});
-  if (HM.length && $('#sgc').clientWidth < 560) $('#sgc').insertAdjacentHTML('beforeend', '<div class="histkey"><i class="hb"></i>지금과 비슷한 저평가 수준 <i class="ha">↘</i>저평가 해소 · 점선 0 = 평소 수준, +5% = 저평가 큼</div>');   // 시장 35: 휴대폰은 그림 안 글자 대신 아래 한 줄
+  if (HM.length && $('#sgc').clientWidth < 560) $('#sgc').insertAdjacentHTML('beforeend', '<div class="histkey"><i class="hb"></i>지금과 비슷한 저평가 수준 <i class="ha">↘</i>저평가 해소 · 회색 선 0 = 평소 수준, +5% = 저평가 큼</div>');   // 시장 35: 휴대폰은 그림 안 글자 대신 아래 한 줄
   $('#pcvSeg button').onclick = () => { PCVON = !PCVON; PCVOPEN = true; renderSale(g); };
   $('#sig details.pcvd').addEventListener('toggle', e => { PCVOPEN = e.target.open; });
   renderChk();
@@ -2677,9 +2707,9 @@ function renderSig(){ if (LOCAL116(code)) return;   // 작업116
   const kwC = KWL.map(k => { const opp = cs && k.d && Math.sign(k.d) !== cs && !k.pair; return {t:`${k.pair === 2 ? '→' : AR(k.d)} ${kwShort(k.t)}${opp ? ' · 반대 신호' : ''}`, cls:(opp ? 'opp ' : '') + 'w', title:k.t}; });
   $('#sig').innerHTML = `<div class="sgreg">${g.nm} · ${fmtYM(a['기준 달'])} 자료 기준${a['설명'] ? ' · ' + a['설명'] : ''}</div>${boxes}${KCH(kwC)}${WHY(`<div class="kw2">${kwH}</div>${boxWhy}${rate}`, interp)}
     ${leg([{name:'1년 뒤 예측(그때 낸 값, 맞힐 달에 표시)', col:'#7c5cd6'}, {name:'실제 1년 변화', col:INK}, {name:'지금 예측', col:'#d6478b'}])}${RDW([   // 시장 44(추가4): 보라 = 예측, 검정 = 실제, 회색 점선 = 0
-      RC(SV(sH(18, '#93a1ac', '2 3', 1.2) + sP('M2,14 C14,8 28,6 44,4', '#7c5cd6', '', 2) + sP('M2,16 C14,10 28,8 44,7', INK, '', 2)), 'fl', '보라(예측)와 검정(실제)이 붙어 감', '예측이 잘 맞아 온 구간 → 지금 예측도 믿을 만함'),
-      RC(SV(sH(18, '#93a1ac', '2 3', 1.2) + sP(CV.hi, INK, '', 2)), 'up', `▲ 0 점선 위`, `1년 뒤 ${kind}가 오름(예측·실제 모두)`),
-      RC(SV(sH(12, '#93a1ac', '2 3', 1.2) + sP(CV.lo, INK, '', 2)), 'dn', `▼ 0 점선 아래`, `1년 뒤 ${kind}가 내림`)])}<div id="sgc"></div>
+      RC(SV(sH(18, '#93a1ac', '', 1.2) + sP('M2,14 C14,8 28,6 44,4', '#7c5cd6', '', 2) + sP('M2,16 C14,10 28,8 44,7', INK, '', 2)), 'fl', '보라(예측)와 검정(실제)이 붙어 감', '예측이 잘 맞아 온 구간 → 지금 예측도 믿을 만함'),
+      RC(SV(sH(18, '#93a1ac', '', 1.2) + sP(CV.hi, INK, '', 2)), 'up', `▲ 0 선 위`, `1년 뒤 ${kind}가 오름(예측·실제 모두)`),
+      RC(SV(sH(12, '#93a1ac', '', 1.2) + sP(CV.lo, INK, '', 2)), 'dn', `▼ 0 선 아래`, `1년 뒤 ${kind}가 내림`)])}<div id="sgc"></div>
     <details class="more2"><summary>심화 분석 보기 ▾</summary>${deep}</details>
     <div class="disc">과거 데이터 기반 참고용이며 투자 권유가 아닙니다.</div>`;
   dual($('#sgc'), [{name:'1년 뒤 예측', col:'#7c5cd6', type:'line', pct:true, v:YM.map(t => P[t] ?? null), w:2}, {name:'실제 1년 변화', col:INK, type:'line', pct:true, v:YM.map(t => A[t] ?? null), w:2}],
@@ -2758,7 +2788,7 @@ function renderLq(){
   const lr = $('#lqread'); if (lr) lr.innerHTML = '초록 = 1년 전보다 돈이 풀린 때, 빨강 = 빠진 때입니다. 과거엔 돈이 풀리면 다음 1년 집값이 더 올랐습니다(2년 뒤까지는 맞지 않음).';
   // 결론은 위 핵심 체크 배지와 같은 말이라, 결론 문장은 [왜?] 맨 위로(문구 그대로)
   $('#lq').innerHTML = `<div style="text-align:center">${WHY('', `시장에 풀린 돈(바로 쓸 수 있는 돈의 비중): 1년 전보다 ${LQ_WORD(n.v)}${dir ? ` · 최근 6개월은 ${n.d6 <= -0.3 && pk ? `${+String(pk).slice(4)}월부터 ` : ''}${dir} 중` : ''}`)}</div>
-    ${leg([{name:'돈 풀리는 중(초록)', col:'#1E8E5A'}, {name:'돈 빠지는 중(빨강)', col:'#C8403A'}, {name:'풀림·빠짐 기준선', col:INK, dash:true}])}${RDW([   // 시장 44(추가4): 0 위 초록 · 아래 빨강(그래프와 같은 색)
+    ${leg([{name:'돈 풀리는 중(초록)', col:'#1E8E5A'}, {name:'돈 빠지는 중(빨강)', col:'#C8403A'}, {name:'풀림·빠짐 기준선(옅은 실선)', col:INK}])}${RDW([   // 시장 44(추가4): 0 위 초록 · 아래 빨강(그래프와 같은 색)
       RC(SV(sH(18, '#93a1ac', '', 1) + sP('M2,16 C12,10 22,6 32,7 S40,9 44,8', '#1E8E5A', '', 2.2)), 'up', '▲ 초록(0 위)', '1년 전보다 돈이 풀림 → 과거엔 다음 1년 집값이 더 올랐음'),
       RC(SV(sH(12, '#93a1ac', '', 1) + sP('M2,14 C12,20 22,25 32,24 S40,22 44,23', '#C8403A', '', 2.2)), 'dn', '▼ 빨강(0 아래)', '1년 전보다 돈이 빠짐 → 집값을 미는 힘 약함')])}<div id="lq1"></div>
     <details class="more2"><summary>심화 분석 보기 ▾</summary><div class="cap" style="text-align:left;margin-top:6px">${fmtYM(n.t)} 자료(발표는 2개월 뒤): 바로 쓸 수 있는 돈(M1)이 전체 돈(M2)에서 차지하는 비중이 1년 사이 ${sgn(n.v, 2)}%p, 최근 6개월 ${n.d6 != null ? sgn(n.d6, 2) : '—'}%p 바뀌었습니다.<br>1년 사이 ${Math.abs(q2).toFixed(2)}%p 넘게 늘면 "돈 풀리는 중", ${Math.abs(q1).toFixed(2)}%p 넘게 줄면 "돈 빠지는 중" — 1986~2010년 기록을 셋으로 나눈 경계입니다.<br>${LQ24_DEEP()}</div></details>`;
@@ -2773,7 +2803,7 @@ function zline(el, ks, S, o){
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="${o.name}"><rect width="${W}" height="${H}" fill="#fff"/><clipPath id="${id}a"><rect x="0" y="0" width="${W}" height="${Y(0)}"/></clipPath><clipPath id="${id}b"><rect x="0" y="${Y(0)}" width="${W}" height="${H}"/></clipPath>`;
   tk.forEach(v => s += `<line x1="${ML}" x2="${W - MR}" y1="${Y(v)}" y2="${Y(v)}" stroke="${GRID}"/><text x="${ML - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="${FS}" fill="${TXC}">${v > 0 ? '+' : ''}${v}</text>`);
   ks.forEach((t, i) => { if (t % 100 === 1 && Math.floor(t / 100) % (mob ? 6 : 4) === 0) s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="${FS}" fill="${TXC}">${Math.floor(t / 100)}</text>`; });
-  (o.hl || []).forEach(h => s += `<line x1="${ML}" x2="${W - MR}" y1="${Y(h.v)}" y2="${Y(h.v)}" stroke="${INK}" stroke-dasharray="5 4" stroke-width="1.1" opacity=".6"/><text x="${W - MR - 4}" y="${Y(h.v) + (h.v < 0 ? 12 : -4)}" text-anchor="end" font-size="10.5" fill="${TXC}" paint-order="stroke" stroke="#fff" stroke-width="3">${h.t}</text>`);
+  (o.hl || []).forEach(h => s += `<line x1="${ML}" x2="${W - MR}" y1="${Y(h.v)}" y2="${Y(h.v)}" stroke="${INK}" stroke-width="1" opacity=".5"/><text x="${W - MR - 4}" y="${Y(h.v) + (h.v < 0 ? 12 : -4)}" text-anchor="end" font-size="10.5" fill="${TXC}" paint-order="stroke" stroke="#fff" stroke-width="3">${h.t}</text>`);
   const p = 'M' + vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('L');
   s += `<line x1="${ML}" x2="${W - MR}" y1="${Y(0)}" y2="${Y(0)}" stroke="#93a1ac"/><path d="${p}" fill="none" stroke="#1E8E5A" stroke-width="2.2" clip-path="url(#${id}a)"/><path d="${p}" fill="none" stroke="#C8403A" stroke-width="2.2" clip-path="url(#${id}b)"/>`;
   s += `<line class="xh" x1="0" x2="0" y1="${MT}" y2="${H - MB}" stroke="${AXC}" style="display:none"/><rect x="${ML}" y="0" width="${W - ML - MR}" height="${H}" fill="transparent"/></svg>`;
@@ -2781,7 +2811,7 @@ function zline(el, ks, S, o){
   const show = e => { const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(N - 1, Math.round((e.clientX - r.left - ML) / (W - ML - MR) * (N - 1)))), tip = $('#tip');
     xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.style.display = '';
     tip.innerHTML = `<div class="d">${fmtYM(ks[i])}</div><div class="r"><span class="k">${o.name}</span><b>${sgn(vals[i], 2)}${o.unit || ''}${o.word ? ' · ' + o.word(vals[i]) : ''}</b></div>`;
-    tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + 'px'; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px'; };
+    tip.style.display = 'block'; TIPX(tip, svg, svg.getBoundingClientRect().left + X(i)); };   // 작업2021: 좌우만
   svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) show(e); }); svg.addEventListener('pointerdown', e => { show(e); e.stopPropagation(); });   // 작업2006b: 손가락 끌기 따라감
   svg.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; xh.style.display = 'none'; });
 }
@@ -2795,7 +2825,7 @@ function renderLq_m23(){
   const dir = d3 <= -0.5 ? `<b>방향</b>: ${pk[0] ? fmtYM(pk[0]) + ' 고점(' + pk[1] + '%)부터 ' : ''}<b>내려가는 중</b>(최근 3개월 ${sgn(d3, 1)}%p, 6개월 ${sgn(d6, 1)}%p) → 경고. ${dist > 0 ? '기준선 아래로 내려가면 하락 임계점' : '기준선 위로 다시 올라서면 상승 임계점'}`
             : d3 >= 0.5 ? `<b>방향</b>: <b>올라가는 중</b>(최근 3개월 ${sgn(d3, 1)}%p). ${dist > 0 ? '' : '기준선 위로 올라서면 상승 임계점'}` : `<b>방향</b>: 큰 움직임 없음(최근 3개월 ${sgn(d3, 1)}%p)`;
   $('#lq').innerHTML = `<div class="lq2l">${lvl}<br>${dir}<br><span class="gray" style="font-size:12.5px">${fmtYM(last)} 자료(발표는 2개월 뒤) · M1/M2 ${r(last).toFixed(1)}% · 기준선 ${b(last).toFixed(1)}% · 교차로 가격 전환을 잡는 힘은 약해 참고로만 보세요</span></div>` +
-    leg([{name:'M1/M2', col:M1C}, {name:`기준선(${BN})`, col:INK, dash:true}, {name:'7년 이동평균(시장 21, 비교)', col:'#93a1ac', dash:true}]) + '<div id="lq1"></div>' +
+    leg([{name:'M1/M2', col:M1C}, {name:`기준선(${BN})`, col:INK}, {name:'7년 이동평균(시장 21, 비교)', col:'#93a1ac', dash:true}]) + '<div id="lq1"></div>' +
     `<details class="more2"><summary>해석 보기 ▾</summary><div style="font-size:13px;margin-top:6px">${LQ_TEXT()}</div></details>`;
   const ev = (LQ3['사건'] || []).map(e => ({t:+e.p, lab:e.d === '위로' ? '▲' : '▼'}));
   dual($('#lq1'), [{name:'M1/M2', col:M1C, type:'line', v:YM.map(r), w:2.4}, {name:'기준선', col:INK, type:'line', v:YM.map(b), dashAll:true, w:1.6}, {name:'7년 이동평균', col:'#93a1ac', type:'line', v:YM.map(b7), dashAll:true, w:1.2}],
@@ -2819,14 +2849,14 @@ function jrPanel(id, name, M){
   const lk = Object.keys(M).map(Number).sort((a, b) => a - b), last = lk[lk.length - 1], now = +M[last];
   // 시장 40: 숫자 줄(비교 대상·숫자·기준)은 툴팁 없이 그대로 보이게 둠
   const s40 = `${fmtYM(last)} · 장기 평균 ${mean.toFixed(1)}% (${now >= mean ? '평균 위' : '평균 아래'}) · 바닥권 ${q20.toFixed(1)}%`;
-  return `<div><div class="nm">${name}</div><div class="big">${now.toFixed(1)}%</div><div class="s">장기 평균 ${mean.toFixed(1)}% ${now >= mean ? '위' : '아래'}${TIP(s40)}</div><div id="${id}" data-mean="${mean}" data-q20="${q20}"></div></div>`;
+  return `<div><div class="nm">${name}</div><div class="big">${now.toFixed(1)}%</div><div class="s">장기 평균 ${mean.toFixed(1)}% ${now >= mean ? '위' : '아래'} ${(d => `<b class="jrd70" style="color:${d >= 0 ? '#b42520' : '#1c5fb8'}">평균보다 ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p</b>`)((Math.round(now * 10) - Math.round(mean * 10)) / 10)}${TIP(s40)}</div><div id="${id}" data-mean="${mean}" data-q20="${q20}"></div></div>`;
 }
 function jrDraw(id, M, name){ const el = $('#' + id); if (!el) return; const mean = +el.dataset.mean, q20 = +el.dataset.q20;
-  dual(el, [{name:'전세가율', col:JRC, type:'line', v:YM.map(t => M[t] ?? null)}], {a:200001, b:202611, h:210, axisR:'%', hlines:[{v:mean, col:INK, t:`평균 ${mean.toFixed(1)}%`}, {v:q20, col:'#c97a1a'}], hl:[mean, q20], label:name + ' 전세가율'}); }
+  dual(el, [{name:'전세가율', col:JRC, type:'line', v:YM.map(t => M[t] ?? null)}], {a:200001, b:202611, h:210, axisR:'%', hlines:[{v:mean, col:INK, t:`전세가율 평균 ${mean.toFixed(1)}%`}, {v:q20, col:'#c97a1a'}], hl:[mean, q20], label:name + ' 전세가율'}); }
 // 시장 44(추가4): 전세가율 칸 읽는 법 그림 카드(자주색 선 = 전세가율, 검은 점선 = 장기 평균, 주황 점선 = 바닥권)
 const JRREAD = () => RDW([RC(SV(sH(15, INK, '6 4', 1.4) + sP(CV.hi, JRC)), 'up', '▲ 선이 검은 점선(평균) 위', '전세가가 매매가를 받치는 힘 큼(갭 작음)'),
   RC(SV(sH(12, INK, '6 4', 1.4) + sP('M2,14 C12,18 22,16 32,20 S40,19 44,19', JRC)), 'dn', '▼ 평균선 아래', '매매·전세 차이 큼 → 전세가 더 올라야 받쳐 줌'),
-  RC(SV(sH(8, INK, '6 4', 1.4) + sH(20, '#c97a1a', '6 4', 1.4) + sP('M2,16 C14,20 28,25 44,26', JRC)), 'dn', '▼ 주황 점선(바닥권) 아래', '과거 낮은 쪽 5분의 1 → 전세가율 바닥권')]);
+  RC(SV(sH(8, INK, '6 4', 1.4) + sH(20, '#c97a1a', '', 1.4) + sP('M2,16 C14,20 28,25 44,26', JRC)), 'dn', '▼ 주황 선(바닥권) 아래', '과거 낮은 쪽 5분의 1 → 전세가율 바닥권')]);
 function renderJr(){
   $('#jrread').innerHTML = JRREAD();
   const third = ['11', 'SDK'].includes(code) ? null : code, items = [['jr_s', '서울', '11'], ['jr_k', '수도권', 'SDK']].concat(third ? [['jr_c', cname(third), third]] : [['jr_c', '고른 지역', null]]);
@@ -3110,8 +3140,8 @@ function renderLd(){
   // 시장 40: 회색 설명 줄 2개 → 그래프 아래 [그래프 읽는 법](문구 그대로)
   $('#ldcap').innerHTML = '';
   $('#ld').innerHTML = `${legT(S, 'ld')}${RDW([   // 시장 44(추가4): 검은 점선 = 100(균형)
-      RC(SV(sH(15, INK, '4 4', 1.4) + sP(CV.hi, COL.jsu, '', 2.2) + sP('M2,11 C12,8 22,12 32,9 S40,10 44,8', COL.rsu, '', 2.2)), 'up', '▲ 선이 100 위', '구하는(사려는) 사람이 많은 쪽 → 가격을 받침'),
-      RC(SV(sH(15, INK, '4 4', 1.4) + sP(CV.lo, COL.jsu, '', 2.2) + sP('M2,19 C12,22 22,18 32,21 S40,20 44,22', COL.rsu, '', 2.2)), 'dn', '▼ 선이 100 아래', '내놓는(팔려는) 사람이 많은 쪽 → 가격이 약해지기 쉬움')])}<div id="ldc"></div>
+      RC(SV(sH(15, INK, '', 1.2) + sP(CV.hi, COL.jsu, '', 2.2) + sP('M2,11 C12,8 22,12 32,9 S40,10 44,8', COL.rsu, '', 2.2)), 'up', '▲ 선이 100 위', '구하는(사려는) 사람이 많은 쪽 → 가격을 받침'),
+      RC(SV(sH(15, INK, '', 1.2) + sP(CV.lo, COL.jsu, '', 2.2) + sP('M2,19 C12,22 22,18 32,21 S40,20 44,22', COL.rsu, '', 2.2)), 'dn', '▼ 선이 100 아래', '내놓는(팔려는) 사람이 많은 쪽 → 가격이 약해지기 쉬움')])}<div id="ldc"></div>
     ${GLH(`<div>${{SDK:'수도권', '11':'서울', '41':'경기', '28':'인천'}[sd] || SHORT[sd]} 값(구를 고르면 시도) · 100 = 균형${LOCAL116(sd) ? ' · 부동산원 매매수급(주간)은 수도권만 있어 이 지역은 KB 전세수급만(매수우위·매매거래활발은 심화 분석에서)' : ''}</div><div>100보다 높으면 구하는(사려는) 사람이 많은 쪽, 낮으면 내놓는(팔려는) 사람이 많은 쪽입니다. 매매 예측은 위 "시장 신호등"의 [매매] 탭에서 봅니다.</div>`)}
     <details class="more2"${LDX ? ' open' : ''}><summary>심화 분석 보기 ▾</summary><div class="cap" style="text-align:left;margin-top:6px"><button class="tbtn" id="ldx">${LDX ? 'KB 매수우위·매매거래활발 끄기' : 'KB 매수우위·매매거래활발도 보기'}</button> 이 두 지표는 1년 뒤 매매 방향을 맞히는 힘이 없었습니다(시장 24: "늘 오른다"고 본 것과 같은 58%).<br>선들은 매매가보다 먼저 움직이는지 보려고 겹친 참고 그림입니다. 매수우위·부동산원 매매수급은 매매가를 1~2개월 앞섰습니다(매매가와 함께 움직이는 정도가 매우 높음, 시장 21).<br>
     1년 뒤 매매 방향을 같은 잣대로 겨룬 결과(시장 24, 2021년 이후 시험, 시도): ${((SG24['선행겨루기'] || {})['순위'] || []).map((r, i) => `${i + 1}. ${r['지표']} ${r['적중(%)']}%`).join(' · ')}. 그래서 매매 예측은 위 "시장 신호등"의 [매매] 탭에서 거래량을 중심으로 봅니다(시장 25).<br>
@@ -3121,7 +3151,7 @@ function renderLd(){
 }
 // ---------- ⓘ 설명 ----------
 const INFO = {
-  multi:'<b>처음 화면 = 상승률</b>: 가격 선(KB 매매·대장, 필요하면 KB 전세)은 기간 시작점을 0%로 둔 상승률(오른쪽 "상승률 %" 축)입니다. 차트를 누르면 그 달이 0%가 되도록 다시 그리고(세로 점선 + "기준"), 다시 누르거나 위의 "기준 해제"를 누르면 기간 시작점으로 돌아갑니다. 마우스를 올리면 기준 대비 %와 원래 지수 값이 함께 나옵니다. 그 달에 값이 없는 선은 그 뒤 첫 값이 있는 달을 0%로 둡니다.<br>' +
+  multi:'<b>처음 화면 = 상승률</b>: 가격 선(KB 매매·대장, 필요하면 KB 전세)은 기간 시작점을 0%로 둔 상승률(오른쪽 "상승률 %" 축)입니다. 차트를 누르면 그 달이 0%가 되도록 다시 그리고(세로 선 + "기준"), 다시 누르거나 위의 "기준 해제"를 누르면 기간 시작점으로 돌아갑니다. 마우스를 올리면 기준 대비 %와 원래 지수 값이 함께 나옵니다. 그 달에 값이 없는 선은 그 뒤 첫 값이 있는 달을 0%로 둡니다.<br>' +
     '<b>입주 막대(왼쪽 축, 호·연간)</b> = 국토부 주택건설실적의 아파트 준공(2005~2025 연도별 엑셀 · 2011~ 통계누리 월별 합, 두 자료는 겹치는 해에 모두 같음). 진한 민트 = 실적, 같은 색 빗금 = 추정(착공을 서울 36개월, 경기·인천 30개월 민 값 × 과거 배율). 물량은 시도 단위뿐이라 구·시를 고르면 시도 값입니다. 아파트 준공 전체(국토부 주택건설실적, 시도 단위)이며, 공개 자료에 아파트 × 면적 표가 없어 소형을 빼지 않았습니다.<br>' +
     '<b>균형선(30년, 초록 점선)</b> = 1996~2025 평균. 2005~2025는 준공 실적, 1996~2004는 인허가를 시차만큼 민 추정값입니다. 판정 <span class="tag weak">같은 시기 수급과만 맞음 · 서울은 참고</span>: 수도권에서 "12개월 입주 − 균형선"은 같은 달 KB 전세수급지수와 반대로 뚜렷하게 움직이지만, 넘친 해 다음 해 전세 하락 적중은 50%였고, 서울은 부호가 반대입니다. 서울 30년 균형선의 1996~2004는 인허가 기반 추정이라 근거가 약합니다. 실측 21년선(2005~2025 평균, 연한 초록 짧은 점선)은 "균형선(21년 실측)" 단추로 볼 수 있습니다(기본 꺼짐).<br>' +
     '수요선 배지 <span class="tag weak">아래 = 상승 신호 강함 · 위 = 1.2배 넘을 때만 하락 · 서울은 신호 없음</span>는 시장 19번 검증 결과입니다(수도권·경기: 기준선 아래일 때 전세 상승 비율이 기본보다 18~30%p 높음, 위일 때 하락은 1.2배 넘는 구간에서만 뚜렷, 서울은 차이 없음). 인구 × 0.5% 수요선은 가장 약해 뺐습니다.<br>' +
@@ -3130,11 +3160,11 @@ const INFO = {
     '<b>전세가율</b>은 상승률이 아니라 % 값 그대로(분홍 축)이고, 장기 평균(자료 전 기간) 점선이 같이 나옵니다.<br>' +
     '<b>M1/M2</b>(전국, 보라 축)는 켜면 전체 평균 굵은 보라 점선이 같이 나옵니다. 판정 <span class="tag weak">근거 구간에서만 맞음</span>(시장 13번 검증).',
   un:'연한 보라 면적 = 전체 미분양, 회색 가는 막대 = 준공 후 미분양, 빨간 점선 = 그 단위의 전체 기간(2007~) 평균.<br>구 단위 값이 최근 10년 최대 50호 미만이면 기본으로 시도 값을 보여 주고, 단추로 구 값을 볼 수 있습니다. 경기 일반구는 자료가 시 단위뿐이라 상위 시 값입니다.<br>시간축·기간·기준점은 위 차트와 같이 움직입니다.',
-  ls_m21:'<b>출처</b>: 아실(asil.kr) APT 매물 추이 · 인터넷 매물 · 중복 매물 1건 처리. 아실 매물 추이 엑셀(2023-11-01~2026-12-15, 일별, Aside로 모음)만 씁니다. 화면에서 아실·네이버에 따로 접속하지 않습니다.<br><b>면적</b> = 매매·전세·월세를 쌓은 월 평균. 위 숫자 = 마지막 날 일별 값과 30일 전 대비 증감.<br><b>보정 기본안</b>: 하루 사이 ±30% 넘게 함께 뛴 날은 없었고, 여러 지역이 같이 뛴 날은 대부분 연휴 뒤 되돌림이었습니다. 계단으로 남은 2026-06-05 서울 전세·월세(매매·경기·인천은 계단 없음)는 집계 변경으로 의심해 그 날 앞을 비율로 이었고(세로 점선), 하루~사흘 빠졌다 돌아온 날(동대문·의왕 2025-04-15, 인천 시도 2026-07-02~04 신설 구 전환 등)은 뺐습니다. 원 값은 자료 파일에 따로 있습니다.<br>화성 4개 구는 2026-02, 인천 신설 4개 구는 2026-07부터, 부천 3개 구는 2024-01부터입니다. 옹진군·포천·여주 등 트리에 없는 곳은 자료만 보관합니다.<br>시간축·기간·기준점은 위 차트와 같이 움직입니다. "매물 칸 끄기"로 숨길 수 있습니다(공개 배포 대비).',
+  ls_m21:'<b>출처</b>: 아실(asil.kr) APT 매물 추이 · 인터넷 매물 · 중복 매물 1건 처리. 아실 매물 추이 엑셀(2023-11-01~2026-12-15, 일별, Aside로 모음)만 씁니다. 화면에서 아실·네이버에 따로 접속하지 않습니다.<br><b>면적</b> = 매매·전세·월세를 쌓은 월 평균. 위 숫자 = 마지막 날 일별 값과 30일 전 대비 증감.<br><b>보정 기본안</b>: 하루 사이 ±30% 넘게 함께 뛴 날은 없었고, 여러 지역이 같이 뛴 날은 대부분 연휴 뒤 되돌림이었습니다. 계단으로 남은 2026-06-05 서울 전세·월세(매매·경기·인천은 계단 없음)는 집계 변경으로 의심해 그 날 앞을 비율로 이었고(세로 선), 하루~사흘 빠졌다 돌아온 날(동대문·의왕 2025-04-15, 인천 시도 2026-07-02~04 신설 구 전환 등)은 뺐습니다. 원 값은 자료 파일에 따로 있습니다.<br>화성 4개 구는 2026-02, 인천 신설 4개 구는 2026-07부터, 부천 3개 구는 2024-01부터입니다. 옹진군·포천·여주 등 트리에 없는 곳은 자료만 보관합니다.<br>시간축·기간·기준점은 위 차트와 같이 움직입니다. "매물 칸 끄기"로 숨길 수 있습니다(공개 배포 대비).',
   sig:'<b>무엇</b>: 앞으로 전세·매매가 오를지 내릴지 세 기간(1년 이내 · 1년 · 2년)으로 나눠 보여 줍니다. 위 단추로 전세·매매를 바꾸고, 수도권 전체도 볼 수 있습니다.<br><b>전세</b>: 월세 부담(전환율과 전세대출 금리 차이), 전세 구하기 어려운 정도(KB 전세수급), 앞으로 입주, 전세가율 네 가지로 봅니다. 2011~2020년 자료로 규칙을 정하고 2021년 이후로 시험했을 때 1년 방향은 100번 중 92번 맞았습니다(지난 흐름이 그대로 간다고 봤을 때 59번).<br><b>매매</b>(시장 28): 저평가 계산기와 같은 방식으로 지역 평균 저평가(체력)를 구하고 → 갭메우기 국면인지 → 전고점까지 남은 폭 → 거래량 방아쇠 순서로 봅니다. 오르내림 숫자 예측은 과거 시험에서 충분히 맞지 않아 내지 않습니다. 거래량은 보조 지표(방아쇠)입니다.<br><b>한계</b>: 시험 기간이 한 번의 급등·급락뿐이라 실제보다 잘 맞아 보일 수 있습니다. <b>단계</b>: 1년 기준 상승률로 바꿔 7단계(강한 상승 +5% 이상 ~ 강한 하락 −5% 이하)로 부릅니다. 근거가 과거에 거의 없던 크기면 단계·숫자를 빼고 방향만 보여 줍니다. 투자 판단용이 아닌 참고 지표입니다.',
   eng_m21:'',
-  ls:'<b>무엇</b>: 매매·전세·월세 매물 건수(주 평균)를 작은 그래프 3개로 따로 봅니다. 각자 자기 세로축이라 크기가 달라도 흐름이 보입니다. 이름 단추를 누르면 그 그래프를 끄고 켭니다.<br><b>기간</b>: 자료가 있는 2023-11~만 그립니다(위 차트 기간이 더 늦게 시작하면 그 시작부터).<br><b>평균선</b>: 13주·26주·52주 이동평균과 전체 기간 평균 중 고릅니다. 시장 27 겨루기(앞 절반으로 문턱을 정하고 뒤 절반으로 시험): 평균선이 오름↔내림으로 꺾인 뒤 13주 가격 흐름이 그쪽으로 바뀐 비율에서 헛신호 비율을 뺀 점수가 13주 62 · 26주 57 · 52주 75로 52주가 이겨 기본입니다. 52주는 이사철 같은 계절 영향을 지우는 대신 느립니다. 자료가 3년뿐이고 52주선은 2024-10부터라 시험 기간이 1년이어서 <b>검증 약함</b>입니다. % 대신 선의 기울기와 그 뜻(위 문장)으로 봅니다.<br><b>▼▲ 두 선이 지나는 때</b>: 13주(최근 3개월) 선이 52주(1년) 선 아래로 지나면 ▼, 위로 지나면 ▲. 시장 28 검증(구·시, 2024-10~): ▼ 뒤 가격 흐름이 좋아지고 ▲ 뒤 나빠진 경우가 매매 100번 중 77번(헛신호 20번, 보통 11주 먼저)·전세 75번(헛신호 28번, 보통 7주 먼저)이었습니다. 자료가 3년뿐이라 참고로만 보세요.<br><b>보정 기본안</b>: 2026-06-05 서울 전세·월세 계단은 집계 변경 추정으로 그 날 앞을 비율로 이었고(세로 점선), 하루~사흘 빠졌다 돌아온 날은 뺐습니다. "매물 칸 끄기"로 숨길 수 있습니다(공개 배포 대비).',
-  vol:'<b>거래량의 역할</b>: 거래량은 방향을 만드는 원인이 아니라, 쌓인 힘(체력)을 실제 가격 움직임으로 바꾸는 방아쇠입니다. 거래가 터지거나 끊길 때 전환이 시작되는 경우가 많습니다.<br><b>무엇</b>: 국토부 아파트 매매 실거래 신고 건수(월, 해제 신고 거래 뺌). 이미 받아 둔 원본 자료 파일로 셌습니다(새 호출 없음).<br><b>마지막 2개월</b>은 계약 뒤 30일 안에 신고하면 되므로 덜 센 값이라 점선으로 그립니다.<br><b>평균 기준</b>: ① 자료 전체 기간(2006~) 평균 ② 보이는 기간 평균 ③ 12개월 이동평균. 시장 22 검증(3개월 평균 거래량, 앞 절반 2006~2016으로 규칙을 정하고 뒤 절반으로 시험): 거래량이 평균 위였던 달은 아래였던 달보다 그 뒤 12개월 매매가가 ①로 평균 +10.6%p 더 올랐고(구·시 68곳 모두 같은 쪽), ② +10.0%p, ③ +3.6%p여서 ①을 기본으로 두었습니다.<br><b>앞서는가</b>: 거래량 전년비로 8~11개월 뒤 매매 방향을 맞힌 비율은 2016~ 시험에서 49~53%로, "지금 방향이 이어진다"(64~87%)보다 못했습니다. 거래량 증가·감소 전환 26번 중 62%는 매매 전환보다 먼저 왔습니다(중앙값 4.5개월). 수준은 "지금 시장이 뜨거운가"를 보여 주지만 전환 예고로는 약합니다(참고).',
+  ls:'<b>무엇</b>: 매매·전세·월세 매물 건수(주 평균)를 작은 그래프 3개로 따로 봅니다. 각자 자기 세로축이라 크기가 달라도 흐름이 보입니다. 이름 단추를 누르면 그 그래프를 끄고 켭니다.<br><b>기간</b>: 자료가 있는 2023-11~만 그립니다(위 차트 기간이 더 늦게 시작하면 그 시작부터).<br><b>평균선</b>: 13주·26주·52주 이동평균과 전체 기간 평균 중 고릅니다. 시장 27 겨루기(앞 절반으로 문턱을 정하고 뒤 절반으로 시험): 평균선이 오름↔내림으로 꺾인 뒤 13주 가격 흐름이 그쪽으로 바뀐 비율에서 헛신호 비율을 뺀 점수가 13주 62 · 26주 57 · 52주 75로 52주가 이겨 기본입니다. 52주는 이사철 같은 계절 영향을 지우는 대신 느립니다. 자료가 3년뿐이고 52주선은 2024-10부터라 시험 기간이 1년이어서 <b>검증 약함</b>입니다. % 대신 선의 기울기와 그 뜻(위 문장)으로 봅니다.<br><b>▼▲ 두 선이 지나는 때</b>: 13주(최근 3개월) 선이 52주(1년) 선 아래로 지나면 ▼, 위로 지나면 ▲. 시장 28 검증(구·시, 2024-10~): ▼ 뒤 가격 흐름이 좋아지고 ▲ 뒤 나빠진 경우가 매매 100번 중 77번(헛신호 20번, 보통 11주 먼저)·전세 75번(헛신호 28번, 보통 7주 먼저)이었습니다. 자료가 3년뿐이라 참고로만 보세요.<br><b>보정 기본안</b>: 2026-06-05 서울 전세·월세 계단은 집계 변경 추정으로 그 날 앞을 비율로 이었고(세로 선), 하루~사흘 빠졌다 돌아온 날은 뺐습니다. "매물 칸 끄기"로 숨길 수 있습니다(공개 배포 대비).',
+  vol:'<b>거래량의 역할</b>: 거래량은 방향을 만드는 원인이 아니라, 쌓인 힘(체력)을 실제 가격 움직임으로 바꾸는 방아쇠입니다. 거래가 터지거나 끊길 때 전환이 시작되는 경우가 많습니다.<br><b>무엇</b>: 국토부 아파트 매매 실거래 신고 건수(월, 해제 신고 거래 뺌). 이미 받아 둔 원본 자료 파일로 셌습니다(새 호출 없음).<br><b>마지막 2개월</b>은 계약 뒤 30일 안에 신고하면 되므로 덜 센 값이라 옅은 선으로 그립니다.<br><b>평균 기준</b>: ① 자료 전체 기간(2006~) 평균 ② 보이는 기간 평균 ③ 12개월 이동평균. 시장 22 검증(3개월 평균 거래량, 앞 절반 2006~2016으로 규칙을 정하고 뒤 절반으로 시험): 거래량이 평균 위였던 달은 아래였던 달보다 그 뒤 12개월 매매가가 ①로 평균 +10.6%p 더 올랐고(구·시 68곳 모두 같은 쪽), ② +10.0%p, ③ +3.6%p여서 ①을 기본으로 두었습니다.<br><b>앞서는가</b>: 거래량 전년비로 8~11개월 뒤 매매 방향을 맞힌 비율은 2016~ 시험에서 49~53%로, "지금 방향이 이어진다"(64~87%)보다 못했습니다. 거래량 증가·감소 전환 26번 중 62%는 매매 전환보다 먼저 왔습니다(중앙값 4.5개월). 수준은 "지금 시장이 뜨거운가"를 보여 주지만 전환 예고로는 약합니다(참고).',
   eng:`입주가 부족하고 풀린 돈이 늘면 수요가 들어와 <b>전세·월세 ${VESSEL}에 차오르고, 가득 차 더 받을 자리가 없으면 넘쳐서 매매 그릇으로 갑니다</b>(위 끝 = 과거 최고, 아래 끝 = 과거 최저). ${OVF_SHORT} = ${OVF_SUB}.<br><b>전세</b> = 전세가율 vs 그 지역 장기 평균(자료 전 기간). 평균 아래 = 전세 ${VESSEL} 비어 있음 = 충전 기간, 평균 ±1%p = 평균 수준 · 차오르는 중, 평균 위 = 차오르는 중, 과거 고점권(그 지역 전세가율 과거 기록 상위 30%) = 임계점 근접.<br><b>월세</b> = (전환율 − 전세대출금리) 갭이 그 지역 평균 갭보다 큰지(시도 값).<br><b>매매</b> = 사이클 바닥(매매지수 7% 되돌림) 뒤 전세 누적 상승 − 매매 누적 상승. 0보다 크면 매매가 덜 올라 따라 오를 여력이 있음.<br><b>매매로 이동 중</b> = 전세·월세 ${VESSEL} 가득 + ${OVF_SHORT} 아직 여유 있음.<br>막대의 금액 = KB ㎡당 아파트 평균매매가(전용면적 기준) × 84㎡ × 전세가율(지역 평균값, 단지마다 다름).<br>등급(확정): 과거 같은 판정 뒤 12개월 매매 상승 비율 강 ≥ 80% · 중 65~80% · 약 < 65%. 노란 띠 = 시스템 위기 경고, 회색 띠 = 충전 기간 안내(전세가율 바닥권). 유동성 장세는 검증이 약해 "근거 보기" 안 참고 줄로만 둡니다.`,
   ld:'<b>거래량의 역할</b>: 거래량은 방향을 만드는 원인이 아니라, 쌓인 힘(체력)을 실제 가격 움직임으로 바꾸는 방아쇠입니다. 거래가 터지거나 끊길 때 전환이 시작되는 경우가 많습니다. 그래서 매매 1·2년은 체력(전세가 대비 매매가) → 방아쇠(거래량) 순서로 설명합니다.<br>KB 전세수급·매수우위·매매거래활발(월, 시도)과 부동산원 매매수급(주간을 월 평균, 2012-07~)을 한 축에 겹쳤습니다. 100 = 균형.<br>매수우위·부동산원 매매수급은 매매가를 1~2개월 앞섰습니다. 6개월 매매 방향은 이 지표들로 단순 추세보다 서울·수도권 5%p, 경기 18%p, 인천 8%p 더 맞혀 "시장 신호등" [매매] 탭의 "1년 이내" 상자에 씁니다. 1·2년은 거래량이 더 잘 맞아 거래량으로 봅니다(시장 25).',
   lq2:'',
@@ -3142,7 +3172,7 @@ const INFO = {
   lead:'대장(서울 = 선도단지, 경기·인천 = 시도 상위 15%, 구 = 대장단지 고친 방식)과 KB 매매지수를 2019-01 = 100으로 겹쳤습니다(전체단지는 시장 21에서 뺌).<br>요약 줄은 시장 14번 시차 비교 표(2021-01~, 월 변화끼리 같이 움직인 정도) 그대로입니다. "앞섬"은 대장단지가 앞설 때 같이 움직인 정도가 KB가 앞설 때보다 큰지로 봅니다.<br>자료 부족 = 대장단지 지수 참여 3곳 미만인 달이 2011년 이후 30% 넘음. 실거래 지수는 3개월 창이라 실제 앞섬은 1개월쯤 더 클 수 있습니다.',
   grp:'분당·노원·강남만 시험했습니다(300세대 이상). 가격대 = 그해 1월 평당가 3등분, 년식 = 그해 기준 준공 후 햇수.<br>5곳 미만 묶음은 점선과 "자료 부족". 단지가 해마다 다른 묶음으로 옮겨 다닙니다. 2019-01 = 100.',
   lq:'',
-  jr:'KB 전세가율(서울·수도권). 점선은 자료 기간(1998-12~) 장기 평균과 바닥권 선입니다.<br>사이클(매매지수 7% 되돌림 기준)이 끝난 바닥에서 전세가율은 2번 중 2번 평균 근처 이상으로 돌아왔습니다.<br>전세가율이 크게 낮았던 달(바닥권)은 서울 1998-12~2011-07, 수도권 1999-01~2011-06에 몰려 있고, 하위 10%는 서울 2007-11~2010-08, 수도권 2007-10~2010-07 한 덩어리입니다. 그 뒤 36개월 상승률은 서울 바닥권 +3.6%, 하위 10% −2.7%로 그 밖의 달 +25.2%보다 낮았지만, 사실상 한 번의 경험이라 근거가 약합니다(시장 14번 F).'
+  jr:'KB 전세가율(서울·수도권). 점선은 자료 기간(1998-12~) 장기 평균, 주황 실선은 바닥권 선입니다.<br>사이클(매매지수 7% 되돌림 기준)이 끝난 바닥에서 전세가율은 2번 중 2번 평균 근처 이상으로 돌아왔습니다.<br>전세가율이 크게 낮았던 달(바닥권)은 서울 1998-12~2011-07, 수도권 1999-01~2011-06에 몰려 있고, 하위 10%는 서울 2007-11~2010-08, 수도권 2007-10~2010-07 한 덩어리입니다. 그 뒤 36개월 상승률은 서울 바닥권 +3.6%, 하위 10% −2.7%로 그 밖의 달 +25.2%보다 낮았지만, 사실상 한 번의 경험이라 근거가 약합니다(시장 14번 F).'
 };
 // ---------- 시장 26: 칸마다 맨 위 "핵심 체크" 한 줄(질문 → 지금 답, 초록 = 가격에 유리 · 빨강 = 불리 · 회색 = 중립) ----------
 // 시장 40: 질문은 작은 라벨, 답은 배지(문구 그대로)
@@ -3290,11 +3320,12 @@ const ctrlHTML = p => `<details class="perd" id="${p}perd"><summary>기간 <b id
   <div class="seg" id="${p}quick"><button data-y="5">5년</button><button data-y="10">10년</button><button data-y="0">전체</button></div>${p === 'a' && MACRO63_ON ? `<button type="button" class="tbtn macb" id="amacro" aria-pressed="true" title="거시 사건 음영 켜고 끔">사건</button>${TIP(MAC_INFO)}` : ''}
   <span class="basebox" id="${p}base"></span>${p === 'a' ? `<span class="lb">보기</span><div class="seg vseg" id="aview"><button data-v="cum" title="시작점을 0%로 놓고 몇 % 올랐나">누적 상승률</button><button data-v="log" title="1억→2억과 10억→20억이 같은 높이로 보이게">비율로 보기</button></div>${TIP('차트를 누른 채 끌면 구간 상승률')}` : ''}`;
 function renderYears(){
-  const ys = []; for (let y = 2000; y <= YMAX; y++) ys.push(y);
+  const YF = YFIRST(); if (Y0 < YF) Y0 = YF; if (Y1 < Y0) Y1 = Y0;   // 작업2021e: 1986 자료가 있는 시도만 1986까지
+  const ys = []; for (let y = YF; y <= YMAX; y++) ys.push(y);
   ['a', 'c'].forEach(p => {
     $('#' + p + 'y0').innerHTML = ys.map(y => `<option ${y === Y0 ? 'selected' : ''}>${y}</option>`).join(''); $('#' + p + 'y1').innerHTML = ys.map(y => `<option ${y === Y1 ? 'selected' : ''}>${y}</option>`).join('');
     { const pl = $('#' + p + 'perlab'); if (pl) pl.textContent = `${Y0}~${Y1}`; }
-    $('#' + p + 'quick').querySelectorAll('button').forEach(b => { const n = +b.dataset.y; b.setAttribute('aria-pressed', Y1 === YMAX && (n ? Y0 === YNOW - n : Y0 === 2000)); });
+    $('#' + p + 'quick').querySelectorAll('button').forEach(b => { const n = +b.dataset.y; b.setAttribute('aria-pressed', Y1 === YMAX && (n ? Y0 === YNOW - n : Y0 === YF)); });
     { const mb = p === 'a' ? $('#amacro') : null; if (mb){ mb.setAttribute('aria-pressed', MACON); mb.onclick = () => { MACON = !MACON; mb.setAttribute('aria-pressed', MACON); macCard(null); renderMulti(); }; } }   // 작업57
     $('#' + p + 'base').innerHTML = BASE ? `기준 <b>${fmtYM(BASE)}</b> = 0% <button class="tbtn" data-x="1">기준 해제</button>` : `기준 = 기간 시작(<b>${Y0}-01</b>) = 0%`;
     const x = $('#' + p + 'base').querySelector('button'); if (x) x.onclick = () => { BASE = null; baseChanged(); };
@@ -3318,7 +3349,7 @@ function setupCtrl(){
     // 시장 45(5): [기간 ▾]·5년/10년/전체를 바꾸면 매물 그래프 아래 기간 조그(LSJ) 선택을 풀어 전체로
     $('#' + p + 'y0').onchange = () => { Y0 = Math.min(+$('#' + p + 'y0').value, Y1); LSJ = null; redraw(); };
     $('#' + p + 'y1').onchange = () => { Y1 = Math.max(+$('#' + p + 'y1').value, Y0); LSJ = null; redraw(); };
-    $('#' + p + 'quick').querySelectorAll('button').forEach(b => b.onclick = () => { const n = +b.dataset.y; Y1 = YMAX; Y0 = n ? YNOW - n : 2000; LSJ = null; redraw(); });
+    $('#' + p + 'quick').querySelectorAll('button').forEach(b => b.onclick = () => { const n = +b.dataset.y; Y1 = YMAX; Y0 = n ? YNOW - n : YFIRST(); LSJ = null; redraw(); });
   });
   $('#gseg').querySelectorAll('button').forEach(b => b.onclick = () => { grpKind = b.dataset.g; renderGrp(); });
   autoView();
@@ -3404,7 +3435,7 @@ function kbwSpark84(e, end){
     <text x="${ml - 4}" y="${(Y(hi - pad) + 4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#61707D">${(hi - pad).toFixed(1)}%</text><text x="${ml - 4}" y="${(Y(0) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#61707D">0%</text>${lo + pad < -0.05 && Y(lo + pad) - Y(0) > 11 ? `<text x="${ml - 4}" y="${(Y(lo + pad) + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#61707D">${(lo + pad).toFixed(1)}%</text>` : ''}
     <text x="${ml}" y="${SH - 4}" font-size="9.5" fill="#61707D">${ds[0].slice(2, 7).replace('-', '.')}</text><text x="${SW - mr}" y="${SH - 4}" text-anchor="end" font-size="9.5" fill="#61707D">${ds[n - 1].slice(2).replace(/-/g, '.')}</text>
     <path d="${path(cj)}" fill="none" stroke="${CJ}" stroke-width="2" stroke-linejoin="round"/><path d="${path(cm)}" fill="none" stroke="${CM}" stroke-width="2" stroke-linejoin="round"/>
-    <g class="kbwHv" visibility="hidden"><line class="hl" y1="${mt}" y2="${SH - mb}" stroke="#61707D" stroke-width="1" stroke-dasharray="2 2"/><circle class="hm" r="3.2" fill="${CM}" stroke="#fff" stroke-width="1.2"/><circle class="hj" r="3.2" fill="${CJ}" stroke="#fff" stroke-width="1.2"/></g>
+    <g class="kbwHv" visibility="hidden"><line class="hl" y1="${mt}" y2="${SH - mb}" stroke="#61707D" stroke-width="1"/><circle class="hm" r="3.2" fill="${CM}" stroke="#fff" stroke-width="1.2"/><circle class="hj" r="3.2" fill="${CJ}" stroke="#fff" stroke-width="1.2"/></g>
     <rect x="${ml}" y="0" width="${SW - ml - mr}" height="${SH}" fill="transparent"/></svg>`;
   const sn = t => `<div class="kbw83note" style="margin-top:2px;text-align:left">${t}</div>`;
   const short = b0 > 0 ? sn(`이 지역 KB 주간 값이 ${ds[b0].replace(/-/g, '.')} 주부터 있어 그 주를 0%로 그립니다`) : avail < KBW84_N ? sn(`이 지역 KB 주간 값이 ${D[L].replace(/-/g, '.')} 주에서 끝나 그 전 ${n}주만 그립니다`) : '';
@@ -3418,7 +3449,7 @@ function kbwTip84(ev){ const S = KBW84_SP, svg = document.querySelector('#kbwSp 
   [['.hm', m], ['.hj', j]].forEach(([c, v]) => { const el = g.querySelector(c); if (v == null) el.setAttribute('visibility', 'hidden'); else { el.removeAttribute('visibility'); el.setAttribute('cx', px); el.setAttribute('cy', S.Y(v)); } });
   tt.innerHTML = `<b>${S.ds[i].replace(/-/g, '.')} 주</b><br><span style="color:${S.CM}">●</span> 매매 <b>${kbwP(m)}</b><br><span style="color:${S.CJ}">●</span> 전세 <b>${kbwP(j)}</b><br><small>${S.ds[S.b0].replace(/-/g, '.')} 주 = 0% 기준 누적</small>`;
   tt.hidden = false; const W = r.width, left = px / S.SW * W, tw = tt.offsetWidth;
-  tt.style.left = Math.max(0, Math.min(W - tw, left < W / 2 ? left + 10 : left - tw - 10)) + 'px'; }
+  tt.style.left = Math.max(0, Math.min(W - tw, left < W / 2 ? left + 10 : left - tw - 10)) + 'px'; tt.style.top = -(tt.offsetHeight + 6) + 'px'; }   // 작업2021: 그래프 바로 위(선을 가리지 않게), 좌우만 따라감
 function kbwTipOff84(){ const tt = $('#kbwTt'), g = document.querySelector('#kbwSp .kbwHv'); if (tt) tt.hidden = true; if (g) g.setAttribute('visibility', 'hidden'); }
 let KBW84_DOC = false;
 function kbwBind84(){ const sp = $('#kbwSp'); if (!sp) return;
@@ -3520,7 +3551,7 @@ function jsqRule31(v, d, th){ const up = d > th, dn = d < -th;
 function jsqSVG31(Q, x, y, w, sdn, own){   // 전세수급 칸: 제목·값·26주 작은 선(100 기준 점선)·4주/13주 변화·판정 두 줄
   const sg = v => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
   let sp = ''; if (Q.sp && Q.sp.length > 2){ const L = Q.sp, m0 = Math.min(...L), m1 = Math.max(...L), pd = Math.max(1.5, (m1 - m0) * .12), lo = m0 - pd, hi = m1 + pd, sx = x + 2, sw = w - 80, sy = y + 52, sh = 40, Y = v => sy + sh * (1 - (v - lo) / (hi - lo)), X = i => sx + sw * i / (L.length - 1);
-    sp = (lo < 100 && hi > 100 ? `<line x1="${sx}" x2="${sx + sw}" y1="${Y(100).toFixed(1)}" y2="${Y(100).toFixed(1)}" stroke="#9aa6b2" stroke-dasharray="3 3"/><text class="s" x="${sx + sw + 6}" y="${(Y(100) + 4).toFixed(1)}" style="font-size:11px">100</text>` : '')   // 100 기준선은 범위 안일 때만
+    sp = (lo < 100 && hi > 100 ? `<line x1="${sx}" x2="${sx + sw}" y1="${Y(100).toFixed(1)}" y2="${Y(100).toFixed(1)}" stroke="#9aa6b2"/><text class="s" x="${sx + sw + 6}" y="${(Y(100) + 4).toFixed(1)}" style="font-size:11px">100</text>` : '')   // 100 기준선은 범위 안일 때만
       + `<text class="s" x="${sx}" y="${sy + sh + 14}" style="font-size:11px">${L.length - 1}주 전 ${L[0].toFixed(1)}</text><text class="s" x="${sx + sw + 6}" y="${(Y(L[L.length - 1]) + 4).toFixed(1)}" style="font-size:11px;font-weight:700">${L[L.length - 1].toFixed(1)}</text>`
       + `<path d="${L.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join('')}" fill="none" stroke="#0b7285" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(L.length - 1).toFixed(1)}" cy="${Y(L[L.length - 1]).toFixed(1)}" r="3.2" fill="#0b7285"/>`; }
   const y2 = Q.sp ? y + 132 : y + 62;
@@ -3756,7 +3787,7 @@ function renderRec(){ const box = $('#rec'); if (!box || !REC2011_ON) return; co
     + `<div class="cap">${recEsc(D.kind)} · 기준 ${recYM(D.asof)} 실거래 · 전고점 = 2021~22${D.gap22 ? ' · <span class="tag warn">이 지역은 2021~22 실거래 원본이 없어(행정구역 개편 전 옛 코드 자료가 비어 있음) 회복률은 거의 KB 시세 기준</span>' : ''}</div>` + bossH
     + `<div class="rec-ref">${ki ? `KB 매매지수 ${recPct(ki.r)} <small>(${recYM(ki.lt)})</small>` : ''}${li ? ` · ${recEsc(leadName(c))} 지수 ${recPct(li.r)} <small>(${recYM(li.lt)})</small>` : ''}</div>`
     + kbShare + `<div class="rec-sh">회복률 분포 <small>선도 + 중위 ${dt}곳</small></div>` + distH
-    + `<div class="rec-sh">회복률 추이 <small>월별 3개월 창 중앙값 ÷ 전고점 · 실거래가 있는 달만(빈 달은 선을 끊음)</small></div><div class="rec-per-b" role="group" aria-label="추이 기간">${PB.map(([k, t]) => `<button type="button" data-rp="${k}" aria-pressed="${REC_PER === k}">${t}</button>`).join('')}</div>${leg([{name:'선도', col:COL.lead}, {name:'중위(점선)', col:'#c97a1a'}, {name:'2021~22 전고점 기간', col:'#FFE8CC'}])}<div id="recc"></div>`
+    + `<div class="rec-sh">회복률 추이 <small>월별 3개월 창 중앙값 ÷ 전고점 · 실거래가 있는 달만(빈 달은 선을 끊음)</small></div><div class="rec-per-b" role="group" aria-label="추이 기간">${PB.map(([k, t]) => `<button type="button" data-rp="${k}" aria-pressed="${REC_PER === k}">${t}</button>`).join('')}</div>${leg([{name:'선도', col:COL.lead}, {name:'중위', col:'#c97a1a'}, {name:'2021~22 전고점 기간', col:'#FFE8CC'}])}<div id="recc"></div>`
     + `<div class="rec-sh">선도 회복 상위 5곳 <small>이름을 누르면 네이버 부동산 매물(새 탭)</small></div>` + tbl(D.top, '단지')
     + `<details class="more"><summary>선도 바구니 전체(${L.list.length}곳) · 중위 낮은·높은 5곳 ▾</summary>${tbl(L.list.filter(x => x.r != null), '선도 단지')}${L.list.some(x => x.r == null) ? `<div class="cap">전고점·현재 자료 없음: ${L.list.filter(x => x.r == null).map(x => recEsc(x.nm)).join(', ')}</div>` : ''}${tbl(M.low || [], '중위 낮은 5곳')}${tbl(M.high || [], '중위 높은 5곳')}</details>`
     + `<div class="cap rec-per">${per} · KB = 같은 단지 KB 일반가 ÷ KB 2021~22 최고 · 6개월 = 최근 3개월 거래가 2건 미만 · 환산 = 다른 타입을 ㎡당 가격으로 환산(오차 큼)</div>`;
@@ -3833,6 +3864,7 @@ function kids_has(k){ return TREE.some(r => r.p === k); }
 
 
 function renderAll(){
+  if (Y0 < YFIRST()) Y0 = YFIRST();   // 작업2021e: 1986 자료 없는 지역으로 바꾸면 2000부터
   const r = row(code); const path = [...ancestors(code), code].map(c => SHORT[c] || row(c).n).join(' > ');
   $('#title').textContent = path; document.title = path + ' · 지역 분석';
   $('#tsub').innerHTML = r.note ? TIP(r.note) : '';   // 시장 40: 회색 부제 → ⓘ
@@ -3861,7 +3893,7 @@ function findRegion(q){ if (!q) return null; q = q.trim(); const nm = r => r.n.r
 const LATE = ['매물_아실_시장20.json', '매물_시장22.json', '미분양.json', '계산기값_과거시점_시장35.json'];   /* 작업77(8차 검토): 아실 매물 자료 다시 부름 */   // 시장 43: 체력 기준을 시장 40 이전(25년차 이내 · 단순 평균)으로 되돌림 — 시장40 파일은 지우지 않고 연결만 끊음   // 시장 30: 과거 시점 계산기 값(매매 탭 점, 처음엔 꺼짐) · 시장 35: 시점 7개(2006·2020년 6월 추가) 새 파일
 let LATE_OK = false;
 Promise.all(['지역트리.json', 'kb_시구_시장25.json', '교차상관_2021.json', '유동성.json', '가격대년식.json', '전세가율.json', '공급_시장18.json', '대장_시장20.json', '전세수급_KB.json', '신호등_시장20.json', '에너지판_시장21.json', '유동성_시장21.json', '선행묶음_시장21.json', '매물경보_시장25.json', '유동성_시장22.json', '계기판_시장24.json', '거래량_시장22.json', '보강_시장24.json', '신호등_시장27.json', '회색구간_시장26.json', '회색구간기록_시장27.json', '매매체력_시장45.json', '출발준비_시장47.json', '../금융지표.json', '구입주연_시장48.json', '월세지수_시장48.json']
-  .map(n => fetch(n.startsWith('../') ? 'data/' + encodeURIComponent(n.slice(3)) : D(n)).then(r => r.ok ? r.json() : n.startsWith('../') ? null : Promise.reject(n + ' ' + r.status)))).then(([t, k, x, l, g, j, sp, ld, js, sg, eb, l2, lb, lw, l3, gb, vo, bg, s24, gr26, glog, bd28, pr47, fin, gs48j, rent48]) => { PR47 = pr47 || {}; FIN = fin || {}; GS48 = gs48j || {}; RENT48 = rent48 || {};
+  .map(n => fetch(n.startsWith('../') ? 'data/' + encodeURIComponent(n.slice(3)) : D(n)).then(r => r.ok ? r.json() : n.startsWith('../') ? null : Promise.reject(n + ' ' + r.status)).then(j => n === 'kb_시구_시장25.json' && j ? kbLong86(j) : j))).then(([t, k, x, l, g, j, sp, ld, js, sg, eb, l2, lb, lw, l3, gb, vo, bg, s24, gr26, glog, bd28, pr47, fin, gs48j, rent48]) => { PR47 = pr47 || {}; FIN = fin || {}; GS48 = gs48j || {}; RENT48 = rent48 || {};
   loadEnr19();   // 작업K19: 에너지 그림(모음표 따로 읽음, 못 읽어도 다른 칸은 그대로)
   loadKbw83();   // 작업83: KB 주간(따로 읽음, 못 읽어도 다른 칸은 그대로)
   if (RENT53_SHARE) fetch(D('월세비중_시장53.json')).then(r => r.ok ? r.json() : null).then(j => { RS53 = j || {}; if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});
