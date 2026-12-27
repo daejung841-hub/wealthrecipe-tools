@@ -307,7 +307,7 @@ function rdHtml(I, col, avgOn, lo, hi){
   const rc = (up, t, s) => `<div class="rc" role="listitem"${one ? ` title="${esc(s)}"` : ''}>${V(base + ln(up ? 'M2,22 C14,20 26,15 44,6' : 'M2,8 C14,10 26,15 44,24', 2.4) + dot(up ? '#C2410C' : '#1E8E5A'))}<div><b class="${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${esc(t)}</b>${one ? '' : esc(s)}</div></div>`;
   return `<div class="rdk" role="list" aria-label="${esc(I.name)} 그래프 읽는 법">${rc(true, R[0], R[1])}${rc(false, R[2], R[3])}</div>`; }
 const lastV = p => { for (let i = p.length - 1; i >= 0; i--) if (p[i] != null) return p[i]; return null; };
-const legend = (ser, avgOn, I) => `<div class="mo-lg">${ser.map(s => `<span><i style="background:${s.col}"></i>${esc(s.name)}</span>`).join('')}${avgOn ? '<span class="dl"><i></i>지역별 평균(점선)</span>' : ''}${I && I.bars ? '<span class="moxMa">막대 = 한 달 거래량 · 가는 연두 선 = 3개월 평균 · 진한 초록 선 = 12개월 평균 · 초록 면 = 3개월 평균이 12개월 평균 위</span>' : I && I.ma3 ? '<span class="moxMa"><i></i>3개월 평균(회색 잔 점선)</span>' : ''}${I && I.ref ? `<span class="moxMa"><i></i>${esc(I.ref.lab)} 기준선(회색 점선)</span>` : ''}${I && I.sign ? '<span class="moxAxn">세로축 = 상승률(%) · 기준 달 = 0%</span>' : ''}</div>`;
+const legend = (ser, avgOn, I) => `<div class="mo-lg">${ser.map(s => `<span><i style="background:${s.col}"></i>${esc(s.name)}</span>`).join('')}${avgOn ? '<span class="dl"><i></i>지역별 평균(점선)</span>' : ''}${I && I.bars ? '<span class="moxMa">막대 = 한 달 거래량 · 가는 연두 선 = 3개월 평균 · 진한 초록 선 = 12개월 평균 · 초록 면 = 3개월 평균이 12개월 평균 위</span>' : I && I.ma3 ? '<span class="moxMa"><i></i>3개월 평균(회색 잔 점선)</span>' : ''}${I && I.ref ? `<span class="moxMa moxRefL"><i></i>${esc(I.ref.lab)} 기준선(회색 실선)</span>` : ''}${I && I.sign ? '<span class="moxAxn">세로축 = 상승률(%) · 기준 달 = 0%</span>' : ''}</div>`;
 // 시장 45(8번): 기준선 색 = 시황 분석 100선과 같은 회색(#9AA8B4, 점선 3 3) · 글자 #61707D. 계산 바뀜 없음(그리는 선만)
 const REFC = '#9AA8B4', REFT = '#61707D';
 // 3개월 평균선: 그 달과 앞 2개월이 모두 있는 달만(원래 자료 s.o에서 읽어 기간 첫 두 달도 이어짐)
@@ -320,7 +320,7 @@ function chart(ser, o){ const {W, H, lo, hi, i0, N, I, avgOn, mob, small} = o;
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="mo-gl"/><text x="${ml - 4}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end" class="mo-ax">${axFmt(v, I)}</text>`;
   if (I.unit === '%p' && lo < 0 && hi > 0) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#61707D" stroke-width="1"/>`;
   if (I.ref && I.ref.v >= lo && I.ref.v <= hi){ const ry = Y(I.ref.v).toFixed(1);   // 시장 45(8번): +5%·100 가로 점선 + 오른쪽 끝 라벨
-    g += `<line x1="${ml}" x2="${W - mr}" y1="${ry}" y2="${ry}" stroke="${REFC}" stroke-width="1.3" stroke-dasharray="3 3" class="moxRef"/><text x="${ml + 4}" y="${(+ry - 4).toFixed(1)}" text-anchor="start" font-size="${small ? 9.5 : 10.5}" font-weight="700" fill="${REFT}" stroke="#fff" stroke-width="3" paint-order="stroke" class="moxRefT">${esc(I.ref.lab)}</text>`; }
+    g += `<line x1="${ml}" x2="${W - mr}" y1="${ry}" y2="${ry}" stroke="${REFC}" stroke-width="1.2" class="moxRef"/><text x="${ml + 4}" y="${(+ry - 4).toFixed(1)}" text-anchor="start" font-size="${small ? 9.5 : 10.5}" font-weight="700" fill="${REFT}" stroke="#fff" stroke-width="3" paint-order="stroke" class="moxRefT">${esc(I.ref.lab)}</text>`; }
   const y0 = Math.floor(mT(i0) / 100), y1 = Math.floor(mT(i0 + N - 1) / 100), ys = Math.max(1, Math.ceil((y1 - y0 + 1) / (small ? 3 : mob ? 4 : 8)));
   for (let y = y0; y <= y1; y++){ if ((y - y0) % ys) continue; const i = y * 12 - i0; if (i < 0 || i >= N) continue; g += `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="mo-ax">${small ? "'" + String(y).slice(2) : y}</text>`; }
   let lines = '';
@@ -469,7 +469,7 @@ function css(){ if (document.getElementById('moxCss')) return; const st = docume
 .moxT tr.y th,.moxT tr.y td{border-top:1px solid var(--border-strong)}
 .moxSel{height:38px;min-width:0;flex:1 1 auto;max-width:calc(100% - 44px);padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
 #moInd:has(.moxSel),#moInd2:has(.moxSel){display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;flex:1 1 auto}
-.mo-lg .moxMa i{width:16px;height:0;border-radius:0;border-top:2px dotted #9AA8B4;background:none}
+.mo-lg .moxMa i{width:16px;height:0;border-radius:0;border-top:2px dotted #9AA8B4;background:none}.mo-lg .moxRefL i{border-top:1.5px solid #9AA8B4}
 .mo-grid > .mo-lg{grid-column:1/-1}
 .mo-t td.moxGe{color:var(--ink-muted)}
 .moxBase{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 2px;font-size:12.5px}
