@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<script>/* 시험 주소(preview): data/ 자료는 원래 폴더에서 — 작업116 전국판 자료(지역트리·KB·거래량·미분양·공급·선행·전세수급·인구)만 이 폴더(금리 등 나머지는 라이브 자료) */(function(){var of=window.fetch,LOC=["지역/지역트리.json", "지역/kb_시구_시장25.json", "지역/거래량_시장22.json", "지역/미분양.json", "지역/공급_시장18.json", "지역/선행묶음_시장21.json", "지역/전세수급_KB.json", "지역/인구_지방116.json"];window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("data/")===0){var d;try{d=decodeURIComponent(u.slice(5).split("?")[0]);}catch(e){d=u.slice(5);}if(LOC.indexOf(d)<0)u="../../market-analysis/"+u;}return of.call(this,u,o);};})();</script>
+<script>/* 시험 주소(preview): data/ 자료는 원래 폴더에서 — 작업116 전국판 자료(지역트리·KB·거래량·미분양·공급·선행·전세수급·인구)만 이 폴더(금리 등 나머지는 라이브 자료) */(function(){var of=window.fetch,LOC=["지역/지역트리.json", "지역/kb_시구_시장25.json", "지역/거래량_시장22.json", "지역/미분양.json", "지역/공급_시장18.json", "지역/선행묶음_시장21.json", "지역/전세수급_KB.json", "지역/인구_지방116.json", "지역/kb_시도_장기.json"];window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("data/")===0){var d;try{d=decodeURIComponent(u.slice(5).split("?")[0]);}catch(e){d=u.slice(5);}if(LOC.indexOf(d)<0)u="../../market-analysis/"+u;}return of.call(this,u,o);};})();</script>
 <script>/* 시험 주소(미리보기) 표시 — preview 폴더 전용 */document.addEventListener("DOMContentLoaded",function(){if(window.top!==window)return;var d=document.createElement("div");d.id="previewBannerTest";d.textContent="시험 주소(미리보기) — 실제 사이트 아님";d.setAttribute("style","position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483646;background:#b91c1c;color:#fff;font:600 12px/1.5 sans-serif;padding:2px 12px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.92;white-space:nowrap");document.body.appendChild(d);});</script>
 <script src="../../config.js"></script>
 <script src="../../gate.js"></script>
@@ -1173,6 +1173,11 @@ const CIND = [{k:'buy', name:'KB 매매'}, {k:'jeon', name:'KB 전세'}, {k:'lea
 const CPAL = ['#2f6fe0', '#e8590c', '#1e8e5a', '#7c5cd6', '#b08900'];
 let CMP = ['11680', '11350', '41135'], CK = 'buy'; const CCOL = {};
 const row = c => TREE.find(x => x.c === c);
+// 작업2021e(12/27 대표님): 서울·광역시(시도)의 KB 매매·전세지수를 1986-01부터 — data/지역/kb_시도_장기.json(KB월간시계열 같은 기준 2026.01=100, 2000-01 앞만)을 빈 달에만 채움(지금 파일 값 그대로). 못 읽으면 지금처럼 2000~
+function kbLong86(j){ return fetch(D('kb_시도_장기.json')).then(r => r.ok ? r.json() : null).catch(() => null).then(L => { if (L) Object.keys(L).forEach(c => { if (c[0] === '_' || !j[c]) return; ['매매지수', '전세지수'].forEach(nm => { const src = L[c][nm], dst = j[c][nm]; if (!src || !dst) return; Object.keys(src).forEach(t => { if (dst[t] == null) dst[t] = [src[t], 0]; }); }); }); return j; }); }
+// 그 지역 KB 매매지수 첫 달(시도 서울·광역시 1986-01, 그 밖 2000-01 이후) · '전체' 시작 연도
+const kbFirst = c => { const o = (KB[c] || {})['매매지수'] || {}; let m = null; for (const t in o) if (o[t] && o[t][0] != null && (m == null || +t < m)) m = +t; return m; };
+const YFIRST = () => { const m = kbFirst(code); return m && m < 200001 ? Math.floor(m / 100) : 2000; };
 function kbS(c, nm){ const o = (KB[c] || {})[nm] || {}; return {v:YM.map(t => o[t] ? o[t][0] : null), dash:YM.map(t => !!(o[t] && o[t][1]))}; }
 // 거래 단지 0곳인 달은 빈칸(끊어 그림)
 function siS(c, nm){ const o = (SI[c] || {})[nm] || {}; return {v:YM.map(t => o[t] && o[t][1] > 0 ? o[t][0] : null), n:YM.map(t => o[t] ? o[t][1] : null)}; }
@@ -3318,11 +3323,12 @@ const ctrlHTML = p => `<details class="perd" id="${p}perd"><summary>기간 <b id
   <div class="seg" id="${p}quick"><button data-y="5">5년</button><button data-y="10">10년</button><button data-y="0">전체</button></div>${p === 'a' && MACRO63_ON ? `<button type="button" class="tbtn macb" id="amacro" aria-pressed="true" title="거시 사건 음영 켜고 끔">사건</button>${TIP(MAC_INFO)}` : ''}
   <span class="basebox" id="${p}base"></span>${p === 'a' ? `<span class="lb">보기</span><div class="seg vseg" id="aview"><button data-v="cum" title="시작점을 0%로 놓고 몇 % 올랐나">누적 상승률</button><button data-v="log" title="1억→2억과 10억→20억이 같은 높이로 보이게">비율로 보기</button></div>${TIP('차트를 누른 채 끌면 구간 상승률')}` : ''}`;
 function renderYears(){
-  const ys = []; for (let y = 2000; y <= YMAX; y++) ys.push(y);
+  const YF = YFIRST(); if (Y0 < YF) Y0 = YF; if (Y1 < Y0) Y1 = Y0;   // 작업2021e: 1986 자료가 있는 시도만 1986까지
+  const ys = []; for (let y = YF; y <= YMAX; y++) ys.push(y);
   ['a', 'c'].forEach(p => {
     $('#' + p + 'y0').innerHTML = ys.map(y => `<option ${y === Y0 ? 'selected' : ''}>${y}</option>`).join(''); $('#' + p + 'y1').innerHTML = ys.map(y => `<option ${y === Y1 ? 'selected' : ''}>${y}</option>`).join('');
     { const pl = $('#' + p + 'perlab'); if (pl) pl.textContent = `${Y0}~${Y1}`; }
-    $('#' + p + 'quick').querySelectorAll('button').forEach(b => { const n = +b.dataset.y; b.setAttribute('aria-pressed', Y1 === YMAX && (n ? Y0 === YNOW - n : Y0 === 2000)); });
+    $('#' + p + 'quick').querySelectorAll('button').forEach(b => { const n = +b.dataset.y; b.setAttribute('aria-pressed', Y1 === YMAX && (n ? Y0 === YNOW - n : Y0 === YF)); });
     { const mb = p === 'a' ? $('#amacro') : null; if (mb){ mb.setAttribute('aria-pressed', MACON); mb.onclick = () => { MACON = !MACON; mb.setAttribute('aria-pressed', MACON); macCard(null); renderMulti(); }; } }   // 작업57
     $('#' + p + 'base').innerHTML = BASE ? `기준 <b>${fmtYM(BASE)}</b> = 0% <button class="tbtn" data-x="1">기준 해제</button>` : `기준 = 기간 시작(<b>${Y0}-01</b>) = 0%`;
     const x = $('#' + p + 'base').querySelector('button'); if (x) x.onclick = () => { BASE = null; baseChanged(); };
@@ -3346,7 +3352,7 @@ function setupCtrl(){
     // 시장 45(5): [기간 ▾]·5년/10년/전체를 바꾸면 매물 그래프 아래 기간 조그(LSJ) 선택을 풀어 전체로
     $('#' + p + 'y0').onchange = () => { Y0 = Math.min(+$('#' + p + 'y0').value, Y1); LSJ = null; redraw(); };
     $('#' + p + 'y1').onchange = () => { Y1 = Math.max(+$('#' + p + 'y1').value, Y0); LSJ = null; redraw(); };
-    $('#' + p + 'quick').querySelectorAll('button').forEach(b => b.onclick = () => { const n = +b.dataset.y; Y1 = YMAX; Y0 = n ? YNOW - n : 2000; LSJ = null; redraw(); });
+    $('#' + p + 'quick').querySelectorAll('button').forEach(b => b.onclick = () => { const n = +b.dataset.y; Y1 = YMAX; Y0 = n ? YNOW - n : YFIRST(); LSJ = null; redraw(); });
   });
   $('#gseg').querySelectorAll('button').forEach(b => b.onclick = () => { grpKind = b.dataset.g; renderGrp(); });
   autoView();
@@ -3861,6 +3867,7 @@ function kids_has(k){ return TREE.some(r => r.p === k); }
 
 
 function renderAll(){
+  if (Y0 < YFIRST()) Y0 = YFIRST();   // 작업2021e: 1986 자료 없는 지역으로 바꾸면 2000부터
   const r = row(code); const path = [...ancestors(code), code].map(c => SHORT[c] || row(c).n).join(' > ');
   $('#title').textContent = path; document.title = path + ' · 지역 분석';
   $('#tsub').innerHTML = r.note ? TIP(r.note) : '';   // 시장 40: 회색 부제 → ⓘ
@@ -3889,7 +3896,7 @@ function findRegion(q){ if (!q) return null; q = q.trim(); const nm = r => r.n.r
 const LATE = ['매물_아실_시장20.json', '매물_시장22.json', '미분양.json', '계산기값_과거시점_시장35.json'];   /* 작업77(8차 검토): 아실 매물 자료 다시 부름 */   // 시장 43: 체력 기준을 시장 40 이전(25년차 이내 · 단순 평균)으로 되돌림 — 시장40 파일은 지우지 않고 연결만 끊음   // 시장 30: 과거 시점 계산기 값(매매 탭 점, 처음엔 꺼짐) · 시장 35: 시점 7개(2006·2020년 6월 추가) 새 파일
 let LATE_OK = false;
 Promise.all(['지역트리.json', 'kb_시구_시장25.json', '교차상관_2021.json', '유동성.json', '가격대년식.json', '전세가율.json', '공급_시장18.json', '대장_시장20.json', '전세수급_KB.json', '신호등_시장20.json', '에너지판_시장21.json', '유동성_시장21.json', '선행묶음_시장21.json', '매물경보_시장25.json', '유동성_시장22.json', '계기판_시장24.json', '거래량_시장22.json', '보강_시장24.json', '신호등_시장27.json', '회색구간_시장26.json', '회색구간기록_시장27.json', '매매체력_시장45.json', '출발준비_시장47.json', '../금융지표.json', '구입주연_시장48.json', '월세지수_시장48.json']
-  .map(n => fetch(n.startsWith('../') ? 'data/' + encodeURIComponent(n.slice(3)) : D(n)).then(r => r.ok ? r.json() : n.startsWith('../') ? null : Promise.reject(n + ' ' + r.status)))).then(([t, k, x, l, g, j, sp, ld, js, sg, eb, l2, lb, lw, l3, gb, vo, bg, s24, gr26, glog, bd28, pr47, fin, gs48j, rent48]) => { PR47 = pr47 || {}; FIN = fin || {}; GS48 = gs48j || {}; RENT48 = rent48 || {};
+  .map(n => fetch(n.startsWith('../') ? 'data/' + encodeURIComponent(n.slice(3)) : D(n)).then(r => r.ok ? r.json() : n.startsWith('../') ? null : Promise.reject(n + ' ' + r.status)).then(j => n === 'kb_시구_시장25.json' && j ? kbLong86(j) : j))).then(([t, k, x, l, g, j, sp, ld, js, sg, eb, l2, lb, lw, l3, gb, vo, bg, s24, gr26, glog, bd28, pr47, fin, gs48j, rent48]) => { PR47 = pr47 || {}; FIN = fin || {}; GS48 = gs48j || {}; RENT48 = rent48 || {};
   loadEnr19();   // 작업K19: 에너지 그림(모음표 따로 읽음, 못 읽어도 다른 칸은 그대로)
   loadKbw83();   // 작업83: KB 주간(따로 읽음, 못 읽어도 다른 칸은 그대로)
   if (RENT53_SHARE) fetch(D('월세비중_시장53.json')).then(r => r.ok ? r.json() : null).then(j => { RS53 = j || {}; if (MODE === 'a'){ renderChips(); renderMulti(); } }).catch(() => {});

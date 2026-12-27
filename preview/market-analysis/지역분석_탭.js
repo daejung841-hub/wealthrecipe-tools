@@ -202,6 +202,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
     const o = ((g('KB') || {})[c] || {})['전세가율'] || {}, ks = Object.keys(o).filter(t => o[t] && o[t][0] != null).sort(), t = ks[ks.length - 1], nv = t ? +o[t][0] : null;
     const d = nv != null && ja ? (Math.round(nv * 10) - Math.round(ja.v * 10)) / 10 : null;
     b.innerHTML = (B ? `기준 <b>${ym(B)}</b> = 0% <button type="button" class="tbtn" data-r70="1">처음으로</button>` : `기준 = 기간 시작(<b>${y0}년 1월</b>) = 0%`)
+      + ((m0 => m0 ? ` <small>· 이 지역 KB 자료 ${Math.floor(m0 / 100)}년 ${m0 % 100}월부터</small>` : '')(typeof kbFirst === 'function' ? kbFirst(c) : null))   // 작업2021e
       + ` <small>· 그래프에서 달을 누르면(휴대폰은 짧게 톡) 그 달이 기준 · 누른 채 옆으로 끌면 값만 봐요</small>`
       + (d != null ? `<br>전세가율 지금 <b>${nv.toFixed(1)}%</b> <small>(${String(t).slice(0, 4)}-${String(t).slice(4)})</small> · 평균 ${ja.v.toFixed(1)}%보다 <b style="color:${d >= 0 ? '#b42520' : '#1c5fb8'}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}%p</b>` : '');
     const r = b.querySelector('[data-r70]'); if (r) r.onclick = () => { BASE = null; baseChanged(); }; }
