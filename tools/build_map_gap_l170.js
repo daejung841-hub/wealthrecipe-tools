@@ -26,9 +26,15 @@ for (const p of Z.pts) for (const z of p[2]) {
   if (mm) add(z[iS], gu, mm[1], p[0], p[1]);
 }
 for (const r of D) if (r.lat && r.lng) add(region(r) === '서울' ? '서울' : region(r), r.gu, dongOf(r.jibun), +r.lat, +r.lng);
+// 12-27 추가: 목록표 행과 이름이 다른 지도 점이 고시로 같은 사업임을 확인한 곳 — 그 점이 있으면 빈 구역에서 뺀다(목록표 키 → 지도 점 키)
+const SAME = {
+  '모아타운|망우동 509|': '서울_일반재개발|망우동 509-1(가로주택)|',   // 서울시 고시 2026-671: 관리지역 유일 사업 A-1 시행자 '조합(조합확장 예정)', 509번지가 509-1 선 안
+  '경기인천|송월아파트|': '경기인천|송월아파트구역|',                   // 인천 중구 고시 2024-4 송월동1가 10-1 = 지도 점 같은 필지
+  '경기인천|냉천지구|': '경기인천|안양 냉천지구(주거환경개선)|',         // 안양 냉천지구 주거환경개선 안양동 618 = 지도 점 같은 필지
+};
 const out = [];
 for (const r of D) {
-  if (dotKeys.has(lk(r))) continue;
+  if (dotKeys.has(lk(r)) || dotKeys.has(SAME[lk(r)])) continue;
   const sd = region(r);
   let y = null, x = null, ap = 0;
   if (r.lat && r.lng) { y = +r.lat; x = +r.lng; ap = 1; }
