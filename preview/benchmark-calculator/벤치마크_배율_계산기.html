@@ -13460,7 +13460,8 @@ function bldgRowL125(id){
 }
 if (BUNDLES.L116) L99A_URL.salePrice = '지도자료_202611/분양가_대표평형_1116g8.json';
 if (BUNDLES.L121){ if (BUNDLES.L116) L99A_URL.salePrice = '지도자료_202611/분양가_대표평형_1118g14.json'; L99A_URL.bunyang = '지도자료_202611/bunyang_l99_1118g14.json'; if (BUNDLES.L102C) L99A_URL.parking = '지도자료_202611/parking_l102d_1118g14.json'; }   // 묶음 L121(구현17): 청량리 키 = seed id · 서초포레스타2 공공분양 · 반포센트레빌 주차(건축물대장)   // 묶음 L116(구현9): 대표 평형 세대당 분양가(못 받으면 그 줄만 빠짐)
-L99A_URL.bunyang = '../preview/benchmark-calculator/지도자료_202612/bunyang_l1228.json?v=1228c';   // 시험판(12-28 작업123): 1118g14 482곳 + 청약홈 엄격 대조 3곳(봉담자이라피네·시흥금강펜테리움오션베이·화서역푸르지오브리셀) + 기사 1차 3곳(개포자이프레지던스·e편한세상운정어반프라임·계양효성해링턴플레이스). 라이브는 대표님 확인 뒤
+L99A_URL.bunyang = '../preview/benchmark-calculator/지도자료_202612/bunyang_l1228.json?v=1228d';   // 12-28 3차: 기사 완화 18곳(기준:완화) + HUG 서울 분양 개시일 14곳(출처 HUG 분양아파트 현황, 출처 줄만 그 이름으로)
+//   // 시험판(12-28 작업123): 1118g14 482곳 + 청약홈 엄격 대조 3곳(봉담자이라피네·시흥금강펜테리움오션베이·화서역푸르지오브리셀) + 기사 1차 3곳(개포자이프레지던스·e편한세상운정어반프라임·계양효성해링턴플레이스). 라이브는 대표님 확인 뒤
 // 묶음 L116: 분양 말풍선 '분양가' 줄 — "84형 4.9억 (청약홈)" / "84형 약 5.6억 (추정)" / "84형 6.8억 (기사)" + 3.3㎡당 값 작은 글씨. 자료 없으면 줄 없음
 function salePriceRowL116(id, row){
   const P = L99A.salePrice, v = P && id && id[0] !== '_' && Object.prototype.hasOwnProperty.call(P, id) ? P[id] : null; if (!v || v.값 == null) return '';
@@ -13507,7 +13508,7 @@ function saleBizNoteL99A(b, ext){
 // 묶음 L100: 평당가(기사) → 대표 평수 25·34평 환산 = 평당가 × 평형, 억 한 자리(1억 미만은 "9,800만"). 기사마다 숫자가 둘이면 각각 환산해 " / "로 이음
 function saleConvL100(raw, no34){   // 묶음 L117: no34 = 분양가 줄(L116)이 있어 34평 환산 숨김
   const parts = String(raw).split(/\s*\/\s*/).map(t => { const m = t.match(/^\s*([\d,]+)\s*(\(.*\))?\s*$/); return m ? { v: Number(m[1].replace(/,/g, '')), tag: m[2] || '' } : null; });
-  const base = '평당 ' + esc(raw) + '만 원';
+  const base = '평당 ' + esc(raw) + (/만\s*원/.test(String(raw)) ? '' : '만 원');   // 12-28 3차: 기사 표현에 '만원'이 이미 있으면(예 '1,600만원 수준') 안 붙임
   if (!parts.length || parts.some(x => !x || !isFinite(x.v) || x.v <= 0)) return base;
   const conv = (py) => parts.map(x => fmtWonL99A(Math.round(x.v * py)) + esc(x.tag)).join(' / ');
   return base + ' · 25평 환산 약 ' + conv(25) + (no34 ? '' : ' · 34평 환산 약 ' + conv(34)) + ' ' + tipL99A('환산 = 평당 분양가에 평형을 곱한 값으로, 실제 주택형 분양가와 다를 수 있어요.');
@@ -13537,7 +13538,7 @@ function saleTipL99A(id){
   }
   const L = ch ? (b.링크 || []).filter(Boolean).map(u => ext(u, '모집공고 보기')) : (b.링크 || []).filter(x => x && x.주소).map(x => ext(x.주소, (x.언론사 || '기사') + (x.날짜 ? '(' + x.날짜 + ')' : '')));
   const biz = saleBizL99A(b), bizNote = saleBizNoteL99A(b, ext);
-  const src = (ch ? '청약홈(한국부동산원)' : '기사 기준') + (L.length ? ' · ' + L.join(' · ') : '');
+  const src = (ch ? '청약홈(한국부동산원)' : (b.출처 && b.출처 !== '기사') ? esc(b.출처) : '기사 기준') + (L.length ? ' · ' + L.join(' · ') : '');
   return '<b>' + esc(b.분양당시이름 || '분양 정보') + '</b>'
     + row('분양 연월', when) + row('주택형별 최고 분양가', price) + row('1순위 경쟁률', comp) + (BUNDLES.L116 ? salePriceRowL116(id, row) : '')
     + (BUNDLES.L103 ? saleExtraL103(b, ch, row) : '')
