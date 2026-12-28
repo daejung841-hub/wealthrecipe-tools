@@ -14,7 +14,9 @@
   //  V2 = V1과 같되 나이 제한 없음(재건축 값 포함)
   //  국평 환산가 = 말풍선 KB 현재가 × 84 ÷ 그 시세 타입 전용㎡. 타입 넓이·소형 비율 = medal_area_l1228.json(seedChips.js에서)
   //  손 지정이 자동보다 먼저: daejang_override_l1228.json('지정' = 그 생활권 별 1위로(구 메달은 자동 순서 그대로), '빼기' = 구·생활권 순위 모두에서 뺌)
-  const RULES = { V0: { min: 200, old: null, act: false, zone: 'dong' }, V1: { min: 300, old: 30, act: true, zone: 'life' }, V2: { min: 300, old: null, act: true, zone: 'life' } };
+  const RULES = { V0: { min: 200, old: null, act: false, zone: 'dong' }, V1: { min: 300, old: 30, act: true, zone: 'life' }, V2: { min: 300, old: null, act: true, zone: 'life' }, V1b: { min: 300, old: 30, act: true, zone: 'life', tie: 0.03 } };
+  //  '실제 84㎡' = 단지 안에 79~89㎡ 세대가 50세대 이상(시세 칸 타입이 94㎡라도 84㎡ 세대가 있으면 84㎡ 단지 — 래미안대치팰리스1단지가 빠지던 원인)
+  //  V1b = V1 + 국평 환산가가 3% 안이면 세대수 많은 단지 먼저(동네가 인정하는 대장)
   const MEDAL = { rule: 'V1', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
   const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json';
   const MCOL = { 1: ['#E0A100', '#5C4300', '금'], 2: ['#A7B1BC', '#2F3A46', '은'], 3: ['#B8692E', '#fff', '동'], 4: ['#1E3A8A', '#fff', '4위'], 5: ['#1E3A8A', '#fff', '5위'] };
@@ -116,9 +118,10 @@
     try {
       const f = it.light || A.info(it); if (!f || f.cur == null || !(f.p === 34 || f.p === 25)) return null;
       const a = st.area && st.area[it.id], ar = f.p === 34 ? (a && a[0]) || 84 : (a && a[1]) || 59.9;
-      return [Math.round(f.cur * 84 / ar), f.p === 34 && ar >= 79 && ar <= 89];
+      return [Math.round(f.cur * 84 / ar), (f.p === 34 && ar >= 79 && ar <= 89) || has84(it)];
     } catch (e) { return null; }
   }
+  function has84(it){ const C = window.SEED_CHIPS && window.SEED_CHIPS[it.id], g = C && C[7]; if (!Array.isArray(g)) return false; let n = 0; for (let i = 0; i < g.length; i += 4) if (g[i + 3] >= 79 && g[i + 2] <= 89) n += g[i + 1] || 0; return n >= 50; }
   const smallShare = (it) => { const a = st.area && st.area[it.id]; return a && a[2] != null ? a[2] : 0; };
   const ovrHas = (k, it) => !!(st.ovr && (st.ovr[k] || []).some(n => n === it.id || n === it.name));
   function ranks(){
@@ -139,9 +142,10 @@
       (gu.get(g.gu) || gu.set(g.gu, []).get(g.gu)).push(o); (dg.get(z) || dg.set(z, []).get(z)).push(o);
     });
     const by0 = (a, b) => (R.act ? (b.act - a.act) : 0) || b.p - a.p || (+b.it.units || 0) - (+a.it.units || 0), by = (a, b) => (b.pin - a.pin) || by0(a, b);   // 손 지정은 생활권 별에만(구 메달은 자동 순서)
+    const tie = (arr) => { if (!R.tie) return arr; for (let i = 1; i < arr.length; i++) for (let j = i; j > 0; j--) { const a = arr[j - 1], b = arr[j]; if (a.pin === b.pin && a.act === b.act && a.p <= b.p * (1 + R.tie) && (+b.it.units || 0) > (+a.it.units || 0)) { arr[j - 1] = b; arr[j] = a; } else break; } return arr; };
     const pick = (a) => { if (R.old == null) return a; const y = a.filter(o => o.age <= R.old || o.pin); if (y.length >= 3) { ex.old += a.length - y.length; return y; } return a; };
-    st.zn = new Map(); gu.forEach(a => { pick(a).sort(by0).slice(0, MEDAL.guTop).forEach((o, i) => rk.set(o.it.id, { g: i + 1, d: 0, o })); });
-    dg.forEach(a0 => { const a = pick(a0).sort(by), top = a.length <= MEDAL.dongFewMax ? 1 : MEDAL.dongTop;
+    st.zn = new Map(); gu.forEach(a => { tie(pick(a).sort(by0)).slice(0, MEDAL.guTop).forEach((o, i) => rk.set(o.it.id, { g: i + 1, d: 0, o })); });
+    dg.forEach(a0 => { const a = tie(pick(a0).sort(by)), top = a.length <= MEDAL.dongFewMax ? 1 : MEDAL.dongTop;
       a.slice(0, top).forEach((o, i) => { const r = rk.get(o.it.id); if (r) r.d = i + 1; else rk.set(o.it.id, { g: 0, d: i + 1, o }); }); st.zn = st.zn || new Map(); st.zn.set(a[0] && a[0].z, a0.length); });
     st.rk = rk; st.rkN = L.length; st.ex = ex;
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { medal: { rule: st.rule, ex, gu: gu.size, zone: dg.size, ranked: rk.size } });
@@ -490,7 +494,7 @@
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { lab: st.lab, rule: st.rule });
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({}))]).then(([a, z, o]) => { st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
-    return { bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { st.under = !!v; if (ub) ub.setAttribute('aria-pressed', String(st.under)); A.groupsClear(); A.redraw(); }, ranks, F, st, MEDAL, flowOn: () => F.on, step: (k) => step(k), setMode: (m) => { F.mode = m; draw(); } };
+    return { bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { st.under = !!v; if (ub) ub.setAttribute('aria-pressed', String(st.under)); A.groupsClear(); A.redraw(); }, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), setMode: (m) => { F.mode = m; draw(); } };
   }
   window.FLOW_L1228 = { init };
 })();
