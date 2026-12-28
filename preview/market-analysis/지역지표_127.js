@@ -111,26 +111,37 @@ details.x127 .bd127{padding:0 16px 14px}
   async function drawO(bd, nw, open){
     const J = await load('외지인_시장127.json'), c = cur(), k = pickReg(J, c);
     if (!k){ nw.textContent = ''; if (open) bd.innerHTML = '<div class="empty">' + (J ? '이 지역은 부동산원 매입자 거주지 자료가 없어요' : '자료를 불러오지 못했어요') + '</div>'; return; }
-    const o = J['지역'][k], n = o.t.length, roll = (arr, i) => { let s = 0, q = 0; for (let j = i - 11; j <= i; j++){ if (j < 0 || arr[j] == null || o.t[j] == null) return null; s += arr[j]; } return s; };
-    const out = [], se = [], tt = [];
-    for (let i = 0; i < n; i++){ const T = roll(o.t, i); if (!T){ out.push(null); se.push(null); continue; } const I = roll(o.in, i), S = roll(o.se, i); out.push(I == null ? null : (1 - I / T) * 100); se.push(S == null ? null : S / T * 100); }
-    const L = n - 1, last = ymAdd(o.s, L), o5 = n > 72 ? out.slice(n - 72, n - 12).filter(v => v != null) : [], avg = o5.length ? o5.reduce((a, b) => a + b, 0) / o5.length : null;
-    nw.textContent = out[L] != null ? `외지인 ${out[L].toFixed(1)}%${String(c).slice(0, 2) !== '11' && se[L] != null ? ` · 서울 ${se[L].toFixed(1)}%` : ''}` : '';
+    const o = J['지역'][k], n = o.t.length, hasSD = Array.isArray(o.sd) && o.sd.some(x => x != null);
+    const roll = (arr, i) => { if (!arr) return null; let s = 0; for (let j = i - 11; j <= i; j++){ if (j < 0 || arr[j] == null || o.t[j] == null) return null; s += arr[j]; } return s; };
+    const out = [], loc = [], se = [];
+    for (let i = 0; i < n; i++){ const T = roll(o.t, i); if (!T){ out.push(null); loc.push(null); se.push(null); continue; } const I = roll(o.in, i), D = roll(o.sd, i), S = roll(o.se, i);
+      loc.push(I == null ? null : (1 - I / T) * 100); out.push(I == null || D == null ? null : (T - I - D) / T * 100); se.push(S == null ? null : S / T * 100); }
+    const main = hasSD ? out : loc, mainNm = hasSD ? '시도 밖 거주자' : '자기 시·군·구 밖 거주자', isSeoul = String(c).slice(0, 2) === '11';
+    const L = n - 1, last = ymAdd(o.s, L), p5 = n > 72 ? main.slice(n - 72, n - 12).filter(v => v != null) : [], avg = p5.length ? p5.reduce((a, b) => a + b, 0) / p5.length : null;
+    nw.textContent = main[L] != null ? `${hasSD ? '시도 밖' : '시·구 밖'} ${main[L].toFixed(1)}%${!isSeoul && se[L] != null ? ` · 서울 ${se[L].toFixed(1)}%` : ''}` : '';
     if (!open) return;
     const m12 = roll(o.t, L);
-    bd.innerHTML = `<div class="nt">외지인 = 이 지역(시·군·구) 밖에 사는 사람이 산 아파트 매매 비율이에요. 오르면 다른 지역 돈이 들어오고 있다는 뜻이고, 매수세가 지역 안 실수요인지 바깥 수요인지 가늠할 때 봐요.</div>${k !== String(c) ? `<div class="cap">이 지역 값이 따로 없어 <b>${nameOf(k)}</b> 값을 보여줘요.</div>` : ''}<div class="cap">최근 12개월(${fYM(ymAdd(o.s, L - 11))}~${fYM(last)}) 아파트 매매 ${m12 != null ? m12.toLocaleString() + '건' : '—'} 중 외지인 <b>${out[L] != null ? out[L].toFixed(1) + '%' : '—'}</b>${avg != null ? ` (그 앞 5년 평균 ${avg.toFixed(1)}%)` : ''} · 서울 거주자 <b>${se[L] != null ? se[L].toFixed(1) + '%' : '—'}</b></div><div><span class="lg"><i style="background:#c2410c"></i>외지인(시·군·구 밖 거주)</span><span class="lg"><i style="background:#2f6fb2"></i>그중 서울 거주자</span></div><div class="lc"></div><div class="src">한국부동산원 R-ONE「(월) 매입자거주지별 아파트매매거래현황」(신고 기준, 동·호수) · 12개월 합으로 비율을 구해 들쭉날쭉함을 줄임 · ${fYM(o.s)}~${fYM(last)} · 받은 날 ${(J['_설명'] || {})['받은날'] || ''}${(J['주의'] || {})[k] ? ' · ' + J['주의'][k] : ''}</div>`;
-    lines(bd.querySelector('.lc'), [{name:'외지인', col:'#c2410c', s:o.s, v:out}, {name:'서울 거주자', col:'#2f6fb2', s:o.s, v:se}], {unit:'%', zero:true, label:'외지인 매입 비율', from:ymAdd(o.s, 11)});
+    bd.innerHTML = `<div class="nt">원정 투자 수요 보기 — <b>${mainNm}</b>(${SHORTN(c)} 밖에 사는 사람)가 산 아파트 매매 비율이에요. 오르면 다른 지역 돈이 들어오고 있다는 뜻이에요.${isSeoul ? '' : ' 서울 거주자 비율은 그중 서울에서 온 매수예요.'}</div>${k !== String(c) ? `<div class="cap">이 지역 값이 따로 없어 <b>${nameOf(k)}</b> 값을 보여줘요.</div>` : ''}<div class="cap">기준: <b>${hasSD ? `${SHORTN(c)} 밖에 사는 매수자` : '자기 시·군·구 밖에 사는 매수자(같은 시도 포함)'}</b> · 최근 12개월(${fYM(ymAdd(o.s, L - 11))}~${fYM(last)}) 아파트 매매 ${m12 != null ? m12.toLocaleString() + '건' : '—'} 중 <b>${main[L] != null ? main[L].toFixed(1) + '%' : '—'}</b>${avg != null ? ` (그 앞 5년 평균 ${avg.toFixed(1)}%)` : ''}${!isSeoul ? ` · 서울 거주자 <b>${se[L] != null ? se[L].toFixed(1) + '%' : '—'}</b>` : ''}${hasSD && loc[L] != null ? ` · 참고: 자기 시·군·구 밖(같은 시도 포함) ${loc[L].toFixed(1)}%` : ''}</div><div class="lc"></div><div class="src">한국부동산원 R-ONE「(월) 매입자거주지별 아파트매매거래현황」(신고 기준, 동·호수) · 시도 밖 = 합계 − 관할 시군구내 − 관할 시도내 · 12개월 합으로 비율을 구해 들쭉날쭉함을 줄임 · ${fYM(o.s)}~${fYM(last)} · 받은 날 ${(J['_설명'] || {})['받은날'] || ''}${(J['주의'] || {})[k] ? ' · ' + J['주의'][k] : ''}</div>`;
+    lines(bd.querySelector('.lc'), [{name:hasSD ? '시도 밖' : '시·구 밖', col:'#c2410c', s:o.s, v:main, w:2.4}, !isSeoul && {name:'서울 거주자', col:'#2f6fb2', s:o.s, v:se}, hasSD && {name:'시·구 밖(같은 시도 포함)', col:'#b8c0c8', s:o.s, v:loc, dash:'4 4', w:1.4}], {unit:'%', zero:true, label:'외지인 매입 비율', from:ymAdd(o.s, 11)});
   }
   // ③ 전월세 전환율(구 단위)
+  // KB 전환율(시도 값, 서울·인천·경기만 — 멀티 차트와 같은 자료 BG['금리'][시도]['전환율'])
+  const kbConv = c => { let o; try { o = (((BG || {})['금리'] || {})[String(c).slice(0, 2)] || {})['전환율']; } catch (e){ return null; } if (!o) return null; const ks = Object.keys(o).filter(k => o[k] != null).sort(); if (!ks.length) return null;
+    const s0 = ks[0], n = ymDiff(s0, ks[ks.length - 1]) + 1; return {s:s0, v:Array.from({length:n}, (_, i) => { const x = o[ymAdd(s0, i)]; return x == null ? null : +x; })}; };
   async function drawC(bd, nw, open){
-    const J = await load('전환율_시장127.json'), c = cur(), k = pickReg(J, c);
-    if (!k){ nw.textContent = ''; if (open) bd.innerHTML = '<div class="empty">' + (J ? '이 지역은 부동산원 전환율 자료가 없어요' : '자료를 불러오지 못했어요') + '</div>'; return; }
-    const o = J['지역'][k], sd = String(c).slice(0, 2), so = k !== sd ? J['지역'][sd] : null, na = J['지역']['00'], L = o.v.length - 1;
-    nw.textContent = `${o.v[L] != null ? o.v[L].toFixed(2) + '%' : ''}${k !== String(c) ? ' (' + nameOf(k) + ')' : ''}`;
+    const J = await load('전환율_시장127.json'), c = cur(), k = pickReg(J, c), K = kbConv(c), sd = String(c).slice(0, 2);
+    const sumEl = bd.parentNode.querySelector('summary small'); if (sumEl) sumEl.textContent = K ? 'KB(시도) · 부동산원(구·시)' : '부동산원';
+    if (!k && !K){ nw.textContent = ''; if (open) bd.innerHTML = '<div class="empty">' + (J ? '이 지역은 전환율 자료가 없어요' : '자료를 불러오지 못했어요') + '</div>'; return; }
+    const o = k ? J['지역'][k] : null, so = k && k !== sd ? J['지역'][sd] : null, na = J && J['지역']['00'], L = o ? o.v.length - 1 : -1, KL = K ? K.v.length - 1 : -1;
+    const kbTxt = K ? `KB ${K.v[KL].toFixed(2)}%` : '', roTxt = o && o.v[L] != null ? `부동산원 ${o.v[L].toFixed(2)}%${k !== String(c) ? '(' + nameOf(k) + ')' : ''}` : '';
+    nw.textContent = [kbTxt, roTxt].filter(Boolean).join(' · ');
     if (!open) return;
-    const p12 = L >= 12 ? o.v[L - 12] : null;
-    bd.innerHTML = `<div class="nt">전월세 전환율 = 전세를 월세로 돌릴 때 적용한 연 이율이에요. 금리보다 많이 높으면 세입자는 전세가, 집주인은 월세가 유리해요.</div>${k !== String(c) ? `<div class="cap">이 지역 값이 따로 없어 <b>${nameOf(k)}</b> 값을 보여줘요.</div>` : ''}<div class="cap">${fYM(ymAdd(o.s, L))} <b>${nameOf(k)} ${o.v[L] != null ? o.v[L].toFixed(2) + '%' : '—'}</b>${p12 != null ? ` (1년 전 ${p12.toFixed(2)}%)` : ''}${so ? ` · ${SHORTN(c)} ${so.v[so.v.length - 1].toFixed(2)}%` : ''}${na ? ` · 전국 ${na.v[na.v.length - 1].toFixed(2)}%` : ''}</div><div class="lc"></div><div class="src">한국부동산원 R-ONE「지역별 전월세 전환율_아파트」(월, 실거래 기반) · ${fYM(o.s)}~ · 멀티 차트의 '전월세 전환율'(KB, 시도)과는 다른 자료예요 · 받은 날 ${(J['_설명'] || {})['받은날'] || ''}</div>`;
-    lines(bd.querySelector('.lc'), [{name:nameOf(k), col:'#7c3aed', s:o.s, v:o.v, w:2.2}, so && {name:SHORTN(c), col:'#9aa5b1', s:so.s, v:so.v, dash:'5 4'}, na && k !== '00' && {name:'전국', col:'#cbd2d9', s:na.s, v:na.v, dash:'2 3'}], {unit:'%', fmt:v => v.toFixed(1), label:'전월세 전환율'});
+    const p12 = o && L >= 12 ? o.v[L - 12] : null, k12 = K && KL >= 12 ? K.v[KL - 12] : null;
+    bd.innerHTML = `<div class="nt">전월세 전환율 = 전세를 월세로 돌릴 때 적용한 연 이율이에요. 금리보다 많이 높으면 세입자는 전세가, 집주인은 월세가 유리해요.</div>`
+      + (K ? `<div class="cap"><b>KB</b> ${SHORTN(c)}(시도) ${fYM(ymAdd(K.s, KL))} <b>${K.v[KL].toFixed(2)}%</b>${k12 != null ? ` (1년 전 ${k12.toFixed(2)}%)` : ''} — 멀티 차트의 '전월세 전환율'과 같은 자료</div>` : '')
+      + (o ? `<div class="cap"><b>부동산원</b> ${nameOf(k)} ${fYM(ymAdd(o.s, L))} <b>${o.v[L] != null ? o.v[L].toFixed(2) + '%' : '—'}</b>${p12 != null ? ` (1년 전 ${p12.toFixed(2)}%)` : ''}${k !== String(c) ? ` — 이 지역 값이 따로 없어 ${nameOf(k)} 값` : ''}${na && k !== '00' ? ` · 전국 ${na.v[na.v.length - 1].toFixed(2)}%` : ''}</div>` : '')
+      + `<div class="lc"></div><div class="src">${K ? 'KB 월간 아파트 전월세전환율(시도, 서울·인천·경기만 있음, 2012-08~) · ' : ''}한국부동산원 R-ONE「지역별 전월세 전환율_아파트」(월, 구·시 단위, 2011-01~) · 두 기관은 조사 방식이 달라 값 수준이 달라요 · 받은 날 ${((J || {})['_설명'] || {})['받은날'] || ''}</div>`;
+    lines(bd.querySelector('.lc'), [K && {name:'KB ' + SHORTN(c), col:'#0CA678', s:K.s, v:K.v, w:2.4}, o && {name:'부동산원 ' + nameOf(k), col:'#7c3aed', s:o.s, v:o.v, w:1.8}, !K && so && {name:'부동산원 ' + SHORTN(c), col:'#9aa5b1', s:so.s, v:so.v, dash:'5 4'}, !K && na && k !== '00' && {name:'부동산원 전국', col:'#cbd2d9', s:na.s, v:na.v, dash:'2 3'}], {unit:'%', fmt:v => v.toFixed(1), label:'전월세 전환율'});
   }
   // ④ 지역 가계대출(시도)
   async function drawL(bd, nw, open){
@@ -149,8 +160,8 @@ details.x127 .bd127{padding:0 16px 14px}
   function build(){
     if (CARDS.length) return;
     card('q127', '가격', '매매·전세 4분면', 'KB 1년 변화', drawQ);
-    card('cv127', '가격', '전월세 전환율(구·시 단위)', '부동산원', drawC);
-    card('out127', '수급', '외지인 매입 비율', '부동산원 매입자 거주지', drawO);
+    card('cv127', '가격', '전월세 전환율', '부동산원', drawC);
+    card('out127', '수급', '외지인 매입 비율', '부동산원 · 시도 밖 거주 매수자', drawO);
     card('ln127', '진단', '지역 가계대출', '한국은행 · 시도', drawL);
   }
   function all(){ try { build(); CARDS.forEach(run); } catch (e){ console.error('ind127', e); } }
