@@ -869,6 +869,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1228c';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -950,7 +951,8 @@
       window.navermap_authFailure = () => fail('auth', '네이버 지도 인증에 실패했어요.<br><span style="font-size:12px">네이버 클라우드 콘솔의 Web 서비스 URL에 이 주소가 등록돼 있는지 확인해 주세요.</span>');
       return loadScript('https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + encodeURIComponent(id) + (l98b() ? '&submodules=panorama' : ''));   // 묶음 L98B: 거리뷰(공식 권장 — 처음부터 같이)
     });
-    return Promise.all([coords, naver]).then(() => {
+    const fxl = loadScript(FX_URL).catch(() => null);   // 작업128
+    return Promise.all([coords, naver, fxl]).then(() => {
       if (!window.naver || !window.naver.maps) throw new Error('naver');
       items.sort((a, b) => (b.units || 0) - (a.units || 0));   // 겹치면 세대수 큰 단지 먼저
       window.CALC_MAP_L84.stats = { items: items.length, seed: (window.SEED_COMPLEXES || []).length, light: !!LIGHT };
@@ -1019,15 +1021,17 @@
     const [, , col] = bandOf(f.badge), price = eok(f.cur) + (f.p === 25 ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">25평</small>' : (f.p === 0 && f.py ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">' + f.py + '평</small>' : ''));
     const inf = info ? infoText(it) : '';
     const rtm = f.rt ? '<i class="rt101" title="판정에 최근 실거래 사용">실거래</i>' : '';   // 묶음 L101
-    const body = detail ? `<span class="col"><b>${price}</b><span class="nm">${esc(it.name)}</span>${inf ? `<span class="if">${esc(inf)}</span>` : ''}${rtm}</span>` : `<b>${price}</b>${rtm}`;
+    const fx = FX ? FX.bub(it, f, detail) : null, fxl = fx ? fx.lab : '';   // 작업128: 메달·별·판정 이름표
+    const body = detail ? `<span class="col"><b>${price}</b>${fxl}<span class="nm">${esc(it.name)}</span>${inf ? `<span class="if">${esc(inf)}</span>` : ''}${rtm}</span>` : `<b>${price}</b>${fxl}${rtm}`;
     const tg = detail ? rtTagHtml(rtTagOf(it.id)) : '';   // 지도 1-2: 단지 이름이 보이는 단계부터 실거래 꼬리표(±7%·3건을 넘을 때만)
     const k120 = pkIdx120(it.id);   // 묶음 L120: 선택 모드에서 선택한 단지 = 주황 테두리 + 순번
-    return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}" style="--b:${col}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}>${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it) : ''}</div>`;
+    return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}${fx ? fx.cls : ''}" style="--b:${col};${fx ? fx.sty : ''}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}${fx && fx.title ? ` aria-label="${esc(it.name + ' — ' + fx.title)}"` : ''}>${fx ? fx.pre : ''}${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it) : ''}</div>`;
   }
   function boxOf(it, f, detail, info){   // 겹침 판단용 크기(글자 수로 어림 — 말풍선은 글자에 맞춰 늘어나므로 넘치지 않음)
     const t = eok(f.cur).length * 7.4 + (f.p === 25 ? 18 : (f.p === 0 && f.py ? 18 : 0)); const nm = detail ? Math.min(96, it.name.length * 9) : 0;
     const inf = info ? Math.min(112, infoText(it).length * 5.6) : 0;
-    return [20 + Math.max(t, nm, inf) + (detail && rtTagOf(it.id) ? 44 : 0), detail ? (info && infoText(it) ? 47 : 36) : 22];   // 정보 줄이 있으면 약 1/3 높게, 실거래 꼬리표는 옆으로
+    const fa = FX ? FX.box(it, f, detail) : [0, 0];   // 작업128: 판정 이름표 자리
+    return [20 + Math.max(t, nm, inf) + fa[0] + (detail && rtTagOf(it.id) ? 44 : 0), (detail ? (info && infoText(it) ? 47 : 36) : 22) + fa[1]];   // 정보 줄이 있으면 약 1/3 높게, 실거래 꼬리표는 옆으로
   }
   function view(){
     const b = map.getBounds(), sw = b.getSW(), ne = b.getNE(), proj = map.getProjection();
@@ -1047,6 +1051,7 @@
     marks.forEach(m => m.setMap(null)); marks = []; DG99.clear();
     const zm = map.getZoom(), hint = root.querySelector('#cm84Hint');
     syncL87();
+    if (FX && FX.hideCx()){ hint.hidden = true; window.CALC_MAP_L84.last = { zoom: zm, shown: 0, flow: true, W: mapEl.clientWidth, H: mapEl.clientHeight }; return; }   // 작업128: 흐름 보기 중
     if (cxHidden && l92()){ hint.hidden = true; window.CALC_MAP_L84.last = { zoom: zm, shown: 0, hidden: true, W: mapEl.clientWidth, H: mapEl.clientHeight }; return; }   // 묶음 L92: 단지 숨김
     const Z = ZM();   // 묶음 L89: 확대 단계 설정 한 곳
     if (l87() && zm < Z.dist){ hint.hidden = true; drawDistricts(); return; }
@@ -1055,7 +1060,8 @@
     const v = view(), detail = zm >= Z.detail, info = detail && l88() && zm >= Z.info, boxes = [], t0 = performance.now();
     const sel = selId ? itemsById.get(selId) : null;
     const L97 = l97() && detail;   // 묶음 L97: 이름이 보이는 단계에서는 세대수 큰 단지부터 자리를 잡고, 이름 말풍선이 겹치는 작은 단지는 이름 없이 가격만(그래도 겹치면 숨김)
-    const base = L97 ? items.slice().sort((a, b) => (Number(b.units) || 0) - (Number(a.units) || 0)) : items;
+    let base = L97 ? items.slice().sort((a, b) => (Number(b.units) || 0) - (Number(a.units) || 0)) : items;
+    if (FX) base = FX.order(base);   // 작업128: 대장 메달 단지가 먼저 자리를 잡음
     let list = sel ? [sel].concat(base.filter(x => x !== sel)) : base;
     const pkS = new Set(pk120() ? pkL120().map(x => x.id) : []);   // 묶음 L120: 선택한 단지는 누른 단지 다음으로 먼저 자리 잡고 늘 보임
     if (pkS.size) list = list.filter(x => x === sel || pkS.has(x.id)).concat(list.filter(x => x !== sel && !pkS.has(x.id)));
@@ -1079,7 +1085,7 @@
     }
     window.CALC_MAP_L84.last = { zoom: zm, shown: marks.length, info, flt: fltCount(), ms: Math.round(performance.now() - t0), W: mapEl.clientWidth, H: mapEl.clientHeight };
   }
-  function drawAll(){ drawCx(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); shDraw1224(); avDraw1224(); if (window.PREF_L1224) window.PREF_L1224.draw(); } }   // 지도 1-3: 학구도
+  function drawAll(){ drawCx(); if (FX) FX.draw(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); shDraw1224(); avDraw1224(); if (window.PREF_L1224) window.PREF_L1224.draw(); } }   // 지도 1-3: 학구도
 
   // ---------- 묶음 L88: 연식·세대수 필터 ----------
   // 연식 = 계산기 나이 규칙(L76: seed 시세 기준월의 연도 − 준공연도). 연식은 여러 개(어느 하나라도 맞으면), 세대수는 하나.
@@ -1113,7 +1119,7 @@
   }
   let FLT = readFilter();
   const fltCount = () => l88() ? FLT.age.length + (FLT.units ? 1 : 0) + (l89() ? (FLT.py ? 1 : 0) + (FLT.price ? 1 : 0) : 0) + (acF99() && FLT.ac ? 1 : 0) : 0;
-  const fltSig = () => fltCount() ? '|' + FLT.age.join(',') + '|' + FLT.units + (l89() ? '|' + FLT.py + '|' + FLT.price : '') + (acF99() && FLT.ac ? '|' + FLT.ac + (ACAD ? '' : '?') : '') : '';
+  const fltSig = () => (FX ? FX.sig() : '') + (fltCount() ? '|' + FLT.age.join(',') + '|' + FLT.units + (l89() ? '|' + FLT.py + '|' + FLT.price : '') + (acF99() && FLT.ac ? '|' + FLT.ac + (ACAD ? '' : '?') : '') : '');
   function writeFilter(){
     try { sessionStorage.setItem(FLT_KEY, JSON.stringify(FLT)); } catch (e) {}
     try {
@@ -1132,6 +1138,7 @@
     return new Date().getFullYear();
   }
   function passFilter(it, f){
+    if (FX && !FX.pass(it, f)) return false;   // 작업128: [저평가만]
     if (!fltCount()) return true;
     if (FLT.units && !((it.units || 0) >= FLT.units)) return false;
     if (acF99() && FLT.ac && !acadPass99(it)) return false;   // 묶음 L99A: 학원가
@@ -4182,6 +4189,9 @@
     root.querySelector('#cm84Basis').textContent = '가격 34평 기준(34평 시세가 없는 단지는 25평) · ' + seedMonthText() + ' 시세 · 좌표 있는 단지 ' + items.length.toLocaleString('ko-KR') + '곳';
     ready = true; clearTimeout(failTimer);
     if (l89()) syncBasis();   // 묶음 L89: 고른 평형 기준 줄
+    if (window.FLOW_L1228 && !FX) try { FX = window.FLOW_L1228.init({ root: () => root, mapEl, map: () => map, NV: () => NV, items: () => items, info, infoP, seed: (id) => { try { return typeof seedEntryById === 'function' && Array.isArray(window.SEED_COMPLEXES) ? seedEntryById(id) : null; } catch (e) { return null; } },
+      view, ZM, BD: () => BD, loadBound: loadBound99, redraw: drawAll, groupsClear: () => groupsBy.clear(), cxHidden: () => cxHidden, open: (it) => openPanel(it), relabel: () => { try { relabel98b(); } catch (e) {} }, toast: (t) => { try { toast99(t); } catch (e) {} }, VB98 }); } catch (e) { FX = null; console.warn('작업128 흐름', e); }   // 작업128
+    window.CALC_MAP_L84.FX = FX;
     drawCx(); window.CALC_MAP_L84.readyAt = performance.now();
     if (pendingOpen){ const [id, p, opt] = pendingOpen; pendingOpen = null; openById(id, p, opt); }
     resumeView122();   // 작업122 2차: 이어 열기로 왔으면 단지 패널이 맞춘 뒤 지난 지도 가운데·확대로
