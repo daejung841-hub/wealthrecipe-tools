@@ -4189,6 +4189,7 @@
     if (l89()) syncBasis();   // 묶음 L89: 고른 평형 기준 줄
     drawCx(); window.CALC_MAP_L84.readyAt = performance.now();
     if (pendingOpen){ const [id, p, opt] = pendingOpen; pendingOpen = null; openById(id, p, opt); }
+    resumeView122();   // 작업122 2차: 이어 열기로 왔으면 단지 패널이 맞춘 뒤 지난 지도 가운데·확대로
     probeZones(); renderRecent();
     if (l99a()){ const go3 = () => drawBounds99(); if (window.requestIdleCallback) requestIdleCallback(go3, { timeout: 2500 }); else setTimeout(go3, 600); }   // 묶음 L99A: 행정구역 경계(시군구)
     if (RT.on()){ const go2 = () => loadTradeIdx(); if (window.requestIdleCallback) requestIdleCallback(go2, { timeout: 2500 }); else setTimeout(go2, 600); }   // 지도 1-2: 말풍선 꼬리표 색인(첫 그림 뒤)
@@ -4200,6 +4201,18 @@
     try { const m = computeDataAsOfRange().max; return Math.floor(m / 100) + '년 ' + (m % 100) + '월'; } catch (e) { return ''; }
   }
 
+  // 작업122 2차(12-28): 지도 가운데·확대를 이 기기(localStorage)에만 적고(resume.js), 첫 화면 이어 열기로 왔을 때만 되살림.
+  //   단지 패널이 열리며 그 단지로 옮긴 뒤(openById) 다시 지난 자리로 놓고, 패널이 늦게 조금 옮겨도 0.5·1.2초 뒤 한 번 더(그 사이 사람이 지도를 만지면 멈춤)
+  if (window.SiteResume && window.top === window) window.SiteResume.part('cmap', () => { try { if (!map || !ready) return null; const c = map.getCenter(); return [+c.lat().toFixed(6), +c.lng().toFixed(6), map.getZoom()]; } catch (e) { return null; } });
+  function resumeView122(){
+    try {
+      const R = window.SiteResume, v = R && window.top === window ? R.arrivalPart('cmap') : null;
+      if (!Array.isArray(v) || v.length !== 3 || !v.every(x => typeof x === 'number' && isFinite(x)) || v[0] < 32 || v[0] > 39.5 || v[1] < 124 || v[1] > 132) return;
+      let touched = false; ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(ev => mapEl.addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
+      const put = () => { if (touched) return; try { map.setZoom(Math.max(8, Math.min(19, Math.round(v[2])))); map.setCenter(new NV.LatLng(v[0], v[1])); } catch (e) {} };
+      put(); setTimeout(put, 500); setTimeout(put, 1200);
+    } catch (e) {}
+  }
   window.CALC_MAP_L84 = {
     t98: { jBox98, jcols98, getJeon98, loadJ4, slotBandRT },   // 묶음 L98 시험용(읽기만)
     open(sec){

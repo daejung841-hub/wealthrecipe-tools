@@ -38,6 +38,7 @@ html.rt-popmode #dmpOverlay .dmp-body{flex:1 1 auto!important;min-height:0!impor
 </style>
 <script src="../config.js"></script>
 <script src="../gate.js"></script>
+<script src="../resume.js?v=1228b"></script><!-- 작업122(12-28): 마지막 보던 자리에서 다시 열기 -->
 <script>
 (function(){
   var H = document.documentElement, GO = '../index.html';
@@ -2153,6 +2154,29 @@ window.SBJListLink = (function () {
     root.setAttribute('data-theme', isDark ? 'light' : 'dark');
   });
 
+  // 작업122 2차(12-28): 마지막 보던 자리 — 탭·검색·정렬·펼친 모아타운 묶음·상세 필터를 이 기기(localStorage)에만 적고, 첫 화면 이어 열기로 왔을 때만 되살림
+  (function(){
+    const R = window.SiteResume; if (!R || window.__rtPop || window.top !== window) return;
+    R.part('list', () => ({ tab: state.tab, q: state.search, sk: state.sortKey, sd: state.sortDir, ex: [...state.expandedGroups].slice(0, 60),
+      df: DF ? { gus: [...DF.gus], st: [...DF.stages], gr: [...DF.grades], gn: DF.gradeNone, inp: DF.inp, inc: DF.incNull, td: DF.trustDirect, ne: DF.noEst, no: DF.noOwnEst } : null }));
+    const a = R.arrivalPart('list'); if (!a || typeof a !== 'object') return;
+    try {
+      const str = (v, n) => typeof v === 'string' ? v.slice(0, n || 100) : '';
+      if (a.tab === '전체' || SHEETS.includes(a.tab)) state.tab = a.tab;
+      if (typeof a.q === 'string') { state.search = str(a.q); document.getElementById('fSearch').value = state.search; }
+      if (a.sk && (Object.prototype.hasOwnProperty.call(DEFAULT_DIR, a.sk) || getColumns().some(c => c.key === a.sk))) { state.sortKey = a.sk; state.sortDir = a.sd === 'desc' ? 'desc' : 'asc'; }
+      if (Array.isArray(a.ex)) a.ex.slice(0, 60).forEach(g => { if (typeof g === 'string') state.expandedGroups.add(str(g, 200)); });
+      const d = a.df;
+      if (SHOW_DETAIL_FILTER && d && typeof d === 'object') {
+        dfInit();
+        if (Array.isArray(d.gus)) d.gus.forEach(g => { if (typeof g === 'string') DF.gus.add(str(g, 40)); });
+        if (Array.isArray(d.st)) d.st.forEach(v => { if (Number.isInteger(v) && v >= 1 && v <= STAGE_SHORT.length) DF.stages.add(v); });
+        if (Array.isArray(d.gr)) d.gr.forEach(v => { if (DF_GRADES.includes(v)) DF.grades.add(v); });
+        DF.gradeNone = d.gn === true; DF.incNull = d.inc === true; DF.trustDirect = d.td === true; DF.noEst = d.ne === true; DF.noOwnEst = d.no === true;
+        if (d.inp && typeof d.inp === 'object') DF_RANGES.forEach(Rg => { const x = d.inp[Rg.key]; if (x && typeof x === 'object') DF.inp[Rg.key] = { min: str(x.min, 20), max: str(x.max, 20) }; });
+      }
+    } catch (e) { /* 못 되살려도 목록표는 평소대로 */ }
+  })();
   initDetailFilter();
   window.SBJListLink.init(DATA);
   if (window.SBJListLink.enabled()) {
@@ -2814,6 +2838,14 @@ tr.dmp-me td{background:var(--accent-soft);font-weight:600;}
   const foot = document.getElementById('siteFoot');
   if (foot) foot.insertAdjacentHTML('beforebegin', `<div class="dmp-note dmp-osm">가까운 역·도보 시간: 지도 데이터 © OpenStreetMap contributors · 경로 계산 FOSSGIS(routing.openstreetmap.de) · 호선은 OSM 노선 정보 기준</div>`);
   ['tbody', 'cardList', 'thead'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(() => { if (!busy) decorate(); }).observe(el, {childList: true}); });
+  // 작업122 2차(12-28): 역세권 칩·역 가까운 순 정렬도 마지막 자리로(이어 열기로 왔을 때만)
+  try { const R = window.SiteResume; if (R && window.top === window) {
+    R.part('lf', () => ({ thr: lf.thr, sort: lf.sort }));
+    const a = R.arrivalPart('lf');
+    if (a && typeof a === 'object') {
+      if (Number.isInteger(a.thr) && document.querySelector('#dmpLfChips [data-thr="' + a.thr + '"]')) { lf.thr = a.thr; document.querySelectorAll('#dmpLfChips [data-thr]').forEach(x => x.classList.toggle('on', parseInt(x.dataset.thr, 10) === lf.thr)); }
+      if (a.sort === true && sortBtn) { lf.sort = true; sortBtn.classList.add('on'); }
+    } } } catch (e) {}
   decorate();
 
   // ---------- 구역 상세 팝업: 다음 단계 예상·속도 / 역까지 도보 / 같은 시기 구역 ----------
@@ -3870,6 +3902,18 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     if (e.target.closest && (e.target.closest('#thead th[data-key]') || e.target.closest('#dmpLfSort'))) { rs.k = null; } }, true);   // 원래 칸 정렬·역 정렬을 누르면 이쪽 정렬은 끔
   document.addEventListener('change', (e) => { if (e.target && e.target.id === 'mSortKey' && e.isTrusted) rs.k = null; }, true);
   ['tbody', 'cardList', 'thead'].forEach((id) => { const el = document.getElementById(id); if (!el) return; const ob = new MutationObserver(() => { if (!rtBusy) decorateTable(); }); ob.observe(el, { childList: true }); OBS.push(ob); });
+  // 작업122 2차(12-28): 서울·경기·인천 버튼·자료 없는 구역 숨기기·추정 투자금/프리미엄 범위·실거래 정렬도 마지막 자리로(이어 열기로 왔을 때만)
+  try { const R = window.SiteResume; if (R && window.top === window) {
+    R.part('rt', () => ({ rg: RG.v, hide: HIDE.v, rf: { inv: RF.inv, p: RF.p }, rs: rs.k ? [rs.k, rs.dir] : null }));
+    const a = R.arrivalPart('rt');
+    if (a && typeof a === 'object') {
+      if (['전체', '서울', '경기', '인천'].includes(a.rg)) RG.v = a.rg;
+      HIDE.v = a.hide === true;
+      const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
+      if (a.rf && typeof a.rf === 'object') ['inv', 'p'].forEach((k) => { const x = a.rf[k]; if (Array.isArray(x)) RF[k] = [num(x[0]), num(x[1])]; });
+      if (Array.isArray(a.rs) && (a.rs[0] === 'inv' || a.rs[0] === 'p')) { rs.k = a.rs[0]; rs.dir = a.rs[1] === 'desc' ? 'desc' : 'asc'; }
+      if (rfOn()) { window.RT_FLT = rfOk; rfSync(); if (window.RT_DF_SYNC) window.RT_DF_SYNC(0); }
+    } } } catch (e) {}
   ROWLIM = 30; decorateTable(); decorateTable();   // 두 번째는 '자료 없음 맨 아래'로 줄이 바뀐 뒤 위쪽 줄
   { const step = () => { const n = document.querySelectorAll('#tbody tr').length; ROWLIM = ROWLIM + 150 >= n ? Infinity : ROWLIM + 150; decorateTable(); if (ROWLIM !== Infinity) setTimeout(step, 0); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(step, 0)); else setTimeout(step, 0); }   // 나머지 줄은 문서 준비가 끝난 뒤
@@ -4778,6 +4822,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
 <!-- IG_START 거래량 점화(12-25): 표시만. 자료 = 거래량점화.js(작업111 make_ignite.mjs --min-usual 1이 만듦) -->
 <script src="거래량점화.js?v=267d08e8"></script>
 <script src="거래량점화_화면.js?v=b3eacee6"></script>
+<script>/* 작업122 2차(12-28): '거래량 점화 N곳만 보기'를 켜 둔 채였으면 이어 열기로 왔을 때 다시 켬(이 기기에만 적음) */(function(){var R=window.SiteResume;if(!R||window.top!==window)return;R.part('ig',function(){var b=document.getElementById('igToggle');return b?b.getAttribute('aria-pressed')==='true':null;});/* 되살린 조건이 있으면 폰에서 접혀 있던 '검색·필터·정렬'(필터 초기화 단추가 든 곳)을 펼치고, 고른 탭이 보이게 탭 줄을 옮김 */var L=R.arrivalPart('list'),T=R.arrivalPart('rt'),F=R.arrivalPart('lf');if(L||T||F){setTimeout(function(){try{var df=L&&L.df,on=!!(L&&(L.q||L.sk||(L.tab&&L.tab!=='전체')))||!!(df&&((df.gus&&df.gus.length)||(df.st&&df.st.length)||(df.gr&&df.gr.length)||df.td||df.ne||df.no||Object.keys(df.inp||{}).some(function(k){return df.inp[k]&&(df.inp[k].min||df.inp[k].max);})))||!!(T&&((T.rg&&T.rg!=='전체')||T.hide||T.rs||(T.rf&&[].concat(T.rf.inv||[],T.rf.p||[]).some(function(v){return v!=null;}))))||!!(F&&(F.thr||F.sort));if(!on)return;var mb=document.querySelector('#rtMf87 button');if(mb&&document.body.classList.contains('rt-mf-off')&&mb.offsetParent)mb.click();var bar=document.getElementById('tabBar'),ab=bar&&bar.querySelector('.tab-btn.active');if(ab&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=Math.max(0,ab.offsetLeft-bar.offsetLeft-(bar.clientWidth-ab.offsetWidth)/2);}catch(e){}},400);}if(R.arrivalPart('ig')!==true)return;var n=0,t=setInterval(function(){var b=document.getElementById('igToggle');if(b){clearInterval(t);if(b.getAttribute('aria-pressed')!=='true')b.click();}else if(++n>40)clearInterval(t);},150);})();</script>
 <!-- IG_END -->
 </body>
 </html>

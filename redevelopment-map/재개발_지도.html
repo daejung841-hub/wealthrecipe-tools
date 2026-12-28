@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">   
 <script src="../config.js"></script>
 <script src="../gate.js"></script>
+<script src="../resume.js?v=1228b"></script><!-- 작업122(12-28): 마지막 보던 자리에서 다시 열기 -->
 <script src="../feedback-widget.js" data-calculator="redevelopment-list"></script>   
 <script>
 (function() {
@@ -4498,6 +4499,14 @@
     map.setZoom(zoom() + 1);
    }
   }
+  try {   // 작업122(12-28): 이어 열기로 도착했고 고른 구역이 없으면 지난번 지도 가운데·확대 단계로
+   const a = window.SiteResume && SiteResume.peekArrival(), d = a && a.d;
+   if (!zoneParam() && d && isFinite(d.y) && isFinite(d.x) && isFinite(d.z) && d.y > 32 && d.y < 39.5 && d.x > 124 && d.x < 132) {
+    map.setZoom(Math.max(8, Math.min(19, Math.round(d.z))));
+    map.setCenter(LL(d.y, d.x));
+   }
+  } catch (e) {}
+  setTimeout(() => { try { const f = window.SiteResume && SiteResume.arrivalPart("mapf"); if (f) mapFRestore(f); } catch (e) {} }, 400);   // 작업122 2차: 켠 층·사업 종류·단계
   if (zoneParam()) {
    openFromHash();
    const t = setInterval((() => {
@@ -4507,6 +4516,45 @@
     }
    }), 100);
   }
+ }
+ // 작업122(12-28): 마지막 보던 자리 — 고른 구역(#zone=)과 지도 가운데·확대 단계를 resume.js 가 적도록 알려 줌(이 기기 localStorage 에만)
+ window.SiteResumeHook = () => {
+  try {
+   if (!map) return null;
+   const c = map.getCenter();
+   return { hash: st.sel && BYKEY.has(st.sel) ? "zone=" + encodeURIComponent(st.sel) : "", data: { y: +c.lat().toFixed(6), x: +c.lng().toFixed(6), z: zoom() } };
+  } catch (e) { return null; }
+ };
+ // 작업122 2차(12-28): 켠 층(지적도·경사도·학구도·개발 호재·거리뷰 길·비교 단지·생활권 경계)과 사업 종류·진행 단계 칩도 적고,
+ //   이어 열기로 왔을 때만 같은 단추를 눌러 되살림(단추가 하는 일 그대로 — 거리 재기·목록 패널은 뺌)
+ const MAPF_LAYERS = [ "tbCad", "tbSlope", "tbSchE", "tbSchM", "tbHj", "tbCx", "tbBar", "tbSv" ];
+ const pressed = el => !!el && el.getAttribute("aria-pressed") === "true";
+ if (window.SiteResume) SiteResume.part("mapf", () => ({
+  ly: MAPF_LAYERS.filter(id => pressed(document.getElementById(id))),
+  kd: [ ...st.kind ],
+  sg: [ ...st.stage ]
+ }));
+ function mapFRestore(f) {
+  if (!f || typeof f !== "object") return;
+  const pick = (rowId, vals) => {
+   if (!Array.isArray(vals)) return;
+   vals.forEach(v => {
+    if (typeof v !== "string") return;
+    const b = [ ...document.querySelectorAll("#" + rowId + " button[data-v]") ].find(x => x.dataset.v === v);
+    if (b && !pressed(b)) b.click();
+   });
+  };
+  pick("rowType", f.kd);
+  pick("rowStage", f.sg);
+  [ "rowType", "rowStage" ].forEach(id => {   // 폰처럼 칩 줄이 옆으로 밀리는 화면: 켜진 칩이 보이게 줄을 옮겨 둠(되살린 거르기가 눈에 띄게)
+   const row = document.getElementById(id), b = row && row.querySelector('button[data-v][aria-pressed="true"]');
+   if (b && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, b.offsetLeft - row.offsetLeft - 60);
+  });
+  if (Array.isArray(f.ly)) f.ly.forEach(id => {
+   if (!MAPF_LAYERS.includes(id)) return;
+   const b = document.getElementById(id);
+   if (b && !b.hidden && !pressed(b)) b.click();
+  });
  }
  placeSearch();
  mq.addEventListener("change", placeSearch);
