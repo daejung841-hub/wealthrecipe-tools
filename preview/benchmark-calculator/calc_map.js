@@ -869,7 +869,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1228d';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1228e';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -973,7 +973,7 @@
         const c = buildComplex(text, nm, nm); c._pyeong = p;
         if (c.rows.length){
           const r = computeSlot(getVirtualBenchmarkComplex(pickBenchGroupForTarget(stripPyeongSuffix(nm)).groupKey), c);
-          if (!r.error){ const v = badgeViewL61(r.diag); out = { p, cur: r.curSaleKbL101 != null ? r.curSaleKbL101 : r.curSalePrice, badge: v.text, rt: (r.rtAdjL100 && r.rtAdjL100.applied) ? 1 : 0 }; }
+          if (!r.error){ const v = badgeViewL61(r.diag); out = { p, cur: r.curSaleKbL101 != null ? r.curSaleKbL101 : r.curSalePrice, badge: v.text, rt: (r.rtAdjL100 && r.rtAdjL100.applied) ? 1 : 0, fair: r.fairSale == null ? null : Math.round(r.fairSale) /* 작업128: 판정 이름표 % 표시용 */ }; }
         }
       }
     } catch (e) { out = null; }
@@ -996,7 +996,7 @@
       else if (p === 25 && e && l129()){ const t25 = seed25TextRT(it.id); if (t25){ text = t25; nm = e.name + PYEONG25_SUFFIX; } }   // 묶음 L129: 지도 쪽 25평 파일 전이면 패널 안 계산기가 받은 25평 시세로
       if (text){
         const c = buildComplex(text, nm, nm); c._pyeong = p;
-        if (c.rows.length){ const r = computeSlot(getVirtualBenchmarkComplex(pickBenchGroupForTarget(stripPyeongSuffix(nm)).groupKey), c); if (!r.error){ const v = badgeViewL61(r.diag); out = { p, cur: r.curSaleKbL101 != null ? r.curSaleKbL101 : r.curSalePrice, badge: v.text, rt: (r.rtAdjL100 && r.rtAdjL100.applied) ? 1 : 0 }; } }
+        if (c.rows.length){ const r = computeSlot(getVirtualBenchmarkComplex(pickBenchGroupForTarget(stripPyeongSuffix(nm)).groupKey), c); if (!r.error){ const v = badgeViewL61(r.diag); out = { p, cur: r.curSaleKbL101 != null ? r.curSaleKbL101 : r.curSalePrice, badge: v.text, rt: (r.rtAdjL100 && r.rtAdjL100.applied) ? 1 : 0, fair: r.fairSale == null ? null : Math.round(r.fairSale) /* 작업128: 판정 이름표 % 표시용 */ }; } }
       }
     } catch (e) { out = null; }
     if (out == null && p === 25 && l129() && !(typeof seed25State !== 'undefined' && seed25State === 'loaded')) return out;   // 묶음 L129: 25평 파일 전의 빈 값은 캐시에 남기지 않음

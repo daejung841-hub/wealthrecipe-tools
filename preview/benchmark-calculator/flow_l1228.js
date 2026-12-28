@@ -5,7 +5,7 @@
   'use strict';
   const ON = true;
   const DIR = '../preview/benchmark-calculator/지도자료_202612/';
-  const FLOW_URL = DIR + 'flow_l1228.json?v=1228d';
+  const FLOW_URL = DIR + 'flow_l1228.json?v=1228e';
 
   // ---- ① 대장 규칙(이 한 곳만 고친다) ----
   //  순위 = 국평(전용 84㎡) 환산가가 높은 순. 평당가가 아님(소형·소규모 단지가 평당가로 1위가 되는 일을 막음).
@@ -37,8 +37,8 @@
   const ymTxt = (m) => m ? String(m).slice(2, 4) + '.' + String(m).slice(4) : '';
 
   const CSS = `
-  .cm84-bb .fxm{position:absolute;left:-13px;top:-17px;width:22px;height:26px;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
-  .cm84-bb .fxs{position:absolute;left:-9px;top:-10px;width:16px;height:16px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+  .cm84-bb .fxm{position:absolute;left:-15px;top:-20px;width:25px;height:30px;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+  .cm84-bb .fxs{position:absolute;left:-10px;top:-11px;width:18px;height:18px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
   .cm84-bb .fxv{display:inline-block;font-style:normal;font-size:10px;font-weight:800;line-height:14px;border-radius:4px;padding:0 4px;margin-left:3px;white-space:nowrap;color:#fff;background:var(--fx)}
   .cm84-bb .col .fxv{margin:1px 0 1px;display:block;width:max-content}
   .cm84-bb.fxB{background:var(--fxbg);border:2px solid var(--fx)}
@@ -55,7 +55,7 @@
   .fx-bar[hidden]{display:none}
   .fx-bar .r1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .fx-bar .seg{display:inline-flex;border:1px solid #1E3A8A;border-radius:8px;overflow:hidden}
-  .fx-bar .seg button{border:0;background:#fff;color:#1E3A8A;font:700 12px/1 inherit;padding:6px 9px;cursor:pointer}
+  .fx-bar .seg button{border:0;background:#fff;color:#1E3A8A;font:700 12px/1 inherit;padding:6px 9px;cursor:pointer;white-space:nowrap}
   .fx-bar .seg button[aria-pressed="true"]{background:#1E3A8A;color:#fff}
   .fx-bar .r2{display:flex;align-items:center;gap:8px}
   .fx-bar .pl{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#1E3A8A;color:#fff;font-size:13px;cursor:pointer}
@@ -197,7 +197,7 @@
   }
   function textAt(o, i){
     const r = o.s[i], d = o.d[i]; if (r == null) return ['자료 부족', FC.none[0]];
-    if (F.mode === 'rec') return [r >= 1 ? '회복 +' + pct(r - 1) + '%' : '전고점 ' + Math.round(r * 100) + '%', FC[stateAt(o, i)][0]];
+    if (F.mode === 'rec'){ const k = stateAt(o, i); return [r >= 1 ? '회복 +' + pct(r - 1) + '%' + (k === 'fall' ? ' · 신고가 -' + pct(d) + '%' : '') : '전고점 ' + Math.floor(r * 100) + '%', FC[k][0]]; }
     if (r < 1 || d == null) return ['회복 전', FC.none[0]];
     return ['신고가 대비 ' + (d < 0 ? '-' : '') + pct(d) + '%', colorAt(o, i)];
   }
@@ -225,7 +225,8 @@
     if (emdLv && !BD.emd){ A.loadBound('emd').then(draw).catch(() => {}); }
     const pr = map.getProjection(), placed = [], put = (pos, w, h) => { const o = pr.fromCoordToOffset(pos), r = { x1: o.x - w / 2, x2: o.x + w / 2, y1: o.y - h / 2, y2: o.y + h / 2 }; if (placed.some(q => !(r.x2 < q.x1 || r.x1 > q.x2 || r.y2 < q.y1 || r.y1 > q.y2))) return false; placed.push(r); return true; };
     let nS = 0, nE = 0;
-    BD.sgg.forEach(f => {
+    const rank = (f) => { const o = S(f.code); return !o ? 9e9 : (o.x || 999999) * 10 + (o.k ? 0 : 5); };   // 이름표 자리: 먼저 전고점을 넘은 곳부터(강남·서초가 가려지지 않게)
+    BD.sgg.slice().sort((a, b) => rank(a) - rank(b)).forEach(f => {
       const o = S(f.code), p = o ? polyOf(F.polys, f, f.code, false) : null; if (!p) return;
       if (!vis(f.bb)){ p.setMap(null); return; }
       p.setOptions({ fillColor: colorAt(o, i), fillOpacity: emdLv && BD.emd ? .14 : .45 }); if (!p.getMap()) p.setMap(map); nS++;
@@ -287,7 +288,7 @@
       ${o.x ? `<circle cx="${X(o.x).toFixed(1)}" cy="${Y(1).toFixed(1)}" r="3.5" fill="#E03131"/>` : ''}
     </svg>`;
     const r = o.s[i], d = o.d[i];
-    const sub = (kind === 'sgg' ? '대장 바구니 ' + o.k + '곳' : '200세대 이상 ' + o.k + '곳') + ' · ' + (r != null ? (r >= 1 ? '회복 +' + pct(r - 1) + '%' : '전고점 ' + Math.round(r * 100) + '%') : '') + (d != null ? ' · 신고가 대비 ' + (d < 0 ? '-' : '') + pct(d) + '%' : '') + (o.x ? ' · ' + ymTxt(o.x) + ' 전고점 넘음' : '');
+    const sub = (kind === 'sgg' ? '대장 바구니 ' + o.k + '곳' : '200세대 이상 ' + o.k + '곳') + ' · ' + (r != null ? (r >= 1 ? '회복 +' + pct(r - 1) + '%' : '전고점 ' + Math.floor(r * 100) + '%') : '') + (d != null ? ' · 신고가 대비 ' + (d < 0 ? '-' : '') + pct(d) + '%' : '') + (o.x ? ' · ' + ymTxt(o.x) + ' 전고점 넘음' : '');
     const nxh = NEXT_ON && kind === 'sgg' && o.nx ? `<div class="nt"><b style="color:#0B1F4D">흐름 조건 ${o.nx.reduce((a, b) => a + b, 0)}/4 (추정)</b> — ${o.nx.map((v, k) => (v ? '✓ ' : '✗ ') + NEXT_TXT[k]).join(' · ')}. 지난 달들로 되짚어 보니 3개 이상이던 구의 약 절반이 12개월 안에 전고점을 넘었음(예측·권유 아님).</div>` : '';
     el.innerHTML = `<div class="h"><div><b>${esc(nm)}</b><small>${esc(sub)}</small></div><button type="button" aria-label="닫기">✕</button></div>${svg}${nxh}<div class="nt">선 = 단지별 '최근 3개월 실거래 중앙값 ÷ 2021~22 전고점'의 중앙값. 점선 1.0 = 전고점, 빨간 점 = 넘은 달.</div>`;
     el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; };
