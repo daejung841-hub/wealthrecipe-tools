@@ -30,6 +30,7 @@
   // ---- 범위 필터(두 손잡이) — 가격 0~50억+(30억까지 5천만, 그 뒤 1억), 세대수 0~5,000+, 연식 0~50년 ----
   const PSTEP = (() => { const a = []; for (let v = 0; v <= 300000; v += 5000) a.push(v); for (let v = 310000; v <= 500000; v += 10000) a.push(v); a.push(Infinity); return a; })();
   const USTEP = (() => { const a = []; for (let v = 0; v <= 2000; v += 50) a.push(v); for (let v = 2100; v <= 5000; v += 100) a.push(v); a.push(Infinity); return a; })();
+  const SSTEP = (() => { const a = []; for (let v = 10; v <= 80; v++) a.push(v); a.push(Infinity); return a; })();   // 단지 안 평형(공급평) 10~80평 넘게
   const ASTEP = (() => { const a = []; for (let v = 0; v <= 50; v++) a.push(v); a.push(Infinity); return a; })();
 
   // ---- ③ 흐름 보기 색 ----
@@ -39,7 +40,7 @@
   const NEXT_TXT = ['이웃 구가 전고점을 넘음', '최근 3개월 회복률 오름', '전세가율이 자기 평균(2015~) 위', '최근 3개월 거래량이 그 앞 3개월보다 많음'];
 
   let A = null, root = null, items = () => [];
-  const st = { lab: 'A', rule: MEDAL.rule, under: false, rk: null, rkN: -1, pins: [], key: new Set(), bm: 'under', pm: 'kb', sr: new Map(), rec: null, rg: {}, pyN: new Set(), pyMiss: new Set() };
+  const st = { lab: 'A', rule: MEDAL.rule, under: false, rk: null, rkN: -1, pins: [], key: new Set(), bm: 'under', pm: 'kb', sr: new Map(), rec: null, rg: {}, pyN: new Set(), pyMiss: new Set(), py: new Map() };
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);
@@ -49,6 +50,7 @@
   .cm84-bb .fxm{position:absolute;left:-15px;top:-20px;width:25px;height:30px;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
   .cm84-bb .fxs{position:absolute;left:-10px;top:-11px;width:18px;height:18px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
   .cm84-bb .fxt{position:absolute;right:-7px;top:-11px;font:800 10px/13px "Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-style:normal;color:#fff;background:var(--fx);border:1px solid #fff;border-radius:7px;padding:0 4px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.3);pointer-events:none;z-index:2}
+  .cm84-bb.fxdim{opacity:.42}
   .cm84-bb .fxt.b{top:auto;bottom:-10px}
   .cm84-fxc{position:absolute;left:10px;bottom:78px;z-index:255;display:flex;flex-direction:column;gap:4px;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
   .cm84-fxc[hidden]{display:none}
@@ -133,14 +135,14 @@
       const g = regionOf(it); if (!g){ ex.region++; return; }
       ex.ok++;
       const age = it.built ? MEDAL.year - it.built : 99, z = R.zone === 'life' ? ((st.zone.z || {})[it.id] || 'D' + g.dong) : 'D' + g.dong;
-      const o = { it, p: p[0], act: p[1], age, pin: ovrHas('지정', it) };
+      const o = { it, p: p[0], act: p[1], age, pin: ovrHas('지정', it), gu: g.gu, z };
       (gu.get(g.gu) || gu.set(g.gu, []).get(g.gu)).push(o); (dg.get(z) || dg.set(z, []).get(z)).push(o);
     });
     const by0 = (a, b) => (R.act ? (b.act - a.act) : 0) || b.p - a.p || (+b.it.units || 0) - (+a.it.units || 0), by = (a, b) => (b.pin - a.pin) || by0(a, b);   // 손 지정은 생활권 별에만(구 메달은 자동 순서)
     const pick = (a) => { if (R.old == null) return a; const y = a.filter(o => o.age <= R.old || o.pin); if (y.length >= 3) { ex.old += a.length - y.length; return y; } return a; };
-    gu.forEach(a => { pick(a).sort(by0).slice(0, MEDAL.guTop).forEach((o, i) => rk.set(o.it.id, { g: i + 1, d: 0 })); });
+    st.zn = new Map(); gu.forEach(a => { pick(a).sort(by0).slice(0, MEDAL.guTop).forEach((o, i) => rk.set(o.it.id, { g: i + 1, d: 0, o })); });
     dg.forEach(a0 => { const a = pick(a0).sort(by), top = a.length <= MEDAL.dongFewMax ? 1 : MEDAL.dongTop;
-      a.slice(0, top).forEach((o, i) => { const r = rk.get(o.it.id); if (r) r.d = i + 1; else rk.set(o.it.id, { g: 0, d: i + 1 }); }); });
+      a.slice(0, top).forEach((o, i) => { const r = rk.get(o.it.id); if (r) r.d = i + 1; else rk.set(o.it.id, { g: 0, d: i + 1, o }); }); st.zn = st.zn || new Map(); st.zn.set(a[0] && a[0].z, a0.length); });
     st.rk = rk; st.rkN = L.length; st.ex = ex;
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { medal: { rule: st.rule, ex, gu: gu.size, zone: dg.size, ranked: rk.size } });
     return rk;
@@ -192,7 +194,7 @@
     const m = medalOf(it), t = tagOf(it, f, !!m);
     const pre = (m ? (m.k === 'g' ? medalSvg(m.n, true) : starSvg(m.n)) : '') + (t ? `<i class="fxt${st.lab === 'B' ? ' b' : ''}" style="--fx:${t[1]}">${esc(t[0])}</i>` : '');
     const jt = judgeTxt(f), mt = m ? (m.k === 'g' ? '구 대장 ' + m.n + '위' : '생활권 대장 ' + m.n + '위') + '(' + st.rule + ')' : '';
-    return { pre, lab: '', sty: '', cls: m ? ' fxmd' : '', title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
+    return { pre, lab: '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
   }
   function box(it, f, detail){ return tagOf(it, f, !!medalOf(it)) ? [8, 9] : [0, 0]; }
   function order(list){   // 메달 단지가 먼저 자리를 잡음 + 화면 안 '저평가 폭 큰 단지 KEY_MAX곳'을 고름
@@ -221,6 +223,13 @@
     return py ? Math.round(f.cur / py).toLocaleString('ko-KR') + '만<small style="font-size:9px;color:#6B7280;margin-left:1px">/평</small>' : '평당 –';
   }
   // 범위 필터
+  function pys(it){   // 단지 안 공급평 목록(seedChips KB 평형 무리) — 없으면 null
+    if (st.py.has(it.id)) return st.py.get(it.id);
+    const C = window.SEED_CHIPS && window.SEED_CHIPS[it.id], g = C && C[7]; let out = null;
+    if (Array.isArray(g) && g.length >= 4){ out = []; for (let i = 0; i < g.length; i += 4) if (g[i] > 0) out.push(g[i]); if (!out.length) out = null; }
+    if (window.SEED_CHIPS) st.py.set(it.id, out); return out;
+  }
+  const sNo = (it) => !!st.rg.s && !pys(it);   // 평형 범위를 걸었는데 평형 자료가 없는 단지 = 빼지 않고 흐리게
   const inR = (v, r) => r == null || (v != null && v >= r[0] && v <= r[1]);
   function pass(it, f){
     const g = (st.under || st.rg.p) ? (f || A.info(it)) : null;
@@ -228,9 +237,10 @@
     if (st.rg.p && !(g && g.cur != null && (st.rg.p[0] === 0 ? true : g.cur > st.rg.p[0]) && g.cur <= st.rg.p[1])) return false;   // 옛 가격 단추와 같게: 아래 끝 '초과', 위 끝 '이하'
     if (st.rg.u && !inR(+it.units || 0, st.rg.u)) return false;
     if (st.rg.a && !(it.built && inR(MEDAL.year - it.built, st.rg.a))) return false;
+    if (st.rg.s){ const L = pys(it); if (L && !L.some(v => v >= st.rg.s[0] && v <= st.rg.s[1])) return false; }
     return true;
   }
-  const sig = () => (st.under ? '|u' : '') + ['p', 'u', 'a'].map(k => st.rg[k] ? '|' + k + st.rg[k].join('-') : '').join('');
+  const sig = () => (st.under ? '|u' : '') + ['p', 'u', 'a', 's'].map(k => st.rg[k] ? '|' + k + st.rg[k].join('-') : '').join('');
 
   // 멀리 볼 때(단지 말풍선 전 단계): 구 대장 1~3위 메달 핀(1위만 이름)
   function drawPins(){
@@ -413,6 +423,7 @@
   const RG = [
     ['p', '가격(그 평형 KB 현재가)', PSTEP, fmtP, [['~6억', 0, 60000], ['6~9억', 60000, 90000], ['9~12억', 90000, 120000], ['12~15억', 120000, 150000], ['15억~', 150000, Infinity], ['23억~', 230000, Infinity], ['25억~', 250000, Infinity], ['30억~', 300000, Infinity]]],
     ['u', '세대수', USTEP, (v) => v === Infinity ? '5,000 넘게' : v.toLocaleString('ko-KR'), [['300~', 300, Infinity], ['500~', 500, Infinity], ['1,000~', 1000, Infinity], ['2,000~', 2000, Infinity]]],
+    ['s', '단지 안 평형(공급평, 하나라도 들면 남김)', SSTEP, (v) => v === Infinity ? '80평 넘게' : v + '평', [['20평대', 20, 29], ['30평대', 30, 39], ['40평대', 40, 49], ['50평~', 50, Infinity]]],
     ['a', '연식(년차)', ASTEP, (v) => v === Infinity ? '50년 넘게' : v + '년', [['5년 이내', 0, 5], ['10년 이내', 0, 10], ['20년 이내', 0, 20], ['20~30년', 21, 29], ['30년~', 30, Infinity]]]];
   const idxOf = (arr, v) => { let i = arr.findIndex(x => x >= v); return i < 0 ? arr.length - 1 : i; };
   function rgHtml(){
@@ -427,11 +438,13 @@
       st.rg[k] = full ? null : [lo, hi];
       row.querySelector('.t span').textContent = full ? '전체' : (hi === Infinity ? fmt(lo) + (k === 'p' ? ' 초과' : ' 이상') : i === 0 ? fmt(hi) + ' 이하' : fmt(lo) + ' ~ ' + fmt(hi));
       const W = 100 / (arr.length - 1); row.querySelector('.fl').style.cssText = `left:calc(11px + (100% - 22px) * ${i * W / 100});width:calc((100% - 22px) * ${(j - i) * W / 100})`; });
-    const on = ['p', 'u', 'a'].some(k => st.rg[k]); const rb = root.querySelector('#fxRange'); if (rb) rb.setAttribute('aria-pressed', String(on));
+    const on = ['p', 'u', 'a', 's'].some(k => st.rg[k]); const rb = root.querySelector('#fxRange'); if (rb) rb.setAttribute('aria-pressed', String(on));
     // 화면 안 남은 단지 수(끄는 동안 바로)
     const v = A.view(); let n = 0, all = 0;
     items().forEach(it => { if (it.lat < v.sw.lat() || it.lat > v.ne.lat() || it.lng < v.sw.lng() || it.lng > v.ne.lng()) return; const f = A.info(it); if (!f || f.cur == null) return; all++; if (pass(it, f) && A.passAll(it, f)) n++; });
-    el.querySelector('#fxRgN').textContent = '화면 안 ' + n.toLocaleString('ko-KR') + '곳 남음 / ' + all.toLocaleString('ko-KR');
+    let dim = 0; if (st.rg.s) items().forEach(it => { if (!pys(it)) dim++; });
+    el.querySelector('#fxRgN').textContent = '화면 안 ' + n.toLocaleString('ko-KR') + '곳 남음 / ' + all.toLocaleString('ko-KR') + (st.rg.s ? ' · 평형 자료 없음 ' + dim.toLocaleString('ko-KR') + '곳(흐리게)' : '');
+    window.CALC_MAP_L84.fx.rg = { n, all, dimAll: dim };
     clearTimeout(rgT); rgT = setTimeout(() => { A.groupsClear(); A.redraw(); }, live ? 120 : 0);
   }
   function rgSet(k, lo, hi){ const row = A.mapEl.querySelector(`#fxRg [data-k="${k}"]`), arr = RG.find(x => x[0] === k)[2], [a, b] = row.querySelectorAll('input'); a.value = idxOf(arr, lo); b.value = hi === Infinity ? arr.length - 1 : idxOf(arr, hi); rgSync(false); }
