@@ -1120,6 +1120,13 @@ body.l17 .btn-tip-pair .info-icon.tip-unified.tip-open::before{left:50%;right:au
    그 정도 거리에서는 화살표가 무엇을 가리키는지 의미가 없어져 생략한다. */
 .info-icon.tip-fixed::after, .info-icon.tip-fixed .info-tip-html{position:fixed;top:var(--tip-fixed-top, auto);bottom:auto;left:var(--tip-fixed-left, auto);transform:none;}
 .info-icon.tip-fixed::before{display:none;}
+/* 작업135(12-28): ⓘ 설명을 표 안이 아니라 <body> 바로 아래 한 장(#tipLayerL135)에 띄운다 — 시세표(.recent-box.l97b overflow:clip,
+   .cq-l130 container-type)가 표 안 말풍선을 잘라 폰에서 흰 조각만 보이던 문제. 폰은 모든 ⓘ를 이 한 장으로, PC는 표 머리(th) ⓘ와 누른 통일 ⓘ만. */
+.info-icon.tip-l135::after, .info-icon.tip-l135::before, .info-icon.tip-l135 .info-tip-html{display:none !important;}
+#tipLayerL135{position:fixed;z-index:2147483000;display:none;box-sizing:border-box;width:260px;max-width:calc(100vw - 12px);overflow:auto;
+  white-space:normal;text-align:left;background:var(--surface);color:var(--ink);font-family:var(--font-body);font-weight:500;
+  font-size:12px;line-height:1.6;padding:10px 12px;border-radius:9px;border:1px solid var(--border-strong);box-shadow:var(--shadow);}
+#tipLayerL135.on{display:block;}
 .sync-badge{padding:3px 9px;border-radius:999px;font-weight:700;font-size:11.5px;white-space:nowrap;}
 .sync-badge.tier-veryHigh{background:var(--good-bg);color:var(--good);font-weight:800;}
 .sync-badge.tier-high{background:var(--good-bg);color:var(--good);}
@@ -15051,6 +15058,77 @@ document.addEventListener('mouseover', (e) => {
   const icon = e.target.closest && e.target.closest('.info-icon');
   if (icon) positionInfoTip(icon);
 });
+// 작업135(12-28): ⓘ 설명 한 장(#tipLayerL135, <body> 바로 아래) — 표·잘리는 칸 밖에서 화면 안에 띄운다.
+// 아이콘 바로 아래가 먼저, 자리가 없으면 위. 화면 가장자리 6px 안. 위쪽에 붙어 있는 띠(sticky·fixed 머리)는 피한다.
+// 다시 누르기·바깥 누르기·스크롤·Esc로 닫는다. PC 마우스 올리기는 표 머리(th) ⓘ만 이 방식(나머지 PC hover는 그대로), 통일 ⓘ(L17)는 누르면 이 방식.
+const tipL135 = { el: null, icon: null, pinned: false, lastTouch: 0 };
+function tipLayerElL135(){
+  if (!tipL135.el){ const d = document.createElement('div'); d.id = 'tipLayerL135'; d.setAttribute('role', 'tooltip'); document.body.appendChild(d); tipL135.el = d; }
+  return tipL135.el;
+}
+function tipTopBandL135(){
+  let b = 0;
+  document.querySelectorAll('body *').forEach(n => {
+    if (n.id === 'tipLayerL135') return;
+    const s = getComputedStyle(n);
+    if (s.position !== 'sticky' && s.position !== 'fixed') return;
+    const r = n.getBoundingClientRect();
+    if (r.top <= 1 && r.bottom > 0 && r.bottom < innerHeight * 0.4 && r.width > innerWidth * 0.5 && s.visibility !== 'hidden' && s.display !== 'none') b = Math.max(b, r.bottom);
+  });
+  return b;
+}
+function closeTipL135(){
+  if (tipL135.icon) tipL135.icon.classList.remove('tip-l135');
+  if (tipL135.el) tipL135.el.classList.remove('on');
+  tipL135.icon = null; tipL135.pinned = false;
+}
+function openTipL135(icon, pinned){
+  const lay = tipLayerElL135();
+  if (tipL135.icon && tipL135.icon !== icon) tipL135.icon.classList.remove('tip-l135');
+  const rich = icon.querySelector(':scope > .info-tip-html');
+  if (rich){ lay.innerHTML = rich.innerHTML; lay.className = rich.className.replace(/\binfo-tip-html\b/, '').trim(); }
+  else { lay.textContent = icon.getAttribute('data-tip') || ''; lay.className = ''; }
+  icon.classList.add('tip-l135');
+  lay.classList.add('on'); lay.style.maxHeight = ''; lay.style.top = '0px'; lay.style.left = '0px';
+  tipL135.icon = icon; tipL135.pinned = !!pinned;
+  const M = 6, GAP = 8, vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight;
+  const r = icon.getBoundingClientRect(), top0 = Math.max(M, tipTopBandL135() + M);
+  const w = lay.offsetWidth; let h = lay.offsetHeight;
+  const below = vh - M - (r.bottom + GAP), above = (r.top - GAP) - top0;
+  let top;
+  if (h <= below) top = r.bottom + GAP;
+  else if (h <= above) top = r.top - GAP - h;
+  else if (below >= above){ top = r.bottom + GAP; lay.style.maxHeight = Math.max(60, below) + 'px'; }
+  else { h = Math.max(60, above); lay.style.maxHeight = h + 'px'; top = r.top - GAP - h; }
+  let left = r.left + r.width / 2 - w / 2;
+  left = Math.max(M, Math.min(left, vw - w - M));
+  lay.style.top = Math.round(top) + 'px'; lay.style.left = Math.round(left) + 'px';
+}
+document.addEventListener('touchstart', () => { tipL135.lastTouch = Date.now(); }, { capture: true, passive: true });
+document.addEventListener('click', (e) => {
+  const icon = e.target.closest && e.target.closest('.info-icon');
+  const uni = icon && icon.classList.contains('tip-unified');
+  if (icon && (uni || Date.now() - tipL135.lastTouch < 1500 || icon.closest('th'))){
+    if (uni){ e.stopPropagation(); icon.classList.remove('tip-open'); }   // 통일 ⓘ(L17)도 눌러 열 때는 이 한 장으로(긴 '선도단지란?'이 화면 밖으로 나가던 것)
+    if (tipL135.icon === icon && tipL135.pinned){ closeTipL135(); if (icon.blur) icon.blur(); }
+    else openTipL135(icon, true);
+    return;
+  }
+  if (tipL135.icon && !(e.target.closest && e.target.closest('#tipLayerL135'))) closeTipL135();
+}, true);
+document.addEventListener('mouseover', (e) => {
+  if (Date.now() - tipL135.lastTouch < 1500) return;
+  const icon = e.target.closest && e.target.closest('.info-icon');
+  if (icon && icon.closest('th') && !icon.classList.contains('tip-unified') && tipL135.icon !== icon) openTipL135(icon, false);
+});
+document.addEventListener('mouseout', (e) => {
+  if (!tipL135.icon || tipL135.pinned || !e.target.closest || e.target.closest('.info-icon') !== tipL135.icon) return;
+  if (e.relatedTarget && tipL135.icon.contains(e.relatedTarget)) return;
+  closeTipL135();
+});
+window.addEventListener('scroll', (e) => { if (tipL135.icon && !(e.target && e.target.id === 'tipLayerL135')) closeTipL135(); }, true);
+window.addEventListener('resize', () => { if (tipL135.icon) closeTipL135(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tipL135.icon) closeTipL135(); });
 document.addEventListener('focusin', (e) => {
   const icon = e.target.closest && e.target.closest('.info-icon');
   if (icon) positionInfoTip(icon);
