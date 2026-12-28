@@ -13,7 +13,7 @@
   //       · 실제 84㎡(79~89㎡ 타입) 시세가 있는 단지를 먼저, 환산 단지는 그 뒤 · 별 = 생활권(걸어서 15분 안 가장 가까운 역, 같은 구 / 역이 멀면 법정동) 1~3
   //  V2 = V1과 같되 나이 제한 없음(재건축 값 포함)
   //  국평 환산가 = 말풍선 KB 현재가 × 84 ÷ 그 시세 타입 전용㎡. 타입 넓이·소형 비율 = medal_area_l1228.json(seedChips.js에서)
-  //  손 지정이 자동보다 먼저: daejang_override_l1228.json('지정' = 그 묶음 1위로, '빼기' = 순위에서 뺌)
+  //  손 지정이 자동보다 먼저: daejang_override_l1228.json('지정' = 그 생활권 별 1위로(구 메달은 자동 순서 그대로), '빼기' = 구·생활권 순위 모두에서 뺌)
   const RULES = { V0: { min: 200, old: null, act: false, zone: 'dong' }, V1: { min: 300, old: 30, act: true, zone: 'life' }, V2: { min: 300, old: null, act: true, zone: 'life' } };
   const MEDAL = { rule: 'V1', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
   const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json';
@@ -50,7 +50,7 @@
   .cm84-bb .fxs{position:absolute;left:-10px;top:-11px;width:18px;height:18px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
   .cm84-bb .fxt{position:absolute;right:-7px;top:-11px;font:800 10px/13px "Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-style:normal;color:#fff;background:var(--fx);border:1px solid #fff;border-radius:7px;padding:0 4px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.3);pointer-events:none;z-index:2}
   .cm84-bb .fxt.b{top:auto;bottom:-10px}
-  .cm84-fxc{position:absolute;left:10px;bottom:28px;z-index:255;display:flex;flex-direction:column;gap:4px;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
+  .cm84-fxc{position:absolute;left:10px;bottom:78px;z-index:255;display:flex;flex-direction:column;gap:4px;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
   .cm84-fxc[hidden]{display:none}
   .cm84-fxc .seg{display:inline-flex;border:1px solid #1E3A8A;border-radius:8px;overflow:hidden;background:#fff;width:max-content}
   .cm84-fxc .seg button{border:0;background:#fff;color:#1E3A8A;font:700 11.5px/1 inherit;padding:6px 8px;cursor:pointer;white-space:nowrap}
@@ -136,9 +136,9 @@
       const o = { it, p: p[0], act: p[1], age, pin: ovrHas('지정', it) };
       (gu.get(g.gu) || gu.set(g.gu, []).get(g.gu)).push(o); (dg.get(z) || dg.set(z, []).get(z)).push(o);
     });
-    const by = (a, b) => (b.pin - a.pin) || (R.act ? (b.act - a.act) : 0) || b.p - a.p || (+b.it.units || 0) - (+a.it.units || 0);
+    const by0 = (a, b) => (R.act ? (b.act - a.act) : 0) || b.p - a.p || (+b.it.units || 0) - (+a.it.units || 0), by = (a, b) => (b.pin - a.pin) || by0(a, b);   // 손 지정은 생활권 별에만(구 메달은 자동 순서)
     const pick = (a) => { if (R.old == null) return a; const y = a.filter(o => o.age <= R.old || o.pin); if (y.length >= 3) { ex.old += a.length - y.length; return y; } return a; };
-    gu.forEach(a => { pick(a).sort(by).slice(0, MEDAL.guTop).forEach((o, i) => rk.set(o.it.id, { g: i + 1, d: 0 })); });
+    gu.forEach(a => { pick(a).sort(by0).slice(0, MEDAL.guTop).forEach((o, i) => rk.set(o.it.id, { g: i + 1, d: 0 })); });
     dg.forEach(a0 => { const a = pick(a0).sort(by), top = a.length <= MEDAL.dongFewMax ? 1 : MEDAL.dongTop;
       a.slice(0, top).forEach((o, i) => { const r = rk.get(o.it.id); if (r) r.d = i + 1; else rk.set(o.it.id, { g: 0, d: i + 1 }); }); });
     st.rk = rk; st.rkN = L.length; st.ex = ex;
