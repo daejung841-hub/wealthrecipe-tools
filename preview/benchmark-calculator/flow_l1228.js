@@ -225,7 +225,7 @@
   function pass(it, f){
     const g = (st.under || st.rg.p) ? (f || A.info(it)) : null;
     if (st.under && !(g && g.badge === '저평가')) return false;
-    if (st.rg.p && !(g && g.cur != null && inR(g.cur, st.rg.p))) return false;
+    if (st.rg.p && !(g && g.cur != null && (st.rg.p[0] === 0 ? true : g.cur > st.rg.p[0]) && g.cur <= st.rg.p[1])) return false;   // 옛 가격 단추와 같게: 아래 끝 '초과', 위 끝 '이하'
     if (st.rg.u && !inR(+it.units || 0, st.rg.u)) return false;
     if (st.rg.a && !(it.built && inR(MEDAL.year - it.built, st.rg.a))) return false;
     return true;
@@ -425,7 +425,7 @@
     RG.forEach(([k, t, arr, fmt]) => { const row = el.querySelector(`[data-k="${k}"]`), [a, b] = row.querySelectorAll('input'); let i = +a.value, j = +b.value; if (i > j){ [i, j] = [j, i]; }
       const lo = arr[i], hi = arr[j], full = i === 0 && j === arr.length - 1;
       st.rg[k] = full ? null : [lo, hi];
-      row.querySelector('.t span').textContent = full ? '전체' : (hi === Infinity ? fmt(lo) + ' 이상' : i === 0 ? fmt(hi) + ' 이하' : fmt(lo) + ' ~ ' + fmt(hi));
+      row.querySelector('.t span').textContent = full ? '전체' : (hi === Infinity ? fmt(lo) + (k === 'p' ? ' 초과' : ' 이상') : i === 0 ? fmt(hi) + ' 이하' : fmt(lo) + ' ~ ' + fmt(hi));
       const W = 100 / (arr.length - 1); row.querySelector('.fl').style.cssText = `left:calc(11px + (100% - 22px) * ${i * W / 100});width:calc((100% - 22px) * ${(j - i) * W / 100})`; });
     const on = ['p', 'u', 'a'].some(k => st.rg[k]); const rb = root.querySelector('#fxRange'); if (rb) rb.setAttribute('aria-pressed', String(on));
     // 화면 안 남은 단지 수(끄는 동안 바로)
