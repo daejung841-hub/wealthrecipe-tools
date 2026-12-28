@@ -869,7 +869,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1228f';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1228g';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -1018,14 +1018,14 @@
   }
   function nmTipL96(it){ const s = nmSubL96(it); return '<span class="nmt"><span class="n1">' + esc(it.name) + '</span>' + (s ? '<span class="n2">' + esc(s) + '</span>' : '') + '</span>'; }
   function bubble(it, f, detail, info){
-    const [, , col] = bandOf(f.badge), price = eok(f.cur) + (f.p === 25 ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">25평</small>' : (f.p === 0 && f.py ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">' + f.py + '평</small>' : ''));
+    const [, , col] = bandOf(f.badge), fxp = FX ? FX.ptxt(it, f) : null, price = (fxp != null ? fxp : eok(f.cur)) + (f.p === 25 ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">25평</small>' : (f.p === 0 && f.py ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">' + f.py + '평</small>' : ''));
     const inf = info ? infoText(it) : '';
     const rtm = f.rt ? '<i class="rt101" title="판정에 최근 실거래 사용">실거래</i>' : '';   // 묶음 L101
     const fx = FX ? FX.bub(it, f, detail) : null, fxl = fx ? fx.lab : '';   // 작업128: 메달·별·판정 이름표
     const body = detail ? `<span class="col"><b>${price}</b>${fxl}<span class="nm">${esc(it.name)}</span>${inf ? `<span class="if">${esc(inf)}</span>` : ''}${rtm}</span>` : `<b>${price}</b>${fxl}${rtm}`;
     const tg = detail ? rtTagHtml(rtTagOf(it.id)) : '';   // 지도 1-2: 단지 이름이 보이는 단계부터 실거래 꼬리표(±7%·3건을 넘을 때만)
     const k120 = pkIdx120(it.id);   // 묶음 L120: 선택 모드에서 선택한 단지 = 주황 테두리 + 순번
-    return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}${fx ? fx.cls : ''}" style="--b:${col};${fx ? fx.sty : ''}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}${fx && fx.title ? ` aria-label="${esc(it.name + ' — ' + fx.title)}"` : ''}>${fx ? fx.pre : ''}${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it) : ''}</div>`;
+    return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}${fx ? fx.cls : ''}" style="--b:${col};${fx ? fx.sty : ''}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}${fx && fx.title ? ` aria-label="${esc(it.name + ' — ' + fx.title)}"` + (l96() ? '' : ` title="${esc(it.name + ' — ' + fx.title)}"`) : ''}>${fx ? fx.pre : ''}${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it).replace(/<\/span>$/, fx && fx.title ? '<span class="n2">' + esc(fx.title) + '</span></span>' : '</span>') : ''}</div>`;
   }
   function boxOf(it, f, detail, info){   // 겹침 판단용 크기(글자 수로 어림 — 말풍선은 글자에 맞춰 늘어나므로 넘치지 않음)
     const t = eok(f.cur).length * 7.4 + (f.p === 25 ? 18 : (f.p === 0 && f.py ? 18 : 0)); const nm = detail ? Math.min(96, it.name.length * 9) : 0;
@@ -4190,7 +4190,7 @@
     ready = true; clearTimeout(failTimer);
     if (l89()) syncBasis();   // 묶음 L89: 고른 평형 기준 줄
     if (window.FLOW_L1228 && !FX) try { FX = window.FLOW_L1228.init({ root: () => root, mapEl, map: () => map, NV: () => NV, items: () => items, info, infoP, seed: (id) => { try { return typeof seedEntryById === 'function' && Array.isArray(window.SEED_COMPLEXES) ? seedEntryById(id) : null; } catch (e) { return null; } },
-      view, ZM, BD: () => BD, loadBound: loadBound99, redraw: drawAll, groupsClear: () => groupsBy.clear(), cxHidden: () => cxHidden, open: (it) => openPanel(it), relabel: () => { try { relabel98b(); } catch (e) {} }, toast: (t) => { try { toast99(t); } catch (e) {} }, VB98 }); } catch (e) { FX = null; console.warn('작업128 흐름', e); }   // 작업128
+      view, ZM, BD: () => BD, loadBound: loadBound99, redraw: drawAll, passAll: (it, f) => passFilter(it, f), groupsClear: () => groupsBy.clear(), cxHidden: () => cxHidden, open: (it) => openPanel(it), relabel: () => { try { relabel98b(); } catch (e) {} }, toast: (t) => { try { toast99(t); } catch (e) {} }, VB98 }); } catch (e) { FX = null; console.warn('작업128 흐름', e); }   // 작업128
     window.CALC_MAP_L84.FX = FX;
     drawCx(); window.CALC_MAP_L84.readyAt = performance.now();
     if (pendingOpen){ const [id, p, opt] = pendingOpen; pendingOpen = null; openById(id, p, opt); }
