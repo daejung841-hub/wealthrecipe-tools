@@ -36,7 +36,7 @@
   // ---- ③ 흐름 보기 색 ----
   const FC = { rec: ['#E03131', '전고점 넘음'], fall: ['#7048E8', '넘은 뒤 신고가 대비 5% 넘게 하락'], near: ['#F08C00', '전고점의 90~100%'], low: ['#1971C2', '전고점의 90% 미만'], none: ['#ADB5BD', '자료 부족'] };
   const DC = [[-0.02, '#F3D9FA', '신고가 근처(-2% 안)'], [-0.05, '#D0BFFF', '-2 ~ -5%'], [-0.10, '#9775FA', '-5 ~ -10%'], [-9, '#5F3DC4', '-10% 넘게']];
-  const ARROW_MAX = 10, EMD_ZOOM = 14, NEXT_ON = true, NEXT_MIN = 3;   // NEXT_ON: 아직 전고점 전인 구의 '흐름 조건 n/4(추정)' — 구 그래프 창에 늘, 지도 이름표에는 NEXT_MIN개 이상일 때만(되짚어 보기: 결과_128 ④)
+  const ARROW_MAX = 10, EMD_ZOOM = 14, NEXT_ON = true, NEXT_USE = [0, 1];   // NEXT_ON: 아직 전고점 전인 구의 그래프 창에만 '참고' 두 줄(지도 이름표에는 안 씀). 되짚어 보기(결과_128 ⑥): ①이웃 넘음 71% vs 11%, ②회복률 오름 33% vs 13% / ③전세가율은 거꾸로(9% vs 31%), ④거래량은 약함(30% vs 23%) → ①②만
   const NEXT_TXT = ['이웃 구가 전고점을 넘음', '최근 3개월 회복률 오름', '전세가율이 자기 평균(2015~) 위', '최근 3개월 거래량이 그 앞 3개월보다 많음'];
 
   let A = null, root = null, items = () => [];
@@ -315,7 +315,7 @@
       p.setOptions({ fillColor: colorAt(o, i), fillOpacity: emdLv && BD.emd ? .14 : .45 }); if (!p.getMap()) p.setMap(map); nS++;
       if (emdLv && BD.emd) return;
       const [tx, col] = textAt(o, i), nx = NEXT_ON && i === F.d.months.length - 1 && o.nx ? o.nx.reduce((a, b) => a + b, 0) : 0;
-      const x = o.x && o.x <= F.d.months[i] ? ymTxt(o.x) + ' 전고점 넘음' : nx >= NEXT_MIN ? '흐름 조건 ' + nx + '/4 · 추정' : '';
+      const x = o.x && o.x <= F.d.months[i] ? ymTxt(o.x) + ' 전고점 넘음' : '';
       const pos = f.lab ? new NV.LatLng(f.lab[1], f.lab[0]) : null; if (!pos) return;
       const nm = o.n.split(' ').pop(), w = Math.max(nm.length * 12, tx.length * 10.5, x.length * 7) + 12;
       const an = put(pos, w, x ? 50 : 36); if (!an) return;
@@ -372,7 +372,7 @@
     </svg>`;
     const r = o.s[i], d = o.d[i];
     const sub = (kind === 'sgg' ? '대장 바구니 ' + o.k + '곳' : '200세대 이상 ' + o.k + '곳') + ' · ' + (r != null ? (r >= 1 ? '회복 +' + pct(r - 1) + '%' : '전고점 ' + Math.floor(r * 100) + '%') : '') + (d != null ? ' · 신고가 대비 ' + (d < 0 ? '-' : '') + pct(d) + '%' : '') + (o.x ? ' · ' + ymTxt(o.x) + ' 전고점 넘음' : '');
-    const nxh = NEXT_ON && kind === 'sgg' && o.nx ? `<div class="nt"><b style="color:#0B1F4D">흐름 조건 ${o.nx.reduce((a, b) => a + b, 0)}/4 (추정)</b> — ${o.nx.map((v, k) => (v ? '✓ ' : '✗ ') + NEXT_TXT[k]).join(' · ')}. 지난 달들로 되짚어 보니 3개 이상이던 구의 약 절반이 12개월 안에 전고점을 넘었음(예측·권유 아님).</div>` : '';
+    const nxh = NEXT_ON && kind === 'sgg' && o.nx ? `<div class="nt"><b style="color:#0B1F4D">참고(예측 아님)</b> — ${NEXT_USE.map(k => (o.nx[k] ? '✓ ' : '✗ ') + NEXT_TXT[k]).join(' · ')}. 2023~2025 지난 달들로 되짚어 보니 두 가지가 처음 같이 맞은 구 32곳 중 20곳이 12개월 안에 전고점을 넘었음(상승기 한 번만 본 것).</div>` : '';
     el.innerHTML = `<div class="h"><div><b>${esc(nm)}</b><small>${esc(sub)}</small></div><button type="button" aria-label="닫기">✕</button></div>${svg}${nxh}<div class="nt">선 = 단지별 '최근 3개월 실거래 중앙값 ÷ 2021~22 전고점'의 중앙값. 점선 1.0 = 전고점, 빨간 점 = 넘은 달.</div>`;
     el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; };
   }
