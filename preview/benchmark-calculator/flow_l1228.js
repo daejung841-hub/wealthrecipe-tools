@@ -223,7 +223,10 @@
     const zm = map.getZoom(), v = A.view(), i = F.mi, vis = (bb) => !(bb.n < v.sw.lat() || bb.s > v.ne.lat() || bb.e < v.sw.lng() || bb.w > v.ne.lng());
     const emdLv = zm >= EMD_ZOOM;
     if (emdLv && !BD.emd){ A.loadBound('emd').then(draw).catch(() => {}); }
-    const pr = map.getProjection(), placed = [], put = (pos, w, h) => { const o = pr.fromCoordToOffset(pos), r = { x1: o.x - w / 2, x2: o.x + w / 2, y1: o.y - h / 2, y2: o.y + h / 2 }; if (placed.some(q => !(r.x2 < q.x1 || r.x1 > q.x2 || r.y2 < q.y1 || r.y1 > q.y2))) return false; placed.push(r); return true; };
+    const pr = map.getProjection(), placed = [], put = (pos, w, h) => { const o = pr.fromCoordToOffset(pos);   // 겹치면 위·아래·옆으로 한 번 비켜 봄 → 놓은 자리(없으면 null)
+      for (const [ox, oy] of [[0, 0], [0, -(h + 4)], [0, h + 4], [-(w / 2 + 10), 0], [w / 2 + 10, 0]]){ const r = { x1: o.x + ox - w / 2, x2: o.x + ox + w / 2, y1: o.y + oy - h / 2, y2: o.y + oy + h / 2 };
+        if (!placed.some(q => !(r.x2 < q.x1 || r.x1 > q.x2 || r.y2 < q.y1 || r.y1 > q.y2))){ placed.push(r); return new NV.Point(-ox, -oy); } }
+      return null; };
     let nS = 0, nE = 0;
     const rank = (f) => { const o = S(f.code); return !o ? 9e9 : (o.x || 999999) * 10 + (o.k ? 0 : 5); };   // 이름표 자리: 먼저 전고점을 넘은 곳부터(강남·서초가 가려지지 않게)
     BD.sgg.slice().sort((a, b) => rank(a) - rank(b)).forEach(f => {
@@ -235,8 +238,8 @@
       const x = o.x && o.x <= F.d.months[i] ? ymTxt(o.x) + ' 전고점 넘음' : nx >= NEXT_MIN ? '흐름 조건 ' + nx + '/4 · 추정' : '';
       const pos = f.lab ? new NV.LatLng(f.lab[1], f.lab[0]) : null; if (!pos) return;
       const nm = o.n.split(' ').pop(), w = Math.max(nm.length * 12, tx.length * 10.5, x.length * 7) + 12;
-      if (!put(pos, w, x ? 50 : 36)) return;
-      F.labs.push(new NV.Marker({ map, position: pos, zIndex: 40, icon: { content: `<div class="fx-rl"><b>${esc(nm)}</b><span style="background:${col}">${esc(tx)}</span>${x ? '<small>' + esc(x) + '</small>' : ''}</div>`, anchor: new NV.Point(0, 0) } }));
+      const an = put(pos, w, x ? 50 : 36); if (!an) return;
+      F.labs.push(new NV.Marker({ map, position: pos, zIndex: 40, icon: { anchor: an, content: `<div class="fx-rl"><b>${esc(nm)}</b><span style="background:${col}">${esc(tx)}</span>${x ? '<small>' + esc(x) + '</small>' : ''}</div>` } }));
       NV.Event.addListener(F.labs[F.labs.length - 1], 'click', () => pop(f.code, 'sgg', f));
     });
     F.epolys.forEach((p, code) => { if (!emdLv) p.setMap(null); });
@@ -247,8 +250,8 @@
         const oo = { s: o.s, d: o.d }; p.setOptions({ fillColor: colorAt(oo, i), fillOpacity: .5 }); if (!p.getMap()) p.setMap(map); nE++;
         if (!f.lab || f.noLab) return;
         const [tx, col] = textAt(oo, i), pos = new NV.LatLng(f.lab[1], f.lab[0]);
-        if (!put(pos, Math.max(f.name.length * 11, tx.length * 9.5) + 10, 32)) return;
-        F.labs.push(new NV.Marker({ map, position: pos, zIndex: 41, icon: { content: `<div class="fx-rl e"><b>${esc(f.name)}</b><span style="background:${col}">${esc(tx)}</span></div>`, anchor: new NV.Point(0, 0) } }));
+        const an = put(pos, Math.max(f.name.length * 11, tx.length * 9.5) + 10, 32); if (!an) return;
+        F.labs.push(new NV.Marker({ map, position: pos, zIndex: 41, icon: { anchor: an, content: `<div class="fx-rl e"><b>${esc(f.name)}</b><span style="background:${col}">${esc(tx)}</span></div>` } }));
         NV.Event.addListener(F.labs[F.labs.length - 1], 'click', () => pop(f.code, 'emd', f));
       });
     }
