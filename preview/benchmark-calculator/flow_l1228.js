@@ -125,7 +125,7 @@
   const smallShare = (it) => { const a = st.area && st.area[it.id]; return a && a[2] != null ? a[2] : 0; };
   const ovrHas = (k, it) => !!(st.ovr && (st.ovr[k] || []).some(n => n === it.id || n === it.name));
   function ranks(){
-    const L = items(); if (st.rk && st.rkN === L.length) return st.rk;
+    const L = items(), ch = !!window.SEED_CHIPS; if (st.rk && st.rkN === L.length && st.rkC === ch) return st.rk;   // 첫 화면(가벼운 파일)은 seedChips가 늦게 옴 → 오면 다시 매김
     if (!st.area || !st.zone) return new Map();   // 넓이·생활권 표를 받기 전에는 메달 없음(받으면 다시 그림)
     const R = RULES[st.rule] || RULES.V1;
     const rk = new Map(), gu = new Map(), dg = new Map(), ex = { units: 0, py: 0, small: 0, name: 0, ids: 0, region: 0, old: 0, ok: 0 };
@@ -147,7 +147,7 @@
     st.zn = new Map(); gu.forEach(a => { tie(pick(a).sort(by0)).slice(0, MEDAL.guTop).forEach((o, i) => rk.set(o.it.id, { g: i + 1, d: 0, o })); });
     dg.forEach(a0 => { const a = tie(pick(a0).sort(by)), top = a.length <= MEDAL.dongFewMax ? 1 : MEDAL.dongTop;
       a.slice(0, top).forEach((o, i) => { const r = rk.get(o.it.id); if (r) r.d = i + 1; else rk.set(o.it.id, { g: 0, d: i + 1, o }); }); st.zn = st.zn || new Map(); st.zn.set(a[0] && a[0].z, a0.length); });
-    st.rk = rk; st.rkN = L.length; st.ex = ex;
+    st.rk = rk; st.rkN = L.length; st.rkC = ch; st.ex = ex;
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { medal: { rule: st.rule, ex, gu: gu.size, zone: dg.size, ranked: rk.size } });
     return rk;
   }
@@ -492,6 +492,7 @@
     const lg = root.querySelector('#cm84Legend');
     if (lg) lg.insertAdjacentHTML('beforeend', `<span class="fxlg" title="대장 규칙 ${st.rule}: 구 1~${MEDAL.guTop}위 = 메달, 생활권 1~${MEDAL.dongTop}위 = 별(확대해야 보임)"><i style="background:none;width:auto;height:auto;display:inline-flex">${medalSvg(1, true).replace('class="fxm"', 'width="13" height="15"')}</i>구 대장 <i style="background:none;width:auto;height:auto;display:inline-flex">${starSvg(1).replace('class="fxs"', 'width="12" height="12"')}</i>생활권 대장</span>`);
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { lab: st.lab, rule: st.rule });
+    if (!window.SEED_CHIPS){ const t0 = Date.now(), iv = setInterval(() => { if (window.SEED_CHIPS || Date.now() - t0 > 180000){ clearInterval(iv); if (window.SEED_CHIPS){ st.rk = null; st.py.clear(); A.groupsClear(); A.redraw(); } } }, 1500); }
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({}))]).then(([a, z, o]) => { st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
     return { bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { st.under = !!v; if (ub) ub.setAttribute('aria-pressed', String(st.under)); A.groupsClear(); A.redraw(); }, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), setMode: (m) => { F.mode = m; draw(); } };
