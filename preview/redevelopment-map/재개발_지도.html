@@ -627,7 +627,7 @@
  const T0 = performance.now();
  const LIST_PAGE = "../redevelopment-list/" + encodeURIComponent("재개발_목록표.html");
  const CALC_PAGE = "../benchmark-calculator/" + encodeURIComponent("벤치마크_배율_계산기.html");
- const BOUNDS_JS = [ "지도_테두리.js", "지도_테두리_모아추가.js", "지도_테두리_모아추가2.js", "지도_테두리_새구역.js", "지도_테두리_확인추가.js", "지도_테두리_양재통합.js", "지도_테두리_구역계추가.js" ];
+ const BOUNDS_JS = [ "지도_테두리.js", "지도_테두리_모아추가.js", "지도_테두리_모아추가2.js", "지도_테두리_새구역.js", "지도_테두리_확인추가.js", "지도_테두리_양재통합.js", "지도_테두리_구역계추가.js", "../preview/redevelopment-map/지도_테두리_소규모_시험.js" ];   // 12-28 시험: 가로주택·소규모 사업구역 선(시험 주소에서만)
  const EXTRA_JS = [ "지도_후보지범위.js", "지도_하위구역.js", "지도_지정전.js", "지도_구역계확인.js", "지도_위치도.js", "지도_고시.js", "지도_하위구역_옛.js" ];
  const COMPLEX_JS = "지도_단지.js";
  const LIST_ONLY = LIST_PAGE + "?" + encodeURIComponent("보기") + "=" + encodeURIComponent("목록");
@@ -1407,7 +1407,7 @@
  }
  function loadBounds() {
   Promise.all(BOUNDS_JS.map(loadScript)).then((() => {
-   const parts = [ window.MAP_BOUNDS, window.MAP_BOUNDS_MOA, window.MAP_BOUNDS_MOA2, window.MAP_BOUNDS_NEW, window.MAP_BOUNDS_CHK, window.MAP_BOUNDS_UNI, window.MAP_BOUNDS_ADD ].filter(Boolean);
+   const parts = [ window.MAP_BOUNDS, window.MAP_BOUNDS_MOA, window.MAP_BOUNDS_MOA2, window.MAP_BOUNDS_NEW, window.MAP_BOUNDS_CHK, window.MAP_BOUNDS_UNI, window.MAP_BOUNDS_ADD, window.MAP_BOUNDS_SMALL ].filter(Boolean);
    if (!parts.length) return;
    const feats = [], src = {};
    parts.forEach((B => {
