@@ -354,6 +354,12 @@
   .gpl{position:absolute;left:12px;top:-10px;white-space:nowrap;font-size:11px;font-weight:700;color:#343A40;background:rgba(255,255,255,.94);border:1px solid #CED4DA;border-radius:6px;padding:1px 6px;pointer-events:none}
   .gpl small{color:#C2410C;font-weight:800;font-size:10.5px;margin-left:4px}
   .gpt.ap2{border-style:dotted;background:#F8F9FA}
+  /* 12-28 시험: 정비예정구역(기본계획) 점 — 다른 단계보다 옅게 */
+  .ppt{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:11px;height:11px;box-sizing:border-box;border-radius:50%;background:#EDE9FE;border:1.5px solid #B4A9E0;opacity:.8;cursor:pointer}
+  .ppt.sel{width:17px;height:17px;opacity:1;border-color:#7C3AED}
+  .ppl{position:absolute;left:10px;top:-9px;white-space:nowrap;font-size:10.5px;font-weight:600;color:#6B7280;background:rgba(255,255,255,.85);border:1px solid #E5E7EB;border-radius:6px;padding:0 5px;pointer-events:none}
+  .ppl small{color:#8B5CF6;font-weight:700;font-size:10px;margin-left:3px}
+  .lg2 i.pz{background:#EDE9FE;border:1.5px solid #B4A9E0;box-sizing:border-box}
   .gpl i{font-style:normal;color:#868E96;font-weight:600;font-size:10.5px}
   .gcard .s b{font-weight:700}
   .gcard .go{background:var(--navy)}
@@ -989,7 +995,7 @@
   el.classList.add("on");
  }
  function closeGap() {
-  st.gapSel = null;
+  st.gapSel = null; st.prezSel = null;
   gapCard(null);
   if (map) draw();
  }
@@ -1053,6 +1059,31 @@
   setSbh();
  }
  function closeGapQuiet() { st.gapSel = null; gapCard(null); }
+ /* 12-28 시험(preview 전용): 정비예정구역(도시·주거환경정비기본계획) 점 층 — 옅은 보라 작은 점, 유형·단계 필터를 켜면 숨김. 끄려면 false 한 줄 */
+ const PREZ_ON = true;
+ let PREZ = null;
+ function prezCard(p) {
+  gapCard(null);
+  const el = document.getElementById("gapcard");
+  if (!el || !p) return;
+  el.innerHTML = `<div class="t"><b>${esc(p.n)}</b><span class="gtag">예정구역</span><button type="button" class="x" aria-label="닫기">×</button></div>`
+   + `<div class="s">정비예정구역 (기본계획) · ${esc(p.sd)} ${esc(p.gu)}</div><div class="s">지번: ${esc(p.jb)}</div>`
+   + `<div class="nt"><b>시험 표시</b> · 정비구역 지정 전 단계예요. ${esc(p.chk)}</div>`;
+  el.classList.add("on");
+ }
+ function drawPrez() {
+  if (!PREZ_ON || !PREZ || !map) return;
+  if (zoom() < GAP_MIN_ZOOM || st.kind.size || st.stage.size || st.only) return;
+  const lab = zoom() >= LABEL_ZOOM;
+  PREZ.forEach((p => {
+   const sel = st.prezSel === p;
+   const m = new NV.Marker({ map, position: LL(p.y, p.x), zIndex: sel ? 150 : 80,
+    icon: { content: `<div class="ppt${sel ? " sel" : ""}" title="${esc(p.n)} · 정비예정구역(시험)"></div>` + (lab || sel ? `<div class="ppl">${esc(p.n)}<small>예정구역</small></div>` : ""), anchor: new NV.Point(0, 0) } });
+   onClick(m, (() => { st.prezSel = p; st.gapSel = null; prezCard(p); draw(); }));
+   markers.push(m);
+  }));
+ }
+ const loadPrez = () => { if (PREZ_ON) loadScript("../preview/redevelopment-map/지도_예정구역_시험.js").then((() => { const Z = window.MAP_PREZONE; if (Z) PREZ = Z.z.map((r => ({ n: r[0], sd: r[1], gu: r[2], st: r[3], jb: r[4], y: r[5], x: r[6], chk: r[7], u: r[8] }))); legend(); if (map) draw(); })); };
  const loadGap = () => { if (MAPGAP_ON) loadScript("../preview/redevelopment-map/지도_빈구역.js").then((() => { initGap(); if (map) draw(); })); };
  const mq = window.matchMedia("(max-width: 767px)");
  function setSbh() {
@@ -2086,6 +2117,7 @@
    placeSubLabels(subLabs, boxes);
   } else placeSubLabels(subLabs, []);
   drawGap();
+  drawPrez();
   const total = ALL.filter((o => passF(o.z))).length;
   document.getElementById("count").innerHTML = `<b>${total.toLocaleString("ko-KR")}</b>곳`;
   document.getElementById("empty").style.display = total ? "none" : "block";
@@ -2099,6 +2131,7 @@
   if (selSub && selSub.oldLL) h += '<div><span class="poly" style="border-top:2px dashed #1F2937"></span>옛 조합 구역</div><div><i style="background:#B2F2BB"></i>편입</div><div><i style="background:#FFD8A8"></i>빠짐</div>';
   if (CAND) h += '<div><span class="poly" style="border-top:1px solid #495057"></span>후보지 = 얇은 선</div>';
   if (CXD) h += `<div><span class="bbl">억</span>계산기 단지(34평)</div>`;
+  if (PREZ_ON && PREZ) h += '<div><i class="pz"></i>예정구역(시험)</div>';
   document.getElementById("lg").innerHTML = h;
  }
  let frame = null, frameReady = false, frameWanted = false, pendingKey = null, panelZones = [], panelMode = null, cframe = null, curCx = null;
@@ -4478,6 +4511,7 @@
    loadBounds();
    loadComplex();
    loadGap();
+   loadPrez();
   };
   if (window.requestIdleCallback) requestIdleCallback(later, {
    timeout: 300
