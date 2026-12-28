@@ -4196,7 +4196,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     loadGs(b).then(() => { bd.innerHTML = gsHtml(b, x, sc, r); }, () => { bd.innerHTML = '<div class="rt-sub">공시가 자료를 불러오지 못했어요.</div>'; });
   }
   // ── A 74: 공시가 지번 입력칸 — 구역 팝업 안에서 지번을 입력하면 호별·연도별 공시가 표(지번을 눌렀을 때와 같은 자료). 자료(공시가/<경계>.js)는 조회할 때 그 구역 것만 읽음(연립·다세대만) ──
-  const GSQ_NONE = '공시가 자료 없음(아파트·단독·토지는 조회되지 않습니다)';
+  const GSQ_NONE = '공시가 자료 없음(단독·토지는 조회되지 않고, 아파트는 일부만 나옵니다)';
   const gsqNs = (s) => String(s || '').replace(/\s/g, '');
   function gsqFind(D, q){
     const nq = gsqNs(q); if (!nq) return []; const keys = Object.keys((D && D.j) || {}); let hit = keys.filter((k) => gsqNs(k) === nq);
@@ -4214,7 +4214,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   }
   function gsqAdd(sec, b){
     if (!sec || sec.querySelector('[data-rt-gsq]')) return; const tx = sec.querySelector('[data-rt-tx]');
-    const html = `<div class="rt-gsq" data-rt-gsq="${esc(b)}"><h4 class="rt-txh">공시가 조회</h4><div class="rt-gsq-row"><input type="search" class="rt-gsq-in" data-rt-gsqin autocomplete="off" enterkeyhint="search" placeholder="지번 입력 (예: 신월동 946-3)" aria-label="공시가를 볼 지번"><button type="button" class="rt-gsq-go" data-rt-gsqgo>조회</button><span class="rt-gsq-n" data-rt-gsqn>연립·다세대 주택만 조회돼요.</span></div><div class="rt-gsq-out" data-rt-gsqout></div></div>`;
+    const html = `<div class="rt-gsq" data-rt-gsq="${esc(b)}"><h4 class="rt-txh">공시가 조회</h4><div class="rt-gsq-row"><input type="search" class="rt-gsq-in" data-rt-gsqin autocomplete="off" enterkeyhint="search" placeholder="지번 입력 (예: 신월동 946-3)" aria-label="공시가를 볼 지번"><button type="button" class="rt-gsq-go" data-rt-gsqgo>조회</button><span class="rt-gsq-n" data-rt-gsqn>빌라 같은 공동주택만 조회돼요.</span></div><div class="rt-gsq-out" data-rt-gsqout></div></div>`;
     if (tx) tx.insertAdjacentHTML('beforebegin', html); else sec.insertAdjacentHTML('beforeend', html);
   }
   function gsqRun(box, q, pick){
