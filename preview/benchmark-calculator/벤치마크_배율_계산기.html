@@ -13321,6 +13321,8 @@ function favLocationTextL59(seed){
 // 재건축: 서울 25년+ 495곳(정보몽땅 단계·인가일, 16곳 대지지분·추정 비례율), 문장은 자료의 '한줄' 그대로. 숨김 43곳은 줄 없음.
 //         경기·인천은 자료가 없어 재건축 대상(25년+)이면 "재건축 · 자료 준비 중".
 // 분양 정보: 청약홈 243곳 + 기사 68곳, 숫자는 원자료 그대로(반올림·환산 없음), 값이 없는 줄은 숨김. 판정·계산과 무관(글자 줄만).
+// 12-28 대표님: 단지 정보에서 상권·기피시설·500m 안(업소)·선호시설·고교 줄을 뺌(지도 층·자료 파일은 그대로). 되돌리기 = false
+const INFO_TRIM_L1228 = true;
 const L99A_URL = { jaegun: '지도자료_202611/jaegun_l99a_1110.json', daeji: '지도자료_202611/daeji_l99_1110.json', bunyang: '지도자료_202611/bunyang_l99_1115m.json', academy: '지도자료_202611/academy_l99_1110c.json', elem: '지도자료_202611/elem_multi_l99_1111.json' };
 if (BUNDLES.L102) L99A_URL.parking = '지도자료_202611/parking_l102b_1113.json';   // 묶음 L102: 주차 줄 자료(분석 탭 1113판, 정보 카드를 열 때만 받음)   // 학원가 = 분석 탭 1110c 판
 if (BUNDLES.L99C) L99A_URL.jgtab = BUNDLES.L111 ? '지도자료_202611/jaegun_tab_l99c_1116_v8.json' : '지도자료_202611/jaegun_tab_l99c_1113_v6.json';   // 묶음 L111: v7(잠원한신 연결 끊음·여의도한양 사업시행·대지지분 33칸)
@@ -13332,7 +13334,7 @@ let l99aStateL99A = 'idle'; const L99A = {};
 function loadL99A(){
   if (!BUNDLES.L99A || l99aStateL99A !== 'idle' || typeof fetch !== 'function') return;
   l99aStateL99A = 'loading';
-  Promise.all(Object.keys(L99A_URL).map(k => { const p = fetch(L99A_URL[k]).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { L99A[k] = j; }); return k === 'academy' || k === 'elem' || k === 'jgtab' || k === 'parking' || k === 'saleSus' || k === 'parkingNA' || k === 'salePrice' || k === 'bldg' ? p.catch(() => { L99A[k] = null; }) : p; }))   // 학원가 파일만 못 받으면 그 줄만 빠짐
+  Promise.all(Object.keys(L99A_URL).map(k => { const p = fetch(L99A_URL[k]).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { L99A[k] = j; }); return k === 'academy' || k === 'elem' || k === 'jgtab' || k === 'parking' || k === 'saleSus' || k === 'parkingNA' || k === 'salePrice' || k === 'bldg' || k === 'jibun' ? p.catch(() => { L99A[k] = null; }) : p; }))   // 학원가 파일만 못 받으면 그 줄만 빠짐
     .then(() => { l99aStateL99A = 'loaded'; try { refreshDiagInfoCardL59(); } catch (e) {} })
     .catch(() => { l99aStateL99A = 'error'; });
 }
@@ -13437,6 +13439,7 @@ function saleOfL99A(id){
 }
 const SALE_SUS_URL_L103 = '지도자료_202611/분양_의심칸_1115.json';   // 큐7: 1115(전체/연월, 1114b 대체)   // 묶음 L103: 분양 의심칸 파일 주소(분석 탭 분양_의심칸_1113.json 도착 후 '지도자료_202611/분양_의심칸_1113.json')
 if (BUNDLES.L103 && SALE_SUS_URL_L103) L99A_URL.saleSus = SALE_SUS_URL_L103;
+if (INFO_TRIM_L1228) L99A_URL.jibun = '../preview/benchmark-calculator/지도자료_202612/jibun_l1228.json?v=1228b';   // 시험판: 이 페이지 기준 주소가 /benchmark-calculator/라 시험 폴더 파일을 가리킴(라이브에선 '지도자료_202612/…')   // 12-28: 단지 정보 위치 줄 지번(정보 카드를 열 때만 받음, 못 받으면 동까지)
 if (BUNDLES.L125) L99A_URL.bldg = BUNDLES.L127 ? '지도자료_202611/bldg_ratio_l127_1123g26.json' : '지도자료_202611/bldg_ratio_l125_1119g19.json';   // 묶음 L127: KB + 건축물대장 보충   // 묶음 L125(구현22): 현재 용적률·건폐율·최고층수(못 받으면 그 줄만 빠짐)
 // 묶음 L125: [글자, 줄 HTML] — 지금 건물 기준(KB 단지정보). 0·빈칸은 자료에 없음(0%로 안 씀). 셋 다 없으면 줄 없음. 계산·판정에는 안 씀
 function bldgRowL125(id){
@@ -13662,17 +13665,17 @@ function diagInfoCardHtmlL59(ref){
     ['초등학교', favSchoolTextL59(ref.id, 'elem'), BUNDLES.L95 ? '' : FAV_SCHOOL_TIP_L59, true, BUNDLES.L95 && favSchoolTextL59(ref.id, 'elem') ? elemZoneHtmlL95(ref.id, seed, favSchoolTextL59(ref.id, 'elem')) : undefined],   // 묶음 L95: 툴팁(가까운 중학교 남 3·여 3)
     ['중학교 학군', midZoneTextL91(ref.id), BUNDLES.L92 ? '' : MID_ZONE_TIP_L91, true, BUNDLES.L92 && midZoneTextL91(ref.id) ? midZoneHtmlL92(ref.id, seed) : undefined],   // 묶음 L91 · L92 툴팁
     ['중학교 학업성취도', FAV_SCHOOL_MID_ON_L59 ? favSchoolTextL59(ref.id, 'mid') : null, '', true],   // 107단계: 값 쓰지 않음(자료가 생기면 상수 한 줄)
-    ['위치', favLocationTextL59(seed), '', true],
+    (jb => ['위치', jb ? favLocationTextL59(seed) + ' ' + jb : favLocationTextL59(seed), jb ? '지번: KB 단지정보 주소(구주소) 기준' : '', true])((INFO_TRIM_L1228 && L99A.jibun && seed.complexId && favLocationTextL59(seed) && Object.prototype.hasOwnProperty.call(L99A.jibun, String(seed.complexId))) ? L99A.jibun[String(seed.complexId)] : ''),   // 12-28: 지번(없는 단지는 동까지)
   ];
   if (BUNDLES.L99A){ const rb = rebuildRowL99A(ref.id, seed), si = saleInfoRowL99A(ref.id);   // 묶음 L99A
     if (rb) rows.push(['재건축', rb[0], '', true, rb[1]]); if (si) rows.push(['분양', si[0], '', true, si[1]]);
     if (BUNDLES.L102){ const pk = parkingRowL102(ref.id, seed.name); if (pk) rows.push(['주차', pk[0], '', true, pk[1]]); }   // 묶음 L102
     const ac = academyRowL99A(ref.id), mi = rows.findIndex(x => x[0] === '중학교 학군'), wi = rows.findIndex(x => x[0] === '위치'); if (ac){ if (mi >= 0 && rows[mi][1]){ rows[mi][3] = false; rows.splice(mi + 1, 0, ['학원가', ac[0], '', true, ac[1]]); } else rows.splice(wi < 0 ? rows.length : wi, 0, ['학원가', ac[0], '', true, ac[1]]); } }   // 11-11 피드백 3: 중학교 학군 오른쪽 칸(PC 2칸)
-  { const sh = shopRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (sh) rows.splice(wi < 0 ? rows.length : wi, 0, sh); }   // 대형상권(12-24)
-  { const av = avoidRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (av) rows.splice(wi < 0 ? rows.length : wi, 0, av); }   // 기피시설(12-24)
-  { const yh = yuheungRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (yh) rows.splice(wi < 0 ? rows.length : wi, 0, yh); }   // 유흥·숙박(12-24)
-  { const pf = window.PREF_L1224 ? window.PREF_L1224.row(ref.id, tipL99A) : null, wi = rows.findIndex(x => x[0] === '위치'); if (pf) rows.splice(wi < 0 ? rows.length : wi, 0, pf); }   // 선호시설(12-24)
-  if (window.SIAN_L140){ const xr = window.SIAN_L140.rows(ref.id), wi = rows.findIndex(x => x[0] === '위치'); rows.splice(wi < 0 ? rows.length : wi, 0, ...xr); }   // 구현39 ⑤: 일자리 줄
+  if (!INFO_TRIM_L1228) { const sh = shopRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (sh) rows.splice(wi < 0 ? rows.length : wi, 0, sh); }   // 대형상권(12-24)
+  if (!INFO_TRIM_L1228) { const av = avoidRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (av) rows.splice(wi < 0 ? rows.length : wi, 0, av); }   // 기피시설(12-24)
+  if (!INFO_TRIM_L1228) { const yh = yuheungRowL1224(ref.id), wi = rows.findIndex(x => x[0] === '위치'); if (yh) rows.splice(wi < 0 ? rows.length : wi, 0, yh); }   // 유흥·숙박(12-24)
+  if (!INFO_TRIM_L1228) { const pf = window.PREF_L1224 ? window.PREF_L1224.row(ref.id, tipL99A) : null, wi = rows.findIndex(x => x[0] === '위치'); if (pf) rows.splice(wi < 0 ? rows.length : wi, 0, pf); }   // 선호시설(12-24)
+  if (window.SIAN_L140){ const xr = window.SIAN_L140.rows(ref.id).filter(x => !(INFO_TRIM_L1228 && x[0] === '고교')), wi = rows.findIndex(x => x[0] === '위치'); rows.splice(wi < 0 ? rows.length : wi, 0, ...xr); }   // 구현39 ⑤: 일자리 줄
   rows = rows.filter(x => x[1] != null && x[1] !== '');
   if (!rows.length) return '';
   return '<details class="diag-info-l59" id="diagInfoCardL59" aria-label="단지 정보" data-diag-info-ref="'+esc(ref.id+'|'+ref.p)+'"'+(diagInfoStartOpenL59() ? ' open' : '')+'>'+
