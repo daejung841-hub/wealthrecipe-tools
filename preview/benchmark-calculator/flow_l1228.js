@@ -377,7 +377,7 @@
     </svg>`;
     const r = o.s[i], d = o.d[i];
     const sub = (kind === 'sgg' ? '대장 바구니 ' + o.k + '곳' : '200세대 이상 ' + o.k + '곳') + ' · ' + (r != null ? (r >= 1 ? '회복 +' + pct(r - 1) + '%' : '전고점 ' + Math.floor(r * 100) + '%') : '') + (d != null ? ' · 신고가 대비 ' + (d < 0 ? '-' : '') + pct(d) + '%' : '') + (o.x ? ' · ' + ymTxt(o.x) + ' 전고점 넘음' : '');
-    const nxh = NEXT_ON && kind === 'sgg' && o.nx ? `<div class="nt"><b style="color:#0B1F4D">참고(예측 아님)</b> — ${NEXT_USE.map(k => (o.nx[k] ? '✓ ' : '✗ ') + NEXT_TXT[k]).join(' · ')}. 2023~2025 지난 달들로 되짚어 보니 두 가지가 처음 같이 맞은 구 32곳 중 20곳이 12개월 안에 전고점을 넘었음(상승기 한 번만 본 것).</div>` : '';
+    const nxh = NEXT_ON && kind === 'sgg' && o.nx ? `<div class="nt"><b style="color:#0B1F4D">참고(예측 아님)</b> — ${NEXT_USE.map(k => (o.nx[k] ? '✓ ' : '✗ ') + NEXT_TXT[k]).join(' · ')}. 지난 상승기(2023~2025)를 되짚어 보면 이웃 구가 먼저 넘은 구가 더 자주 뒤따라 넘었지만, 회복 수준이 비슷한 구끼리 견주면 차이가 크게 줄었음(전고점의 90%를 넘은 구는 이웃과 상관없이 대부분 12개월 안에 넘음). 상승기 한 번만 본 것.</div>` : '';
     el.innerHTML = `<div class="h"><div><b>${esc(nm)}</b><small>${esc(sub)}</small></div><button type="button" aria-label="닫기">✕</button></div>${svg}${nxh}<div class="nt">선 = 단지별 '최근 3개월 실거래 중앙값 ÷ 2021~22 전고점'의 중앙값. 점선 1.0 = 전고점, 빨간 점 = 넘은 달.</div>`;
     el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; };
   }
