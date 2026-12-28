@@ -134,10 +134,10 @@
       if (MEDAL.exIds.indexOf(it.id) >= 0 || ovrHas('빼기', it)){ ex.ids++; return; }
       if (MEDAL.nameEx && MEDAL.nameEx.test(it.name || '')){ ex.name++; return; }
       const p = price84(it); if (p == null){ ex.py++; return; }
-      if (smallShare(it) >= MEDAL.smallMax){ ex.small++; return; }
+      if (smallShare(it) >= MEDAL.smallMax && !has84(it)){ ex.small++; return; }   // 소형 위주라도 84㎡ 세대가 있으면 넣음(래미안솔베뉴·위례센트럴자이처럼 59㎡가 많은 새 단지)
       const g = regionOf(it); if (!g){ ex.region++; return; }
       ex.ok++;
-      const age = it.built ? MEDAL.year - it.built : 99, z = R.zone === 'life' ? ((st.zone.z || {})[it.id] || 'D' + g.dong) : 'D' + g.dong;
+      const age = it.built ? MEDAL.year - it.built : 0,   /* 준공 연도 없으면 나이 제한 안 받음 */ z = R.zone === 'life' ? ((st.zone.z || {})[it.id] || 'D' + g.dong) : 'D' + g.dong;
       const o = { it, p: p[0], act: p[1], age, pin: ovrHas('지정', it), gu: g.gu, z };
       (gu.get(g.gu) || gu.set(g.gu, []).get(g.gu)).push(o); (dg.get(z) || dg.set(z, []).get(z)).push(o);
     });

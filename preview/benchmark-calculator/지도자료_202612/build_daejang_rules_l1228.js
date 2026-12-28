@@ -4,14 +4,16 @@ const fs = require('fs');
 const W = 'D:/repos/wt-calcmap-1228/';
 global.window = {}; require(W + 'benchmark-calculator/map_light.js'); require(W + 'redevelopment-map/지도_생활권경계.js');
 const L = window.MAP_LIGHT, BR = window.MAP_BARRIER, AR = require(W + 'preview/benchmark-calculator/지도자료_202612/medal_area_l1228.json').a;
-const YEAR = 2026, LINK_KM = 0.4;
+const FIX84 = true, YEAR = 2026, LINK_KM = 0.4;
 const items = L.cx.map(r => { const s = L.s[r[0]]; const p = (s[4] || '').split(' '); return { id: s[0] || s[1], name: s[1], region: s[4] || '', gu: p.slice(0, -1).join(' '), dong: s[4], units: s[5] || 0, built: s[6] || 0, lat: r[1] / 1e5, lng: r[2] / 1e5, p: r[5], cur: r[3] }; });
-// 국평 값
+// 국평 값 — 'act84' = 단지 안에 84㎡(79~89㎡) 세대가 50세대 이상(시세 칸 타입이 94㎡여도 84㎡ 세대가 있으면 '84㎡ 단지')
+require(W + 'benchmark-calculator/seedChips.js'); const CH = window.SEED_CHIPS;
+const has84 = (id) => { const g = CH[id] && CH[id][7]; if (!Array.isArray(g)) return false; let n = 0; for (let i = 0; i < g.length; i += 4) if (g[i + 3] >= 79 && g[i + 2] <= 89) n += g[i + 1] || 0; return n >= 50; };
 for (const it of items) {
   const a = AR[it.id];
-  if (it.p === 34) { const ar = (a && a[0]) || 84; it.act84 = ar >= 79 && ar <= 89; it.eq = it.cur * 84 / ar; }
-  else if (it.p === 25) { const ar = (a && a[1]) || 59.9; it.act84 = false; it.eq = it.cur * 84 / ar; }
-  it.small = a && a[2] != null ? a[2] : 0; it.age = it.built ? YEAR - it.built : 99;
+  if (it.p === 34) { const ar = (a && a[0]) || 84; it.act84 = (ar >= 79 && ar <= 89) || has84(it.id); it.eq = it.cur * 84 / ar; }
+  else if (it.p === 25) { const ar = (a && a[1]) || 59.9; it.act84 = FIX84 ? has84(it.id) : false; it.eq = it.cur * 84 / ar; }
+  it.small = a && a[2] != null ? a[2] : 0; it.age = it.built ? YEAR - it.built : 0;
 }
 // 경계 선분
 const segs = [], G = new Map(), CELL = 0.004;
@@ -42,16 +44,18 @@ const R = {
   V1: { label: 'V1 30년 넘은 단지 빼기(생활권 후보 3곳 미만이면 넣음)·실제 84㎡ 먼저·300세대·생활권 별', min: 300, old: 30, act: true, zone: 'life' },
   V2: { label: 'V2 V1과 같되 나이 제한 없음(재건축 값 포함)', min: 300, old: null, act: true, zone: 'life' },
   V3: { label: 'V3 V1과 같되 25년 넘으면 빼기', min: 300, old: 25, act: true, zone: 'life' },
+  V1b: { label: 'V1b V1 + 국평 환산가 3% 안이면 세대수 많은 단지 먼저', min: 300, old: 30, act: true, zone: 'life', tie: 0.03 },
 };
-const run = (k) => { const r = R[k], ok = items.filter(it => it.eq && it.units >= r.min && it.small < 70);
+const run = (k) => { const r = R[k], ok = items.filter(it => it.eq && it.units >= r.min && (it.small < 70 || has84(it.id)));
   const key = (it) => [r.act ? (it.act84 ? 0 : 1) : 0, -it.eq];
   const by = (a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1]; };
+  const tie = (arr) => { if (!r.tie) return arr; for (let i = 1; i < arr.length; i++) for (let j = i; j > 0; j--) { const a = arr[j - 1], b = arr[j]; if ((r.act ? a.act84 === b.act84 : true) && a.eq <= b.eq * (1 + r.tie) && b.units > a.units) { arr[j - 1] = b; arr[j] = a; } else break; } return arr; };
   const pick = (arr) => { if (r.old == null) return arr; const young = arr.filter(it => it.age <= r.old); return young.length >= 3 ? young : arr; };
   const gu = new Map(), zo = new Map();
   for (const it of ok) { (gu.get(it.gu) || gu.set(it.gu, []).get(it.gu)).push(it); const z = r.zone === 'dong' ? 'D' + it.dong : zoneOf.get(it.id); (zo.get(z) || zo.set(z, []).get(z)).push(it); }
   const out = { gu: {}, zone: {} };
-  for (const [g, a] of gu) out.gu[g] = pick(a).sort(by).slice(0, 5).map(x => x.name);
-  for (const [z, a] of zo) { const s = pick(a).sort(by); out.zone[z] = s.slice(0, s.length <= 3 ? 1 : 3).map(x => x.name); }
+  for (const [g, a] of gu) out.gu[g] = tie(pick(a).sort(by)).slice(0, 5).map(x => x.name);
+  for (const [z, a] of zo) { const s = tie(pick(a).sort(by)); out.zone[z] = s.slice(0, s.length <= 3 ? 1 : 3).map(x => x.name); }
   return out; };
 const res = {}; for (const k of Object.keys(R)) res[k] = run(k);
 // 답 확인
