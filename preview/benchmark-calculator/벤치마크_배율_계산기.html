@@ -13460,7 +13460,7 @@ function bldgRowL125(id){
 }
 if (BUNDLES.L116) L99A_URL.salePrice = '지도자료_202611/분양가_대표평형_1116g8.json';
 if (BUNDLES.L121){ if (BUNDLES.L116) L99A_URL.salePrice = '지도자료_202611/분양가_대표평형_1118g14.json'; L99A_URL.bunyang = '지도자료_202611/bunyang_l99_1118g14.json'; if (BUNDLES.L102C) L99A_URL.parking = '지도자료_202611/parking_l102d_1118g14.json'; }   // 묶음 L121(구현17): 청량리 키 = seed id · 서초포레스타2 공공분양 · 반포센트레빌 주차(건축물대장)   // 묶음 L116(구현9): 대표 평형 세대당 분양가(못 받으면 그 줄만 빠짐)
-L99A_URL.bunyang = '../preview/benchmark-calculator/지도자료_202612/bunyang_l1228.json?v=1228a';   // 시험판(12-28 작업123): 1118g14 482곳 + 청약홈 엄격 대조 3곳(봉담자이라피네·시흥금강펜테리움오션베이·화서역푸르지오브리셀). 라이브는 대표님 확인 뒤
+L99A_URL.bunyang = '../preview/benchmark-calculator/지도자료_202612/bunyang_l1228.json?v=1228b';   // 시험판(12-28 작업123): 1118g14 482곳 + 청약홈 엄격 대조 3곳(봉담자이라피네·시흥금강펜테리움오션베이·화서역푸르지오브리셀) + 기사 1차 3곳(개포자이프레지던스·e편한세상운정어반프라임·계양효성해링턴플레이스). 라이브는 대표님 확인 뒤
 // 묶음 L116: 분양 말풍선 '분양가' 줄 — "84형 4.9억 (청약홈)" / "84형 약 5.6억 (추정)" / "84형 6.8억 (기사)" + 3.3㎡당 값 작은 글씨. 자료 없으면 줄 없음
 function salePriceRowL116(id, row){
   const P = L99A.salePrice, v = P && id && id[0] !== '_' && Object.prototype.hasOwnProperty.call(P, id) ? P[id] : null; if (!v || v.값 == null) return '';
