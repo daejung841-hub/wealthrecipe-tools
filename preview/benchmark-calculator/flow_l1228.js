@@ -7,7 +7,7 @@
   const DIR = '../preview/benchmark-calculator/지도자료_202612/';
   const FLOW_URL = DIR + 'flow_l1228.json?v=1228e';
 
-  // ---- ① 대장 규칙(이 한 곳만 고친다) — 대표님이 고르기 전 비교용: 주소 ?대장=V0|V1|V2 (기본 V1) ----
+  // ---- ① 대장 규칙(이 한 곳만 고친다) — 대표님이 고르기 전 비교용: 주소 ?대장=V0|V1|V1b|V2 (기본 V1b, 12-28) ----
   //  V0(첫 시험판) = 국평 환산 KB 현재가 순 · 200세대 · 구 1~5 메달 · 법정동 1~3 별
   //  V1 = 300세대 · 30년 넘은 단지(재건축 값이 붙는 단지)는 순위에서 빼고 표시도 안 함(그 묶음에 젊은 후보가 3곳 미만이면 넣음 — 노원 같은 곳)
   //       · 실제 84㎡(79~89㎡ 타입) 시세가 있는 단지를 먼저, 환산 단지는 그 뒤 · 별 = 생활권(걸어서 15분 안 가장 가까운 역, 같은 구 / 역이 멀면 법정동) 1~3
@@ -17,8 +17,8 @@
   const RULES = { V0: { min: 200, old: null, act: false, zone: 'dong' }, V1: { min: 300, old: 30, act: true, zone: 'life' }, V2: { min: 300, old: null, act: true, zone: 'life' }, V1b: { min: 300, old: 30, act: true, zone: 'life', tie: 0.03 } };
   //  '실제 84㎡' = 단지 안에 79~89㎡ 세대가 50세대 이상(시세 칸 타입이 94㎡라도 84㎡ 세대가 있으면 84㎡ 단지 — 래미안대치팰리스1단지가 빠지던 원인)
   //  V1b = V1 + 국평 환산가가 3% 안이면 세대수 많은 단지 먼저(동네가 인정하는 대장)
-  const MEDAL = { rule: 'V1', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
-  const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json';
+  const MEDAL = { rule: 'V1b', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
+  const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', P0_URL = DIR + 'medal_p0_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json';
   const MCOL = { 1: ['#E0A100', '#5C4300', '금'], 2: ['#A7B1BC', '#2F3A46', '은'], 3: ['#B8692E', '#fff', '동'], 4: ['#1E3A8A', '#fff', '4위'], 5: ['#1E3A8A', '#fff', '5위'] };
 
   // ---- ② 보조 꼬리표(말풍선 크기는 그대로, 모서리 바깥 작은 꼬리표 하나) ----
@@ -116,7 +116,8 @@
   }
   function price84(it){   // [국평 환산가(만원), 실제 84㎡ 타입인지] — 없으면 null
     try {
-      const f = it.light || A.info(it); if (!f || f.cur == null || !(f.p === 34 || f.p === 25)) return null;
+      const f = it.light || A.info(it); if (!f || f.cur == null) return null;
+      if (!(f.p === 34 || f.p === 25)){ const q = st.p0 && st.p0[it.id]; return q && q[0] > 0 ? [Math.round(f.cur * 84 / q[0]), !!q[1]] : null; }   // '시세만' 단지: 받아 둔 KB 시세 타입 넓이로 국평 환산(medal_p0_l1228.json)
       const a = st.area && st.area[it.id], ar = f.p === 34 ? (a && a[0]) || 84 : (a && a[1]) || 59.9;
       return [Math.round(f.cur * 84 / ar), (f.p === 34 && ar >= 79 && ar <= 89) || has84(it)];
     } catch (e) { return null; }
@@ -494,7 +495,7 @@
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { lab: st.lab, rule: st.rule });
     if (!window.SEED_CHIPS){ const t0 = Date.now(), iv = setInterval(() => { if (window.SEED_CHIPS || Date.now() - t0 > 180000){ clearInterval(iv); if (window.SEED_CHIPS){ st.rk = null; st.py.clear(); A.groupsClear(); A.redraw(); } } }, 1500); }
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({}))]).then(([a, z, o]) => { st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
+    Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({})), get(P0_URL).catch(() => ({ a: {} }))]).then(([a, z, o, q]) => { st.p0 = q.a || {}; st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
     return { bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { st.under = !!v; if (ub) ub.setAttribute('aria-pressed', String(st.under)); A.groupsClear(); A.redraw(); }, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), setMode: (m) => { F.mode = m; draw(); } };
   }
   window.FLOW_L1228 = { init };
