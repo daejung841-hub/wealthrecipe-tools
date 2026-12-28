@@ -1743,6 +1743,49 @@ tr.diag-detail-row td{white-space:normal;background:var(--surface-alt);padding:1
 .recent-box td.cell-over .cell-ratio, #summaryTable td.cell-over .cell-ratio{color:var(--bad);}
 .recent-box td.cell-under, #summaryTable td.cell-under{background:var(--info-bg);}
 .recent-box td.cell-under .cell-ratio, #summaryTable td.cell-under .cell-ratio{color:var(--info);}
+/* 작업130(12-28): 시세표 정렬 — 페이지와 같은 글꼴(숫자 폭만 고정), 칸 폭 같게, 값·(비율%) 자리 따로, 머리 줄 높이 단지마다 같게.
+   칸이 좁아지면(단지 수·화면 폭에 따라) (비율%)을 값 아래 줄로 내리고, 그래도 안 들어가면 표만 옆으로 넘긴다(전에는 잘려 안 보였음). */
+.cq-l130{container-type:inline-size;container-name:rt130;}
+.recent-box table.t-l130{table-layout:fixed;width:100%;min-width:0;font-family:var(--font-body);}
+.recent-box table.t-l130 th, .recent-box table.t-l130 td{font-family:var(--font-body);font-variant-numeric:tabular-nums;}
+.recent-box table.t-l130 th.ym-l130{width:5em;text-align:left;vertical-align:bottom;}
+.recent-box table.t-l130 td:first-child{text-align:left;}
+.recent-box table.t-l130 td.num{text-align:right;}
+.recent-box table.t-l130 .r-l130{display:inline-block;min-width:5.3em;text-align:right;}
+.recent-box th.name-th.hd-l130{white-space:normal;vertical-align:bottom;text-align:left;padding-top:6px;padding-bottom:6px;line-height:1.3;}
+.hd-l130 .nm-l130{display:block;position:relative;padding-left:12px;word-break:keep-all;overflow-wrap:anywhere;margin-bottom:3px;}
+.hd-l130 .nm-l130 .nw-l130{white-space:nowrap;}
+.hd-l130 .nm-l130 .info-icon{margin-left:2px;}
+.hd-l130 .nm-l130 .swatch{position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;}
+.hd-l130 .kv-l130{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:500;color:var(--ink-faint);line-height:1.45;}
+.hd-l130 .kv-l130 .k{flex:none;}
+.hd-l130 .kv-l130{flex-wrap:wrap;}
+.hd-l130 .kv-l130 .v{margin-left:auto;text-align:right;color:var(--ink-muted);font-weight:600;white-space:nowrap;}
+.hd-l130 .kv-l130.pad-l130{visibility:hidden;}
+@container rt130 (max-width:170px){.recent-box table.t-l130.n1-l130 th,.recent-box table.t-l130.n1-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n1-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n1-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n1-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:123px){.sc-l130:has(> table.n1-l130){overflow-x:auto;}.recent-box table.t-l130.n1-l130{min-width:124px;}}
+@container rt130 (max-width:281px){.recent-box table.t-l130.n2-l130 th,.recent-box table.t-l130.n2-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n2-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n2-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n2-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:199px){.sc-l130:has(> table.n2-l130){overflow-x:auto;}.recent-box table.t-l130.n2-l130{min-width:200px;}}
+@container rt130 (max-width:392px){.recent-box table.t-l130.n3-l130 th,.recent-box table.t-l130.n3-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n3-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n3-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n3-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:275px){.sc-l130:has(> table.n3-l130){overflow-x:auto;}.recent-box table.t-l130.n3-l130{min-width:276px;}}
+@container rt130 (max-width:503px){.recent-box table.t-l130.n4-l130 th,.recent-box table.t-l130.n4-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n4-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n4-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n4-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:351px){.sc-l130:has(> table.n4-l130){overflow-x:auto;}.recent-box table.t-l130.n4-l130{min-width:352px;}}
+@container rt130 (max-width:614px){.recent-box table.t-l130.n5-l130 th,.recent-box table.t-l130.n5-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n5-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n5-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n5-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:427px){.sc-l130:has(> table.n5-l130){overflow-x:auto;}.recent-box table.t-l130.n5-l130{min-width:428px;}}
+@container rt130 (max-width:725px){.recent-box table.t-l130.n6-l130 th,.recent-box table.t-l130.n6-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n6-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n6-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n6-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:503px){.sc-l130:has(> table.n6-l130){overflow-x:auto;}.recent-box table.t-l130.n6-l130{min-width:504px;}}
+@container rt130 (max-width:836px){.recent-box table.t-l130.n7-l130 th,.recent-box table.t-l130.n7-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n7-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n7-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n7-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:579px){.sc-l130:has(> table.n7-l130){overflow-x:auto;}.recent-box table.t-l130.n7-l130{min-width:580px;}}
+@container rt130 (max-width:947px){.recent-box table.t-l130.n8-l130 th,.recent-box table.t-l130.n8-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n8-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n8-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n8-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:655px){.sc-l130:has(> table.n8-l130){overflow-x:auto;}.recent-box table.t-l130.n8-l130{min-width:656px;}}
+@container rt130 (max-width:1058px){.recent-box table.t-l130.n9-l130 th,.recent-box table.t-l130.n9-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n9-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n9-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n9-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:731px){.sc-l130:has(> table.n9-l130){overflow-x:auto;}.recent-box table.t-l130.n9-l130{min-width:732px;}}
+@container rt130 (max-width:1169px){.recent-box table.t-l130.n10-l130 th,.recent-box table.t-l130.n10-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n10-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n10-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n10-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:807px){.sc-l130:has(> table.n10-l130){overflow-x:auto;}.recent-box table.t-l130.n10-l130{min-width:808px;}}
+@container rt130 (max-width:1280px){.recent-box table.t-l130.n11-l130 th,.recent-box table.t-l130.n11-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n11-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n11-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n11-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:883px){.sc-l130:has(> table.n11-l130){overflow-x:auto;}.recent-box table.t-l130.n11-l130{min-width:884px;}}
+@container rt130 (max-width:1391px){.recent-box table.t-l130.n12-l130 th,.recent-box table.t-l130.n12-l130 td{padding-left:5px;padding-right:5px;}.recent-box table.t-l130.n12-l130 th.ym-l130{width:3.9em;}.recent-box table.t-l130.n12-l130 .r-l130{display:block;min-width:0;line-height:1.25;}.recent-box table.t-l130.n12-l130 .hd-l130 .kv-l130{font-size:10.5px;gap:3px;}}
+@container rt130 (max-width:959px){.sc-l130:has(> table.n12-l130){overflow-x:auto;}.recent-box table.t-l130.n12-l130{min-width:960px;}}
 .chart-canvas-wrap{cursor:crosshair;user-select:none;}
 .drag-result{
   position:absolute;left:10px;bottom:10px;z-index:5;cursor:default;user-select:text;
@@ -16295,6 +16338,26 @@ function recentFairTagL30(col, kind){
   if (kind==='base') return ath + tag('적정(기준단지 대비) '+v(col.fairBase));
   return ath + tag('적정(선도단지 대비) '+v(col.fairOwn)) + tag('적정(기준단지 대비) '+v(col.fairBase));
 }
+// 작업130(12-28): 시세표 머리 정렬 — 위 recentFairTagL30과 같은 값·같은 경우 나눔을 [이름, 값, 기준] 줄로만 바꾼다(숫자·계산 그대로).
+// 기준 글자('선도단지 대비' 등)는 머리에서 빼서 줄의 title과 ⓘ 안 '지금 기준' 줄로 옮긴다.
+function recentFairRowsL130(col, kind){
+  const v = x => x!=null ? fmtEok(x) : FAIR_NA_TEXT;
+  if (col.isBench) return (kind==='bench') ? [['적정', FAIR_NA_TEXT, '선도단지 자신']] : [['적정', v(col.fairBase), '기준단지 대비']];
+  if (col.isBase) return (kind==='base') ? [['적정', FAIR_NA_TEXT, '기준단지 자신']] : [['적정', v(col.fairOwn), '선도단지 대비']];
+  if (kind==='bench') return [['적정', v(col.fairOwn), '선도단지 대비']];
+  if (kind==='base') return [['적정', v(col.fairBase), '기준단지 대비']];
+  return [['적정(선도)', v(col.fairOwn), '선도단지 대비'], ['적정(기준)', v(col.fairBase), '기준단지 대비']];
+}
+function recentFairNowTipL130(kind){
+  const t = kind==='bench' ? '적정 = 선도단지 대비' : kind==='base' ? '적정 = 기준단지 대비' : '적정(선도) = 선도단지 대비 · 적정(기준) = 기준단지 대비';
+  return '<div class="tip-kv"><b>지금 기준</b><span>'+t+'</span></div>';
+}
+// 머리 칸 하나: 1줄 = 색 점 + 이름(+ⓘ, 낱말 중간에서 안 끊음 — 한 낱말이 칸보다 길 때만 나눔), 그 아래 '이름 왼쪽 · 값 오른쪽' 작은 줄들. 줄 수는 표 전체에서 같게 채우고(빈 줄) 칸 아래에 붙여, 이름 줄 수가 달라도 작은 줄 높이가 단지마다 같다.
+function recentHeadCellL130(name, color, icon, rows, nRows){
+  const kv = rows.map(r => '<span class="kv-l130"'+(r[2] ? ' title="'+esc(r[0]+' — '+r[2])+'"' : '')+'><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></span>').join('');
+  let pad = ''; for (let i = rows.length; i < nRows; i++) pad += '<span class="kv-l130 pad-l130"><span class="k">&nbsp;</span></span>';
+  return '<th class="num name-th hd-l130"><span class="nm-l130">'+(color ? '<span class="swatch" style="background:'+color+'"></span>' : '')+esc(String(name).slice(0, -1))+'<span class="nw-l130">'+esc(String(name).slice(-1))+icon+'</span></span>'+kv+pad+'</th>';
+}
 // 묶음 L97B: 시세 비교표 — 최근 12개월만 보이고 [더 보기 — 전체 10년]/[접기]. 상자 안 스크롤은 없앰(CSS .recent-box.l97b). 펼침 상태는 같은 단지·같은 그래프에서 다시 그려도 유지
 const RECENT_FOLD_L97B = { first: 12, open: {} };
 function recentFoldL97B(box, key){
@@ -16349,18 +16412,18 @@ function buildRecentTable(base, comps, field, ratioField, benchmarkOverlay, fair
   // 중 뒤 행이 살짝 비쳐 보이는 문제(2026-09 세션에서 실측 확인, 45.75px vs
   // 29px)가 더 심해진다 — "최고"·"적정"을 같은 줄에 묶어 줄 수를 그대로
   // 3줄로 유지한다.
-  let html = '<table><thead><tr><th>시세월</th>'+cols.map(c=>
-    '<th class="num name-th"><span class="swatch" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:'+c.color+';margin-right:5px"></span>'+esc(c.name)+
-    (l30 ? RECENT_TABLE_COL_TOOLTIP_ICON_L30 : RECENT_TABLE_COL_TOOLTIP_ICON)+
-    '<span class="ratio-tag">비율 '+(c.ratio!=null ? fmtPct(c.ratio) : '—')+'</span>'+
-    (l30 ? recentFairTagL30(c, fairKind)+'</th>' :
-    '<span class="ath-tag">최고 '+(c.ath!=null ? fmtEok(c.ath) : '—')+' · 적정 '+(c.fair!=null ? fmtEok(c.fair) : '—')+'</span></th>')
-  ).join('')+
-    (benchmarkOverlay ? '<th class="num name-th">'+esc(benchmarkOverlay.name)+' (선도단지÷기준단지)'+
-      (l30 ? RECENT_TABLE_COL_TOOLTIP_ICON_L30 : RECENT_TABLE_COL_TOOLTIP_ICON)+
-      '<span class="ratio-tag">비율 '+(benchAvgRatio!=null ? fmtPct(benchAvgRatio) : '—')+'</span>'+
-      (l30 ? recentFairTagL30({ isBench:true, ath: benchAth, fairBase: benchFairOwn }, fairKind)+'</th>' :
-      '<span class="ath-tag">최고 '+(benchAth!=null ? fmtEok(benchAth) : '—')+' · 적정 '+(benchFairOwn!=null ? fmtEok(benchFairOwn) : '—')+'</span></th>') : '')+
+  // 작업130(12-28): 머리 = 이름 줄 + '비율·최고·적정' 작은 줄(이름 왼쪽·값 오른쪽, 단지마다 같은 높이). 값은 위 예전 머리와 같은 식 그대로.
+  const icon = l30 ? '<span class="info-icon" tabindex="0"><span class="info-tip-html">'+RECENT_TABLE_COL_TOOLTIP_HTML_L30+recentFairNowTipL130(fairKind)+'</span>ⓘ</span>' : RECENT_TABLE_COL_TOOLTIP_ICON;
+  const pctOr = x => x!=null ? fmtPct(x) : '—', eokOr = x => x!=null ? fmtEok(x) : '—';
+  const heads = cols.map(c => ({ name: c.name, color: c.color,
+    rows: [['비율', pctOr(c.ratio)], ['최고', eokOr(c.ath)]].concat(l30 ? recentFairRowsL130(c, fairKind) : [['적정', eokOr(c.fair)]]) }));
+  if (benchmarkOverlay) heads.push({ name: benchmarkOverlay.name+' (선도단지÷기준단지)', color: null,
+    rows: [['비율', pctOr(benchAvgRatio)], ['최고', eokOr(benchAth)]].concat(l30 ? recentFairRowsL130({ isBench:true, ath: benchAth, fairBase: benchFairOwn }, fairKind) : [['적정', eokOr(benchFairOwn)]]) });
+  const nRows = Math.max.apply(null, heads.map(h => h.rows.length));
+  const slotR = heads.length > 1;   // 비율 칸이 있는 표: 기준 단지 칸도 같은 자리를 비워 두어 값 자리를 옆 칸과 맞춘다
+  const cellL130 = (v, r) => '<span class="v-l130">'+v+'</span>'+(r!=null ? ' <span class="cell-ratio r-l130">'+r+'</span>' : (slotR ? ' <span class="cell-ratio r-l130">&nbsp;</span>' : ''));
+  let html = '<div class="cq-l130"><div class="sc-l130"><table class="t-l130 n'+Math.min(heads.length, 12)+'-l130"><thead><tr><th class="ym-l130">시세월</th>'+
+    heads.map(h => recentHeadCellL130(h.name, h.color, icon, h.rows, nRows)).join('')+
     '</tr></thead><tbody>';
   for (const ym of yms){
     html += '<tr><td>'+fmtYm(ym)+'</td>';
@@ -16381,7 +16444,7 @@ function buildRecentTable(base, comps, field, ratioField, benchmarkOverlay, fair
           }
         }
       }
-      html += '<td class="num'+cellClass+'">'+fmtEok(val)+(cellRatio!=null ? ' <span class="cell-ratio">('+cellRatio.toFixed(1)+'%)</span>' : '')+'</td>';
+      html += '<td class="num'+cellClass+'">'+cellL130(fmtEok(val), cellRatio!=null ? '('+cellRatio.toFixed(1)+'%)' : null)+'</td>';
     }
     if (benchmarkOverlay){
       const baseRow = baseMap.get(ym);
@@ -16390,11 +16453,11 @@ function buildRecentTable(base, comps, field, ratioField, benchmarkOverlay, fair
       const benchVal = benchRow ? benchRow[field] : null;
       const pct = (baseVal!=null && benchVal!=null && baseVal!==0) ? benchVal/baseVal*100 : null;
       const benchFairVal = (benchVal!=null && baseAvgRatioForFair!=null) ? benchVal*baseAvgRatioForFair/100 : null;
-      html += '<td class="num">'+(pct!=null ? pct.toFixed(1)+'%' : '—')+(benchFairVal!=null ? ' <span class="cell-ratio">('+fmtEok(benchFairVal)+')</span>' : '')+'</td>';
+      html += '<td class="num">'+cellL130(pct!=null ? pct.toFixed(1)+'%' : '—', benchFairVal!=null ? '('+fmtEok(benchFairVal)+')' : null)+'</td>';
     }
     html += '</tr>';
   }
-  html += '</tbody></table>';
+  html += '</tbody></table></div></div>';   // 작업130: 칸 폭 상자(.cq-l130)·좁을 때만 옆으로 넘기는 상자(.sc-l130)
   return html;
 }
 
