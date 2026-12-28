@@ -19,6 +19,10 @@
  * 화면별 주소 다듬기(RULES): 화면이 스스로 기억하는 값(계산기 상태·지역 분석 마지막 지역)과 부딪히는 옛 주소값은 빼고 적는다.
  * 화면 쪽 덧붙임: window.SiteResumeHook = function(){ return { hash: 'zone=…', data: {…} }; } 를 두면 적을 때 함께 적는다(지도).
  *               SiteResume.arrival() — 이번 페이지가 "이어 열기로 도착"이면 적어 둔 기록(아니면 null). 한 번만 돌려준다.
+ * 2차(12-28): 화면 안 여러 조각이 각자 자기 값을 적고 되살림 —
+ *   SiteResume.part('이름', function(){ return 작은 값(JSON 가능) 또는 null(아직 준비 전 → 지난 값 유지); })
+ *   SiteResume.arrivalPart('이름') — 이어 열기로 도착했을 때 그 조각의 지난 값(아니면 null).
+ *   목록표(정렬·필터·펼친 줄), 재개발 지도(켠 층·사업 종류·단계), 계산기 지도(가운데·확대)가 이걸 쓴다.
  */
 (function () {
   'use strict';
@@ -133,9 +137,24 @@
     if (extra && typeof extra.hash === 'string') h = extra.hash ? '#' + extra.hash.replace(/^#/, '') : '';
     var sv = null;
     (rule.ss || []).forEach(function (k) { var v = ss.get(k); if (v !== null && v.length <= 2000) { sv = sv || {}; sv[k] = v; } });
-    return { u: relPath + q + h, d: extra && extra.data && typeof extra.data === 'object' ? extra.data : null, s: sv };
+    var d = extra && extra.data && typeof extra.data === 'object' ? Object.assign({}, extra.data) : null;
+    var names = Object.keys(PARTS);
+    if (names.length) {
+      var prevP = null;   // 아직 준비 전인 조각은 지난번 같은 화면 기록의 값을 그대로 둠
+      try { var o = JSON.parse(ls.get(KEY) || 'null'); if (o && o.d && o.d.p && String(o.u || '').split(/[?#]/)[0] === relPath) prevP = o.d.p; } catch (e) {}
+      var pv = {};
+      names.forEach(function (n) {
+        var v = null;
+        try { v = PARTS[n](); } catch (e) { v = null; }
+        if (v == null && prevP && prevP[n] != null) v = prevP[n];
+        if (v != null) pv[n] = v;
+      });
+      if (Object.keys(pv).length) { d = d || {}; d.p = pv; }
+    }
+    return { u: relPath + q + h, d: d, s: sv };
   }
   var ready = false, lastSaved = '';
+  var PARTS = {};
   function record() {
     if (!canRecord || !ready || !authed()) return;
     var c = currentRel();
@@ -214,9 +233,12 @@
   }
 
   window.SiteResume = {
+    part: function (name, get) { if (typeof name === 'string' && typeof get === 'function') PARTS[name] = get; },
+    arrivalPart: function (name) { var a = arrival; return a && a.d && a.d.p && Object.prototype.hasOwnProperty.call(a.d.p, name) ? a.d.p[name] : null; },
     arrival: function () { var a = arrival; arrival = null; return a; },
     peekArrival: function () { return arrival; },
     record: record,
+    _peek: function () { try { return currentRel(); } catch (e) { return null; } },   // 시험용(읽기만)
     _key: KEY
   };
 })();
