@@ -396,6 +396,7 @@
   .cm84.vb98b #cm84Sv[aria-pressed="true"]{background:#1C7ED6;border-color:#1C7ED6;color:#fff}
   .cm84.vb98b #cm84Cad[aria-pressed="true"]{background:#5F3DC4;border-color:#5F3DC4;color:#fff}
   @media (max-width:767px){ .cm84.vb98b .cm84-vbtns button{width:auto;font-size:11.5px;padding:5px 9px} }
+  @media (max-width:767px){ .cm84.l89.vb98b .cm84-vbtns{top:98px} .cm84.l89 .cm84-frow{width:calc(100% - 20px);gap:5px} .cm84.l89 .cm84-frow button{font-size:12.5px;padding:5px 9px} .cm84.vb98b .cm84-vbtns{max-height:calc(100% - 360px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 2px 10px;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)} .cm84.vb98b .cm84-vbtns::-webkit-scrollbar{display:none} }   /* 작업128 6차: 폰에서 오른쪽 단추가 내 위치·확대 단추와 겹치지 않게 — 안쪽 스크롤 묶음 */
   .vtip98b{position:absolute;z-index:300;transform:translateY(-50%);background:#111827;color:#fff;font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .cm84-sv{position:absolute;z-index:260;left:0;top:0;bottom:0;right:34%;background:#111;overflow:hidden}   /* 묶음 L98B: 거리뷰 화면 나누기(PC 왼쪽 크게 · 폰 위) */
   .cm84-sv[hidden],.cm84-svh[hidden]{display:none}
@@ -869,7 +870,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1228q';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1229a';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -1181,6 +1182,7 @@
   // ---------- 묶음 L89: 늘 보이는 필터 줄 [연식▾][세대수▾][가격▾][평형▾][초기화] — 누르면 그 자리에서 작게 펼침, 고른 값이 버튼에 ----------
   let frowOpen = '';
   function frowLabel(k){
+    const fxl = FX && FX.rgLabel ? FX.rgLabel(k) : null; if (fxl) return fxl;   // 작업128 6차: 손잡이로 고른 범위('23억~')
     if (k === 'age') return FLT.age.length ? AGE_OPTS.find(x => x[0] === FLT.age[0])[1] + (FLT.age.length > 1 ? ' 외 ' + (FLT.age.length - 1) : '') : '연식';
     if (k === 'units') return FLT.units ? FLT.units.toLocaleString('ko-KR') + '세대↑' : '세대수';
     if (k === 'price') return FLT.price ? L89CFG.prices.find(x => x[0] === FLT.price)[1] : '가격';
@@ -1190,11 +1192,12 @@
   const FROW_KEYS0 = [['age', '연식'], ['units', '세대수'], ['price', '가격'], ['py', '평형']];
   const acF99 = () => l99a() && L99A_MAP.acadFilter;
   const frowKeys = () => acF99() ? FROW_KEYS0.concat([['ac', '학원가']]) : FROW_KEYS0;   // 묶음 L99A: [학원가▾]
-  const frowOn = (k) => k === 'age' ? FLT.age.length > 0 : k === 'units' ? !!FLT.units : k === 'price' ? !!FLT.price : k === 'ac' ? !!FLT.ac : !!FLT.py;
+  const frowOn = (k) => (FX && FX.rgOn && FX.rgOn(k)) || frowOn0(k);
+  const frowOn0 = (k) => k === 'age' ? FLT.age.length > 0 : k === 'units' ? !!FLT.units : k === 'price' ? !!FLT.price : k === 'ac' ? !!FLT.ac : !!FLT.py;
   function renderFrow(){
     const el = root && root.querySelector('#cm84Frow'); if (!el) return;
     el.innerHTML = frowKeys().map(([k, t]) => `<button type="button" class="fb" data-fk="${k}" aria-haspopup="listbox" aria-expanded="${frowOpen === k}" aria-pressed="${frowOn(k)}" title="${esc(t)}">${esc(frowLabel(k))}<i>▾</i></button>`).join('')
-      + `<button type="button" class="fz" data-fz="1"${fltCount() ? '' : ' disabled'}>초기화</button>`;
+      + `<button type="button" class="fz" data-fz="1"${fltCount() || (FX && FX.rgOn && FX.rgOn()) || (FX && FX.st && FX.st.under) ? '' : ' disabled'}>초기화</button>` + (FX && FX.frowTail ? FX.frowTail() : '');   // 작업128 6차: [저평가만]은 [초기화] 옆
     renderFdrop();
   }
   function renderFdrop(){
@@ -1212,7 +1215,8 @@
     }
     else h = opt('data-fy', 0, '기본(34평, 없으면 25평)', !FLT.py) + L89CFG.pyeongs.map(([p, t]) => opt('data-fy', p, t, FLT.py === p)).join('');
     const hit = items.filter(it => passFilter(it)).length;
-    d.innerHTML = h + `<div class="fdn">지도에 보일 단지 ${hit.toLocaleString('ko-KR')}곳</div>`;
+    d.innerHTML = (FX && FX.fdrop ? FX.fdrop(frowOpen) : '') + h + `<div class="fdn">지도에 보일 단지 ${hit.toLocaleString('ko-KR')}곳</div>`;   // 작업128 6차: 펼침 맨 위 두 손잡이
+    d.classList.toggle('fxrg', !!(FX && FX.fdrop && FX.fdrop(frowOpen))); if (FX && FX.wireFdrop) FX.wireFdrop(d, frowOpen);
     const b = el.querySelector(`[data-fk="${frowOpen}"]`), mr = mainEl.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : mr;
     d.style.left = Math.max(6, Math.min(br.left - mr.left, mainEl.clientWidth - 236)) + 'px'; d.style.top = (br.bottom - mr.top + 4) + 'px';
     d.hidden = false;
@@ -1222,7 +1226,8 @@
     el.addEventListener('click', (ev) => {
       ev.stopPropagation(); const b = ev.target.closest('[data-fk]');
       if (b){ frowOpen = frowOpen === b.dataset.fk ? '' : b.dataset.fk; renderFrow(); return; }
-      if (ev.target.closest('[data-fz]')){ frowOpen = ''; setFilter({}); }
+      if (ev.target.closest('[data-fz]')){ frowOpen = ''; if (FX && FX.rgClear) FX.rgClear(); setFilter({}); }
+      if (ev.target.closest('[data-fxu]') && FX && FX.toggleUnder){ FX.toggleUnder(); renderFrow(); }
     });
     el.addEventListener('scroll', () => { if (frowOpen) renderFdrop(); });
     d.addEventListener('click', (ev) => {
@@ -1230,6 +1235,7 @@
       const a = ev.target.closest('[data-fa]'), u = ev.target.closest('[data-fu]'), p = ev.target.closest('[data-fp]'), y = ev.target.closest('[data-fy]'), c = ev.target.closest('[data-fc]');
       const cur = { age: FLT.age, units: FLT.units, py: FLT.py, price: FLT.price, ac: FLT.ac };
       if (a){ const k = a.dataset.fa; cur.age = FLT.age.includes(k) ? FLT.age.filter(x => x !== k) : FLT.age.concat(k); setFilter(cur); return; }   // 연식은 여러 개 — 펼친 채로
+      if (FX && FX.rgClear){ if (a) FX.rgClear('age', true); if (u) FX.rgClear('units', true); if (p) FX.rgClear('price', true); }   // 작업128 6차: 옛 단추를 고르면 같은 칸 손잡이는 풀림
       if (u) cur.units = +u.dataset.fu; else if (p) cur.price = p.dataset.fp; else if (y) cur.py = +y.dataset.fy; else if (c) cur.ac = c.dataset.fc; else return;
       frowOpen = ''; setFilter(cur);
     });
@@ -4192,7 +4198,7 @@
     ready = true; clearTimeout(failTimer);
     if (l89()) syncBasis();   // 묶음 L89: 고른 평형 기준 줄
     if (window.FLOW_L1228 && !FX) try { FX = window.FLOW_L1228.init({ root: () => root, mapEl, map: () => map, NV: () => NV, items: () => items, info, infoP, seed: (id) => { try { return typeof seedEntryById === 'function' && Array.isArray(window.SEED_COMPLEXES) ? seedEntryById(id) : null; } catch (e) { return null; } },
-      view, ZM, BD: () => BD, loadBound: loadBound99, redraw: drawAll, passAll: (it, f) => passFilter(it, f), groupsClear: () => groupsBy.clear(), cxHidden: () => cxHidden, open: (it) => openPanel(it), relabel: () => { try { relabel98b(); } catch (e) {} }, toast: (t) => { try { toast99(t); } catch (e) {} }, VB98 }); } catch (e) { FX = null; console.warn('작업128 흐름', e); }   // 작업128
+      view, ZM, BD: () => BD, loadBound: loadBound99, redraw: drawAll, passAll: (it, f) => passFilter(it, f), frow: () => { try { renderFrow(); } catch (e) {} }, fltClear: (k) => { const cur = { age: FLT.age, units: FLT.units, py: FLT.py, price: FLT.price, ac: FLT.ac }; if (k === 'age'){ if (!FLT.age.length) return; cur.age = []; } else if (k === 'units'){ if (!FLT.units) return; cur.units = 0; } else if (k === 'price'){ if (!FLT.price) return; cur.price = ''; } else return; setFilter(cur); }, groupsClear: () => groupsBy.clear(), cxHidden: () => cxHidden, open: (it) => openPanel(it), relabel: () => { try { relabel98b(); } catch (e) {} }, toast: (t) => { try { toast99(t); } catch (e) {} }, VB98 }); } catch (e) { FX = null; console.warn('작업128 흐름', e); }   // 작업128
     window.CALC_MAP_L84.FX = FX;
     drawCx(); window.CALC_MAP_L84.readyAt = performance.now();
     if (pendingOpen){ const [id, p, opt] = pendingOpen; pendingOpen = null; openById(id, p, opt); }

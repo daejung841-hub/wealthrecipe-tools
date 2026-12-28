@@ -17,8 +17,13 @@
   const RULES = { V0: { min: 200, old: null, act: false, zone: 'dong' }, V1: { min: 300, old: 30, act: true, zone: 'life' }, V2: { min: 300, old: null, act: true, zone: 'life' }, V1b: { min: 300, old: 30, act: true, zone: 'life', tie: 0.03 } };
   //  '실제 84㎡' = 단지 안에 79~89㎡ 세대가 50세대 이상(시세 칸 타입이 94㎡라도 84㎡ 세대가 있으면 84㎡ 단지 — 래미안대치팰리스1단지가 빠지던 원인)
   //  V1b = V1 + 국평 환산가가 3% 안이면 세대수 많은 단지 먼저(동네가 인정하는 대장)
-  const MEDAL = { rule: 'V1b', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
-  const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', P0_URL = DIR + 'medal_p0_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json';
+  //  N1(6차 기본, 12-29) = 대표님 '더 엄격하게': ① 구 메달 1~3(V1b 순서, 같은 이름 1·2단지는 한 곳으로) ② 별은 '이름 있는 생활권'(named_zone_l1229.json — 뉴타운·택지·학군 등)에서만
+  //       그 생활권 1위가 1,000세대 이상·20년 안, 1~3위 국평 최고가 구 상위 30%(30년 안 단지 중) 안일 때만, 구마다 2곳까지 ③ 생활권 안 300세대·20년 안 1~3위 = 금·은·동 별(구 메달 단지는 빼고, 구 메달 단지가 있는 생활권은 별 없음)
+  //       ④ 확대: 멀리(단지 말풍선 첫 단계) = 구 1위만 · 중간 = 메달 3 + 금별 · 가까이 = + 은·동별. 옛 5메달 = 주소 ?대장=V1b
+  const N1 = { min: 300, old: 30, tie: 0.03, guTop: 3, starOld: 20, z1Units: 1000, topShare: 0.3, zoneMax: 2, grpM: 600, amb: 0.8, midZ: 15, nearZ: 16, cap: 3, capWide: 5 };
+  RULES.N1 = { min: 300, old: 30, act: true, zone: 'named', tie: 0.03, n1: true };
+  const MEDAL = { rule: 'N1', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
+  const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', P0_URL = DIR + 'medal_p0_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json', NZ_URL = DIR + 'named_zone_l1229.json?v=1229a';
   const MCOL = { 1: ['#E0A100', '#5C4300', '금'], 2: ['#A7B1BC', '#2F3A46', '은'], 3: ['#B8692E', '#fff', '동'], 4: ['#1E3A8A', '#fff', '4위'], 5: ['#1E3A8A', '#fff', '5위'] };
 
   // ---- ② 보조 꼬리표(말풍선 크기는 그대로, 모서리 바깥 작은 꼬리표 하나) ----
@@ -60,23 +65,22 @@
   .cm84-fxc .seg button{border:0;background:#fff;color:#1E3A8A;font:700 11.5px/1 inherit;padding:6px 8px;cursor:pointer;white-space:nowrap}
   .cm84-fxc .seg button[aria-pressed="true"]{background:#1E3A8A;color:#fff}
   .cm84-fxc select{font:700 11.5px inherit;color:#1E3A8A;border:1px solid #1E3A8A;border-radius:8px;padding:5px 6px;background:#fff;width:max-content}
-  .fx-rg{position:absolute;left:10px;top:100px;z-index:265;width:min(360px,calc(100% - 20px));box-sizing:border-box;background:#fff;border:1px solid #C7D2FE;border-radius:12px;box-shadow:0 4px 16px rgba(15,23,42,.2);padding:8px 12px 10px;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
-  .fx-rg[hidden]{display:none}
-  .fx-rg .hd{display:flex;align-items:center;gap:8px;font-size:12px;color:#4B5563}.fx-rg .hd b{color:#0B1F4D;font-size:13px}.fx-rg .hd .cnt{margin-left:auto;font-weight:800;color:#1E3A8A}
-  .fx-rg .hd button{border:1px solid #CBD5E1;background:#fff;border-radius:7px;font:700 11px inherit;padding:3px 7px;cursor:pointer}
-  .fx-rg .row{margin-top:6px}.fx-rg .row .t{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#1F2937}.fx-rg .row .t span{color:#1E3A8A;font-weight:800}
-  .fx-rg .dual{position:relative;height:44px}
-  .fx-rg .dual .tr{position:absolute;left:11px;right:11px;top:20px;height:4px;border-radius:2px;background:#E5E7EB}.fx-rg .dual .fl{position:absolute;top:20px;height:4px;border-radius:2px;background:#1E3A8A}
-  .fx-rg .dual input{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
-  .fx-rg .dual input::-webkit-slider-runnable-track{height:44px;background:none}
-  .fx-rg .dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;margin-top:10px;border-radius:50%;background:#fff;border:3px solid #1E3A8A;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:grab}
-  .fx-rg .dual input::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #1E3A8A;cursor:grab}
-  .fx-rg .pr{display:flex;flex-wrap:wrap;gap:4px}.fx-rg .pr button{border:1px solid #CBD5E1;background:#F8FAFC;color:#334155;border-radius:6px;font:600 10.5px/1 inherit;padding:4px 6px;cursor:pointer}
-  .cm84-search .tb.fxr[aria-pressed="true"]{background:#1E3A8A;border-color:#1E3A8A;color:#fff}
+  .fx-rgi{padding:4px 8px 6px;border-bottom:1px solid #E5E7EB;margin-bottom:4px;min-width:232px}
+  .fx-rgi .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;font-weight:700;color:#4B5563}.fx-rgi .t span{color:#1E3A8A;font-size:14px;font-weight:800}
+  .fx-rgi .dual{position:relative;height:44px}
+  .fx-rgi .dual .tr{position:absolute;left:11px;right:11px;top:20px;height:4px;border-radius:2px;background:#E5E7EB}.fx-rgi .dual .fl{position:absolute;top:20px;height:4px;border-radius:2px;background:#1E3A8A}
+  .fx-rgi .dual input{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+  .fx-rgi .dual input::-webkit-slider-runnable-track{height:44px;background:none}
+  .fx-rgi .dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;margin-top:10px;border-radius:50%;background:#fff;border:3px solid #1E3A8A;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:grab}
+  .fx-rgi .dual input::-moz-range-thumb{pointer-events:auto;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #1E3A8A;cursor:grab}
+  .fx-rgi .n{font-size:12px;font-weight:800;color:#1E3A8A}
+  .cm84-fd.fxrg{max-width:min(280px,calc(100% - 12px))}
+  .cm84-fd.fxrg>button{font-size:12px;padding:5px 10px}
+  .cm84-frow button.fxu2{border-radius:999px}
+  .cm84-frow button.fxu2[aria-pressed="true"]{background:#1E8E5A;border-color:#1E8E5A;color:#fff}
   .fx-pin{position:absolute;left:0;top:0;transform:translate(-11px,-26px);display:flex;align-items:flex-start;gap:2px;cursor:pointer;white-space:nowrap}
   .fx-pin svg{flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
   .fx-pin b{font:800 11px/1.3 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;color:#0B1F4D;background:rgba(255,255,255,.94);border:1px solid #C7D2FE;border-radius:5px;padding:0 4px;margin-top:2px}
-  .cm84-search .tb.fxu[aria-pressed="true"]{background:#1E8E5A;border-color:#1E8E5A;color:#fff}
   .fx-lg{font-size:11px;line-height:1.45}.fx-lg .t{font-weight:800;color:#0B1F4D;margin-bottom:2px}
   .fx-lg span{display:flex;align-items:center;gap:5px;white-space:nowrap}.fx-lg i{flex:none;width:16px;height:16px;display:inline-flex}
   .fx-lg small{color:#6B7280}
@@ -89,22 +93,36 @@
   .fx-bar .r2{display:flex;align-items:center;gap:8px}
   .fx-bar .pl{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#1E3A8A;color:#fff;font-size:13px;cursor:pointer}
   .fx-bar input[type=range]{flex:1;accent-color:#1E3A8A;min-width:80px}
-  .fx-bar .mo{flex:none;font:800 13px/1 inherit;color:#0B1F4D;min-width:58px;text-align:right}
+  .fx-bar .mo{flex:none;font:800 13px/1.2 inherit;color:#0B1F4D;min-width:64px;text-align:right}
   .fx-bar .nt{font-size:10.5px;color:#4B5563;line-height:1.35}
   .fx-bar .lg{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:11px;color:#1F2937}
   .fx-bar .lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.fx-bar .lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .fx-cc{box-sizing:border-box;border-radius:50%;border:2px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;line-height:1.1;overflow:hidden;padding:2px}
+  .fx-cc b{font-size:11px;font-weight:800;white-space:nowrap}.fx-cc span{font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:-.3px}
+  .fx-cc.nw{border-width:3px;box-shadow:0 0 0 3px rgba(201,42,42,.35),0 2px 6px rgba(0,0,0,.4)}.fx-cc.nw b{font-size:13px}.fx-cc.nw span{font-size:9.5px}
+  .fx-cc.em{border:2px dashed #9CA3AF;box-shadow:none;background:rgba(255,255,255,.85)!important}
+  .fx-bar .tx{font-size:12.5px;line-height:1.4;color:#1F2937;min-height:34px}.fx-bar .tx b{color:#0B1F4D}
+  .fx-bar .jog{flex:1;position:relative;min-width:120px;height:44px}
+  .fx-bar .jog input[type=range]{width:100%;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:none;position:relative;z-index:2}
+  .fx-bar .jog input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#C7D2FE}
+  .fx-bar .jog input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#1E3A8A;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab}
+  .fx-bar .jog input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#1E3A8A;border:3px solid #fff}
+  .fx-bar .tk i{position:absolute;bottom:-2px;transform:translateX(-50%);font-style:normal;font-size:9.5px;color:#6B7280}
   .fx-bar .x{margin-left:auto;border:0;background:none;font-size:16px;color:#6B7280;cursor:pointer}
   .fx-rl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
   .fx-rl b{display:block;font-size:12px;font-weight:800;color:#0B1F4D;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
   .fx-rl span{display:inline-block;font-size:11px;font-weight:800;color:#fff;border-radius:6px;padding:1px 5px;margin-top:1px}
   .fx-rl small{display:block;font-size:10px;font-weight:700;color:#1F2937;text-shadow:0 0 3px #fff,0 0 3px #fff}
   .fx-rl.e b{font-size:11px}.fx-rl.e span{font-size:10px}
-  .fx-pop{position:absolute;z-index:270;left:12px;top:60px;width:300px;max-width:calc(100% - 24px);background:#fff;border:1px solid #C7D2FE;border-radius:12px;box-shadow:0 4px 16px rgba(15,23,42,.22);padding:9px 10px;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;box-sizing:border-box}
+  .fx-pop{position:absolute;z-index:270;left:12px;top:60px;width:300px;max-width:calc(100% - 24px);background:#fff;border:1px solid #C7D2FE;border-radius:12px;box-shadow:0 4px 16px rgba(15,23,42,.22);padding:9px 10px;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;box-sizing:border-box;max-height:calc(100% - 80px);overflow:auto}
   .fx-pop[hidden]{display:none}
   .fx-pop .h{display:flex;align-items:flex-start;gap:6px}.fx-pop .h b{font-size:14px;color:#0B1F4D}.fx-pop .h small{display:block;font-size:11px;color:#4B5563;font-weight:600}
   .fx-pop .h button{margin-left:auto;border:0;background:none;font-size:16px;color:#6B7280;cursor:pointer}
   .fx-pop .nt{font-size:10.5px;color:#6B7280;margin-top:3px;line-height:1.35}
-  @media (max-width:767px){ .fx-bar{bottom:62px;padding:6px 8px} .fx-bar .seg button{padding:6px 7px;font-size:11.5px} .fx-bar .nt{font-size:10px} .fx-pop{top:auto;bottom:200px} }
+  .fx-pop .lg2{margin-top:6px;border-top:1px solid #E5E7EB;padding-top:5px;font-size:12px}.fx-pop .lg2 small{color:#6B7280;font-size:10.5px}
+  .fx-pop .lg2 table{width:100%;border-collapse:collapse;margin-top:3px}.fx-pop .lg2 td{padding:3px 2px;border-bottom:1px solid #F1F5F9;font-size:11.5px;white-space:nowrap}.fx-pop .lg2 td:first-child{white-space:normal;font-weight:700;color:#0B1F4D}.fx-pop .lg2 tr{cursor:pointer}
+  .fx-pop .lg2 .lgo{margin-top:5px;border:1px solid #1E3A8A;background:#fff;color:#1E3A8A;border-radius:8px;font:700 11.5px inherit;padding:5px 8px;cursor:pointer}
+  @media (max-width:767px){ .fx-bar{bottom:62px;padding:6px 8px;gap:3px} .fx-bar .seg button{padding:6px 7px;font-size:11.5px} .fx-bar .nt{display:none} .fx-bar .tx{font-size:11.5px;line-height:1.35;min-height:0} .fx-bar .lg{font-size:10.5px;gap:2px 7px} .fx-bar .lg i{width:10px;height:10px} .fx-pop{top:auto;bottom:200px} }
   `;
 
   // ---------- ① 대장 메달 ----------
@@ -145,12 +163,37 @@
     const by0 = (a, b) => (R.act ? (b.act - a.act) : 0) || b.p - a.p || (+b.it.units || 0) - (+a.it.units || 0), by = (a, b) => (b.pin - a.pin) || by0(a, b);   // 손 지정은 생활권 별에만(구 메달은 자동 순서)
     const tie = (arr) => { if (!R.tie) return arr; for (let i = 1; i < arr.length; i++) for (let j = i; j > 0; j--) { const a = arr[j - 1], b = arr[j]; if (a.pin === b.pin && a.act === b.act && a.p <= b.p * (1 + R.tie) && (+b.it.units || 0) > (+a.it.units || 0)) { arr[j - 1] = b; arr[j] = a; } else break; } return arr; };
     const pick = (a) => { if (R.old == null) return a; const y = a.filter(o => o.age <= R.old || o.pin); if (y.length >= 3) { ex.old += a.length - y.length; return y; } return a; };
+    if (R.n1){ n1Rank(gu, rk, by0, tie); st.rk = rk; st.rkN = L.length; st.rkC = ch; st.ex = ex; window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { medal: { rule: st.rule, ex, gu: gu.size, zone: (st.nzr || []).length, ranked: rk.size } }); return rk; }
     st.zn = new Map(); gu.forEach(a => { tie(pick(a).sort(by0)).slice(0, MEDAL.guTop).forEach((o, i) => rk.set(o.it.id, { g: i + 1, d: 0, o })); });
     dg.forEach(a0 => { const a = tie(pick(a0).sort(by)), top = a.length <= MEDAL.dongFewMax ? 1 : MEDAL.dongTop;
       a.slice(0, top).forEach((o, i) => { const r = rk.get(o.it.id); if (r) r.d = i + 1; else rk.set(o.it.id, { g: 0, d: i + 1, o }); }); st.zn = st.zn || new Map(); st.zn.set(a[0] && a[0].z, a0.length); });
     st.rk = rk; st.rkN = L.length; st.rkC = ch; st.ex = ex;
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { medal: { rule: st.rule, ex, gu: gu.size, zone: dg.size, ranked: rk.size } });
     return rk;
+  }
+  const dist = (a, b) => { const dy = (a.lat - b.lat) * 111320, dx = (a.lng - b.lng) * 111320 * Math.cos(a.lat * Math.PI / 180); return Math.sqrt(dx * dx + dy * dy); };
+  const baseNm = (n) => String(n || '').replace(/\s+/g, '').replace(/\((\d+[,.~-]?)+(단지|차|구역|BL|블록)?[^)]*\)$/, '').replace(/(\d+[,.]?)+(단지|차|구역)$/, '').replace(/[0-9.,]+$/, '');
+  function n1Rank(gu, rk, by0, tie){   // 6차 N1 — 도구6/n1rule.js와 같은 계산(표·자동 세기와 맞춤)
+    const R = N1, age = (o) => o.it.built ? MEDAL.year - o.it.built : 0;
+    const same = (a, b) => { const x = baseNm(a.it.name); return !!x && x === baseNm(b.it.name) && dist(a.it, b.it) <= R.grpM; };
+    gu.forEach(a => { let y = a.filter(o => age(o) <= R.old); if (y.length < 3) y = a.slice();
+      const s = tie(y.sort(by0)), got = []; for (const o of s){ if (got.length >= R.guTop) break; if (got.some(q => same(q, o))) continue; got.push(o); }
+      got.forEach((o, i) => rk.set(o.it.id, { g: i + 1, d: 0, o })); });
+    const thr = new Map(); gu.forEach((a, g) => { const v = a.filter(o => age(o) <= R.old).map(o => o.p).sort((x, y) => y - x); thr.set(g, v[Math.max(0, Math.ceil(v.length * R.topShare) - 1)]); });
+    const byName = new Map(), out = [], byGu = new Map(); items().forEach(it => byName.set(it.name, it));
+    for (const z of ((st.nz && st.nz.zones) || [])){
+      const a = gu.get(z.gu) || [], an = (z.a || []).map(n => byName.get(n)).filter(Boolean), ex = new Set(z['빼기'] || []);
+      const mem = []; a.forEach(o => { if (ex.has(o.it.name) || ex.has(o.it.id)) return; let m = Infinity; an.forEach(q => { const d = dist(o.it, q); if (d < m) m = d; }); if (m <= z.r) mem.push({ o, m, amb: m > z.r * R.amb }); });
+      const med = mem.filter(x => (rk.get(x.o.it.id) || {}).g);
+      const cand = tie(mem.filter(x => age(x.o) <= R.starOld && !(rk.get(x.o.it.id) || {}).g).map(x => x.o).sort(by0)), top = [];
+      for (const o of cand){ if (top.length >= 3) break; if (top.some(q => same(q, o)) || med.some(q => same(q.o, o))) continue; top.push(o); }
+      const t1 = top[0], mx = top.length ? Math.max(...top.map(o => o.p)) : 0; let why = '';
+      if (med.length) why = '구 메달 단지가 대장'; else if (!t1) why = '20년 안 300세대 이상 없음'; else if ((+t1.it.units || 0) < R.z1Units) why = '1위 1,000세대 미만'; else if (mx < thr.get(z.gu)) why = '구 상위 30% 밖';
+      const zr = { z, mem, med, top, why, ok: !why, mx }; out.push(zr); (byGu.get(z.gu) || byGu.set(z.gu, []).get(z.gu)).push(zr);
+    }
+    byGu.forEach(a => { a.filter(x => x.ok).sort((x, y) => y.mx - x.mx).forEach((x, i) => { if (i >= R.zoneMax){ x.ok = false; x.why = '구마다 2곳까지'; return; }
+      x.top.forEach((o, j) => { if (!rk.has(o.it.id)) rk.set(o.it.id, { g: 0, d: j + 1, o, zn: x.z.name }); }); }); });
+    st.nzr = out;
   }
   function medalSvg(n, big){
     const [c, t] = MCOL[n];
@@ -161,8 +204,14 @@
     const c = MCOL[n][0];
     return `<svg class="fxs" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L8 11.9l-4.3 2.4.9-4.9L1 6l4.9-.6Z" fill="${c}" stroke="#0B1F4D" stroke-width="1"/></svg>`;
   }
-  function medalOf(it){
+  function medalOf(it){ const m = medalOf0(it); if (m && st.show && (RULES[st.rule] || {}).n1 && !st.show.has(it.id)) return null; return m; }
+  function medalOf0(it){
     const zm = A.map().getZoom(), Z = A.ZM(), r = ranks().get(it.id); if (!r) return null;
+    if (RULES[st.rule] && RULES[st.rule].n1){   // N1 확대 단계: 멀리 = 구 1위 · 중간 = 메달 3 + 금별 · 가까이 = + 은·동별
+      if (r.g) return (r.g === 1 || zm >= N1.midZ) ? { k: 'g', n: r.g } : null;
+      if (r.d) return (zm >= N1.nearZ || (r.d === 1 && zm >= N1.midZ)) ? { k: 'd', n: r.d, zn: r.zn } : null;
+      return null;
+    }
     if (r.g) return { k: 'g', n: r.g };
     if (r.d && zm >= Z.detail) return { k: 'd', n: r.d };
     return null;
@@ -198,7 +247,7 @@
   function bub(it, f, detail){
     const m = medalOf(it), t = tagOf(it, f, !!m);
     const pre = (m ? (m.k === 'g' ? medalSvg(m.n, true) : starSvg(m.n)) : '') + (t ? `<i class="fxt${st.lab === 'B' ? ' b' : ''}" style="--fx:${t[1]}">${esc(t[0])}</i>` : '');
-    const jt = judgeTxt(f), mt = m ? (m.k === 'g' ? '구 대장 ' + m.n + '위' : '생활권 대장 ' + m.n + '위') + '(' + st.rule + ')' : '';
+    const jt = judgeTxt(f), mt = m ? (m.k === 'g' ? '구 대장 ' + m.n + '위' : (m.zn ? m.zn + ' ' : '생활권 ') + '대장 ' + m.n + '위') + '(' + st.rule + ')' : '';
     return { pre, lab: '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
   }
   function box(it, f, detail){ return tagOf(it, f, !!medalOf(it)) ? [8, 9] : [0, 0]; }
@@ -211,7 +260,15 @@
         if ((+it.units || 0) < KEY_MIN_UNITS) continue; const f = A.info(it); if (!f || f.badge !== '저평가') continue; const g = gapOf(f); if (g != null) c.push([g, it.id]); }
       c.sort((a, b) => a[0] - b[0]).slice(0, KEY_MAX).forEach(x => st.key.add(x[1]));
     }
-    const w = (it) => { const r = rk.get(it.id); if (r && r.g) return r.g; if (zm >= Z.detail && r && r.d) return 10 + r.d; return st.key.has(it.id) ? 20 : 99; };
+    // N1: 한 화면에 메달·별 합쳐 최대 N1.cap(폰 3 · 넓은 화면 5) — 구 1위 > 금별 > 구 2·3위 > 은·동별, 같으면 화면 가운데에 가까운 순(구 경계가 모이는 곳에서 넘치지 않게)
+    st.show = null;
+    if ((RULES[st.rule] || {}).n1){
+      const v = A.view(), cy = (v.sw.lat() + v.ne.lat()) / 2, cx = (v.sw.lng() + v.ne.lng()) / 2, pri = (m) => m.k === 'g' ? (m.n === 1 ? 0 : m.n) : (m.n === 1 ? 1 : 3 + m.n), c = [];
+      for (const it of list){ if (it.lat < v.sw.lat() || it.lat > v.ne.lat() || it.lng < v.sw.lng() || it.lng > v.ne.lng()) continue; const m = rk.has(it.id) && medalOf0(it); if (!m || !A.passAll(it)) continue; c.push([pri(m), Math.hypot(it.lat - cy, (it.lng - cx) * .8), it.id]); }
+      const cap = (A.mapEl && A.mapEl.clientWidth >= 768) ? N1.capWide : N1.cap;
+      st.show = new Set(c.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, cap).map(x => x[2]));
+    }
+    const w = (it) => { const r = rk.get(it.id), m = r && medalOf(it); if (m && m.k === 'g') return m.n; if (m) return 10 + m.n; if (!(RULES[st.rule] || {}).n1){ if (r && r.g) return r.g; if (zm >= Z.detail && r && r.d) return 10 + r.d; } return st.key.has(it.id) ? 20 : 99; };
     return list.map((it, i) => [w(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
   }
   // 평당가(시세 ↔ 평당가): 그 평형 칸 시세 ÷ 공급평(seedChips KB 평형 무리). 공급평이 없으면 '–'
@@ -253,7 +310,7 @@
     const map = A.map(), NV = A.NV(), zm = map.getZoom(), Z = A.ZM();
     if (F.on || A.cxHidden() || zm >= Z.cx || zm < 12) return;
     const v = A.view(), rk = ranks(), boxes = [], hit = (b) => boxes.some(q => !(b.r < q.l || b.l > q.r || b.b < q.t || b.t > q.b));
-    const top = Math.min(3, MEDAL.guTop);
+    const top = (RULES[st.rule] || {}).n1 ? 1 : Math.min(3, MEDAL.guTop);   // N1: 멀리 볼 때는 구 1위만
     const list = items().filter(it => { const r = rk.get(it.id); return r && r.g && r.g <= top && pass(it); }).sort((a, b) => rk.get(a.id).g - rk.get(b.id).g);
     for (const it of list){
       if (it.lat < v.sw.lat() || it.lat > v.ne.lat() || it.lng < v.sw.lng() || it.lng > v.ne.lng()) continue;
@@ -286,6 +343,34 @@
     if (r < 1 || d == null) return ['회복 전', FC.none[0]];
     return ['신고가 대비 ' + (d < 0 ? '-' : '') + pct(d) + '%', colorAt(o, i)];
   }
+  // ---- 6차: 분기 단위 ----
+  function quarters(){   // 분기 끝 달(3·6·9·12월) 인덱스, 2023년 1분기부터. 마지막 달이 분기 끝이 아니면 그 달도(진행 중)
+    if (F.Q) return F.Q; const M = F.d.months, Q = [];
+    M.forEach((m, k) => { if (m >= 202303 && (m % 100) % 3 === 0) Q.push(k); });
+    if (Q[Q.length - 1] !== M.length - 1) Q.push(M.length - 1);
+    return (F.Q = Q);
+  }
+  const qOf = (m) => Math.floor(m / 100) % 100 + '년 ' + (Math.floor(((m % 100) - 1) / 3) + 1) + '분기';
+  const qLive = (k) => F.d && F.d.meta && F.d.months[k] >= +F.d.meta.asof;   // 이번 달 자료가 들어 있는 분기 = 진행 중
+  function qPrevM(){ const Q = quarters(), j = Q.indexOf(F.mi); if (j > 0) return F.d.months[Q[j - 1]]; const m = F.d.months[F.mi]; const y = Math.floor(m / 100), mm = m % 100 - 3; return mm > 0 ? y * 100 + mm : (y - 1) * 100 + 12 + mm; }
+  function circ(o, i, pm, cm){
+    const r = o.s[i], d = o.d[i];
+    if (r == null) return { bg: '#fff', fg: '#6B7280', bd: '#9CA3AF', tx: '자료 부족', empty: true };
+    if (F.mode === 'drop'){ if (r < 1 || d == null) return { bg: '#E5E7EB', fg: '#374151', bd: '#fff', tx: '회복 전' }; const c = colorAt(o, i); return { bg: c, fg: d <= -0.05 ? '#fff' : '#3B0764', bd: '#fff', tx: '신고가 ' + (d < 0 ? '-' : '') + pct(d) + '%' }; }
+    const isNew = !!(o.x && o.x > pm && o.x <= cm);
+    if (r >= 1){ if (d != null && d <= -F.d.meta.const.FALL) return { bg: '#7048E8', fg: '#fff', bd: '#fff', tx: '신고가 -' + pct(d) + '%' };
+      return isNew ? { bg: '#C92A2A', fg: '#fff', bd: '#FFE3E3', tx: '새로 ' + Math.round(r * 100) + '%', isNew } : { bg: '#FFC9C9', fg: '#7F1D1D', bd: '#fff', tx: Math.round(r * 100) + '%' }; }
+    return r >= .9 ? { bg: '#F08C00', fg: '#fff', bd: '#fff', tx: Math.floor(r * 100) + '%' } : { bg: '#1971C2', fg: '#fff', bd: '#fff', tx: Math.floor(r * 100) + '%' };
+  }
+  function qText(k){   // 그 분기 해석 2줄(자료로만 — 원인·예측·권유 없음)
+    const Q = quarters(), j = Q.indexOf(k), i = k, cm = F.d.months[i], pm = j > 0 ? F.d.months[Q[j - 1]] : 202212;
+    const L = Object.values(F.d.sgg).filter(o => o.s[i] != null), nm = (o) => o.n.split(' ').pop(), nameL = (a) => a.slice(0, 5).map(nm).join('·') + (a.length > 5 ? ' 외 ' + (a.length - 5) + '곳' : '');
+    const nw = L.filter(o => o.x && o.x > pm && o.x <= cm).sort((a, b) => a.x - b.x), rec = L.filter(o => o.s[i] >= 1), near = L.filter(o => o.s[i] >= .9 && o.s[i] < 1), fall = rec.filter(o => o.d[i] != null && o.d[i] <= -F.d.meta.const.FALL).sort((a, b) => a.d[i] - b.d[i]);
+    const head = qOf(cm) + (qLive(i) ? '(진행 중, ' + (cm % 100) + '월까지)' : '');
+    const l1 = head + ': ' + (nw.length ? '새로 전고점을 넘은 곳 ' + nw.length + '곳 — ' + nameL(nw) : '새로 전고점을 넘은 곳 없음');
+    const l2 = '전고점을 넘은 곳 누적 ' + rec.length + '/' + L.length + '곳 · 전고점의 90~100% ' + near.length + '곳' + (fall.length ? ' · 넘은 뒤 신고가보다 5% 넘게 내린 곳 ' + fall.length + '곳(' + nameL(fall) + ')' : '');
+    return [l1, l2];
+  }
   function load(){
     if (!F.ld) F.ld = fetch(FLOW_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { F.d = d; F.mi = d.months.length - 1; return d; }, e => { F.ld = null; throw e; });
     return F.ld;
@@ -314,17 +399,17 @@
       return null; };
     let nS = 0, nE = 0;
     const rank = (f) => { const o = S(f.code); return !o ? 9e9 : (o.x || 999999) * 10 + (o.k ? 0 : 5); };   // 이름표 자리: 먼저 전고점을 넘은 곳부터(강남·서초가 가려지지 않게)
+    // 6차: 구마다 큰 원(색 칠은 옅게만) — 이번 분기 새로 넘은 구 = 가장 크고 진하게, 이미 넘음 = 옅은 빨강, 90~100% = 주황, 아직 = 파랑, 넘은 뒤 신고가 대비 -5% 넘게 = 보라 + '신고가 -N%', 자료 부족 = 빈 원
+    const pm = qPrevM(), cm = F.d.months[i], D0 = zm >= 12 ? 56 : zm >= 11 ? 48 : zm >= 10 ? 40 : 34;
     BD.sgg.slice().sort((a, b) => rank(a) - rank(b)).forEach(f => {
       const o = S(f.code), p = o ? polyOf(F.polys, f, f.code, false) : null; if (!p) return;
       if (!vis(f.bb)){ p.setMap(null); return; }
-      p.setOptions({ fillColor: colorAt(o, i), fillOpacity: emdLv && BD.emd ? .14 : .45 }); if (!p.getMap()) p.setMap(map); nS++;
+      const c = circ(o, i, pm, cm);
+      p.setOptions({ fillColor: c.bg === '#fff' ? '#ADB5BD' : c.bg, fillOpacity: emdLv && BD.emd ? .08 : .1, strokeColor: '#94A3B8', strokeOpacity: .6, strokeWeight: 1 }); if (!p.getMap()) p.setMap(map); nS++;
       if (emdLv && BD.emd) return;
-      const [tx, col] = textAt(o, i), nx = NEXT_ON && i === F.d.months.length - 1 && o.nx ? o.nx.reduce((a, b) => a + b, 0) : 0;
-      const x = o.x && o.x <= F.d.months[i] ? ymTxt(o.x) + ' 전고점 넘음' : '';
       const pos = f.lab ? new NV.LatLng(f.lab[1], f.lab[0]) : null; if (!pos) return;
-      const nm = o.n.split(' ').pop(), w = Math.max(nm.length * 12, tx.length * 10.5, x.length * 7) + 12;
-      const an = put(pos, w, x ? 50 : 36); if (!an) return;
-      F.labs.push(new NV.Marker({ map, position: pos, zIndex: 40, icon: { anchor: an, content: `<div class="fx-rl"><b>${esc(nm)}</b><span style="background:${col}">${esc(tx)}</span>${x ? '<small>' + esc(x) + '</small>' : ''}</div>` } }));
+      const nm = o.n.split(' ').pop(), Dm = D0 + (c.isNew ? 16 : 0);
+      F.labs.push(new NV.Marker({ map, position: pos, zIndex: c.isNew ? 46 : 40, icon: { anchor: new NV.Point(Dm / 2, Dm / 2), content: `<div class="fx-cc${c.isNew ? ' nw' : ''}${c.empty ? ' em' : ''}" style="width:${Dm}px;height:${Dm}px;background:${c.bg};color:${c.fg};border-color:${c.bd}" title="${esc(o.n + ' · ' + c.tx)}"><b>${esc(nm)}</b><span>${esc(c.tx)}</span></div>` } }));
       NV.Event.addListener(F.labs[F.labs.length - 1], 'click', () => pop(f.code, 'sgg', f));
     });
     F.epolys.forEach((p, code) => { if (!emdLv) p.setMap(null); });
@@ -340,16 +425,16 @@
         NV.Event.addListener(F.labs[F.labs.length - 1], 'click', () => pop(f.code, 'emd', f));
       });
     }
-    // 화살표: 먼저 전고점을 넘은 구 → 나중에 넘은 이웃 구(그 달까지 넘은 것만, 화면 안, 넘은 달 순서로 최대 ARROW_MAX개)
+    // 화살표: 이번 분기 새로 넘은 구로 가는 것만 진하게(최대 6), 지난 분기까지 것은 옅게(최근 8)
     if (F.mode === 'rec' && !(emdLv && BD.emd)){
-      const now = F.d.months[i], inV = (c) => { const f = BD.sggBy.get(c); return f && f.lab && f.lab[1] > v.sw.lat() && f.lab[1] < v.ne.lat() && f.lab[0] > v.sw.lng() && f.lab[0] < v.ne.lng(); };
-      const list = F.d.arrows.filter(a => a[3] <= now && (inV(a[0]) || inV(a[1]))).sort((a, b) => b[3] - a[3]).slice(0, ARROW_MAX);   // 화면이 넓으면 가장 최근 흐름부터
-      list.forEach(([a, b]) => {
+      const inV = (c) => { const f = BD.sggBy.get(c); return f && f.lab && f.lab[1] > v.sw.lat() && f.lab[1] < v.ne.lat() && f.lab[0] > v.sw.lng() && f.lab[0] < v.ne.lng(); };
+      const nw = F.d.arrows.filter(a => a[3] > pm && a[3] <= cm && (inV(a[0]) || inV(a[1]))).slice(0, 6), old = F.d.arrows.filter(a => a[3] <= pm && (inV(a[0]) || inV(a[1]))).sort((a, b) => b[3] - a[3]).slice(0, 8);
+      [[old, .2, 2.2, 10], [nw, .92, 3.6, 14]].forEach(([L, op, wd, sz]) => L.forEach(([a, b]) => {
         const fa = BD.sggBy.get(a), fb = BD.sggBy.get(b); if (!fa || !fb || !fa.lab || !fb.lab) return;
         const [x1, y1] = fa.lab, [x2, y2] = fb.lab, k1 = .3, k2 = .7;
         const path = [new NV.LatLng(y1 + (y2 - y1) * k1, x1 + (x2 - x1) * k1), new NV.LatLng(y1 + (y2 - y1) * k2, x1 + (x2 - x1) * k2)];
-        F.arrows.push(new NV.Polyline({ map, path, strokeColor: '#0B1F4D', strokeOpacity: .85, strokeWeight: 3.2, endIcon: NV.PointingIcon.BLOCK_ARROW, endIconSize: 13, clickable: false, zIndex: 30 }));
-      });
+        F.arrows.push(new NV.Polyline({ map, path, strokeColor: op > .5 ? '#C92A2A' : '#0B1F4D', strokeOpacity: op, strokeWeight: wd, endIcon: NV.PointingIcon.BLOCK_ARROW, endIconSize: sz, clickable: false, zIndex: op > .5 ? 32 : 30 }));
+      }));
     }
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { flow: { on: F.on, mode: F.mode, month: F.d.months[i], sgg: nS, emd: nE, labs: F.labs.length, arrows: F.arrows.length, ms: Math.round(performance.now() - t0) } });
     syncBar();
@@ -378,34 +463,63 @@
     const r = o.s[i], d = o.d[i];
     const sub = (kind === 'sgg' ? '대장 바구니 ' + o.k + '곳' : '200세대 이상 ' + o.k + '곳') + ' · ' + (r != null ? (r >= 1 ? '회복 +' + pct(r - 1) + '%' : '전고점 ' + Math.floor(r * 100) + '%') : '') + (d != null ? ' · 신고가 대비 ' + (d < 0 ? '-' : '') + pct(d) + '%' : '') + (o.x ? ' · ' + ymTxt(o.x) + ' 전고점 넘음' : '');
     const nxh = NEXT_ON && kind === 'sgg' && o.nx ? `<div class="nt"><b style="color:#0B1F4D">참고(예측 아님)</b> — ${NEXT_USE.map(k => (o.nx[k] ? '✓ ' : '✗ ') + NEXT_TXT[k]).join(' · ')}. 지난 상승기(2023~2025)를 되짚어 보면 이웃 구가 먼저 넘은 구가 더 자주 뒤따라 넘었지만, 회복 수준이 비슷한 구끼리 견주면 차이가 크게 줄었음(전고점의 90%를 넘은 구는 이웃과 상관없이 대부분 12개월 안에 넘음). 상승기 한 번만 본 것.</div>` : '';
-    el.innerHTML = `<div class="h"><div><b>${esc(nm)}</b><small>${esc(sub)}</small></div><button type="button" aria-label="닫기">✕</button></div>${svg}${nxh}<div class="nt">선 = 단지별 '최근 3개월 실거래 중앙값 ÷ 2021~22 전고점'의 중앙값. 점선 1.0 = 전고점, 빨간 점 = 넘은 달.</div>`;
+    const lgh = kind === 'sgg' ? `<div class="lagw" data-code="${esc(code)}">${lagHtml(code, o)}</div>` : '';
+    el.innerHTML = `<div class="h"><div><b>${esc(nm)}</b><small>${esc(sub)}</small></div><button type="button" aria-label="닫기">✕</button></div>${svg}${lgh}${nxh}<div class="nt">선 = 단지별 '최근 3개월 실거래 중앙값 ÷ 2021~22 전고점'의 중앙값. 점선 1.0 = 전고점, 빨간 점 = 넘은 달.</div>`;
     el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; };
+    if (kind === 'sgg'){ wireLag(el, code, f); if (!st.rec){ st.rec = {}; fetch(REC_URL).then(r => r.json()).then(j => { st.rec = j; const w = el.querySelector('.lagw'); if (w && !el.hidden){ w.innerHTML = lagHtml(code, o); wireLag(el, code, f); } }).catch(() => {}); } }
+  }
+  // ---- 6차 C: 회복 덜 된 단지(구 안에서만) — 검증(도구6/lag_check) 결과 다음 12개월 더 오른다는 효과가 겹치지 않는 창에서는 보이지 않아 '저평가'라 부르지 않음 ----
+  const LAG = { min: 200, gap: 0.10, max: 5 };
+  function lagRows(code, o){
+    const R = st.rec || {}, L = o.s[F.d.months.length - 1]; if (L == null) return null;
+    const byId = new Map(); items().forEach(it => byId.set(it.id, it)); const out = [];
+    for (const id in R){ const v = R[id]; if (!v || v.L || v.s !== '실거래' || v.r == null || !(v.g || []).includes(code)) continue;
+      const it = byId.get(id); if (!it || (+it.units || 0) < LAG.min || /주상복합/.test(it.name || '')) continue;
+      if (it.built && MEDAL.year - it.built < 3) continue; if (smallShare(it) >= MEDAL.smallMax) continue;
+      const gap = L - v.r; if (gap < LAG.gap) continue; let f = null; try { f = A.info(it); } catch (e) {}
+      out.push({ it, r: v.r, gap, f }); }
+    return { L, list: out.sort((a, b) => b.gap - a.gap) };
+  }
+  function lagHtml(code, o){
+    if (!st.rec || !Object.keys(st.rec).length) return '<div class="nt">덜 회복한 단지 불러오는 중…</div>';
+    const x = lagRows(code, o); if (!x) return '';
+    const top = x.list.slice(0, LAG.max);
+    return `<div class="lg2"><b>덜 회복한 단지</b> <small>같은 구 대장 무리 회복률 ${Math.round(x.L * 100)}%보다 ${Math.round(LAG.gap * 100)}%p 넘게 낮은 곳 ${x.list.length}곳 중 차이 큰 순 ${top.length}곳</small>`
+      + (top.length ? '<table>' + top.map(r => `<tr data-id="${esc(r.it.id)}"><td>${esc(r.it.name)}</td><td>${Math.round(r.r * 100)}%</td><td>-${Math.round(r.gap * 100)}%p</td><td>${esc(r.f && r.f.badge ? '판정 ' + r.f.badge : '')}</td></tr>`).join('') + '</table>' : '<div class="nt">해당 단지 없음</div>')
+      + `<button type="button" class="lgo">이 구 단지를 회복률 꼬리표로 보기</button><div class="nt">회복률 = 최근 3개월(없으면 6개월) 실거래 중앙값 ÷ 2021~22 전고점. 200세대 이상, 입주 3년 넘은 단지. 덜 회복했다고 더 오른다는 뜻은 아님(지난 자료로 되짚어 보니 뚜렷하지 않음).</div></div>`;
+  }
+  function wireLag(el, code, f){
+    el.querySelectorAll('.lagw tr[data-id]').forEach(tr => tr.addEventListener('click', () => { const it = items().find(x => x.id === tr.dataset.id); if (it) A.open(it); }));
+    const b = el.querySelector('.lagw .lgo'); if (b) b.addEventListener('click', () => { setFlow(false); setBadge('rec'); const bb = f && f.bb; if (bb){ const NV = A.NV(), map = A.map(); map.fitBounds(new NV.LatLngBounds(new NV.LatLng(bb.s, bb.w), new NV.LatLng(bb.n, bb.e))); if (map.getZoom() < 14) map.setZoom(14); } });
   }
   function bar(){
     return `<div class="fx-bar" id="fxBar" hidden>
       <div class="r1"><span class="seg" role="group" aria-label="흐름 보기 기준"><button type="button" data-fx="rec" aria-pressed="true">전고점 회복률</button><button type="button" data-fx="drop" aria-pressed="false">신고가 대비 하락률</button></span><button type="button" class="x" aria-label="흐름 보기 끄기">✕</button></div>
+      <div class="tx" id="fxTx" aria-live="polite"></div>
+      <div class="r2"><button type="button" class="pl" aria-label="분기별 재생">▶</button><div class="jog"><input type="range" min="0" max="0" value="0" step="1" aria-label="분기 고르기"><div class="tk" id="fxTk"></div></div><span class="mo"></span></div>
       <div class="lg" id="fxLg"></div>
-      <div class="r2"><button type="button" class="pl" aria-label="달별 재생">▶</button><input type="range" min="0" max="0" value="0" aria-label="달 고르기"><span class="mo"></span></div>
       <div class="nt" id="fxNt"></div></div><div class="fx-pop" id="fxPop" hidden></div>`;
   }
   function syncBar(){
     const b = A.mapEl.querySelector('#fxBar'); if (!b) return; b.hidden = !F.on || !F.d; if (b.hidden) return;
     b.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.fx === F.mode)));
-    const rg = b.querySelector('input'); rg.max = F.d.months.length - 1; rg.value = F.mi; b.querySelector('.mo').textContent = ymTxt(F.d.months[F.mi]).replace('.', '년 ') + '월';
+    const Q = quarters(), qj = Math.max(0, Q.indexOf(F.mi)), rg = b.querySelector('input'); rg.max = Q.length - 1; rg.value = qj; b.querySelector('.mo').textContent = qOf(F.d.months[F.mi]) + (qLive(F.mi) ? '(진행 중)' : '');
+    const tk = b.querySelector('#fxTk'); if (tk && !tk.childElementCount) tk.innerHTML = Q.map((k, j) => (F.d.months[k] % 100 === 3 || j === 0) ? `<i style="left:calc(13px + (100% - 26px) * ${j / Math.max(1, Q.length - 1)})">${Math.floor(F.d.months[k] / 100) % 100}</i>` : '').join('');
+    const tt = qText(F.mi); b.querySelector('#fxTx').innerHTML = '<b>' + esc(tt[0]) + '</b><br>' + esc(tt[1]);
     b.querySelector('.pl').textContent = F.play ? '❚❚' : '▶';
     b.querySelector('#fxLg').innerHTML = F.mode === 'rec'
-      ? ['rec', 'fall', 'near', 'low', 'none'].map(k => `<span><i style="background:${FC[k][0]}"></i>${esc(FC[k][1])}</span>`).join('')
+      ? [['#C92A2A', '이번 분기 새로 넘음(큰 원)'], ['#FFC9C9', '이미 넘음'], ['#7048E8', '넘은 뒤 신고가 대비 -5% 넘게'], ['#F08C00', '전고점의 90~100%'], ['#1971C2', '90% 미만'], ['#fff', '자료 부족(빈 원)']].map(([c, t]) => `<span><i style="background:${c};border:1px solid #9CA3AF;border-radius:50%"></i>${esc(t)}</span>`).join('')
       : DC.map(x => `<span><i style="background:${x[1]}"></i>${esc(x[2])}</span>`).join('') + `<span><i style="background:${FC.none[0]}"></i>회복 전·자료 부족</span>`;
     const emd = A.map().getZoom() >= EMD_ZOOM;
     b.querySelector('#fxNt').textContent = (emd ? '법정동 = 200세대 이상 단지 중앙값(3곳 이상인 동만, 행정동 경계 자료가 없어 법정동). ' : '구·시 = 그 지역 대장 바구니(지역분석 회복률과 같은 단지) 중앙값. ')
-      + (F.mode === 'rec' ? (emd ? '' : '화살표 = 먼저 전고점을 넘은 곳 → 나중에 넘은 이웃(시간 순서일 뿐 원인이 아님). ') + '회복률 = 최근 3개월 실거래 중앙값 ÷ 2021~22 전고점.'
+      + (F.mode === 'rec' ? (emd ? '' : '빨간 화살표 = 이번 분기 새로 넘은 곳으로(먼저 넘은 이웃에서, 시간 순서일 뿐 원인이 아님), 옅은 화살표 = 그 전. 원 % = 전고점 대비 지금. 분기 값 = 분기 마지막 달. ') + '회복률 = 최근 3개월 실거래 중앙값 ÷ 2021~22 전고점.'
         : '하락률 = 단지마다 전고점을 넘은 뒤 가장 높았던 3개월 중앙값 대비 지금, 그 중앙값(회복한 단지 3곳 미만이면 회색).');
   }
   function setFlow(on){
-    F.on = on; const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const btn = root.querySelector('#fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
+    F.on = on; const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
     if (!on){ stopPlay(); const p = A.mapEl.querySelector('#fxPop'); if (p) p.hidden = true; }
     A.relabel();
-    if (on) load().then(() => { A.redraw(); }, () => { F.on = false; if (btn) btn.setAttribute('aria-pressed', 'false'); A.toast('흐름 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); A.redraw(); });
+    if (on) load().then(() => { const Q = quarters(); F.mi = Q[Q.length - 1]; A.redraw(); }, () => { F.on = false; if (btn) btn.setAttribute('aria-pressed', 'false'); A.toast('흐름 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); A.redraw(); });
     else A.redraw();
   }
   function stopPlay(){ if (F.play){ clearInterval(F.play); F.play = null; } syncBar(); }
@@ -414,11 +528,11 @@
     const b = A.mapEl.querySelector('#fxBar');
     b.querySelectorAll('[data-fx]').forEach(x => x.addEventListener('click', () => { F.mode = x.dataset.fx; draw(); }));
     b.querySelector('.x').addEventListener('click', () => setFlow(false));
-    b.querySelector('input').addEventListener('input', (e) => { stopPlay(); step(+e.target.value); });
-    b.querySelector('.pl').addEventListener('click', () => {
+    b.querySelector('input').addEventListener('input', (e) => { stopPlay(); step(quarters()[+e.target.value]); });
+    b.querySelector('.pl').addEventListener('click', () => {   // 작은 재생: 분기당 1.5초
       if (F.play){ stopPlay(); return; }
-      if (F.mi >= F.d.months.length - 1) F.mi = 0;
-      F.play = setInterval(() => { if (F.mi >= F.d.months.length - 1){ stopPlay(); return; } step(F.mi + 1); }, 450); step(F.mi);
+      const Q = quarters(); let j = Q.indexOf(F.mi); if (j < 0 || j >= Q.length - 1) j = 0; step(Q[j]);
+      F.play = setInterval(() => { const k = Q.indexOf(F.mi); if (k >= Q.length - 1){ stopPlay(); return; } step(Q[k + 1]); }, 1500); syncBar();
     });
   }
   const hideCx = () => F.on && A.map() && A.map().getZoom() < 16;   // 흐름 보기 중에는 구·동 색이 잘 보이게 단지 말풍선을 숨김(확대 16부터 다시)
@@ -431,35 +545,39 @@
     ['s', '단지 안 평형(공급평, 하나라도 들면 남김)', SSTEP, (v) => v === Infinity ? '80평 넘게' : v + '평', [['20평대', 20, 29], ['30평대', 30, 39], ['40평대', 40, 49], ['50평~', 50, Infinity]]],
     ['a', '연식(년차)', ASTEP, (v) => v === Infinity ? '50년 넘게' : v + '년', [['5년 이내', 0, 5], ['10년 이내', 0, 10], ['20년 이내', 0, 20], ['20~30년', 21, 29], ['30년~', 30, Infinity]]]];
   const idxOf = (arr, v) => { let i = arr.findIndex(x => x >= v); return i < 0 ? arr.length - 1 : i; };
-  function rgHtml(){
-    return `<div class="fx-rg" id="fxRg" hidden role="dialog" aria-label="범위 필터"><div class="hd"><b>범위</b><span class="cnt" id="fxRgN"></span><button type="button" id="fxRgReset">모두 풀기</button><button type="button" id="fxRgX" aria-label="닫기">✕</button></div>`
-      + RG.map(([k, t, arr, fmt, pr]) => `<div class="row" data-k="${k}"><div class="t">${t}<span></span></div><div class="dual"><div class="tr"></div><div class="fl"></div><input type="range" min="0" max="${arr.length - 1}" value="0" step="1" aria-label="${t} 아래 끝"><input type="range" min="0" max="${arr.length - 1}" value="${arr.length - 1}" step="1" aria-label="${t} 위 끝"></div><div class="pr">${pr.map(([n, lo, hi]) => `<button type="button" data-lo="${lo}" data-hi="${hi}">${n}</button>`).join('')}</div></div>`).join('') + '</div>';
+  // 6차: [범위] 판 없앰 → 기존 칩(연식·세대수·가격·평형) 펼침 맨 위에 두 손잡이. 칩 이름 → 범위 칸: age→a, units→u, price→p, py→s
+  const RK = { age: 'a', units: 'u', price: 'p', py: 's' }, RT = { a: '연식 범위', u: '세대수 범위', p: '가격 범위(그 평형 KB 현재가)', s: '단지 안 평형 범위(하나라도 들면 남김)' };
+  const eokC = (v) => v >= 10000 ? (Math.round(v / 1000) / 10) + '억' : (v / 1000) + '천';
+  function rgChip(k){   // 칩 글자: '23억~' · '~9억' · '9억~15억'
+    const r = st.rg[k]; if (!r) return null; const [lo, hi] = r, inf = hi === Infinity;
+    if (k === 'p') return inf ? eokC(lo) + '~' : lo === 0 ? '~' + eokC(hi) : eokC(lo) + '~' + eokC(hi);
+    if (k === 'u'){ const f = (v) => v.toLocaleString('ko-KR'); return inf ? f(lo) + '세대~' : lo === 0 ? '~' + f(hi) + '세대' : f(lo) + '~' + f(hi) + '세대'; }
+    if (k === 'a') return inf ? lo + '년~' : lo === 0 ? '~' + hi + '년' : lo + '~' + hi + '년';
+    return inf ? lo + '평~' : lo + '~' + hi + '평';
+  }
+  const rgOn = (ck) => ck ? !!st.rg[RK[ck]] : ['p', 'u', 'a', 's'].some(k => st.rg[k]);
+  function rgTxt(k, i, j, arr, fmt){ const lo = arr[i], hi = arr[j]; if (i === 0 && j === arr.length - 1) return '전체'; return hi === Infinity ? fmt(lo) + (k === 'p' ? ' 초과' : ' 이상') : i === 0 ? fmt(hi) + ' 이하' : fmt(lo) + ' ~ ' + fmt(hi); }
+  function fdrop(ck){
+    const k = RK[ck]; if (!k) return '';
+    const [, , arr, fmt] = RG.find(x => x[0] === k), r = st.rg[k], i = r ? idxOf(arr, r[0]) : 0, j = r ? (r[1] === Infinity ? arr.length - 1 : idxOf(arr, r[1])) : arr.length - 1;
+    return `<div class="fx-rgi" data-k="${k}"><div class="t">${RT[k]}<span>${esc(rgTxt(k, i, j, arr, fmt))}</span></div><div class="dual"><div class="tr"></div><div class="fl"></div><input type="range" min="0" max="${arr.length - 1}" value="${i}" step="1" aria-label="${RT[k]} 아래 끝"><input type="range" min="0" max="${arr.length - 1}" value="${j}" step="1" aria-label="${RT[k]} 위 끝"></div><div class="n"></div></div>`;
   }
   let rgT = 0;
-  function rgSync(live){
-    const el = A.mapEl.querySelector('#fxRg'); if (!el) return;
-    RG.forEach(([k, t, arr, fmt]) => { const row = el.querySelector(`[data-k="${k}"]`), [a, b] = row.querySelectorAll('input'); let i = +a.value, j = +b.value; if (i > j){ [i, j] = [j, i]; }
-      const lo = arr[i], hi = arr[j], full = i === 0 && j === arr.length - 1;
-      st.rg[k] = full ? null : [lo, hi];
-      row.querySelector('.t span').textContent = full ? '전체' : (hi === Infinity ? fmt(lo) + (k === 'p' ? ' 초과' : ' 이상') : i === 0 ? fmt(hi) + ' 이하' : fmt(lo) + ' ~ ' + fmt(hi));
-      const W = 100 / (arr.length - 1); row.querySelector('.fl').style.cssText = `left:calc(11px + (100% - 22px) * ${i * W / 100});width:calc((100% - 22px) * ${(j - i) * W / 100})`; });
-    const on = ['p', 'u', 'a', 's'].some(k => st.rg[k]); const rb = root.querySelector('#fxRange'); if (rb) rb.setAttribute('aria-pressed', String(on));
-    // 화면 안 남은 단지 수(끄는 동안 바로)
-    const v = A.view(); let n = 0, all = 0;
-    items().forEach(it => { if (it.lat < v.sw.lat() || it.lat > v.ne.lat() || it.lng < v.sw.lng() || it.lng > v.ne.lng()) return; const f = A.info(it); if (!f || f.cur == null) return; all++; if (pass(it, f) && A.passAll(it, f)) n++; });
-    let dim = 0; if (st.rg.s) items().forEach(it => { if (!pys(it)) dim++; });
-    el.querySelector('#fxRgN').textContent = '화면 안 ' + n.toLocaleString('ko-KR') + '곳 남음 / ' + all.toLocaleString('ko-KR') + (st.rg.s ? ' · 평형 자료 없음 ' + dim.toLocaleString('ko-KR') + '곳(흐리게)' : '');
-    window.CALC_MAP_L84.fx.rg = { n, all, dimAll: dim };
-    clearTimeout(rgT); rgT = setTimeout(() => { A.groupsClear(); A.redraw(); }, live ? 120 : 0);
+  function rgCount(d){ const n = items().filter(it => A.passAll(it)).length; const t = d && d.querySelector('.fdn'); if (t) t.textContent = '지도에 보일 단지 ' + n.toLocaleString('ko-KR') + '곳'; const m = d && d.querySelector('.fx-rgi .n'); if (m) m.textContent = n.toLocaleString('ko-KR') + '곳 남음'; window.CALC_MAP_L84.fx.rg = { n, rg: JSON.stringify(st.rg) }; return n; }
+  function wireFdrop(d, ck){
+    const row = d.querySelector('.fx-rgi'); if (!row) return;
+    const k = row.dataset.k, [, , arr, fmt] = RG.find(x => x[0] === k), [a, b] = row.querySelectorAll('input');
+    const paint = () => { let i = +a.value, j = +b.value; if (i > j) [i, j] = [j, i]; const W = 1 / (arr.length - 1); row.querySelector('.fl').style.cssText = `left:calc(11px + (100% - 22px) * ${i * W});width:calc((100% - 22px) * ${(j - i) * W})`; row.querySelector('.t span').textContent = rgTxt(k, i, j, arr, fmt); return [i, j]; };
+    const apply = (live) => { const [i, j] = paint(); st.rg[k] = (i === 0 && j === arr.length - 1) ? null : [arr[i], arr[j]];
+      const chip = root.querySelector(`#cm84Frow [data-fk="${ck}"]`); if (chip){ chip.firstChild.textContent = rgChip(k) || ({ age: '연식', units: '세대수', price: '가격', py: '평형' })[ck]; chip.setAttribute('aria-pressed', String(!!st.rg[k])); }
+      rgCount(d); clearTimeout(rgT); rgT = setTimeout(() => { A.groupsClear(); A.redraw(); }, live ? 120 : 0); };
+    paint(); rgCount(d);
+    [a, b].forEach(x => { x.addEventListener('input', () => apply(true)); x.addEventListener('change', () => { apply(false); setTimeout(() => { if (st.rg[k] && A.fltClear) A.fltClear(ck); if (A.frow) A.frow(); }, 0); }); });   // 손을 떼면: 같은 칸 옛 단추는 풂(옛 단추 ↔ 손잡이 하나만)
   }
-  function rgSet(k, lo, hi){ const row = A.mapEl.querySelector(`#fxRg [data-k="${k}"]`), arr = RG.find(x => x[0] === k)[2], [a, b] = row.querySelectorAll('input'); a.value = idxOf(arr, lo); b.value = hi === Infinity ? arr.length - 1 : idxOf(arr, hi); rgSync(false); }
-  function wireRg(){
-    const el = A.mapEl.querySelector('#fxRg');
-    el.querySelectorAll('input').forEach(i => i.addEventListener('input', () => rgSync(true)));
-    el.querySelectorAll('.pr button').forEach(b => b.addEventListener('click', () => rgSet(b.closest('.row').dataset.k, +b.dataset.lo, b.dataset.hi === 'Infinity' ? Infinity : +b.dataset.hi)));
-    el.querySelector('#fxRgReset').addEventListener('click', () => { RG.forEach(([k]) => rgSet(k, 0, Infinity)); });
-    el.querySelector('#fxRgX').addEventListener('click', () => { el.hidden = true; });
-  }
+  function rgClear(ck, keep){ if (ck){ const k = RK[ck]; if (k && st.rg[k]){ st.rg[k] = null; A.groupsClear(); if (!keep) A.redraw(); } return; } ['p', 'u', 'a', 's'].forEach(k => { st.rg[k] = null; }); A.groupsClear(); }
+  function rgSet(k, lo, hi){ const arr = RG.find(x => x[0] === k)[2]; st.rg[k] = (lo <= 0 && hi === Infinity) ? null : [arr[idxOf(arr, lo)], hi === Infinity ? Infinity : arr[idxOf(arr, hi)]]; A.groupsClear(); A.redraw(); if (A.frow) A.frow(); }
+  const frowTail = () => `<button type="button" class="fxu2" data-fxu="1" aria-pressed="${st.under}" title="저평가 판정 단지만 지도에 보이기">저평가만</button>`;
+  function toggleUnder(v){ st.under = v == null ? !st.under : !!v; A.groupsClear(); A.redraw(); }
   function ctlHtml(){
     return `<div class="cm84-fxc" id="fxCtl"><span class="seg" role="group" aria-label="가격 표시"><button type="button" data-pm="kb" aria-pressed="true">시세</button><button type="button" data-pm="py" aria-pressed="false">평당가</button></span>`
       + `<select id="fxBadge" aria-label="말풍선 꼬리표">${BADGES.map(([k, t]) => `<option value="${k}">꼬리표: ${t}</option>`).join('')}</select></div>`;
@@ -479,24 +597,27 @@
     try { const u = new URLSearchParams(location.search), q = u.get('꼬리표') || u.get('라벨'); if (q === 'A' || q === 'B') st.lab = q; const r = u.get('대장'); if (RULES[r]) st.rule = r; } catch (e) {}
     if (!document.getElementById('fxCss1228')) document.head.insertAdjacentHTML('beforeend', '<style id="fxCss1228">' + CSS + '</style>');
     const sb = root.querySelector('#cm84Search'), after = sb && (sb.querySelector('#cm84Flt') || sb.querySelector('.qbox'));
-    if (after) after.insertAdjacentHTML('afterend', '<button type="button" class="tb fxu" id="fxUnder" aria-pressed="false" title="저평가 판정 단지만 지도에 보이기">저평가만</button><button type="button" class="tb fxr" id="fxRange" aria-pressed="false" title="가격·세대수·연식 범위(두 손잡이)">범위</button>');
-    const ub = root.querySelector('#fxUnder');
-    if (ub) ub.addEventListener('click', () => { st.under = !st.under; ub.setAttribute('aria-pressed', String(st.under)); A.groupsClear(); A.redraw(); });
+    // 6차: [저평가만]·[범위]는 검색 줄에서 뺌 → [저평가만]은 필터 줄 [초기화] 옆(calc_map renderFrow가 frowTail을 붙임), 범위는 칩 펼침 안 손잡이
     const vb = root.querySelector('.cm84-vbtns');
-    if (vb){ vb.insertAdjacentHTML('afterbegin', '<button type="button" id="fxFlow" aria-pressed="false">흐름 보기</button>'); vb.querySelector('#fxFlow').addEventListener('click', () => setFlow(!F.on)); if (A.VB98) A.VB98.unshift(['#fxFlow', '흐름 보기', '흐름 보기(전고점 회복률·신고가 대비 하락률)']); }
-    A.mapEl.insertAdjacentHTML('beforeend', bar() + rgHtml() + ctlHtml()); wireBar(); wireRg();
-    const rb = root.querySelector('#fxRange'); if (rb) rb.addEventListener('click', () => { const el = A.mapEl.querySelector('#fxRg'); el.hidden = !el.hidden; if (!el.hidden) rgSync(false); });
+    // 6차: [흐름 보기] = 위쪽 [지도][여러 단지 비교하기] 옆 같은 크기 탭(오른쪽 세로 단추에서 뺌)
+    const tabs = document.querySelector('.map-head-l85 .mh-tabs');
+    if (tabs && !document.getElementById('fxFlow')){
+      tabs.insertAdjacentHTML('beforeend', '<button type="button" id="fxFlow" class="fxflow" aria-pressed="false" title="흐름 보기(전고점 회복률·신고가 대비 하락률, 분기별)">📈 흐름<span class="tx2"> 보기</span></button>');
+      document.getElementById('fxFlow').addEventListener('click', () => { const mt = tabs.querySelector('[data-l85-mode="map"]'); if (mt && !mt.classList.contains('active')) mt.click(); setFlow(!F.on); });
+      document.head.insertAdjacentHTML('beforeend', '<style id="fxFlowCss">.map-head-l85 .mh-tabs button.fxflow{border-color:#C92A2A;color:#C92A2A}.map-head-l85 .mh-tabs button.fxflow[aria-pressed="true"]{background:#C92A2A;color:#fff}</style>');
+    } else if (vb){ vb.insertAdjacentHTML('afterbegin', '<button type="button" id="fxFlow" aria-pressed="false">흐름 보기</button>'); vb.querySelector('#fxFlow').addEventListener('click', () => setFlow(!F.on)); if (A.VB98) A.VB98.unshift(['#fxFlow', '흐름 보기', '흐름 보기(전고점 회복률·신고가 대비 하락률)']); }
+    A.mapEl.insertAdjacentHTML('beforeend', bar() + ctlHtml()); wireBar(); if (A.frow) A.frow();
     A.mapEl.querySelectorAll('#fxCtl [data-pm]').forEach(b => b.addEventListener('click', () => setPm(b.dataset.pm)));
     A.mapEl.querySelector('#fxBadge').addEventListener('change', (e) => setBadge(e.target.value));
     try { const b = localStorage.getItem('fxBadge1228'); if (BADGES.some(x => x[0] === b)) setBadge(b); const p = localStorage.getItem('fxPm1228'); if (p === 'py' || p === 'kb') setPm(p); } catch (e) {}
     // 범례: 메달·별
     const lg = root.querySelector('#cm84Legend');
-    if (lg) lg.insertAdjacentHTML('beforeend', `<span class="fxlg" title="대장 규칙 ${st.rule}: 구 1~${MEDAL.guTop}위 = 메달, 생활권 1~${MEDAL.dongTop}위 = 별(확대해야 보임)"><i style="background:none;width:auto;height:auto;display:inline-flex">${medalSvg(1, true).replace('class="fxm"', 'width="13" height="15"')}</i>구 대장 <i style="background:none;width:auto;height:auto;display:inline-flex">${starSvg(1).replace('class="fxs"', 'width="12" height="12"')}</i>생활권 대장</span>`);
+    if (lg) lg.insertAdjacentHTML('beforeend', `<span class="fxlg" title="${(RULES[st.rule] || {}).n1 ? '구 대장(메달) = 구 1~3위(멀리서는 1위만). 동네 대장(별) = 뉴타운·택지지구·학군처럼 이름 있는 동네의 1~3위(금별은 조금 확대, 은·동별은 더 확대)' : '대장 규칙 ' + st.rule + ': 구 1~' + MEDAL.guTop + '위 = 메달, 생활권 1~' + MEDAL.dongTop + '위 = 별(확대해야 보임)'}"><i style="background:none;width:auto;height:auto;display:inline-flex">${medalSvg(1, true).replace('class="fxm"', 'width="13" height="15"')}</i>구 대장(메달) <i style="background:none;width:auto;height:auto;display:inline-flex">${starSvg(1).replace('class="fxs"', 'width="12" height="12"')}</i>${(RULES[st.rule] || {}).n1 ? '동네 대장(별)' : '생활권 대장'}</span>`);
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { lab: st.lab, rule: st.rule });
     if (!window.SEED_CHIPS){ const t0 = Date.now(), iv = setInterval(() => { if (window.SEED_CHIPS || Date.now() - t0 > 180000){ clearInterval(iv); if (window.SEED_CHIPS){ st.rk = null; st.py.clear(); A.groupsClear(); A.redraw(); } } }, 1500); }
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({})), get(P0_URL).catch(() => ({ a: {} }))]).then(([a, z, o, q]) => { st.p0 = q.a || {}; st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
-    return { bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { st.under = !!v; if (ub) ub.setAttribute('aria-pressed', String(st.under)); A.groupsClear(); A.redraw(); }, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), setMode: (m) => { F.mode = m; draw(); } };
+    Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({})), get(P0_URL).catch(() => ({ a: {} })), get(NZ_URL).catch(() => ({ zones: [] }))]).then(([a, z, o, q, nz]) => { st.nz = nz; st.p0 = q.a || {}; st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
+    return { bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { toggleUnder(!!v); if (A.frow) A.frow(); }, rgLabel: (ck) => RK[ck] ? rgChip(RK[ck]) : null, rgOn, fdrop, wireFdrop, rgClear, frowTail, toggleUnder, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), qText: (k) => qText(k), quarters: () => quarters(), load: () => load(), setMode: (m) => { F.mode = m; draw(); } };
   }
   window.FLOW_L1228 = { init };
 })();
