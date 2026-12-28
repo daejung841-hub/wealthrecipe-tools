@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">   
 <script src="../config.js"></script>
 <script src="../gate.js"></script>
+<script src="../preview/resume.js?v=1228a"></script><!-- 작업122(12-28 시험): 마지막 보던 자리에서 다시 열기 -->
 <script src="../feedback-widget.js" data-calculator="redevelopment-list"></script>   
 <script>
 (function() {
@@ -3485,7 +3486,7 @@
  }
 
  /* 34차: 구역 창 안(목록표 iframe)에서 바깥 화면으로 나가는 동작은 페이지 전체(top)로 */
- const LIST_PATH = new URL(LIST_PAGE, location.href).pathname;
+ const LIST_PATH = new URL(LIST_PAGE, document.baseURI).pathname;   // 작업122(12-28 시험판만): 시험 주소는 <base>가 원래 폴더라 패널 목록표(frame.src)도 원래 폴더 — 같은 기준으로 비교(아니면 구역을 열 때 실제 사이트 목록표로 튕김)
  let escT = 0;
  function escNote(url) {
   const n = document.getElementById("escNote");
@@ -4501,6 +4502,13 @@
     map.setZoom(zoom() + 1);
    }
   }
+  try {   // 작업122(12-28 시험): 이어 열기로 도착했고 고른 구역이 없으면 지난번 지도 가운데·확대 단계로
+   const a = window.SiteResume && SiteResume.peekArrival(), d = a && a.d;
+   if (!zoneParam() && d && isFinite(d.y) && isFinite(d.x) && isFinite(d.z) && d.y > 32 && d.y < 39.5 && d.x > 124 && d.x < 132) {
+    map.setZoom(Math.max(8, Math.min(19, Math.round(d.z))));
+    map.setCenter(LL(d.y, d.x));
+   }
+  } catch (e) {}
   if (zoneParam()) {
    openFromHash();
    const t = setInterval((() => {
@@ -4511,6 +4519,14 @@
    }), 100);
   }
  }
+ // 작업122(12-28 시험): 마지막 보던 자리 — 고른 구역(#zone=)과 지도 가운데·확대 단계를 resume.js 가 적도록 알려 줌(이 기기 localStorage 에만)
+ window.SiteResumeHook = () => {
+  try {
+   if (!map) return null;
+   const c = map.getCenter();
+   return { hash: st.sel && BYKEY.has(st.sel) ? "zone=" + encodeURIComponent(st.sel) : "", data: { y: +c.lat().toFixed(6), x: +c.lng().toFixed(6), z: zoom() } };
+  } catch (e) { return null; }
+ };
  placeSearch();
  mq.addEventListener("change", placeSearch);
  loadNaver();
