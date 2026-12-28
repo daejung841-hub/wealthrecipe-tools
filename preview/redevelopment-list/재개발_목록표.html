@@ -4216,7 +4216,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const ys = [...new Set(U.flatMap((o) => Object.keys(o.y).map(Number)))].sort((a, b) => b - a);
     const head = `<tr><th>층·전용</th><th>호</th>${ys.map((y) => `<th>${String(y).slice(2)}년</th>`).join('')}</tr>`;
     const body = U.map((o) => `<tr><td>${esc(o.f || '—')}층 · ${m2n(o.a)}㎡</td><td>${esc(o.h || '—')}</td>${ys.map((y) => `<td>${o.y[y] == null ? '—' : man(o.y[y])}</td>`).join('')}</tr>`).join('');
-    return `<h3 class="rt-gsh">${esc(key)}</h3><div class="rt-gsmeta">연립·다세대 · ${U.length}개 호</div><h4 class="rt-gsh4">호별 연도별 공시가</h4><div class="rt-gsnote">공동주택가격(국토교통부 공시) · 표를 옆으로 밀면 이전 연도가 보여요</div><div class="rt-gsscr rt-gsq-sc"><table class="rt-gstab rt-gsq-tab">${head}${body}</table></div>`;
+    return `<h3 class="rt-gsh">${esc(key)}</h3><div class="rt-gsmeta">공동주택 · ${U.length}개 호</div><h4 class="rt-gsh4">호별 연도별 공시가</h4><div class="rt-gsnote">공동주택가격(국토교통부 공시) · 표를 옆으로 밀면 이전 연도가 보여요</div><div class="rt-gsscr rt-gsq-sc"><table class="rt-gstab rt-gsq-tab">${head}${body}</table></div>`;
   }
   function gsqAdd(sec, b){
     if (!sec || sec.querySelector('[data-rt-gsq]')) return; const tx = sec.querySelector('[data-rt-tx]');
