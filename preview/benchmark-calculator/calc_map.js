@@ -2546,17 +2546,17 @@
   const avOn1224 = () => { try { return !!(AVOID_L1224_ON && AVOID_URL_L1224); } catch (e) { return false; } };
   const AV = { on: false, d: null, marks: [], shapes: new Map(), off: new Set() };
   // 업소 밀집 구역(12-24): 기피시설 층 안의 한 항목. 구역 모양과 개수만(업소 이름·위치 점 없음)
-  // 구역을 무엇으로 만들지는 HTML의 YUHEUNG_ZONE_ALL_L1224 한 값: false = 유흥·모텔·성인용품(노래방·마사지는 수만), true = 5종 모두
-  const YH = { d: null, polys: new Map() }, YH_K = '업소밀집', YH_FILL = { 1: .55, 2: .42, 3: .3 }, YH_N = ['유흥', '모텔', '노래방', '마사지', '성인용품'];
+  // 구역을 무엇으로 만들지는 HTML의 YUHEUNG_ZONE_ALL_L1224 한 값: false = 유흥·모텔(노래방·마사지는 수만), true = 4종 모두 (12-28 성인용품 뺌)
+  const YH = { d: null, polys: new Map() }, YH_K = '업소밀집', YH_FILL = { 1: .55, 2: .42, 3: .3 }, YH_N = ['유흥', '모텔', '노래방', '마사지'];
   const yhAll = () => { try { return !!YUHEUNG_ZONE_ALL_L1224; } catch (e) { return false; } };
   const yhZ = () => yhAll() ? YH.d.zAll : YH.d.z;
-  // 구역 이름표 "신림역 일대 · 183곳"([학원가] 이름표 모양) + 마우스 올림(폰 누름) 팝업. 이름 = 자료 7번째 칸(가까운 역 500m 안, 없으면 동 이름), 순위 = 화면의 5종 합
+  // 구역 이름표 "신림역 일대 · 183곳"([학원가] 이름표 모양) + 마우스 올림(폰 누름) 팝업. 이름 = 자료 7번째 칸(가까운 역 500m 안, 없으면 동 이름), 순위 = 화면의 4종 합
   const yhName = (z) => z[6] || z[0] + ' 일대';
   const yhTot = (z) => z[3].reduce((a, b) => a + b, 0);
-  const YH_FULL = ['유흥주점', '모텔·여관', '노래방', '마사지', '성인용품'];
+  const YH_FULL = ['유흥주점', '모텔·여관', '노래방', '마사지'];
   function yhTipText(z){
     const L = yhZ(), t = yhTot(z), r = L.filter(x => yhTot(x) > t).length + 1, c = z[3], f = (k) => YH_FULL[k] + ' ' + c[k].toLocaleString('ko-KR');
-    return '<b>' + esc(yhName(z)) + '</b> <small>' + esc(z[0]) + '</small><br><b>모두 ' + t.toLocaleString('ko-KR') + '곳</b><br>' + [f(0), f(1)].join(' · ') + '<br>' + [f(2), f(3), f(4)].join(' · ')
+    return '<b>' + esc(yhName(z)) + '</b> <small>' + esc(z[0]) + '</small><br><b>모두 ' + t.toLocaleString('ko-KR') + '곳</b><br>' + [f(0), f(1)].join(' · ') + '<br>' + [f(2), f(3)].join(' · ')
       + '<br>수도권 밀집 구역 ' + L.length + '곳 중 <b>' + r + '위</b> · 상위 ' + Math.max(1, Math.round(r / L.length * 100)) + '%';
   }
   function yhTipHide(){ const t = mapEl && mapEl.querySelector('#cm84YhTip'); if (t) t.classList.remove('on'); }
@@ -2602,7 +2602,8 @@
     });
     return shown;
   }
-  const AV_CH = { 화장장: '화', 하수처리장: '하', 소각장: '소', 차량기지: '차', 교도소: '교', 변전소: '변', 고압선: '선' };
+  const AV_CH = { 화장장: '화', 하수처리장: '하', 소각장: '소', 차량기지: '차', 교도소: '교', 변전소: '변', 고압선: '선', 장례식장: '장', 화상경마장: '마', '경륜·경정 장외': '륜' };
+  const avEtc = () => (AV.d && AV.d.meta && AV.d.meta.기타) || [];   // 12-28 작업131: '기타 기피시설' 묶음(장례식장·장외발매소) — 지도 층에만, 단지 정보에는 안 넣음
   function avPath(i){ const f = AV.d.f[i][4]; let a = 0, o = 0; const ll = []; for (let k = 0; k < f.length; k += 2){ a += f[k]; o += f[k + 1]; ll.push([a / 1e5, o / 1e5]); } return ll; }
   function avShape(i){
     let p = AV.shapes.get(i); if (p !== undefined) return p;
@@ -2613,7 +2614,7 @@
       : new NV.Polygon({ paths: [path], fillColor: '#6C757D', fillOpacity: .28, strokeColor: '#495057', strokeOpacity: .9, strokeWeight: 1.5, clickable: true, zIndex: 3 }) };
     NV.Event.addListener(p.o, 'click', () => avSay(i)); AV.shapes.set(i, p); return p;
   }
-  const avSay = (i) => { const f = AV.d.f[i], t = AV.d.t[f[1]]; toast99(f[0].indexOf(t) >= 0 ? f[0] : f[0] + ' · ' + t); };
+  const avSay = (i) => { const f = AV.d.f[i], t = AV.d.t[f[1]]; toast99((f[0].indexOf(t) >= 0 ? f[0] : f[0] + ' · ' + t) + (f[5] === '병원 안' ? ' (병원 안 장례식장)' : f[5] ? ' (' + f[5] + ')' : '')); };
   function avDraw1224(){
     AV.marks.forEach(m => m.setMap(null)); AV.marks = [];
     AV.shapes.forEach(p => { if (p) p.o.setMap(null); });
@@ -2643,9 +2644,10 @@
   function avLegend1224(){
     const el = mapEl && mapEl.querySelector('#cm84AvLg'); if (!el) return;
     if (!AV.on || !AV.d){ el.hidden = true; lgSync1224(); return; }
-    el.innerHTML = '<div class="t">기피시설 <small>(참고용)</small></div><div class="avc">' + AV.d.t.map(t => '<button type="button" data-av="' + t + '" aria-pressed="' + !AV.off.has(t) + '"><span class="cm84-avi">' + AV_CH[t] + '</span>' + t + ' <small>' + (t === '고압선' ? '선' : AV.d.meta.개수[t] + '곳') + '</small></button>').join('')
+    const avBtn = t => '<button type="button" data-av="' + t + '" aria-pressed="' + !AV.off.has(t) + '"><span class="cm84-avi">' + AV_CH[t] + '</span>' + t + ' <small>' + (t === '고압선' ? '선' : AV.d.meta.개수[t] + '곳') + '</small></button>', ex = avEtc();
+    el.innerHTML = '<div class="t">기피시설 <small>(참고용)</small></div><div class="avc">' + AV.d.t.filter(t => ex.indexOf(t) < 0).map(avBtn).join('')
       + (YH.d ? '<button type="button" data-av="' + YH_K + '" aria-pressed="' + !AV.off.has(YH_K) + '"><span class="cm84-avi yh">밀</span>' + '유흥·숙박 밀집' + ' <small>' + yhZ().length + '구역</small></button>' : '')
-      + '</div>' + (YH.d ? '<div class="nt">갈색 = ' + (yhAll() ? '유흥·단란주점, 모텔, 노래방, 마사지, 성인용품점이 몰린 곳' : '유흥·단란주점, 모텔, 성인용품점이 몰린 곳. 노래방·마사지는 단지 정보에 수만') + '(진할수록 많음) · 상가정보 2026년 9월 · 성인용품점은 가게 이름으로만 찾아 실제보다 적게 잡혀요</div>' : '') + '<div class="nt">빠진 곳이 있을 수 있어요 · © OpenStreetMap 기여자</div>';
+      + '</div>' + (ex.length ? '<div class="t" style="margin-top:6px">기타 기피시설</div><div class="avc">' + ex.map(avBtn).join('') + '</div><div class="nt">' + (AV.d.meta.기타_병원안 ? '장례식장 ' + AV.d.meta.개수.장례식장 + '곳 중 ' + AV.d.meta.기타_병원안 + '곳은 병원 안 장례식장 · ' : '') + (ex.indexOf('화상경마장') >= 0 ? '마 = 화상경마장(마사회 지사) · ' : '') + (ex.indexOf('경륜·경정 장외') >= 0 ? '륜 = 경륜·경정 장외 지사 · ' : '') + '출처: ' + (AV.d.meta.기타출처짧게 || '보건복지부 장례식장 현황') + '</div>' : '') + (YH.d ? '<div class="nt">갈색 = ' + (yhAll() ? '유흥·단란주점, 모텔, 노래방, 마사지가 몰린 곳' : '유흥·단란주점, 모텔이 몰린 곳. 노래방·마사지는 단지 정보에 수만') + '(진할수록 많음) · 상가정보 2026년 9월</div>' : '') + '<div class="nt">빠진 곳이 있을 수 있어요 · © OpenStreetMap 기여자</div>';
     el.hidden = false;
     el.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => { const t = b.dataset.av, off = !AV.off.has(t); if (off) AV.off.add(t); else AV.off.delete(t); b.setAttribute('aria-pressed', String(!off)); avDraw1224(); }; });
     lgSync1224(); avPlace1224();

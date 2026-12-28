@@ -13613,9 +13613,9 @@ function avoidRowL1224(id){
   const tip = '단지에서 2km 안에 있는 기피시설 중 가까운 두 곳(종류마다 한 곳)까지의 직선거리예요. 부지 테두리를 아는 곳은 가장자리까지, 나머지는 시설 위치까지예요. 화장장·하수처리장·소각장·차량기지·교도소·변전소(154kV 이상, 옥외)·고압선(154kV 이상 땅 위 송전선)을 봐요. 빠진 곳이 있을 수 있고 지하 시설도 섞여 있어요. 출처: 공공 시설 현황, 법무부 교정본부, © OpenStreetMap 기여자. 평가에는 쓰지 않아요.';
   return ['가까운 기피시설', txt, '', true, '<span class="l99a-l avoid1224">' + esc(txt) + ' ' + tipL99A(tip) + '</span>'];
 }
-// 업소 밀집(12-24): 지도 [기피시설] 안 '밀집 구역' + 단지 정보 '500m 안' 한 줄(유흥·모텔·노래방·마사지·성인용품 수) — 표시만, 판정에는 쓰지 않음. 업소 이름은 담지 않음. 끄기 = YUHEUNG_L1224_ON false
+// 업소 밀집(12-24): 지도 [기피시설] 안 '밀집 구역' + 단지 정보 '500m 안' 한 줄(유흥·모텔·노래방·마사지 수, 12-28 성인용품 뺌) — 표시만, 판정에는 쓰지 않음. 업소 이름은 담지 않음. 끄기 = YUHEUNG_L1224_ON false
 const YUHEUNG_L1224_ON = true;
-const YUHEUNG_ZONE_ALL_L1224 = true;   // 구역·상위 % 기준: false = 유흥·모텔·성인용품, true = 5종 모두
+const YUHEUNG_ZONE_ALL_L1224 = true;   // 구역·상위 % 기준: false = 유흥·모텔, true = 4종 모두
 const YUHEUNG_URL_L1224 = '../preview/benchmark-calculator/지도자료_202612/yuheung_l1224.json';
 let yhStateL1224 = 'idle', YUHEUNG_L1224 = null, yhLoadL1224 = null;
 function fetchYuheungL1224(){
@@ -13629,11 +13629,11 @@ function loadYuheungL1224(){
 }
 function yuheungRowL1224(id){
   if (!YUHEUNG_L1224_ON || !YUHEUNG_L1224 || !id || !Object.prototype.hasOwnProperty.call(YUHEUNG_L1224.id, id)) return null;
-  const v = YUHEUNG_L1224.id[id], names = ['유흥', '모텔', '노래방', '마사지', '성인용품'], any = v.slice(0, 5).some(x => x);
+  const v = YUHEUNG_L1224.id[id], names = ['유흥', '모텔', '노래방', '마사지'], any = v.slice(0, 4).some(x => x);
   let txt = any ? names.map((n, k) => n + ' ' + v[k]).join(' · ') : '없음';
-  const basis = YUHEUNG_ZONE_ALL_L1224 ? [0, 1, 2, 3, 4] : [0, 1, 4], pct = v[YUHEUNG_ZONE_ALL_L1224 ? 6 : 5], sum = basis.reduce((s, k) => s + v[k], 0);
+  const basis = YUHEUNG_ZONE_ALL_L1224 ? [0, 1, 2, 3] : [0, 1], pct = v[YUHEUNG_ZONE_ALL_L1224 ? 5 : 4], sum = basis.reduce((s, k) => s + v[k], 0);
   const top = sum ? '상위 ' + (pct < 10 ? pct.toFixed(1) : Math.round(pct)) + '%' : '';   // 줄 끝 짧은 표시
-  const tip = '단지에서 직선 500m 안에 등록된 가게 수예요. 유흥 = 유흥주점·단란주점(무도 포함), 모텔 = 모텔·여관·여인숙, 노래방, 마사지 = 마사지·안마, 성인용품 = 가게 이름으로 찾은 소매점이라 이름에 드러나지 않거나 자료에 없는 가게는 빠져요. 업종 등록 기준이라 실제 영업 모습과 다를 수 있어요. 상위 %는 ' + basis.map(k => names[k]).join('·') + ' 합으로 매긴 수도권 ' + YUHEUNG_L1224.meta.단지수.toLocaleString('ko-KR') + '개 단지 가운데 순위예요. 출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월). 평가에는 쓰지 않아요.';
+  const tip = '단지에서 직선 500m 안에 등록된 가게 수예요. 유흥 = 유흥주점·단란주점(무도 포함), 모텔 = 모텔·여관·여인숙, 노래방, 마사지 = 마사지·안마. 업종 등록 기준이라 실제 영업 모습과 다를 수 있어요. 상위 %는 ' + basis.map(k => names[k]).join('·') + ' 합으로 매긴 수도권 ' + YUHEUNG_L1224.meta.단지수.toLocaleString('ko-KR') + '개 단지 가운데 순위예요. 출처: 소상공인시장진흥공단 상가(상권)정보(2026년 9월). 평가에는 쓰지 않아요.';
   const html = any ? names.map((n, k) => '<span style="white-space:nowrap">' + n + ' ' + v[k] + '</span>').join(' · ') : '없음';
   if (top) txt += ' · ' + top;
   return ['500m 안', txt, '', true, '<span class="l99a-l yuheung1224">' + html + (top ? ' · <span style="white-space:nowrap;font-weight:700">' + top + '</span>' : '') + ' ' + tipL99A(tip) + '</span>'];
