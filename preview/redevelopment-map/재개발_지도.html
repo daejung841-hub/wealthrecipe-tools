@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <base href="../../redevelopment-map/"><!-- 시험 주소: 바뀌지 않은 자료는 원래 폴더에서 -->
-<script>/* 시험 주소(미리보기) 표시 — preview 폴더 전용 */document.addEventListener("DOMContentLoaded",function(){if(window.top!==window)return;var d=document.createElement("div");d.id="previewBannerTest";d.textContent="시험 주소(미리보기) — 실제 사이트 아님";d.setAttribute("style","position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483646;background:#b91c1c;color:#fff;font:600 12px/1.5 sans-serif;padding:2px 12px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.92;white-space:nowrap");document.body.appendChild(d);});</script>
+<script>/* 작업146(12-29): 시험판 표시 — 주소에 /preview/ 가 있을 때만 켜짐(실제 사이트로 복사돼도 안 보임). 제목(h1) 옆 작은 '시험판' 딱지 + 탭 제목 [시험판], 제목이 안 그려지는 화면(숨김)만 아래 가운데 작은 딱지 */(function(){if(location.pathname.indexOf("/preview/")<0)return;var P="[시험판] ",fix=function(){if(document.title.indexOf(P)!==0)document.title=P+document.title;};document.addEventListener("DOMContentLoaded",function(){fix();var t=document.querySelector("title");if(t&&window.MutationObserver)new MutationObserver(fix).observe(t,{childList:true,characterData:true,subtree:true});if(window.top!==window||document.getElementById("previewBannerTest"))return;var T="실제 사이트와 다를 수 있는 시험판이에요",h=document.querySelector("h1"),c=document.createElement("span");c.id="previewBannerTest";c.textContent="시험판";c.title=T;c.setAttribute("style","display:inline-block;vertical-align:middle;margin:0 0 0 6px;padding:1px 6px;border-radius:5px;background:#c2410c;color:#fff;font:700 11px/15px sans-serif;letter-spacing:0;white-space:nowrap;text-transform:none");if(h)h.insertBefore(c,h.querySelector("small"));var f=document.createElement("div");f.id="previewBannerFix";f.textContent="시험판";f.title=T;f.setAttribute("style","position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:2147483646;background:#c2410c;color:#fff;font:700 10px/14px sans-serif;padding:1px 8px;border-radius:6px 6px 0 0;pointer-events:none;opacity:.9;display:none");document.body.appendChild(f);var chk=function(){var r=h&&c.getBoundingClientRect(),on=!!(r&&r.width>0&&r.height>0&&getComputedStyle(c).visibility!=="hidden");f.style.display=(h&&on)?"none":"block";};chk();addEventListener("resize",chk);setTimeout(chk,1500);});})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>재개발 구역 지도</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">   
@@ -631,7 +631,7 @@
 <script>
 (function() {
  const T0 = performance.now();
- const LIST_PAGE = "../redevelopment-list/" + encodeURIComponent("재개발_목록표.html");
+ const LIST_PAGE = (location.pathname.indexOf("/preview/") >= 0 ? location.pathname.replace(/[^\/]*\/[^\/]*$/, "redevelopment-list/") : "../redevelopment-list/") + encodeURIComponent("재개발_목록표.html");   // 작업146: 시험 주소에서는 패널·목록표 단추도 시험 목록표로(<base>가 원래 폴더라 그대로 두면 실제 목록표가 열림)
  const CALC_PAGE = "../benchmark-calculator/" + encodeURIComponent("벤치마크_배율_계산기.html");
  const BOUNDS_JS = [ "지도_테두리.js", "지도_테두리_모아추가.js", "지도_테두리_모아추가2.js", "지도_테두리_새구역.js", "지도_테두리_확인추가.js", "지도_테두리_양재통합.js", "지도_테두리_구역계추가.js", "../preview/redevelopment-map/지도_테두리_소규모_시험.js" ];   // 12-28 시험: 가로주택·소규모 사업구역 선(시험 주소에서만)
  const EXTRA_JS = [ "지도_후보지범위.js", "지도_하위구역.js", "지도_지정전.js", "지도_구역계확인.js", "지도_위치도.js", "지도_고시.js", "지도_하위구역_옛.js" ];
