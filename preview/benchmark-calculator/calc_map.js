@@ -54,11 +54,13 @@
     foldOpen: '실제 거래 자세히', newHighMonths: 12, endMonths: 3, endMin: 3, kbLegend: 'KB 시세(판정 기준)', rtLegend: '실거래(실제 팔린 가격)' };
   const l93 = () => { try { return !!(BUNDLES.L93 && l92()); } catch (e) { return false; } };
   // 묶음 L94(배치 조정 + 진학률) 설정 한 곳 — PC 패널 기본 폭(화면 비율·최소·최대), 패널 안 저평가 : 실거래 비율, 실거래 칸 최소, 끌어 정한 폭 저장 이름, 진학률 파일 자리
-  const L94CFG = { share: .44, min: 780, max: 880, diag: .55, rtMin: 300, key: 'calcMapPanelW94', rateBase: '지도자료_202609/진학률/' };
+  // 7차 ②(12-29 대표님 '70~80%로 줄인 화면이 좋다'): PC(768px 이상) 지도 화면의 왼쪽 패널·검색·필터·범례를 PZ배로 작게(CSS zoom), 지도는 원래 크기. 주소 ?패널=100 이면 예전 그대로
+  const PZ = (() => { try { return /[?&](%ED%8C%A8%EB%84%90|패널)=100/.test(location.search) ? 1 : 0.75; } catch (e) { return 0.75; } })();
+  const L94CFG = { share: PZ < 1 ? .36 : .44, min: PZ < 1 ? 700 : 780, max: 880, diag: .55, rtMin: 300, key: 'calcMapPanelW94', rateBase: '지도자료_202609/진학률/' };
   const l94 = () => { try { return !!(BUNDLES.L94 && l93()); } catch (e) { return false; } };
   // 묶음 L95(대표님 확인 피드백) 설정 한 곳 — 진단 칸 최소 폭(그래프 버튼 줄 [매매가 추이]~[상승률 겹쳐보기]가 두 줄에 드는 폭 = 버튼 둘째 줄 487px + 칸 여백 47px + 여유), 끌어 정한 폭 저장 이름(새 기본 폭이 보이게 L94와 나눔),
   //   학군 이름표 = 화면과 겹친 부분 안쪽(찾는 격자 칸 수), 실거래 '해제 여부 확인 불가' 기준 계약연월(이 달 앞 = 원자료에 해제 칸이 없던 시기)
-  const L95CFG = { diagMin: 545, key: 'calcMapPanelW95', labelGrid: 7, noCancelBefore: 202001 };
+  const L95CFG = { diagMin: PZ < 1 ? 500 : 545, key: 'calcMapPanelW95', labelGrid: 7, noCancelBefore: 202001 };
   const l95 = () => { try { return !!(BUNDLES.L95 && l94()); } catch (e) { return false; } };
   const l96 = () => { try { return !!(BUNDLES.L96 && l95()); } catch (e) { return false; } };   // 묶음 L96: 단지에서 연 학군 창 — 거리·가까운 3곳(계산기 HTML rateTableL94)
   // 묶음 L97(모바일 보완 + 단지 링크 이동) 설정 한 곳 — 단지 이름(detailZoom)·세대수·연식 줄(infoZoom)이 보이는 확대 단계, 단지 링크로 옮길 때 확대,
@@ -144,6 +146,7 @@
   .cm84-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
   .cm84-main{position:relative;height:min(72vh,760px);min-height:420px;border:1px solid var(--cm-line);border-radius:12px;overflow:hidden;display:flex;background:#fff}
   .cm84-map{flex:1;min-width:0;position:relative}
+  @media (min-width:768px){ .l85-map #mapSectionL84 .cm84.pz{zoom:.75} .l85-map #mapSectionL84 .cm84.pz #cm84Map{zoom:1.333333} }   /* 7차 ② PZ — 바꾸면 위 PZ 값과 같이 */
   .cm84-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:200;background:rgba(255,255,255,.95);border:1px solid var(--cm-line);border-radius:999px;font-size:12.5px;color:var(--cm-sub);padding:6px 12px;box-shadow:0 1px 4px rgba(0,0,0,.12);pointer-events:none;white-space:nowrap}
   .cm84-err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:14px;color:var(--cm-sub);background:#fff;z-index:300}
   /* 검색창(지도 왼쪽 위) */
@@ -870,7 +873,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1229d';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1229e';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -879,7 +882,7 @@
   const isL85 = () => document.body.classList.contains('l85');
   function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   function addFont(){ if (document.getElementById('cm84Font')) return; const l = document.createElement('link'); l.id = 'cm84Font'; l.rel = 'stylesheet'; l.href = FONT_URL; document.head.appendChild(l); }
-  const resize = () => { if (map) { map.setSize(new NV.Size(mapEl.clientWidth, mapEl.clientHeight)); drawAll(); } };
+  const resize = () => { if (map) { try { mapEl.style.width = ''; mapEl.style.height = ''; } catch (e) {} map.setSize(new NV.Size(mapEl.clientWidth, mapEl.clientHeight)); drawAll(); } };   // 7차 ②: 네이버 지도가 붙여 둔 옛 높이(px)를 먼저 지움 — 화면 축소(브라우저 70~80%) 때 지도 아래 빈칸이 생기던 원인
 
   function build(sec){
     root = sec; built = true;
@@ -898,6 +901,8 @@
         <aside class="cm84-panel" id="cm84Panel" aria-label="단지 진단"></aside><aside class="cm84-zpanel" id="cm84ZPanel" aria-label="재개발 구역"></aside></div></div>`;
     mapEl = sec.querySelector('#cm84Map'); panel = sec.querySelector('#cm84Panel'); mainEl = sec.querySelector('.cm84-main'); zpanel = sec.querySelector('#cm84ZPanel');
     syncL87();
+    if (PZ < 1){ const t = sec.querySelector('.cm84'); if (t) t.classList.add('pz'); }
+    if (window.ResizeObserver){ let rq = 0; new ResizeObserver(() => { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; if (map && !root.closest('[hidden]') && mainEl.offsetHeight) resize(); }); }).observe(mainEl); }   // 7차 ②: 칸 크기가 바뀌면(화면 확대·축소·패널) 지도 크기도
     window.addEventListener('storage', (ev) => { if (!ev || ev.key === RECENT_KEY) renderRecent(); });
     root.querySelector('#cm84Legend').innerHTML = BAND.map(([t, , c]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');
     try { const w = +localStorage.getItem(PANEL_W_KEY); if (w >= PANEL_W_MIN) mainEl.style.setProperty('--pw', w + 'px'); } catch (e) {}
@@ -1966,7 +1971,7 @@
   function wireResize(){
     let on = false, x0 = 0, w0 = 0;
     panel.addEventListener('mousedown', (e) => { if (!e.target.classList.contains('cm84-rz')) return; on = true; x0 = e.clientX; w0 = panel.offsetWidth; const f = panel.querySelector('iframe'); if (f) f.style.pointerEvents = 'none'; e.preventDefault(); });
-    window.addEventListener('mousemove', (e) => { if (!on) return; const max = mainEl.clientWidth - 240, d = e.clientX - x0, nw = Math.max(PANEL_W_MIN, Math.min(max, mainEl.classList.contains('left84') ? w0 + d : w0 - d));
+    window.addEventListener('mousemove', (e) => { if (!on) return; const max = mainEl.clientWidth - 240, d = (e.clientX - x0) / (PZ < 1 && innerWidth >= 768 ? PZ : 1), nw = Math.max(PANEL_W_MIN, Math.min(max, mainEl.classList.contains('left84') ? w0 + d : w0 - d));
       if (l94() && panel.classList.contains('l91') && !panel.classList.contains('twv') && !panel.classList.contains('fsv')){ dragT94 = rtFolded() ? Math.round(nw / L94CFG.diag) : nw; layoutL87(); return; }   // 묶음 L94: 끄는 폭 = 패널 전체(접혀 있으면 진단 칸 폭으로 거꾸로)
       mainEl.style.setProperty('--pw', nw + 'px'); });
     window.addEventListener('mouseup', () => { if (!on) return; on = false; const f = panel.querySelector('iframe'); if (f) f.style.pointerEvents = '';
