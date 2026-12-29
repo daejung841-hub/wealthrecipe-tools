@@ -23,8 +23,8 @@
   const N1 = { min: 300, old: 30, tie: 0.03, guTop: 3, starOld: 20, z1Units: 1000, topShare: 0.3, zoneMax: 2, grpM: 600, amb: 0.8, midZ: 15, nearZ: 16, cap: 3, capWide: 5 };
   RULES.N1 = { min: 300, old: 30, act: true, zone: 'named', tie: 0.03, n1: true };
   // 7차 D7(12-29 대표님, 기본): 메달·별은 결과 파일 한 개(daejang_l1229.json — 지도자료_202612/build_daejang_l1229.js가 만듦, 급지표도 같은 파일)를 그대로 씀
-  //   확대: 모든 단계 구 메달 1~5(대표님 12-29 10:55, 멀리서는 작게·이름은 자리 있을 때만) · 16 = + 금별 · 17 = + 은·동별. 겹치면 높은 순위가 자리를 먼저 잡음(말풍선 겹침 처리 그대로). 옛 규칙 = 주소 ?대장=N1|V1b
-  const D7 = { url: '../preview/benchmark-calculator/daejang_l1229.json?v=1229a', farMax: 5, midZ: 15, nearZ: 16, nearerZ: 17 };
+  //   확대: 모든 단계 구 메달 1~5(대표님 12-29 10:55, 멀리서는 작게·이름은 자리 있을 때만) · 15 = + 금별 · 16 = + 은·동별. 겹치면 높은 순위가 자리를 먼저 잡음(말풍선 겹침 처리 그대로). 옛 규칙 = 주소 ?대장=N1|V1b
+  const D7 = { url: '../preview/benchmark-calculator/daejang_l1229.json?v=1229a', farMax: 5, midZ: 15, nearZ: 15, nearerZ: 16 };   // 8차(대표님 12-29 16:07): 별을 한 단계 일찍(금 16→15, 은·동 17→16)
   RULES.D7 = { min: 300, d7: true };
   const MEDAL = { rule: 'D7', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
   const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', P0_URL = DIR + 'medal_p0_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json', NZ_URL = DIR + 'named_zone_l1229.json?v=1229b';
@@ -55,7 +55,7 @@
   const st = { lab: 'A', rule: MEDAL.rule, under: false, rk: null, rkN: -1, pins: [], key: new Set(), bm: 'under', pm: 'kb', sr: new Map(), rec: null, rg: {}, pyN: new Set(), pyMiss: new Set(), py: new Map() };
   // 7차 5: 생활권 장면(대표님 12-29) — 영상(재생) 없이 분기 손잡이만. 멀리 = 큰 생활권 45곳, 확대 13부터 = 생활권·법정동 445곳
   const LC_ON = !/[?&]흐름=구/.test(location.search) && !/[?&]flow=sgg/.test(location.search);
-  const LC_URL = DIR + 'flow_lc_l1229.json?v=1229a', LC_Z = 13;
+  const LC_URL = DIR + 'flow_lc_l1229b.json?v=1229c', LC_Z = 13;
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);
@@ -87,6 +87,17 @@
   .cm84-fd.fxrg>button{font-size:12px;padding:5px 10px}
   .cm84-frow button.fxu2{border-radius:999px}
   .cm84-frow button.fxu2[aria-pressed="true"]{background:#1E8E5A;border-color:#1E8E5A;color:#fff}
+  .fx-card{position:absolute;z-index:400;background:#fff;border:1.5px solid #1E3A8A;border-radius:10px;box-shadow:0 4px 14px rgba(15,23,42,.28);padding:7px 9px;min-width:170px;max-width:250px;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-size:12px;color:#111827;pointer-events:none}
+  .fx-card[data-pin="1"]{pointer-events:auto}.fx-card[hidden]{display:none}.fx-card .n{display:block;font-size:13px;color:#0B1F4D}.fx-card small{display:block;color:#92610A;font-weight:700;font-size:10.5px}
+  .fx-card table{min-width:0!important;width:100%;border-collapse:collapse;margin-top:3px}.fx-card td{font-size:11.5px;padding:1px 0;border:0;white-space:nowrap}.fx-card td:first-child{color:#6B7280;padding-right:10px}.fx-card td:last-child{text-align:right;font-weight:700}
+  .fx-card .bt{display:flex;gap:5px;margin-top:5px}.fx-card .bt button{flex:1;border:1px solid #1E3A8A;background:#fff;color:#1E3A8A;border-radius:7px;font:700 12px inherit;padding:6px}
+  .cm84-bb .fxm[data-fxid],.cm84-bb .fxs[data-fxid]{pointer-events:auto}
+  .fx-bun{position:absolute;left:0;top:0;transform:translate(-14px,-9px);display:flex;align-items:center;gap:3px;white-space:nowrap;cursor:pointer;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
+  .fx-bun i{font-style:normal;font-weight:800;font-size:10px;line-height:16px;color:#fff;background:#0B7A5A;border:1.5px solid #fff;border-radius:5px;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+  .fx-bun span{font-size:11px;font-weight:800;color:#06543E;background:rgba(255,255,255,.94);border:1px solid #9AD4BF;border-radius:5px;padding:0 4px}
+  .fx-card .tag{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#0B7A5A;border-radius:5px;padding:1px 5px;margin-bottom:2px}.fx-card small.ap{color:#6B7280;font-weight:600}.fx-card td small{display:inline;color:#6B7280;font-weight:600}
+  .cm84-fxc>button{font:700 11.5px inherit;color:#0B7A5A;border:1px solid #0B7A5A;border-radius:8px;padding:6px 8px;background:#fff;width:max-content;cursor:pointer}
+  .cm84-fxc>button[aria-pressed="true"]{background:#0B7A5A;color:#fff}
   .fx-pin{position:absolute;left:0;top:0;transform:translate(-11px,-26px);display:flex;align-items:flex-start;gap:2px;cursor:pointer;white-space:nowrap}
   .fx-pin svg{flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
   .fx-pin b em{font-style:normal;font-weight:900;margin-left:2px}.fx-pin.sm b{font-size:10px;margin-top:1px}
@@ -128,8 +139,11 @@
   .fx-dot{width:10px;height:10px;border-radius:50%;box-sizing:border-box;cursor:pointer}
   .fx-dot.p{background:#FFA8A8;border:1.5px solid #fff}.fx-dot.h{background:#fff;border:2px solid #FF8787}.fx-dot.w{background:#CED4DA;border:1.5px solid #fff;width:8px;height:8px}
   .fx-bar .cau{font-size:10.5px;color:#9C3D00;font-weight:700}
-  @media (max-width:767px){ .fx-bar.lc .lg span:nth-child(n+4){display:none} .fx-lc span{display:none} .fx-lc b{font-size:10px!important;white-space:normal;word-break:keep-all;line-height:1.05;padding:0 2px} .fx-lc .dn{font-size:8.5px} }
-  .fx-bar.lc .seg,.fx-bar.lc .pl{display:none}.fx-bar.lc .lg i.fx-lc{display:inline-block;border-radius:50%}.fx-bar.lc .lg .fx-dot{display:inline-block;border-radius:50%}
+  @media (max-width:767px){ .fx-bar.lc .lg span:nth-child(n+7){display:none} .fx-lc span{display:none} .fx-lc.d span,.fx-lc.d2 span{display:block;font-size:9px} .fx-lc b{font-size:10px!important;white-space:normal;word-break:keep-all;line-height:1.05;padding:0 2px} .fx-lc .dn{font-size:8.5px} }
+  .fx-bar.lc .seg{display:none}.fx-bar.lc .pl{width:44px;height:44px;font-size:16px}
+  .fx-lc.d{background:radial-gradient(circle at 35% 30%,#4DABF7,#1864AB 70%);border:3px solid #fff;color:#fff;box-shadow:0 0 0 3px rgba(24,100,171,.28),0 2px 8px rgba(0,0,0,.35)}
+  .fx-lc.d2{background:#E7F5FF;border:2.5px solid #1864AB;color:#0B4A80}.fx-lc.th{background:#E7F5FF;border:2.5px dashed #1864AB;color:#0B4A80;box-shadow:none}
+  .fx-own{background:#7B2CBF;color:#fff;font:800 9.5px/1 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;border:1.5px solid #fff;border-radius:8px;padding:3px 5px;white-space:nowrap;cursor:help}.fx-bar.lc .lg i.fx-lc{display:inline-block;border-radius:50%}.fx-bar.lc .lg .fx-dot{display:inline-block;border-radius:50%}
   .cm84-vbtns.fxg{gap:6px;overflow:visible!important;max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important}.fx-g{position:relative;display:flex;justify-content:flex-end}.fx-g[hidden]{display:none}
   .cm84-vbtns .fx-gb{position:relative;display:inline-flex;align-items:center;gap:3px}.fx-gb .ic{font-size:13px;line-height:1}
   .fx-gb .gn{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#E03131;color:#fff;font-size:10px;font-weight:800;text-align:center;padding:0 3px;border:1.5px solid #fff}
@@ -150,6 +164,7 @@
   .fx-pop .lg2{margin-top:6px;border-top:1px solid #E5E7EB;padding-top:5px;font-size:12px}.fx-pop .lg2 small{color:#6B7280;font-size:10.5px}
   .fx-pop .lg2 table{width:100%;min-width:0!important;table-layout:auto;border-collapse:collapse;border-spacing:0;margin-top:3px;font-size:11.5px}.fx-pop .lg2 td{padding:3px 2px;border-bottom:1px solid #F1F5F9;font-size:11.5px;white-space:nowrap;text-align:right;width:1%}.fx-pop .lg2 td:first-child{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left;width:auto;font-weight:700;color:#0B1F4D}.fx-pop .lg2 td.j{font-size:10.5px;font-weight:700}   /* 7차 ㉠: 계산기 전체 table{min-width:560px}에 밀려 오른쪽 숫자가 잘리던 것 — 표 폭 = 창 폭 */.fx-pop .lg2 tr{cursor:pointer}
   .fx-pop .lg2 .lgo{margin-top:5px;border:1px solid #1E3A8A;background:#fff;color:#1E3A8A;border-radius:8px;font:700 11.5px inherit;padding:5px 8px;cursor:pointer}
+  .fx-bar .nt summary{cursor:pointer;font-weight:700}
   @media (max-width:767px){ .fx-bar{bottom:62px;padding:6px 8px;gap:3px} .fx-bar .seg button{padding:6px 7px;font-size:11.5px} .fx-bar .nt{display:none} .fx-bar .tx{font-size:11.5px;line-height:1.35;min-height:0} .fx-bar .lg{font-size:10.5px;gap:2px 7px} .fx-bar .lg i{width:10px;height:10px} .fx-pop{top:auto;bottom:200px} }
   `;
 
@@ -284,13 +299,44 @@
     if (b === 'age') return it.built ? [(MEDAL.year - it.built) + '년차', '#334155'] : null;
     return null;
   }
+  // 8차: 메달·별에 올리면(터치 화면은 핀을 누르면) 그 단지 정보 창 — 이름·현재가·연식·세대수·전고점 회복률
+  const byIdOf = (id) => items().find(x => x.id === id);
+  function cardHtml(it){
+    let f = null; try { f = A.info(it); } catch (e) {}
+    const r = ranks().get(it.id), rc = recTxt(it), rows = [];
+    if (f && f.cur != null) rows.push(['현재가', eokS(f.cur) + (f.p === 25 ? ' (25평)' : f.p === 34 ? ' (34평)' : f.py ? ' (' + f.py + '평)' : '')]);
+    if (it.built) rows.push(['연식', (MEDAL.year - it.built) + '년차 (' + it.built + '년)']);
+    if (it.units) rows.push(['세대수', Number(it.units).toLocaleString('ko-KR') + '세대']);
+    rows.push(['전고점 회복률', rc ? `<b style="color:${rc[1]}">${esc(rc[0])}</b>` : '자료 없음']);
+    const mt = !r ? '' : [r.g ? '구 대장 ' + r.g + '위' : '', r.d ? (r.zn || '동네') + ' 대장 ' + r.d + '위' : ''].filter(Boolean).join(' · ');
+    return `<b class="n">${esc(it.name)}</b>${mt ? `<small>${esc(mt)}</small>` : ''}<table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
+  }
+  function showCard(it, el, pinned, html){
+    let c = A.mapEl.querySelector('#fxCard'); if (!c){ A.mapEl.insertAdjacentHTML('beforeend', '<div id="fxCard" class="fx-card" hidden></div>'); c = A.mapEl.querySelector('#fxCard'); }
+    c.innerHTML = (html || cardHtml(it)) + (pinned ? '<div class="bt">' + (html ? '' : '<button type="button" data-open="1">단지 열기</button>') + '<button type="button" data-x="1">닫기</button></div>' : '');
+    c.dataset.id = it.id; c.dataset.pin = pinned ? '1' : ''; c.hidden = false;
+    const m = A.mapEl.getBoundingClientRect(), r = el.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight;
+    let x = r.left - m.left + r.width / 2 - w / 2, y = r.top - m.top - h - 8; if (y < 6) y = r.bottom - m.top + 8;
+    c.style.left = Math.max(6, Math.min(m.width - w - 6, x)) + 'px'; c.style.top = Math.max(6, Math.min(m.height - h - 6, y)) + 'px';
+    if (pinned){ const op = c.querySelector('[data-open]'); if (op) op.onclick = (e) => { e.stopPropagation(); c.hidden = true; A.open(it); }; c.querySelector('[data-x]').onclick = (e) => { e.stopPropagation(); c.hidden = true; }; }
+  }
+  function hideCard(force){ const c = A.mapEl.querySelector('#fxCard'); if (c && (force || !c.dataset.pin)) c.hidden = true; }
+  function wireCard(){
+    A.mapEl.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const t = e.target.closest && e.target.closest('[data-fxid]'); if (!t) return; const it = byIdOf(t.getAttribute('data-fxid')); if (it) showCard(it, t, false); }, true);
+    A.mapEl.addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse') return; const t = e.target.closest && e.target.closest('[data-fxid]'); if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) hideCard(false); }, true);
+    const bunOf = (e) => { const t = e.pointerType === 'mouse' && e.target.closest && e.target.closest('[data-bun]'); return t && BUN.d ? [t, BUN.d.list[+t.getAttribute('data-bun')]] : null; };
+    A.mapEl.addEventListener('pointerover', (e) => { const x = bunOf(e); if (x){ const c = A.mapEl.querySelector('#fxCard'); if (!c || c.hidden || !c.dataset.pin) bunCard(x[1], x[0], false); } }, true);
+    A.mapEl.addEventListener('pointerout', (e) => { if (bunOf(e)) hideCard(false); }, true);
+    A.mapEl.addEventListener('wheel', () => hideCard(true), { passive: true });
+  }
   // calc_map bubble()이 부름: pre(메달·별·꼬리표 — 말풍선 바깥에 걸림), lab(안쪽 글자 — 이제 비움), sty, cls, title
   function bub(it, f, detail){
     const m = medalOf(it), t = tagOf(it, f, !!m);
     const pre = (m ? (m.k === 'g' ? medalSvg(m.n, true) + (m.s ? starSvg(m.s, true) : '') : starSvg(m.n)) : '') + (t ? `<i class="fxt${st.lab === 'B' ? ' b' : ''}" style="--fx:${t[1]}">${esc(t[0])}</i>` : '');
+    const pre2 = pre.replace(/<svg class="fx([ms])/g, `<svg data-fxid="${esc(it.id)}" class="fx$1`);
     const jt = judgeTxt(f), mt = m ? ((m.k === 'g' ? '구 대장 ' + m.n + '위' + (m.s ? ' · ' + (m.zn || '동네') + ' 대장 ' + m.s + '위' : '') : (m.zn ? m.zn + ' ' : '생활권 ') + '대장 ' + m.n + '위') + ((RULES[st.rule] || {}).d7 ? '' : '(' + st.rule + ')')) : '';
     const rc = m && m.k === 'g' && (RULES[st.rule] || {}).d7 ? recTxt(it) : null;
-    return { pre, lab: rc ? `<em class="fxrc" style="color:${rc[1]}">${esc(rc[0])}</em>` : '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
+    return { pre: pre2, lab: rc ? `<em class="fxrc" style="color:${rc[1]}">${esc(rc[0])}</em>` : '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
   }
   function box(it, f, detail){ return tagOf(it, f, !!medalOf(it)) ? [8, 9] : [0, 0]; }
   function order(list){   // 메달 단지가 먼저 자리를 잡음 + 화면 안 '저평가 폭 큰 단지 KEY_MAX곳'을 고름
@@ -348,6 +394,7 @@
 
   // 멀리 볼 때(단지 말풍선 전 단계): 구 대장 1~3위 메달 핀(1위만 이름)
   function drawPins(){
+    hideCard(true);
     st.pins.forEach(m => m.setMap(null)); st.pins = [];
     const map = A.map(), NV = A.NV(), zm = map.getZoom(), Z = A.ZM();
     if (F.on || A.cxHidden() || zm >= Z.cx || zm < 12) return;
@@ -365,18 +412,44 @@
         if (gh){ const up = gh.t - 1 - y, dn = gh.b + 1 - (y - ih), c = Math.abs(up) <= Math.abs(dn) ? up : dn; if (Math.abs(c) <= 30) dy = Math.round(c); }
         const yy = y + dy, bi = { l: x - iw / 2, r: x + iw / 2, t: yy - ih, b: yy }, bl = { l: x + iw / 2, r: x + iw / 2 + wl, t: yy - ih, b: yy - ih + 17 }, showL = !hit(bl) && !hit(bi);
         boxes.push(bi); if (showL) boxes.push(bl);
-        html = `<div class="fx-pin${sm ? ' sm' : ''}" style="transform:translate(-${iw / 2}px,${dy - ih}px)" title="${esc(it.name)} — 구 대장 ${n}위(국평 환산가 순)${rc ? ' · 전고점 회복률 ' + rc[0] : ''}">${medalSvg(n, true).replace('class="fxm"', `width="${iw}" height="${ih}"`)}${showL ? '<b>' + esc(it.name) + (rc ? ` <em style="color:${rc[1]}">${esc(rc[0])}</em>` : '') + '</b>' : ''}</div>`;
+        html = `<div class="fx-pin${sm ? ' sm' : ''}" data-fxid="${esc(it.id)}" style="transform:translate(-${iw / 2}px,${dy - ih}px)" aria-label="${esc(it.name)} — 구 대장 ${n}위(국평 환산가 순)">${medalSvg(n, true).replace('class="fxm"', `width="${iw}" height="${ih}"`)}${showL ? '<b>' + esc(it.name) + (rc ? ` <em style="color:${rc[1]}">${esc(rc[0])}</em>` : '') + '</b>' : ''}</div>`;
       } else {
       const w = n === 1 ? 26 + Math.min(90, (it.name || '').length * 11) : 22, b = { l: x - 11, r: x - 11 + w, t: y - 26, b: y };
       if (hit(b)) continue; boxes.push(b);
-      html = `<div class="fx-pin" title="${esc(it.name)} — 구 대장 ${n}위(국평 환산 KB 현재가 순)">${medalSvg(n, true).replace('class="fxm"', 'width="22" height="26"')}${n === 1 ? '<b>' + esc(it.name) + '</b>' : ''}</div>`;
+      html = `<div class="fx-pin" data-fxid="${esc(it.id)}" aria-label="${esc(it.name)} — 구 대장 ${n}위(국평 환산 KB 현재가 순)">${medalSvg(n, true).replace('class="fxm"', 'width="22" height="26"')}${n === 1 ? '<b>' + esc(it.name) + '</b>' : ''}</div>`;
       }
       const mk = new NV.Marker({ map, position: new NV.LatLng(it.lat, it.lng), zIndex: 80 - n, icon: { content: html, anchor: new NV.Point(0, 0) } });
-      NV.Event.addListener(mk, 'click', () => A.open(it));
+      NV.Event.addListener(mk, 'click', () => { if (matchMedia('(hover: none)').matches){ const el = [...A.mapEl.querySelectorAll('.fx-pin')].find(x => x.getAttribute('data-fxid') === it.id); if (el){ showCard(it, el, true); return; } } A.open(it); });
       st.pins.push(mk);
     }
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { pins: st.pins.length });
   }
+
+  // ---------- 8차: 분양 단지(청약홈 저장분) — 가격 순위·판정·메달과 섞지 않는 별도 표시 ----------
+  const BUN_URL = DIR + 'bunyang_map_l1229.json?v=1229a', BUN_Z = 12, BUN = { on: true, d: null, m: [], wait: null };
+  try { if (localStorage.getItem('fxBun1229') === '0') BUN.on = false; } catch (e) {}
+  const bunPrice = (o) => o.types.length ? (() => { const v = o.types.map(t => t[1]); const a = Math.min(...v), b = Math.max(...v); return (a === b ? eokS(a) : eokS(a) + ' ~ ' + eokS(b)) + ' <small>(' + [...new Set(o.types.map(t => t[0]))].join('·') + '㎡, 타입별 최고가)</small>'; })() : '저장분에 없음';
+  const bunYm = (d) => d.slice(2, 4) + '.' + d.slice(5, 7);
+  function bunCard(o, el, pinned){
+    showCard({ id: 'bun:' + o.n }, el, pinned, `<span class="tag">분양 단지</span><b class="n">${esc(o.n)}</b><small>${esc(o.a)}</small><table><tr><td>분양가</td><td>${bunPrice(o)}</td></tr><tr><td>모집공고</td><td>${bunYm(o.d)}</td></tr><tr><td>입주 예정</td><td>${esc(o.mv || '—')}</td></tr><tr><td>공급</td><td>${o.hh.toLocaleString('ko-KR')}세대${o.kind ? ' · ' + esc(o.kind) : ''}</td></tr></table>${o.approx ? '<small class="ap">지도 위치는 법정동 중심(대략)</small>' : ''}`);
+  }
+  function drawBun(){
+    BUN.m.forEach(m => m.setMap(null)); BUN.m = [];
+    const map = A.map(); if (!map) return; const NV = A.NV(), zm = map.getZoom();
+    const chip = A.mapEl.querySelector('#fxBun'); if (chip) chip.setAttribute('aria-pressed', String(BUN.on));
+    if (!BUN.on || F.on || A.cxHidden() || zm < BUN_Z) return;
+    if (!BUN.d){ if (!BUN.wait) BUN.wait = fetch(BUN_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { BUN.d = d; drawBun(); }).catch(() => { BUN.wait = null; }); return; }
+    const v = A.view();
+    BUN.d.list.forEach((o, i) => {
+      if (o.lat < v.sw.lat() || o.lat > v.ne.lat() || o.lng < v.sw.lng() || o.lng > v.ne.lng()) return;
+      const nm = zm >= 14 ? '<span>' + esc(o.n.length > 14 ? o.n.slice(0, 13) + '…' : o.n) + '</span>' : '';
+      const mk = new NV.Marker({ map, position: new NV.LatLng(o.lat, o.lng), zIndex: 90, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-bun" data-bun="${i}"><i>분양</i>${nm}</div>` } });
+      NV.Event.addListener(mk, 'click', () => { const el = A.mapEl.querySelector('.fx-bun[data-bun="' + i + '"]'); if (el) bunCard(o, el, true); });
+      BUN.m.push(mk);
+    });
+    window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { bunyang: { shown: BUN.m.length, all: BUN.d.list.length } });
+  }
+  function toggleBun(){ BUN.on = !BUN.on; try { localStorage.setItem('fxBun1229', BUN.on ? '1' : '0'); } catch (e) {} hideCard(true); drawBun(); if (BUN.on && A.map().getZoom() < BUN_Z) A.toast('분양 단지는 지도를 조금 더 확대하면 보여요'); }
 
   // ---------- ③ 흐름 보기 ----------
   const S = (code) => F.d && F.d.sgg[code];
@@ -439,7 +512,7 @@
   }
   function draw(){
     const t0 = performance.now();
-    drawPins();
+    drawPins(); drawBun();
     const map = A.map(); if (!map) return;
     const NV = A.NV(), BD = A.BD();
     F.labs.forEach(m => m.setMap(null)); F.labs = []; F.arrows.forEach(a => a.setMap(null)); F.arrows = []; (F.leads || []).forEach(a => a.setMap(null)); F.leads = [];
@@ -508,46 +581,62 @@
     syncBar();
   }
   // ---- 7차 5: 생활권 장면 ----
-  function lcQs(){ if (F.lcq) return F.lcq; return (F.lcq = Object.keys(F.lc.scenes).filter(q => +q >= 20231).sort()); }
+  function lcQs(){ if (F.lcq) return F.lcq; return (F.lcq = Object.keys(F.lc.scenes).sort()); }
   const lcQt = (q) => String(q).slice(2, 4) + '년 ' + String(q).slice(4) + '분기';
   const lcQof = (m) => m ? Math.floor(m / 100) * 10 + Math.floor(((m % 100) - 1) / 3) + 1 : null;
+  // 8차: 2014~2022는 2006~10 전고점(L0·A0), 2023~은 2021~22 전고점(L·A)
+  const lcKeys = (q) => +q < 20231 ? ['L0', 'A0'] : ['L', 'A'];
+  const km2 = (a, b) => Math.hypot((a.lat - b.lat) * 111.32, (a.lng - b.lng) * 88.2);
   function lcSet(){ const hub = A.map().getZoom() < LC_Z; if (hub) return { hub, L: F.lc.hubs, sc: F.lc.hscenes[F.qk] || { o: [], n: [], ar: [] }, scP: F.lc.hscenes };
     return { hub, L: F.lc.areas, sc: lcView(F.qk), scP: { [lcQs()[lcQs().indexOf(F.qk) - 1]]: lcView(lcQs()[lcQs().indexOf(F.qk) - 1]) } }; }
-  // 확대(생활권·법정동): 화면 안에서 그 분기에 처음 오른 곳을 모두 + 화살표(먼저 1~4분기 앞에 오른 가장 가까운 곳, 4km 안) 가까운 순 8개
+  // 확대(생활권·법정동): 화면 안에서 그 분기에 처음 오른 곳 + 화살표. 출발 = 1~4분기 앞서 오른 곳 중 ① 가장 가까운 곳(4km) ② 같은 노선(1·7호선)의 가장 가까운 곳(12km) — build_flow7_l1229.py와 같은 규칙
   function lcView(qk){
-    if (!qk) return { o: [], n: [], ar: [] }; const v = A.view(), q = +qk, L = F.lc.areas, KM = 4;
+    if (!qk) return { o: [], n: [], ar: [] }; const v = A.view(), q = +qk, L = F.lc.areas, KM = 4, LKM = 12, [kL, kA] = lcKeys(q);
     const inV = (a) => a.lat > v.sw.lat() && a.lat < v.ne.lat() && a.lng > v.sw.lng() && a.lng < v.ne.lng();
-    const fq = (a) => Math.min(...[a.L, a.A].filter(Boolean).map(lcQof)), qd = (m) => { const k = lcQof(m); return (Math.floor(q / 10) - Math.floor(k / 10)) * 4 + (q % 10 - k % 10); };
-    const km = (a, b) => Math.hypot((a.lat - b.lat) * 111.32, (a.lng - b.lng) * 88.2);
-    const V = L.filter(inV), o = V.filter(a => a.L && lcQof(a.L) === q && !(a.A && lcQof(a.A) === q)).map(a => a.id), n = V.filter(a => a.A && lcQof(a.A) === q).map(a => a.id);
-    const ar = []; V.filter(a => (a.L || a.A) && fq(a) === q).forEach(d => { let best = null, bd = KM;
-      L.forEach(a => { if (a === d || ![a.L, a.A].some(t => t && qd(t) >= 1 && qd(t) <= 4)) return; const k = km(a, d); if (k < bd){ bd = k; best = a; } });
-      if (best) ar.push([best.id, d.id, Math.round(bd * 10) / 10]); });
-    ar.sort((a, b) => a[2] - b[2]); const AR = ar.slice(0, 8), by = new Map(L.map(a => [a.id, a]));
+    const fq = (a) => Math.min(...[a[kL], a[kA]].filter(Boolean).map(lcQof)), qd = (m) => { const k = lcQof(m); return (Math.floor(q / 10) - Math.floor(k / 10)) * 4 + (q % 10 - k % 10); };
+    const V = L.filter(inV), o = V.filter(a => a[kL] && lcQof(a[kL]) === q && !(a[kA] && lcQof(a[kA]) === q)).map(a => a.id), n = V.filter(a => a[kA] && lcQof(a[kA]) === q).map(a => a.id);
+    const plain = [], line = [];
+    V.filter(d => (d[kL] || d[kA]) && fq(d) === q).forEach(d => {
+      const src = L.filter(a => a !== d && [a[kL], a[kA]].some(t => t && qd(t) >= 1 && qd(t) <= 4)).map(a => [km2(a, d), a]).sort((x, y) => x[0] - y[0]), got = new Map();
+      if (src[0] && src[0][0] <= KM) got.set(src[0][1].id, [src[0][1].id, d.id, src[0][0], '']);
+      (d.ln || []).forEach(l => { const c = src.find(x => (x[1].ln || []).includes(l) && x[0] <= LKM); if (!c) return; const e = got.get(c[1].id) || [c[1].id, d.id, c[0], '']; e[3] = e[3] ? e[3] + '·' + l : l; got.set(e[0], e); });
+      got.forEach(e => (e[3] ? line : plain).push(e)); });
+    const AR = plain.sort((a, b) => a[2] - b[2]).slice(0, 8).concat(line.sort((a, b) => a[2] - b[2]).slice(0, 10)), by = new Map(L.map(a => [a.id, a]));
     const uq = (xs) => [...new Set(xs)], sN = uq(AR.map(x => by.get(x[0]).n)), dN = uq(AR.map(x => by.get(x[1]).n));
-    const tx = lcQt(qk) + (AR.length ? ' · 이 화면: ' + sN.slice(0, 3).join(', ') + ' → ' + dN.slice(0, 4).join(', ') : (o.length || n.length) ? ' · 이 화면: ' + (o.length ? o.length + '곳 대장 신고가' : '') + (o.length && n.length ? ', ' : '') + (n.length ? n.length + '곳 동네 전체로 번짐' : '') : ' · 이 화면에서 새로 오른 곳 없음');
+    const tx = lcQt(qk) + (AR.length ? ' · 이 화면: ' + sN.slice(0, 3).join(', ') + ' → ' + dN.slice(0, 4).join(', ') : (o.length || n.length) ? ' · 이 화면: ' + (o.length ? o.length + '곳 대장 전고점 넘음' : '') + (o.length && n.length ? ', ' : '') + (n.length ? n.length + '곳 동네 전체로 번짐' : '') : ' · 이 화면에서 새로 오른 곳 없음');
     return { o, n, ar: AR, tx };
+  }
+  // 8차 하락 흐름(2024년 뒤 최근 고점보다 3% 넘게 낮은 상태가 이어지기 시작한 달). thin = 거래가 적고 KB로도 확인 안 됨(화살표에서 뺌)
+  const fallQ = (a, q) => a.F && +q >= 20231 && lcQof(a.F.from) <= +q ? lcQof(a.F.from) : null;
+  // 하락 화살표 = 먼저 내리기 시작한 가장 가까운 곳 → 이번 곳(지금까지 시작한 곳 모두, 이번 분기 것은 굵게). 거래 적은 곳이 끼면 점선
+  function fallArrows(L, q, hub){
+    const KM = hub ? 8 : 4, out = [];
+    L.forEach(d => { const fq = fallQ(d, q); if (!fq || (!hub && d.F.thin)) return; let best = null, bd = KM;
+      L.forEach(a => { if (a === d || !a.F || (!hub && a.F.thin) || !(a.F.from < d.F.from)) return; const k = km2(a, d); if (k < bd){ bd = k; best = a; } });
+      if (best) out.push([best.id, d.id, fq === +q, !!(best.F.thin || d.F.thin)]); });
+    return out.sort((x, y) => y[2] - x[2]);
   }
   function drawLC(){
     const map = A.map(), NV = A.NV(), pr = map.getProjection(), v = A.view(), zm = map.getZoom();
     const { hub, L, sc, scP } = lcSet(), by = new Map(L.map(a => [a.id, a])), q = +F.qk, qi = lcQs().indexOf(F.qk);
     const inV = (a) => a.lat > v.sw.lat() - .05 && a.lat < v.ne.lat() + .05 && a.lng > v.sw.lng() - .05 && a.lng < v.ne.lng() + .05;
     const oS = new Set(sc.o), nS = new Set(sc.n), srcS = new Set(sc.ar.map(x => x[0]).filter(id => !oS.has(id) && !nS.has(id)));
-    const qd = (m) => { const k = lcQof(m); return k == null ? null : k <= q; };
-    const dropOf = (a) => { const d = a.dq && a.dq[qi]; return d != null && d <= -0.05 ? d : null; };
+    const qd = (m) => { const k = lcQof(m); return k == null ? null : k <= q; }, [kL, kA] = lcKeys(q);
     const big = (hub ? (zm >= 12 ? 1.05 : zm >= 11 ? .9 : zm >= 10 ? .8 : .7) : (zm >= 15 ? 1 : .86)) * (innerWidth < 768 ? .74 : 1);
     const pairs = new Set(sc.ar.map(x => x[0] + '>' + x[1]).concat(sc.ar.map(x => x[1] + '>' + x[0]))), AG = 30;   // 화살표로 이은 두 원은 화살표 자리(AG px)만큼 더 띄움
     const cc = [];
-    L.forEach(a => { if (!inV(a)) return; const pos = new NV.LatLng(a.lat, a.lng), o = pr.fromCoordToOffset(pos), dr = dropOf(a);
+    L.forEach(a => { if (!inV(a)) return; const pos = new NV.LatLng(a.lat, a.lng), o = pr.fromCoordToOffset(pos), fq = fallQ(a, q), dr = fq ? a.F.drop : null;
       let cls = '', D = 0, t2 = '';
       if (nS.has(a.id)){ cls = 'n'; D = 58; t2 = '동네 전체로'; }
-      else if (oS.has(a.id)){ cls = 'o'; D = 54; t2 = '대장만 신고가'; }
-      else if (srcS.has(a.id)){ cls = 's'; D = 44; t2 = '먼저 ' + ymTxt(qd(a.A) ? a.A : a.L); }
+      else if (oS.has(a.id)){ cls = 'o'; D = 54; t2 = '대장만 넘음'; }
+      else if (fq === q){ cls = a.F.thin ? 'd th' : 'd'; D = 52; t2 = '▼ 하락 ' + pct(a.F.drop) + '%'; }
+      else if (srcS.has(a.id)){ cls = 's'; D = 44; t2 = '먼저 ' + ymTxt(qd(a[kA]) ? a[kA] : a[kL]); }
+      else if (fq){ cls = a.F.thin ? 'd2 th' : 'd2'; D = 40; t2 = '▼' + pct(a.F.drop) + '%'; }
       if (cls){ D = Math.round(D * big); const fs = D < 50 || a.n.length > 6 ? ' style="font-size:10.5px"' : '';
-        cc.push({ a, pos, Dm: D, x0: o.x, y0: o.y, x: o.x, y: o.y, w: cls === 'n' ? .5 : cls === 'o' ? .6 : 1, z: cls === 'n' ? 48 : cls === 'o' ? 47 : 44,
-          html: `<div class="fx-lc ${cls}" style="width:${D}px;height:${D}px" title="${esc(a.n + ' · ' + t2 + ' · 대장 ' + a.lead.join(', '))}"><b${fs}>${esc(a.n)}</b><span>${esc(t2)}</span>${dr ? `<i class="dn" title="그 분기 신고가보다 ${pct(dr)}% 낮음">▼${pct(dr)}%</i>` : ''}</div>` });
+        cc.push({ a, pos, Dm: D, x0: o.x, y0: o.y, x: o.x, y: o.y, w: cls === 'n' ? .5 : cls === 'o' ? .6 : 1, z: cls === 'n' ? 48 : cls === 'o' ? 47 : cls[0] === 'd' ? 46 : 44,
+          html: `<div class="fx-lc ${cls}" style="width:${D}px;height:${D}px" title="${esc(a.n + ' · ' + t2 + ' · 대장 ' + a.lead.join(', ') + (fq ? ' · ' + fallTxt(a) : ''))}"><b${fs}>${esc(a.n)}</b><span>${esc(t2)}</span>${dr != null && cls[0] !== 'd' ? `<i class="dn" title="${esc(fallTxt(a))}">▼${pct(dr)}%</i>` : ''}</div>` });
         return; }
-      const k = qd(a.A) ? 'p' : qd(a.L) ? 'h' : 'w', tt = a.n + ' · ' + (k === 'p' ? ymTxt(a.A) + ' 동네 전체로 번짐(지난 일)' : k === 'h' ? ymTxt(a.L) + ' 대장 신고가(지난 일), 동네 전체는 아직' : '아직 전고점 전');
+      const k = qd(a[kA]) ? 'p' : qd(a[kL]) ? 'h' : 'w', tt = a.n + ' · ' + (k === 'p' ? ymTxt(a[kA]) + ' 동네 전체로 번짐(지난 일)' : k === 'h' ? ymTxt(a[kL]) + ' 대장 전고점 넘음(지난 일), 동네 전체는 아직' : '아직 전고점 전');
       const m = new NV.Marker({ map, position: pos, zIndex: k === 'w' ? 30 : 31, icon: { anchor: new NV.Point(5, 5), content: `<div class="fx-dot ${k}" title="${esc(tt)}"></div>` } });
       NV.Event.addListener(m, 'click', () => popLC(a, hub)); F.labs.push(m);
     });
@@ -571,42 +660,67 @@
       if (op > .5) F.arrows.push(new NV.Polyline({ map, path: [p1, p2], strokeColor: '#fff', strokeOpacity: .9, strokeWeight: wd + 4, clickable: false, zIndex: 35 }));
       F.arrows.push(new NV.Polyline({ map, path: [p1, p2], strokeColor: col, strokeOpacity: op, strokeWeight: wd, endIcon: NV.PointingIcon.BLOCK_ARROW, endIconSize: sz, clickable: false, zIndex: op > .5 ? 36 : 33 }));
     }));
-    window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { flow: { on: F.on, lc: true, hub, q: F.qk, circles: cc.length, dots: F.labs.length - cc.length, arrows: sc.ar.length, labs: F.labs.length } });
+    // 하락(파랑) · 대표님 해석(보라 점선, 자료 아님)
+    const extra = (sa, da, col, wd, sty, z) => { if (!sa || !da || (!inV(sa) && !inV(da))) return null; const [x1, y1, r1] = xy(sa), [x2, y2, r2] = xy(da), dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy); if (d < r1 + r2 + 10) return null;
+      const ux = dx / d, uy = dy / d, P = (x, y) => pr.fromOffsetToCoord(new NV.Point(x, y)), p1 = P(x1 + ux * (r1 + 3), y1 + uy * (r1 + 3)), p2 = P(x2 - ux * (r2 + 4), y2 - uy * (r2 + 4));
+      F.arrows.push(new NV.Polyline({ map, path: [p1, p2], strokeColor: '#fff', strokeOpacity: .85, strokeWeight: wd + 3, clickable: false, zIndex: z - 1 }));
+      F.arrows.push(new NV.Polyline({ map, path: [p1, p2], strokeColor: col, strokeOpacity: .95, strokeWeight: wd, strokeStyle: sty, endIcon: NV.PointingIcon.BLOCK_ARROW, endIconSize: wd * 3.2, clickable: false, zIndex: z }));
+      return [(x1 + x2) / 2, (y1 + y2) / 2]; };
+    const far = fallArrows(L, q, hub).filter(x => { const a = by.get(x[0]), b = by.get(x[1]); return inV(a) || inV(b); }).slice(0, hub ? 12 : 14); far.forEach(([s0, d0, now, thin]) => extra(by.get(s0), by.get(d0), '#1864AB', now ? 5 : 3.2, thin ? 'shortdot' : 'solid', 38));
+    let own = 0; const hb = new Map(F.lc.hubs.map(a => [a.id, a]));
+    (F.lc.owner || []).forEach(o => { if (+o.q > q) return; const mid = extra(hb.get(o.from), hb.get(o.to), '#7B2CBF', 4, 'shortdash', 40); if (!mid) return; own++;
+      F.labs.push(new NV.Marker({ map, position: pr.fromOffsetToCoord(new NV.Point(mid[0], mid[1])), zIndex: 49, icon: { anchor: new NV.Point(14, 8), content: `<div class="fx-own" title="${esc('대표님 해석(자료 아님): ' + hb.get(o.from).n + ' → ' + hb.get(o.to).n + (o.line ? ' · ' + o.line : '') + ' · ' + o.why)}">해석</div>` } })); });
+    window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { flow: { on: F.on, lc: true, hub, q: F.qk, circles: cc.length, dots: F.labs.length - cc.length, arrows: sc.ar.length, fallArrows: far.length, owner: own, falling: L.filter(a => fallQ(a, q)).length, labs: F.labs.length } });
   }
   function popLC(a, hub){
     const el = A.mapEl.querySelector('#fxPop'); if (!el) return; const M = F.lc.meta.months;
-    const W = 280, H = 120, P = 26, ser = (k) => M.map((m, i) => [m, a[k][i]]).filter(x => x[1] != null);
-    const S1 = ser('s'), S2 = ser('ls'), all = S1.concat(S2); if (all.length < 3){ el.hidden = true; return; }
+    const W = 280, H = 120, P = 26, ser = (k, f, t) => M.map((m, i) => [m, a[k][i]]).filter(x => x[1] != null && x[0] >= f && x[0] <= t);
+    const all = ser('s', 0, 999999).concat(ser('ls', 0, 999999)); if (all.length < 3){ el.hidden = true; return; }
     const ym = (m) => Math.floor(m / 100) * 12 + (m % 100 - 1), x0 = ym(M[0]), x1 = ym(M[M.length - 1]), vs = all.map(x => x[1]).concat([1]), lo = Math.min(...vs) - .03, hi = Math.max(...vs) + .03;
     const X = (m) => P + (ym(m) - x0) / Math.max(1, x1 - x0) * (W - P - 6), Y = (v) => 6 + (hi - v) / (hi - lo) * (H - 24), path = (S) => S.map((s, k) => (k ? 'L' : 'M') + X(s[0]).toFixed(1) + ' ' + Y(s[1]).toFixed(1)).join('');
     const qx = (() => { const y = Math.floor(+F.qk / 10), qq = +F.qk % 10; return X(y * 100 + qq * 3); })();
-    const yrs = [2023, 2024, 2025, 2026];
+    const two = (k, col) => [ser(k, 0, 202212), ser(k, 202301, 999999)].map(S => `<path d="${path(S)}" fill="none" stroke="${col}" stroke-width="1.8"/>`).join('');
+    const dot = (m, fill) => m ? `<circle cx="${X(m).toFixed(1)}" cy="${Y(1).toFixed(1)}" r="3.5" fill="${fill}" stroke="#E03131" stroke-width="1.8"/>` : '';
     const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(a.n)} 전고점 대비">
+      <rect x="${X(202611).toFixed(1)}" y="4" width="${(W - 6 - X(202611) + 2).toFixed(1)}" height="${H - 20}" fill="#E5E7EB"/>
+      <line x1="${X(202301).toFixed(1)}" x2="${X(202301).toFixed(1)}" y1="4" y2="${H - 16}" stroke="#CBD5E1"/>
       <line x1="${qx.toFixed(1)}" x2="${qx.toFixed(1)}" y1="4" y2="${H - 16}" stroke="#94A3B8" stroke-dasharray="2 2"/>
       <line x1="${P}" x2="${W - 6}" y1="${Y(1).toFixed(1)}" y2="${Y(1).toFixed(1)}" stroke="#E03131" stroke-dasharray="4 3"/><text x="2" y="${(Y(1) + 3).toFixed(1)}" font-size="9" fill="#E03131">전고점</text>
-      ${yrs.map(y => `<text x="${X(y * 100 + 1).toFixed(1)}" y="${H - 4}" font-size="9" fill="#6B7280" text-anchor="middle">${String(y).slice(2)}</text>`).join('')}
-      <path d="${path(S2)}" fill="none" stroke="#E8590C" stroke-width="2"/><path d="${path(S1)}" fill="none" stroke="#1E3A8A" stroke-width="2"/>
-      ${a.L ? `<circle cx="${X(a.L).toFixed(1)}" cy="${Y(1).toFixed(1)}" r="4" fill="#fff" stroke="#E03131" stroke-width="2"/>` : ''}${a.A ? `<circle cx="${X(a.A).toFixed(1)}" cy="${Y(1).toFixed(1)}" r="4" fill="#C92A2A"/>` : ''}
+      ${[2014, 2017, 2020, 2023, 2026].map(y => `<text x="${X(y * 100 + 1).toFixed(1)}" y="${H - 4}" font-size="9" fill="#6B7280" text-anchor="middle">${String(y).slice(2)}</text>`).join('')}
+      ${two('ls', '#E8590C')}${two('s', '#1E3A8A')}${dot(a.L0, '#fff')}${dot(a.A0, '#C92A2A')}${dot(a.L, '#fff')}${dot(a.A, '#C92A2A')}
     </svg>`;
-    const { sc } = lcSet(), inA = sc.ar.filter(x => x[1] === a.id).map(x => (hub ? F.lc.hubs : F.lc.areas).find(b => b.id === x[0])).filter(Boolean);
-    const sub = `${a.gu.replace('특별시', '').replace('광역시', '')} · ${hub ? '큰 생활권' : a.id[0] === 'D' ? '법정동' : '생활권'} · 200세대 이상 ${a.k}곳`;
+    const { sc } = lcSet(), [kL, kA] = lcKeys(F.qk), inA = sc.ar.filter(x => x[1] === a.id).map(x => [(hub ? F.lc.hubs : F.lc.areas).find(b => b.id === x[0]), x[3]]).filter(x => x[0]);
+    const sub = `${a.gu.replace('특별시', '').replace('광역시', '')} · ${hub ? '큰 생활권' : a.id[0] === 'D' ? '법정동' : '생활권'} · 200세대 이상 ${a.k}곳${a.ln && a.ln.length ? ' · ' + a.ln.join('·') : ''}`;
+    const own = (F.lc.owner || []).filter(o => (o.to === a.id || o.from === a.id) && +o.q <= +F.qk);
     el.innerHTML = `<div class="h"><div><b>${esc(a.n)}</b><small>${esc(sub)}</small></div><button type="button" aria-label="닫기">✕</button></div>${svg}
-      <div class="nt"><b style="color:#E8590C">주황 선</b> = 대장 ${a.lead.length}곳(${esc(a.lead.join(', '))}) · <b style="color:#1E3A8A">남색 선</b> = 동네 전체(중앙값). 빈 동그라미 = 대장 신고가 ${a.L ? ymTxt(a.L) : '아직'} · 찬 동그라미 = 동네 전체로 번짐 ${a.A ? ymTxt(a.A) : '아직'}. 세로 점선 = 보고 있는 분기.</div>
-      ${inA.length ? `<div class="nt">이번 분기 화살표: ${inA.map(b => esc(b.n) + '(' + (b.A && lcQof(b.A) < +F.qk ? '동네 전체 ' + ymTxt(b.A) : '대장 ' + ymTxt(b.L)) + ')').join(', ')} → ${esc(a.n)}. 먼저 오른 가까운 곳일 뿐, 원인이라는 뜻은 아님.</div>` : ''}
+      <div class="nt"><b style="color:#E8590C">주황 선</b> = 대장 ${a.lead.length}곳(${esc(a.lead.join(', '))}) · <b style="color:#1E3A8A">남색 선</b> = 동네 전체(중앙값). 2022까지는 2006~10 전고점, 2023부터는 2021~22 전고점 대비(실거래). 오른쪽 회색 = 신고 중인 달(11·12월).</div>
+      <div class="nt">대장 넘음 ${a[kL] ? ymTxt(a[kL]) : '—'} · 동네 전체 ${a[kA] ? ymTxt(a[kA]) : '—'}${a.hasA ? '' : ' · 2014년 무렵은 자료가 없는 곳(새 아파트 등)'}</div>
+      ${a.F && +F.qk >= 20231 ? `<div class="nt" style="color:#1864AB"><b>${esc(fallTxt(a))}</b></div>` : ''}
+      ${inA.length ? `<div class="nt">이번 분기 화살표: ${inA.map(([b, l]) => esc(b.n) + (l ? '(' + esc(l) + ')' : '')).join(', ')} → ${esc(a.n)}. 먼저 오른 곳일 뿐, 원인이라는 뜻은 아님.</div>` : ''}
+      ${own.map(o => `<div class="nt" style="color:#7B2CBF"><b>대표님 해석(자료 아님)</b> ${esc(o.from.slice(2))} → ${esc(o.to.slice(2))}${o.line ? ' · ' + esc(o.line) : ''}: ${esc(o.why)}</div>`).join('')}
       <div class="nt">법정동: ${esc(a.dongs.join(' '))}</div>`;
     el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; };
   }
+  const fallTxt = (a) => a.F ? '하락: ' + ymTxt(a.F.pk) + ' 고점 → ' + ymTxt(a.F.from) + '부터 · ' + ymTxt(a.F.last) + ' 기준 -' + pct(a.F.drop) + '% (실거래, 최근 3개월 ' + a.F.nt + '건' + (a.F.kb != null ? ' · KB ' + (a.F.kb < -0.001 ? '-' + (Math.round(-a.F.kb * 1000) / 10) + '%' : '아직 안 내림') : '') + (a.F.thin ? ' · 거래 적어 확실치 않음' : '') + ')' : '';
   function syncBarLC(b){
     const Q = lcQs(), j = Math.max(0, Q.indexOf(F.qk)), rg = b.querySelector('input'); rg.max = Q.length - 1; rg.value = j;
     const live = +F.qk >= lcQof(+F.lc.meta.asof);
-    b.querySelector('.mo').textContent = lcQt(F.qk) + (live ? '(진행 중)' : '');
-    const tk = b.querySelector('#fxTk'); if (tk && !tk.dataset.lc){ tk.dataset.lc = '1'; tk.innerHTML = Q.map((q, k) => q.endsWith('1') ? `<i style="left:calc(13px + (100% - 26px) * ${k / Math.max(1, Q.length - 1)})">${q.slice(2, 4)}</i>` : '').join(''); }
-    const { hub, sc } = lcSet();
-    b.querySelector('#fxTx').innerHTML = '<b>' + esc(sc.tx || lcQt(F.qk)) + '</b><br><span class="cau">화살표 = 오른 순서이며 원인이라는 뜻은 아님</span>';
-    b.querySelector('#fxLg').innerHTML = [['o', '대장만 신고가(동네는 아직)'], ['n', '동네 전체로 번짐'], ['s', '화살표 출발(먼저 오른 곳)']].map(([c, t]) => `<span><i class="fx-lc ${c}" style="width:14px;height:14px;border-width:${c === 'o' ? 3 : 2}px;box-shadow:none"></i>${esc(t)}</span>`).join('')
-      + '<span><i class="fx-dot p"></i>지난 분기에 번짐</span><span><i class="fx-dot h"></i>대장만 지남</span><span><i class="fx-dot w"></i>아직</span><span><i style="background:#5F3DC4;width:auto;height:auto;color:#fff;font:800 9px/1 inherit;padding:2px 3px;border-radius:6px;font-style:normal">▼5%</i>신고가보다 내림</span>';
-    b.querySelector('#fxNt').textContent = (hub ? '멀리 = 큰 생활권 ' + F.lc.hubs.length + '곳(압구정·청담, 목동, 철산·하안 …), 확대하면 생활권·법정동 ' + F.lc.areas.length + '곳. ' : '생활권·법정동 = 200세대 이상 단지 3곳 이상인 곳. ')
-      + '대장 = 생활권 국평 환산가 1~3위. 대장 신고가 = 대장 회복률 중앙값이 2개월 이어 전고점 넘음, 동네 전체 = 모든 단지 중앙값이 3개월 이어 넘음(최근 3개월 실거래 ÷ 2021~22 전고점). 원·화살표를 누르면 그래프.';
+    b.querySelector('.mo').textContent = lcQt(F.qk) + (live ? ' 신고 중' : '');
+    b.querySelector('.pl').textContent = F.play ? '❚❚' : '▶'; b.querySelector('.pl').setAttribute('aria-label', F.play ? '일시정지' : '분기별 재생');
+    const tk = b.querySelector('#fxTk'); if (tk && !tk.dataset.lc){ tk.dataset.lc = '1'; tk.innerHTML = Q.map((q, k) => q.endsWith('1') && +q.slice(2, 4) % 2 === 0 ? `<i style="left:calc(13px + (100% - 26px) * ${k / Math.max(1, Q.length - 1)})">${q.slice(2, 4)}</i>` : '').join(''); }
+    const { hub, L, sc } = lcSet();
+    const nf = L.filter(a => fallQ(a, F.qk) === +F.qk && !a.F.thin).sort((x, y) => x.F.from - y.F.from), allF = L.filter(a => fallQ(a, F.qk) && !a.F.thin);
+    // 내리기 시작한 순서: 멀리 = 큰 생활권 모두(*=거래 적음), 확대 = 화면 안 거래가 확인된 곳
+    const vw = A.view(), seq = (hub ? L.filter(a => fallQ(a, F.qk)) : allF.filter(a => a.lat > vw.sw.lat() && a.lat < vw.ne.lat() && a.lng > vw.sw.lng() && a.lng < vw.ne.lng())).sort((x, y) => x.F.from - y.F.from), grp = new Map();
+    seq.forEach(a => (grp.get(a.F.from) || grp.set(a.F.from, []).get(a.F.from)).push(a.n + (a.F.thin ? '*' : '')));
+    const gl = [...grp].slice(0, 4).map(([m, ns]) => ymTxt(m) + ' ' + ns.slice(0, 4).join('·') + (ns.length > 4 ? ' 외 ' + (ns.length - 4) : ''));
+    const ft = seq.length ? '<br><span style="color:#1864AB;font-weight:700">▼ 내리기 시작' + (hub ? '' : '(이 화면)') + ': ' + esc(gl.join(' → ')) + (grp.size > 4 ? ' → …' : '') + (nf.length ? ' · 이번 분기 새로 ' + nf.length + '곳' : '') + '</span>' : (+F.qk >= 20231 ? '<br><span style="color:#1864AB">▼ 고점보다 내리기 시작한 곳 없음</span>' : '');
+    b.querySelector('#fxTx').innerHTML = '<b>' + esc(sc.tx || lcQt(F.qk)) + '</b>' + ft + '<br><span class="cau">화살표 = 오른(내린) 순서이며 원인이라는 뜻은 아님' + (live ? ' · 11·12월은 신고 중(하락 판단에서 뺌)' : '') + '</span>';
+    const ic = (c, w) => `<i class="fx-lc ${c}" style="width:14px;height:14px;border-width:${w}px;box-shadow:none"></i>`, ln = (c, dash) => `<i style="width:18px;height:0;border-top:3px ${dash ? 'dashed' : 'solid'} ${c};border-radius:0"></i>`;
+    b.querySelector('#fxLg').innerHTML = `<span>${ic('o', 3)}대장만 넘음</span><span>${ic('n', 2)}동네 전체</span><span>${ic('d', 2)}하락 시작</span><span>${ln('#C92A2A')}오름 순서</span><span>${ln('#1864AB')}▼하락 순서</span><span>${ln('#7B2CBF', 1)}대표님 해석</span><span>${ic('s', 2)}먼저 오른 곳</span><span><i class="fx-dot p"></i>지난 분기</span><span><i class="fx-dot h"></i>대장만 지남</span><span><i class="fx-dot w"></i>아직</span>`;
+    const nt = b.querySelector('#fxNt'), open = !!nt.querySelector('details[open]');
+    nt.innerHTML = '<details' + (open ? ' open' : '') + '><summary>ⓘ 기준</summary>' + esc((hub ? '멀리 = 큰 생활권 ' + F.lc.hubs.length + '곳, 확대하면 생활권·법정동 ' + F.lc.areas.length + '곳. ' : '생활권·법정동 = 200세대 이상 단지 3곳 이상. ')
+      + '실거래 기준(3개월 중앙값, 거래 4건 미만인 달은 비움). 2014~2022 = 2006~10 전고점, 2023~ = 2021~22 전고점. 화살표 = 1~4분기 앞서 오른 가장 가까운 곳 + 같은 1·7호선의 가장 가까운 곳. 하락 = 2024년 뒤 고점보다 3% 넘게 낮은 상태가 10월까지 이어짐. * 또는 점선 = 거래가 적고 KB로도 확인 안 됨.') + '</details>';
     mylocLift();
   }
   function pop(code, kind, f){
@@ -704,13 +818,19 @@
     else A.redraw();
   }
   function stopPlay(){ if (F.play){ clearInterval(F.play); F.play = null; } syncBar(); }
+  function lcPlay(){   // 8차: 분기별 재생(1.2초, 끝에서 멈춤 — 반복 없음). 저절로 시작하지 않음
+    if (F.play){ stopPlay(); return; }
+    const Q = lcQs(); if (Q.indexOf(F.qk) >= Q.length - 1){ F.qk = Q[0]; draw(); }
+    F.play = setInterval(() => { const k = Q.indexOf(F.qk); if (!F.on || k >= Q.length - 1){ stopPlay(); return; } F.qk = Q[k + 1]; draw(); if (k + 1 >= Q.length - 1) stopPlay(); }, 1200); syncBar();
+  }
   function step(k){ F.mi = Math.max(0, Math.min(F.d.months.length - 1, k)); draw(); }
   function wireBar(){
     const b = A.mapEl.querySelector('#fxBar');
     b.querySelectorAll('[data-fx]').forEach(x => x.addEventListener('click', () => { F.mode = x.dataset.fx; draw(); }));
     b.querySelector('.x').addEventListener('click', () => setFlow(false));
-    b.querySelector('input').addEventListener('input', (e) => { const jv = +e.target.value; if (F.lc){ F.qk = lcQs()[jv]; draw(); return; } stopPlay(); step(quarters()[+e.target.value]); });
+    b.querySelector('input').addEventListener('input', (e) => { const jv = +e.target.value; if (F.lc){ stopPlay(); F.qk = lcQs()[jv]; draw(); return; } stopPlay(); step(quarters()[+e.target.value]); });
     b.querySelector('.pl').addEventListener('click', () => {   // 작은 재생: 분기당 1.5초
+      if (F.lc){ lcPlay(); return; }
       if (F.play){ stopPlay(); return; }
       const Q = quarters(); let j = Q.indexOf(F.mi); if (j < 0 || j >= Q.length - 1) j = 0; step(Q[j]);
       F.play = setInterval(() => { const k = Q.indexOf(F.mi); if (k >= Q.length - 1){ stopPlay(); return; } step(Q[k + 1]); }, 1500); syncBar();
@@ -761,7 +881,7 @@
   function toggleUnder(v){ st.under = v == null ? !st.under : !!v; A.groupsClear(); A.redraw(); }
   function ctlHtml(){
     return `<div class="cm84-fxc" id="fxCtl"><span class="seg" role="group" aria-label="가격 표시"><button type="button" data-pm="kb" aria-pressed="true">시세</button><button type="button" data-pm="py" aria-pressed="false">평당가</button></span>`
-      + `<select id="fxBadge" aria-label="말풍선 꼬리표">${BADGES.map(([k, t]) => `<option value="${k}">꼬리표: ${t}</option>`).join('')}</select></div>`;
+      + `<select id="fxBadge" aria-label="말풍선 꼬리표">${BADGES.map(([k, t]) => `<option value="${k}">꼬리표: ${t}</option>`).join('')}</select><button type="button" id="fxBun" aria-pressed="true" title="청약홈 저장분의 2026년 분양 단지(가격 순위·판정과 별개)">분양 단지</button></div>`;
   }
   function setBadge(k){
     st.bm = k; try { localStorage.setItem('fxBadge1228', k); } catch (e) {}
@@ -800,7 +920,7 @@
     A = api; root = api.root(); items = api.items;
     try { const u = new URLSearchParams(location.search), q = u.get('꼬리표') || u.get('라벨'); if (q === 'A' || q === 'B') st.lab = q; const r = u.get('대장'); if (RULES[r]) st.rule = r; } catch (e) {}
     if (!document.getElementById('fxCss1228')) document.head.insertAdjacentHTML('beforeend', '<style id="fxCss1228">' + CSS + '</style>');
-    defs();
+    defs(); wireCard();
     setTimeout(() => vbGroup(0), 300);
     const sb = root.querySelector('#cm84Search'), after = sb && (sb.querySelector('#cm84Flt') || sb.querySelector('.qbox'));
     // 6차: [저평가만]·[범위]는 검색 줄에서 뺌 → [저평가만]은 필터 줄 [초기화] 옆(calc_map renderFrow가 frowTail을 붙임), 범위는 칩 펼침 안 손잡이
@@ -815,10 +935,11 @@
     A.mapEl.insertAdjacentHTML('beforeend', bar() + ctlHtml()); wireBar(); if (A.frow) A.frow();
     A.mapEl.querySelectorAll('#fxCtl [data-pm]').forEach(b => b.addEventListener('click', () => setPm(b.dataset.pm)));
     A.mapEl.querySelector('#fxBadge').addEventListener('change', (e) => setBadge(e.target.value));
+    A.mapEl.querySelector('#fxBun').addEventListener('click', toggleBun);
     try { const b = localStorage.getItem('fxBadge1228'); if (BADGES.some(x => x[0] === b)) setBadge(b); const p = localStorage.getItem('fxPm1228'); if (p === 'py' || p === 'kb') setPm(p); } catch (e) {}
     // 범례: 메달·별
     const lg = root.querySelector('#cm84Legend');
-    if (lg) lg.insertAdjacentHTML('beforeend', `<span class="fxlg" title="${(RULES[st.rule] || {}).d7 ? '구 대장(메달) = 구에서 국평 환산가 1~5위(준공 25년 이하, 모자라면 재건축 단지로 채움 · 멀리서는 1~3위만). 동네 대장(별) = 이름 있는 생활권(없으면 법정동)에서 25년 이하 300세대 이상 1~3위(금별은 확대 16, 은·동별은 17부터). 구 대장이면서 동네 대장이면 메달 옆에 별.' : (RULES[st.rule] || {}).n1 ? '구 대장(메달) = 구 1~3위(멀리서는 1위만). 동네 대장(별) = 뉴타운·택지지구·학군처럼 이름 있는 동네의 1~3위(금별은 조금 확대, 은·동별은 더 확대)' : '대장 규칙 ' + st.rule + ': 구 1~' + MEDAL.guTop + '위 = 메달, 생활권 1~' + MEDAL.dongTop + '위 = 별(확대해야 보임)'}"><i style="background:none;width:auto;height:auto;display:inline-flex">${medalSvg(1, true).replace('class="fxm"', 'width="13" height="15"')}</i>구 대장(메달) <i style="background:none;width:auto;height:auto;display:inline-flex">${starSvg(1).replace('class="fxs"', 'width="12" height="12"')}</i>${(RULES[st.rule] || {}).n1 ? '동네 대장(별)' : '생활권 대장'}</span>`);
+    if (lg) lg.insertAdjacentHTML('beforeend', `<span class="fxlg" title="${(RULES[st.rule] || {}).d7 ? '구 대장(메달) = 구에서 국평 환산가 1~5위(준공 25년 이하, 모자라면 재건축 단지로 채움 · 멀리서는 1~3위만). 동네 대장(별) = 이름 있는 생활권(없으면 법정동)에서 25년 이하 300세대 이상 1~3위(금별은 확대 15, 은·동별은 16부터). 구 대장이면서 동네 대장이면 메달 옆에 별.' : (RULES[st.rule] || {}).n1 ? '구 대장(메달) = 구 1~3위(멀리서는 1위만). 동네 대장(별) = 뉴타운·택지지구·학군처럼 이름 있는 동네의 1~3위(금별은 조금 확대, 은·동별은 더 확대)' : '대장 규칙 ' + st.rule + ': 구 1~' + MEDAL.guTop + '위 = 메달, 생활권 1~' + MEDAL.dongTop + '위 = 별(확대해야 보임)'}"><i style="background:none;width:auto;height:auto;display:inline-flex">${medalSvg(1, true).replace('class="fxm"', 'width="13" height="15"')}</i>구 대장(메달) <i style="background:none;width:auto;height:auto;display:inline-flex">${starSvg(1).replace('class="fxs"', 'width="12" height="12"')}</i>${(RULES[st.rule] || {}).n1 ? '동네 대장(별)' : '생활권 대장'}</span>`);
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { lab: st.lab, rule: st.rule });
     if (!window.SEED_CHIPS){ const t0 = Date.now(), iv = setInterval(() => { if (window.SEED_CHIPS || Date.now() - t0 > 180000){ clearInterval(iv); if (window.SEED_CHIPS){ st.rk = null; st.py.clear(); A.groupsClear(); A.redraw(); } } }, 1500); }
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
