@@ -3974,16 +3974,17 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   }
   const yy2 = (y) => String(y).slice(2);
   const txJump = (I) => (I && I.now != null && I.last ? I.now / I.last - 1 : null);
-  const jumpTag = (j) => (j == null ? '' : `<span class="${j >= 0.3 ? 'rt-gsjump rt-gsjump-hi' : 'rt-gsjump'}" tabindex="0" data-rt-tip="${yy2(TX_NOW - 1)}년 → ${yy2(TX_NOW)}년 공시가 변화">${j >= 0 ? '▲' : '▼'}${Math.abs(Math.round(j * 100))}%</span>`);
+  const gsJc = (j) => { const p = Math.round(j * 100); return p > 0 ? (p >= 30 ? 'rt-gsjump rt-gsup rt-gsjump-hi' : 'rt-gsjump rt-gsup') : p < 0 ? 'rt-gsjump rt-gsdn' : 'rt-gsjump'; };   // 작업146: 오름 빨강·내림 파랑·0% 회색, 30% 이상은 진한 빨강
+  const jumpTag = (j) => (j == null ? '' : `<span class="${gsJc(j)}" tabindex="0" data-rt-tip="${yy2(TX_NOW - 1)}년 → ${yy2(TX_NOW)}년 공시가 변화">${j >= 0 ? '▲' : '▼'}${Math.abs(Math.round(j * 100))}%</span>`);
   function txGsCell(b, x){   // 기본 = 계약 당시 공시가(연도), 옆 작은 글씨 = 올해 값(계약 당시가 올해면 작년 값) · 연도별은 눌러서 펼침
     const I = txGsInfo(b, x);
-    if (!I || I.ct == null) return x[19] ? `공시가 ${eok(x[19][0])}` : '공시가 미확인';
+    if (!I || I.ct == null) return x[19] ? `공시가 ${eok2(x[19][0])}` : '공시가 미확인';
     let side = '';
-    if (I.gy >= TX_NOW) side = I.last != null ? ` <span class="rt-gsside">· 작년 ${eok(I.last)}</span>` : ' <span class="rt-gsside">· 작년 값 없음</span>';
-    else if (I.now != null) side = ` <span class="rt-gsside">· ${yy2(TX_NOW)}년 ${eok(I.now)}</span>`;
-    const ys = []; for (let y = TX_NOW - 6; y <= TX_NOW; y++) if (I.Y[y] != null) ys.push(`${yy2(y)}년 ${eok(I.Y[y])}`);
+    if (I.gy >= TX_NOW) side = I.last != null ? ` <span class="rt-gsside">· 작년 ${eok2(I.last)}</span>` : ' <span class="rt-gsside">· 작년 값 없음</span>';
+    else if (I.now != null) side = ` <span class="rt-gsside">· ${yy2(TX_NOW)}년 ${eok2(I.now)}</span>`;
+    const ys = []; for (let y = TX_NOW - 6; y <= TX_NOW; y++) if (I.Y[y] != null) ys.push(`${yy2(y)}년 ${eok2(I.Y[y])}`);
     const hist = ys.length > 1 ? `<details class="rt-gsyr"><summary>연도별</summary>${ys.join(' · ')}</details>` : '';
-    return `공시가 ${eok(I.ct)}(${yy2(I.gy)}년)${side} ${jumpTag(txJump(I))}${hist}`;
+    return `공시가 ${eok2(I.ct)}(${yy2(I.gy)}년)${side} ${jumpTag(txJump(I))}${hist}`;
   }
   const txAge = (x) => (x[6] ? `${x[6]}년 · ${TX_NOW - x[6]}년 차` : '연식 미확인');
   // 작업143: 올해 공시가가 크게 오른 구역에서 그 오름분을 빼고 감정가를 추정한 거래(26년 공시 적용 거래 중, 추정 감정가가 올해 공시가 가까이나 아래인 것)에만 작은 표시
@@ -4099,16 +4100,16 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   const landTxt = (v, code) => (v == null || v === '' || isNaN(v) ? `대지 <span class="rt-landnone" tabindex="0" data-rt-tip="${esc(LANDTIP[code] || '실거래 자료에 대지권 면적 없음')}">-</span>평` : `대지 ${py1(v)}평`);   // 117차
   const PY = 3.3058, py1 = (v) => (v == null || v === '' || isNaN(v) ? '-' : (Math.round(v / PY * 10) / 10).toFixed(1));   // 116차: 평 = ㎡ ÷ 3.3058, 소수 한 자리
   const dotDate = (ym, d) => `${String(ym).slice(0, 4)}.${String(ym).slice(5, 7)}${d ? '.' + String(d).padStart(2, '0') : ''}`;
-  const apOf = (pr, p) => (pr == null || pr === '' || p == null || p === '' ? '' : `추정 감정가 ${eok(Math.round((pr - p) * 1000) / 1000)}`);   // A93 추가3: 매매가 − P = 그 P를 낼 때 쓴 추정 감정가(새 계산 아님)
+  const apOf = (pr, p) => (pr == null || pr === '' || p == null || p === '' ? '' : `추정 감정가 ${eok2(Math.round((pr - p) * 1000) / 1000)}`);   // A93 추가3: 매매가 − P = 그 P를 낼 때 쓴 추정 감정가(새 계산 아님)
   function txRowHtml(x, i, sc, mig, moa){   // 116차: 계약일 · 지번(3줄: 지번 / 빌라 이름·층 / 전용·대지 평) · 매매가(3줄: 매매가 / 공시가 / 추정 전세) · 투자금 (P)
-    const dt = dotDate(x[1], x[20]), gs = txGsCell(sc.b, x), jz = `추정 전세 ${x[22] == null ? '-' : eok(x[22])}`;   // 작업143: 계약 당시 공시가(연도) · 올해 값
+    const dt = dotDate(x[1], x[20]), gs = txGsCell(sc.b, x), jz = `추정 전세 ${x[22] == null ? '-' : eok2(x[22])}`;   // 작업143: 계약 당시 공시가(연도) · 올해 값
     const ap0 = apOf(x[7], x[13]), ap = ap0 ? ap0 + txFixMark(sc.b, x) : '';   // A93 추가3: P 계산에 쓴 추정 감정가 표시만(없으면 줄 없음)
-    const tip = x[10] && x[8] != null ? ` tabindex="0" data-rt-tip-h="초기 투자금" data-rt-tip="${esc(x[8] === x[9] ? `추정 전세 ${eok(x[8])} (공시가 × 126%) 기준` : `추정 전세 ${eok(x[8])}~${eok(x[9])} 기준`)}"` : '';
-    const inv = `<span class="rt-txinv"${tip}>${eok(x[11])} (${eokP(x[13])})</span>${mig && x[12] != null ? `<br><span class="rt-txmig">이주비 반영 ${eok(x[12])}</span>` : ''}`;
+    const tip = x[10] && x[8] != null ? ` tabindex="0" data-rt-tip-h="초기 투자금" data-rt-tip="${esc(x[8] === x[9] ? `추정 전세 ${eok2(x[8])} (공시가 × 126%) 기준` : `추정 전세 ${eok2(x[8])}~${eok2(x[9])} 기준`)}"` : '';
+    const inv = `<span class="rt-txinv"${tip}>${eok2(x[11])} (${eokP2(x[13])})</span>${mig && x[12] != null ? `<br><span class="rt-txmig">이주비 반영 ${eok2(x[12])}</span>` : ''}`;
     const jb = `<button type="button" class="rt-txj" data-rt-txj="${i}">${esc(x[2])}</button>`, sm = `${moa && x[0] ? `<div class="rt-txsub">${esc(x[0])}</div>` : ''}${x[18] ? '<div class="rt-txsub">경계 필지</div>' : ''}`;
     const fl = `${x[21] ? esc(x[21]) + ' · ' : ''}${esc(x[5] || '—')}층 · <span class="rt-txage">${txAge(x)}</span>`, ar = `전용 ${py1(x[4])}평 · ${landTxt(x[23], x[24])}`;
-    const tr = `<tr class="rt-txr"><td>${dt}</td><td class="rt-txloc">${jb}<div class="rt-txsub">${fl}</div><div class="rt-txsub">${ar}</div>${sm}</td><td class="rt-txpr"><b>${eok(x[7])}</b><div class="rt-txgs">${gs}</div>${ap ? `<div class="rt-txgs">${ap}</div>` : ''}<div class="rt-txgs">${jz}</div></td><td>${inv}</td></tr>`;
-    const card = `<div class="rt-txcard"><div class="rt-txc1">${dt} · ${jb}</div><div class="rt-txsub">${fl}</div><div class="rt-txsub">${ar}</div>${sm}<div class="rt-txc2"><b class="rt-txprc">${eok(x[7])}</b> <span class="rt-txgs">${gs}</span></div>${ap ? `<div class="rt-txsub">${ap}</div>` : ''}<div class="rt-txsub">${jz}</div><div class="rt-txc2">투자금 (P) <b>${inv}</b></div></div>`;
+    const tr = `<tr class="rt-txr"><td>${dt}</td><td class="rt-txloc">${jb}<div class="rt-txsub">${fl}</div><div class="rt-txsub">${ar}</div>${sm}</td><td class="rt-txpr"><b>${eok2(x[7])}</b><div class="rt-txgs">${gs}</div>${ap ? `<div class="rt-txgs">${ap}</div>` : ''}<div class="rt-txgs">${jz}</div></td><td>${inv}</td></tr>`;
+    const card = `<div class="rt-txcard"><div class="rt-txc1">${dt} · ${jb}</div><div class="rt-txsub">${fl}</div><div class="rt-txsub">${ar}</div>${sm}<div class="rt-txc2"><b class="rt-txprc">${eok2(x[7])}</b> <span class="rt-txgs">${gs}</span></div>${ap ? `<div class="rt-txsub">${ap}</div>` : ''}<div class="rt-txsub">${jz}</div><div class="rt-txc2">투자금 (P) <b>${inv}</b></div></div>`;
     return [tr, card];
   }
   function txRender(wrap, r){
@@ -4133,6 +4134,10 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   // ── 96차: 지번 상세 팝업 → 96b차: 두 번째 옆 패널 ──
   const qOf = (d) => { const m = /^(\d{4})-(\d{2})/.exec(String(d || '')); return m ? `${m[1]}Q${Math.floor((+m[2] - 1) / 3) + 1}` : null; };
   const qN = (q) => { const m = /^(\d{4})Q([1-4])$/.exec(q || ''); return m ? +m[1] * 4 + (+m[2] - 1) : null; };
+  // 작업146: 거래 줄·공시가 칸 전용 표시(소수 둘째 자리, 원래 값에서 반올림). 다른 화면의 eok()는 그대로
+  const eok2 = (v) => { if (v == null || v === '' || !isFinite(v)) return '—'; const a = Math.abs(v), s = v < 0 ? '-' : ''; if (a >= 1) return s + (Math.round(a * 100) / 100).toFixed(2) + '억'; if (!a) return '0만'; return s + Math.round(a * 10000).toLocaleString('ko-KR') + '만'; };
+  const eokP2 = (v) => (v == null || v === '' ? '—' : eok2(Math.max(0, v)));
+  const man2 = (v) => (v == null ? '—' : v >= 10000 ? eok2(v / 10000) : Math.round(v).toLocaleString() + '만');
   const man = (v) => (v == null ? '—' : v >= 10000 ? eok(v / 10000) : Math.round(v).toLocaleString() + '만');
   const dash = (v, f) => (v == null ? '-' : f(v));
   function gsChart(J, q, nm, r){   // 96b차 세로축 추정 프리미엄 · 99차: 점·선 설명 상자 + 단계 통과일 세로 점선
@@ -4153,8 +4158,8 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     let sl = ''; labs.forEach((o) => { sl += `<line x1="${o.x.toFixed(1)}" x2="${o.x.toFixed(1)}" y1="${(12 + o.row * 12 + 2).toFixed(1)}" y2="${Y(0)}" class="rt-gsst"/><text x="${o.cx.toFixed(1)}" y="${(12 + o.row * 12).toFixed(1)}" class="rt-gsstx" text-anchor="middle">${esc(o.s.lab)}</text>`; });
     const lp = ln.map((p) => `${X(p.q).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' '), line = ln.length ? `<polyline points="${lp}" class="rt-gsln"/><polyline points="${lp}" class="rt-gshl" data-rt-gline/>` : '';
     const dots = pts.map((p, i) => `<circle cx="${X(p.q).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4" class="${p.u ? 'rt-gsdot' : 'rt-gsdot rt-gsdx'}"/><circle cx="${X(p.q).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="10" class="rt-gshit" data-rt-gdot="${i}"/>`).join('');
-    window.__rtGsTip = { pts: pts.map((p) => ({ x: X(p.q), y: Y(p.v), h: p.h })), ln: ln.map((p) => ({ x: X(p.q), y: Y(p.v), v: p.v, n: p.n, lab: p.lab })), W, H, r, nm };
-    return `<div class="rt-gscw"><svg viewBox="0 0 ${W} ${H}" class="rt-gssvg" role="img" aria-label="분기별 추정 프리미엄과 단계 통과일">${g}${sl}${line}${dots}</svg><div class="rt-gstip" data-rt-gstip hidden></div></div><div class="rt-gsleg"><span class="rt-gsk1"></span>이 지번 거래(빈 점은 대표값에 안 쓴 거래) <span class="rt-gsk2"></span>${esc(nm)} 분기 대표 추정 프리미엄${labs.length ? ' <span class="rt-gsk3"></span>단계 통과일(고시 있는 단계만)' : ''}</div>`;
+    window.__rtGsTip = { pts: pts.map((p) => ({ x: X(p.q), y: Y(p.v), h: p.h, q: p.q })), ln: ln.map((p) => ({ x: X(p.q), y: Y(p.v), v: p.v, n: p.n, lab: p.lab, q: p.q })), W, H, r, nm };
+    return `<div class="rt-gscw"><svg viewBox="0 0 ${W} ${H}" class="rt-gssvg" role="img" aria-label="분기별 추정 프리미엄과 단계 통과일">${g}${sl}${line}${dots}<line data-rt-gguide class="rt-gsguide" x1="0" x2="0" y1="${T}" y2="${Y(0)}" style="display:none"/><circle data-rt-ggdot class="rt-gsgdot" r="4.5" cx="0" cy="0" style="display:none"/></svg><div class="rt-gstip" data-rt-gstip hidden></div></div><div class="rt-gsleg"><span class="rt-gsk1"></span>이 지번 거래(빈 점은 대표값에 안 쓴 거래) <span class="rt-gsk2"></span>${esc(nm)} 분기 대표 추정 프리미엄${labs.length ? ' <span class="rt-gsk3"></span>단계 통과일(고시 있는 단계만)' : ''}</div>`;
   }
 // 작업2021(12/27 대표님): 그래프 값 상자(말풍선) 자리 — 손가락·마우스를 위아래로 따라가지 않고 좌우(x)만 따라감.
   //   세로 자리 = 그래프 바로 위(그래프 바깥 한 줄 자리, 선을 가리지 않게). 위에 자리가 없으면 그래프 바로 아래, 둘 다 없으면 화면 맨 위.
@@ -4170,12 +4175,20 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   };
   function gsTip(ev){   // 점·선 설명 상자(PC 마우스 올림·휴대폰 탭)
     const T = window.__rtGsTip, svg = document.querySelector('#rtGsOv svg.rt-gssvg'), box = document.querySelector('#rtGsOv [data-rt-gstip]'); if (!T || !svg || !box) return;
-    const el = ev.target.closest && ev.target.closest('[data-rt-gdot], [data-rt-gline]'); if (!el) { box.hidden = true; return; }
-    let html, px, py;
-    if (el.hasAttribute('data-rt-gdot')) { const p = T.pts[+el.dataset.rtGdot], h = p.h; px = p.x; py = p.y;
-      html = `<b>${esc(h[0])}</b> · 거래가 ${eok(h[3])}<br>전용 ${m2n(h[2])}㎡ · ${esc(h[1] || '—')}층<br>추정 감정가 ${dash(h[7], eok)} · 추정 프리미엄 ${dash(h[8], eokP)}<br>추정 투자금 ${dash(h[9], eok)}<br>당시 단계 ${esc(T.r ? stageAt(T.r, h[0]) : '단계 날짜 없음')}`; }
-    else { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const m = svg.getScreenCTM(); if (!m) return; const sx = pt.matrixTransform(m.inverse()).x; let best = null, bd = 1e9; T.ln.forEach((p) => { const d = Math.abs(p.x - sx); if (d < bd) { bd = d; best = p; } }); if (!best) return; px = best.x; py = best.y;
-      html = `<b>${esc(qtxt(best.lab))}</b> ${esc(T.nm)} 평균<br>추정 프리미엄 ${eokP(best.v)}${best.n != null ? '<br>거래 ' + best.n + '건' : ''}`; }
+    // 작업146: 그래프 칸 어디서든 가로 위치로 가장 가까운 분기를 보여 줌(세로 안내선 + 선 위 점). 점을 바로 가리키면 그 거래가 먼저, 같은 분기 거래 점도 함께
+    const el = ev.target.closest && ev.target.closest('[data-rt-gdot]'), inS = ev.target.closest && ev.target.closest('svg.rt-gssvg'), gl = svg.querySelector('[data-rt-gguide]'), gd = svg.querySelector('[data-rt-ggdot]');
+    const gHide = () => { if (gl) gl.style.display = 'none'; if (gd) gd.style.display = 'none'; };
+    if (!el && !inS) { box.hidden = true; gHide(); return; }
+    const dotH = (h) => `<b>${esc(h[0])}</b> · 거래가 ${eok2(h[3])}<br>전용 ${m2n(h[2])}㎡ · ${esc(h[1] || '—')}층<br>추정 감정가 ${dash(h[7], eok2)} · 추정 프리미엄 ${dash(h[8], eokP2)}<br>추정 투자금 ${dash(h[9], eok2)}<br>당시 단계 ${esc(T.r ? stageAt(T.r, h[0]) : '단계 날짜 없음')}`;
+    let html, px, py, gx = null, gy = null;
+    if (el) { const p = T.pts[+el.dataset.rtGdot]; px = p.x; py = p.y; gx = p.x; html = dotH(p.h); }
+    else { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const m = svg.getScreenCTM(); if (!m) return; const sx = pt.matrixTransform(m.inverse()).x;
+      let best = null, bd = 1e9; T.ln.forEach((p) => { const d = Math.abs(p.x - sx); if (d < bd) { bd = d; best = p; } });
+      if (best) { px = best.x; py = best.y; gx = best.x; gy = best.y; const same = T.pts.filter((p) => Math.floor(p.q) === Math.floor(best.q));
+        html = `<b>${esc(qtxt(best.lab))}</b> ${esc(T.nm)} 평균<br>추정 프리미엄 ${eokP(best.v)}${best.n != null ? '<br>거래 ' + best.n + '건' : ''}` + (same.length ? `<br><span style="color:#6B7280">이 지번 거래 ${same.length}건 — ${same.slice(0, 3).map((p) => esc(p.h[0]) + ' ' + eok2(p.h[3]) + ' (P ' + dash(p.h[8], eokP2) + ')').join(' · ')}${same.length > 3 ? ' …' : ''}</span>` : ''); }
+      else { let bp = null; T.pts.forEach((p) => { const d = Math.abs(p.x - sx); if (d < bd) { bd = d; bp = p; } }); if (!bp) { box.hidden = true; gHide(); return; } px = bp.x; py = bp.y; gx = bp.x; html = dotH(bp.h); } }
+    if (gl && gx != null) { gl.setAttribute('x1', gx.toFixed(1)); gl.setAttribute('x2', gx.toFixed(1)); gl.style.display = ''; }
+    if (gd) { if (gy != null) { gd.setAttribute('cx', gx.toFixed(1)); gd.setAttribute('cy', gy.toFixed(1)); gd.style.display = ''; } else gd.style.display = 'none'; }
     const r0 = svg.getBoundingClientRect(), k = r0.width / T.W; box.innerHTML = html; box.hidden = false;
     // 작업2021: 좌우만 따라감 — 세로 자리 = 그래프 바로 위(없으면 바로 아래), 점·선을 가리지 않게. 화면 가장자리에서는 뒤집고 안쪽으로
     box.style.left = '0px'; box.style.top = '0px';   // 재기 전에 왼쪽 끝으로(오른쪽 끝에서 폭이 줄어든 채 재지 않게)
@@ -4185,7 +4198,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const TY = r0.top - bh - 6 >= 6 ? r0.top - bh - 6 : r0.bottom + 6 + bh <= innerHeight - 6 ? r0.bottom + 6 : 6;
     box.style.left = Math.round(L - cr.left) + 'px'; box.style.top = Math.round(TY - cr.top) + 'px';
   }
-  document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && e.target.closest && e.target.closest('#rtGsOv')) gsTip(e); }, true);
+  document.addEventListener('pointermove', (e) => { if (e.target.closest && e.target.closest('#rtGsOv')) gsTip(e); }, true);   // 작업146: 휴대폰도 가로로 끌면 따라감(세로 스크롤은 그대로)
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest || !e.target.closest('#rtGsOv')) return; if (e.pointerType !== 'mouse') gsTip(e); }, true);
   function gsHtml(b, x, sc, r){
     const D = (window.RT_GS || {})[b] || {}, J = (D.j || {})[x[2]] || { u: [], h: [] }, q = D.q || {};
@@ -4194,15 +4207,15 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const byY = {}; m2.forEach((u) => yr(u).forEach(([y, v]) => { (byY[y] = byY[y] || []).push(v); }));
     const avY = (y) => (byY[y] ? byY[y].reduce((a, b) => a + b, 0) / byY[y].length : null), fillM = m2.some((u) => u[5]);   // 작업143: 전년 대비 칸
     const rowsY = Object.keys(byY).sort((a, b) => b - a).map((y) => { const v = avY(y), p = avY(+y - 1), j = p ? v / p - 1 : null;
-      return `<tr><td>${y}년</td><td>${man(v)}</td><td>${j == null ? '—' : `<span class="${j >= 0.3 ? 'rt-gsjump rt-gsjump-hi' : 'rt-gsjump'}">${j >= 0 ? '▲' : '▼'}${Math.abs(Math.round(j * 100))}%</span>`}</td></tr>`; }).join('');
-    const restH = rest.length ? `<details class="rt-gsrest"><summary>같은 건물 다른 호 ${rest.length}개</summary><table class="rt-gstab"><tr><th>층·전용</th><th>호</th><th>최근 공시가</th></tr>${rest.map((u) => { const t = yr(u), l = t[t.length - 1]; return `<tr><td>${esc(u[0] || '—')}층 · ${m2n(u[1])}㎡</td><td>${esc(u[2] || '—')}</td><td>${l ? man(l[1]) + ' (' + String(l[0]).slice(2) + '년)' : '—'}</td></tr>`; }).join('')}</table></details>` : '';
-    const gsOf = (h) => { const dm = String(h[0]).split('-').map(Number), gy = dm[1] * 100 + dm[2] >= 430 ? dm[0] : dm[0] - 1, us = J.u.filter((u) => Math.abs(u[1] - h[2]) <= 0.05 && String(u[0]) === String(h[1])), vs = us.map((u) => (yr(u).find((t) => t[0] === gy) || [])[1]).filter((v) => v != null); return vs.length ? `공시가 ${man(vs.reduce((p, q) => p + q, 0) / vs.length)}(${String(gy).slice(2)}년)` : '공시가 미확인'; };
+      return `<tr><td>${y}년</td><td>${man2(v)}</td><td>${j == null ? '—' : `<span class="${gsJc(j)}">${j >= 0 ? '▲' : '▼'}${Math.abs(Math.round(j * 100))}%</span>`}</td></tr>`; }).join('');
+    const restH = rest.length ? `<details class="rt-gsrest"><summary>같은 건물 다른 호 ${rest.length}개</summary><table class="rt-gstab"><tr><th>층·전용</th><th>호</th><th>최근 공시가</th></tr>${rest.map((u) => { const t = yr(u), l = t[t.length - 1]; return `<tr><td>${esc(u[0] || '—')}층 · ${m2n(u[1])}㎡</td><td>${esc(u[2] || '—')}</td><td>${l ? man2(l[1]) + ' (' + String(l[0]).slice(2) + '년)' : '—'}</td></tr>`; }).join('')}</table></details>` : '';
+    const gsOf = (h) => { const dm = String(h[0]).split('-').map(Number), gy = dm[1] * 100 + dm[2] >= 430 ? dm[0] : dm[0] - 1, us = J.u.filter((u) => Math.abs(u[1] - h[2]) <= 0.05 && String(u[0]) === String(h[1])), vs = us.map((u) => (yr(u).find((t) => t[0] === gy) || [])[1]).filter((v) => v != null); return vs.length ? `공시가 ${man2(vs.reduce((p, q) => p + q, 0) / vs.length)}(${String(gy).slice(2)}년)` : '공시가 미확인'; };
     const TXD = (window.RT_TX || {})[b], byH = {}; ((TXD && TXD.r) || []).forEach((t) => { if (t[2] === x[2]) byH[`${String(t[1]).slice(0, 7)}-${String(t[20] || '').padStart(2, '0')}|${t[5]}|${t[4]}`] = t[6]; });
     const hAge = (h) => { const by = byH[`${h[0]}|${h[1]}|${h[2]}`] || x[6]; return by ? `${by}년 · ${TX_NOW - by}년 차` : '연식 미확인'; };   // 작업143: 같은 거래의 건축년도(없으면 누른 거래 것)
     // 작업146: 공시가 파일의 '이 지번 거래'(h)가 빈 지번(새로 붙은 지번)은 거래 내역 자료의 같은 지번 거래를 그대로 옮겨 보여 줌(값 새로 계산 없음 — 감정가는 화면 '추정 감정가'와 같은 매매가 − P)
     const txH = () => ((TXD && TXD.r) || []).filter((t) => t[2] === x[2]).map((t) => [`${String(t[1]).slice(0, 7)}-${String(t[20] || '').padStart(2, '0')}`, t[5], t[4], t[7], t[3], t[14] === 0 ? 1 : 0, t[17] || '', t[7] != null && t[13] != null ? Math.round((t[7] - t[13]) * 1000) / 1000 : null, t[13], t[11], t[21] || '', t[22], t[23], t[24]]).sort((a, b) => (a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0));
     const HH = J.h && J.h.length ? J.h : txH(), JH = HH === J.h ? J : Object.assign({}, J, { h: HH });
-    const hsA = HH.map((h) => `<tr><td>${esc(String(h[0]).replace(/-/g, '.'))}</td><td>${esc(x[2])}<div class="rt-gsest">${h[10] ? esc(h[10]) + ' · ' : ''}${esc(h[1] || '—')}층 · ${hAge(h)}</div><div class="rt-gsest">전용 ${py1(h[2])}평 · ${landTxt(h[12], h[13])}</div></td><td><b>${eok(h[3])}</b><div class="rt-gsest">${gsOf(h)}</div>${apOf(h[3], h[8]) ? `<div class="rt-gsest">${apOf(h[3], h[8])}</div>` : ''}<div class="rt-gsest">추정 전세 ${h[11] == null ? '-' : eok(h[11])}</div></td><td>${dash(h[9], eok)} (${dash(h[8], eokP)})</td></tr>`);
+    const hsA = HH.map((h) => `<tr><td>${esc(String(h[0]).replace(/-/g, '.'))}</td><td>${esc(x[2])}<div class="rt-gsest">${h[10] ? esc(h[10]) + ' · ' : ''}${esc(h[1] || '—')}층 · ${hAge(h)}</div><div class="rt-gsest">전용 ${py1(h[2])}평 · ${landTxt(h[12], h[13])}</div></td><td><b>${eok2(h[3])}</b><div class="rt-gsest">${gsOf(h)}</div>${apOf(h[3], h[8]) ? `<div class="rt-gsest">${apOf(h[3], h[8])}</div>` : ''}<div class="rt-gsest">추정 전세 ${h[11] == null ? '-' : eok2(h[11])}</div></td><td>${dash(h[9], eok)} (${dash(h[8], eokP)})</td></tr>`);
     window.__rtGsRows = hsA; window.__rtGsShown = Math.min(20, hsA.length); const hs = hsA.slice(0, 20).join('');   // 117차: 처음 20건 + 더 보기
     const sub = sc.sub && q.s && q.s[sc.sub] ? sc.sub : null, ql = sub ? q.s[sub] : q.t, nm = sub ? sub + ' 하위구역' : (sc.moa ? '타운' : '구역');
     return `<h3 class="rt-gsh">${esc(x[2])}</h3><div class="rt-gsmeta">${esc(J.t || '공동주택')} · 준공 ${x[6] ? esc(x[6]) + '년(' + (TX_NOW - x[6]) + '년 차)' : '—'} · 전용 ${m2n(x[4])}㎡${x[3] ? ' · 대지권 ' + m2n(x[3]) + '㎡' : ''} · ${esc(x[5] || '—')}층</div>`
@@ -4268,7 +4281,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const U = [...M.values()].sort((a, b) => (parseFloat(a.f) || 0) - (parseFloat(b.f) || 0) || a.a - b.a || String(a.h).localeCompare(String(b.h)));
     const ys = [...new Set(U.flatMap((o) => Object.keys(o.y).map(Number)))].sort((a, b) => b - a);
     const head = `<tr><th>층·전용</th><th>호</th>${ys.map((y) => `<th>${String(y).slice(2)}년</th>`).join('')}</tr>`;
-    const body = U.map((o) => `<tr><td>${esc(o.f || '—')}층 · ${m2n(o.a)}㎡</td><td>${esc(o.h || '—')}</td>${ys.map((y) => `<td>${o.y[y] == null ? '—' : man(o.y[y])}</td>`).join('')}</tr>`).join('');
+    const body = U.map((o) => `<tr><td>${esc(o.f || '—')}층 · ${m2n(o.a)}㎡</td><td>${esc(o.h || '—')}</td>${ys.map((y) => `<td>${o.y[y] == null ? '—' : man2(o.y[y])}</td>`).join('')}</tr>`).join('');
     return `<h3 class="rt-gsh">${esc(key)}</h3><div class="rt-gsmeta">공동주택 · ${U.length}개 호</div><h4 class="rt-gsh4">호별 연도별 공시가</h4><div class="rt-gsnote">공동주택가격(국토교통부 공시) · 표를 옆으로 밀면 이전 연도가 보여요</div><div class="rt-gsscr rt-gsq-sc"><table class="rt-gstab rt-gsq-tab">${head}${body}</table></div>`;
   }
   function gsqAdd(sec, b){
@@ -4306,7 +4319,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     if (t.hasAttribute('data-rt-txmore')) { txMore(body); return; }
     if (t.hasAttribute('data-rt-txj')) { const x = body.__tx.rows[+t.dataset.rtTxj]; if (x) gsOpen(body.__tx.sc.b, x, body.__tx.sc, body.__tx.r); }
   });
-  (function(){ const st = document.createElement('style'); st.textContent = '.rt-gsside{font-size:10.5px;color:var(--ink-muted,#5B6670);}.rt-gsjump{display:inline-block;font-size:10px;font-weight:700;padding:0 4px;border-radius:6px;background:#EEF1F4;color:#5B6670;white-space:nowrap;}.rt-gsjump-hi{background:#FFEDD5;color:#C2410C;}.rt-gsyr{font-size:10.5px;color:var(--ink-muted,#5B6670);line-height:1.5;}.rt-gsyr summary{cursor:pointer;color:var(--info,#1E5FA8);display:inline;list-style:none;}.rt-gsyr summary::-webkit-details-marker{display:none;}.rt-gsyr summary::after{content:" ▾";}.rt-gsyr[open] summary::after{content:" ▴";}.rt-gsfix{display:inline-block;font-size:11px;color:#C2410C;cursor:help;}#rtSec .rt-txtab .rt-gsyr,#rtSec .rt-txtab .rt-txpr .rt-txgs,#rtSec .rt-txtab .rt-txloc .rt-txsub{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;}.rt-txage,.rt-gsside,.rt-gsjump{white-space:nowrap;}';
+  (function(){ const st = document.createElement('style'); st.textContent = '.rt-gsside{font-size:10.5px;color:var(--ink-muted,#5B6670);}.rt-gsjump{display:inline-block;font-size:10px;font-weight:700;padding:0 4px;border-radius:6px;background:#EEF1F4;color:#5B6670;white-space:nowrap;}.rt-gsup{background:#FEE2E2;color:#DC2626;}.rt-gsdn{background:#DBEAFE;color:#1D4ED8;}.rt-gsjump-hi{background:#FECACA;color:#991B1B;}.rt-gsyr{font-size:10.5px;color:var(--ink-muted,#5B6670);line-height:1.5;}.rt-gsyr summary{cursor:pointer;color:var(--info,#1E5FA8);display:inline;list-style:none;}.rt-gsyr summary::-webkit-details-marker{display:none;}.rt-gsyr summary::after{content:" ▾";}.rt-gsyr[open] summary::after{content:" ▴";}.rt-gsfix{display:inline-block;font-size:11px;color:#C2410C;cursor:help;}#rtSec .rt-txtab .rt-gsyr,#rtSec .rt-txtab .rt-txpr .rt-txgs,#rtSec .rt-txtab .rt-txloc .rt-txsub{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;}.rt-txage,.rt-gsside,.rt-gsjump{white-space:nowrap;}';
     document.head.appendChild(st); })();   // 작업143 시험
   (function(){ const st = document.createElement('style'); st.textContent = '.rt-txh{margin:14px 0 6px;font-size:14px;}.rt-txtag{display:inline-block;margin-left:4px;padding:0 5px;border-radius:8px;font-size:10.5px;background:var(--neutral-bg,#EEF1F4);color:var(--ink-muted,#5B6670);}.rt-txgs{font-size:11px;color:var(--ink-muted,#5B6670);}'
     + '.rt-txj{background:none;border:0;padding:0;font:inherit;color:var(--info,#1E5FA8);text-decoration:underline dotted;cursor:pointer;text-align:left;}'
@@ -4317,7 +4330,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     + '.rt-gsx{background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:inherit;min-width:36px;min-height:32px;}.rt-gsh{margin:0 0 4px;font-size:17px;}.rt-gsmeta{font-size:12.5px;color:var(--ink-muted,#5B6670);}.rt-gsh4{margin:14px 0 6px;font-size:13.5px;}.rt-gsnote{font-size:11.5px;color:var(--ink-muted,#5B6670);margin-bottom:4px;}'
     + '.rt-gstab{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;}.rt-gstab th,.rt-gstab td{padding:3px 5px;border-bottom:1px solid var(--border,#E2E7EC);text-align:left;vertical-align:top;}.rt-gsscr{max-height:300px;overflow:auto;}.rt-gsrest{margin-top:6px;font-size:12px;}'
     + '.rt-gsest{font-size:11.5px;color:var(--ink-muted,#5B6670);}.rt-gstag{display:inline-block;margin-left:5px;padding:0 5px;border-radius:8px;font-size:10.5px;font-weight:400;background:var(--neutral-bg,#EEF1F4);color:var(--ink-faint,#8A949C);}'
-    + '.rt-gssvg{width:100%;height:auto;}.rt-gsgl{stroke:var(--border,#E2E7EC);stroke-width:1;}.rt-gs0{stroke:var(--ink-muted,#5B6670);stroke-width:1.2;}.rt-gsax{font-size:10px;fill:var(--ink-muted,#5B6670);}.rt-gsln{fill:none;stroke:var(--info,#1E5FA8);stroke-width:2;}.rt-gsdot{fill:var(--warn,#C2410C);}.rt-gsdx{fill:none;stroke:var(--warn,#C2410C);stroke-width:1.5;}'
+    + '.rt-gssvg{width:100%;height:auto;touch-action:pan-y;}.rt-gsguide{stroke:#94A3B8;stroke-width:1;pointer-events:none;}.rt-gsgdot{fill:#fff;stroke:#1E3A8A;stroke-width:2;pointer-events:none;}.rt-gsgl{stroke:var(--border,#E2E7EC);stroke-width:1;}.rt-gs0{stroke:var(--ink-muted,#5B6670);stroke-width:1.2;}.rt-gsax{font-size:10px;fill:var(--ink-muted,#5B6670);}.rt-gsln{fill:none;stroke:var(--info,#1E5FA8);stroke-width:2;}.rt-gsdot{fill:var(--warn,#C2410C);}.rt-gsdx{fill:none;stroke:var(--warn,#C2410C);stroke-width:1.5;}'
     + '.rt-gsleg{font-size:11px;color:var(--ink-muted,#5B6670);}.rt-gsk1,.rt-gsk2{display:inline-block;width:12px;height:3px;margin:0 4px 2px 0;vertical-align:middle;}.rt-gsk1{background:var(--warn,#C2410C);height:8px;width:8px;border-radius:50%;}.rt-gsk2{background:var(--info,#1E5FA8);margin-left:8px;}'
     + 'html.rt-sp-tight .table-wrap{overflow:visible!important;max-width:none!important;}html.rt-sp-tight table.redev-table{min-width:1100px;}'
     + 'html.rt-sp-tight table.redev-table td .badge,html.rt-sp-tight table.redev-table td .rt-lg,html.rt-sp-tight table.redev-table td .rt-ty{white-space:nowrap;}'   // A92: 배지 한 줄
