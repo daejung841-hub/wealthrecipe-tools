@@ -3034,6 +3034,8 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   const z0 = (v) => (v == null ? v : Math.max(0, v));   // 43차(40차 규칙): 마이너스 프리미엄은 0원으로 표시
   const cenP = (t) => cen(t && t.map(z0));
   const OLDB = (b) => (b.old ? `<span class="rt-oldb" tabindex="0" role="note" data-rt-old data-rt-tip="사업시행인가 후 5년 이상 경과, 감정가가 오래전 기준이라 프리미엄이 크게 보일 수 있음${esc(' (' + String(b.old).replace(/^감정 시점 오래됨\(?/, '').replace(/\)$/, '') + ')')}">감정 시점 오래됨</span>` : '');   // 43차: v3.3_b 감정시점(사업시행인가 5년↑)
+  const RT21_LT = {"11740UQ181PS202412090001":"최근 1년 거래 2건 · 예전 계산 값","11000UQ181PS201912150535":"마지막 거래 2026년 2분기","LSMD_CONT_UD602_11_202610.shp#498":"마지막 거래 2026년 2분기","11560UQ181PS202505220001":"마지막 거래 2026년 2분기","11110UQ181PS202501220001":"마지막 거래 2026년 2분기","11530UQ181PS202504140001":"마지막 거래 2026년 2분기","11000UQ181PS202506170001":"최근 1년 거래 1건 · 예전 계산 값","11530UQ181PS202607010001":"마지막 거래 2026년 2분기","LSMD_CONT_UD602_11_202610.shp#496":"마지막 거래 2026년 2분기","11530UQ181PS202506250001":"마지막 거래 2026년 2분기","11470UQ181PS202512170001":"마지막 거래 2026년 1분기","ADD:신통기획:160":"마지막 거래 2026년 2분기","ADD:신통기획:169":"마지막 거래 2026년 2분기","ADD:모아타운:125-126":"마지막 거래 2026년 2분기","ADD:모아타운:260":"마지막 거래 2026년 2분기","ADD:모아타운:302":"마지막 거래 2026년 2분기","ADD:모아타운:v50:갈타5_20":"마지막 거래 2026년 2분기","ADD:모아타운:316":"마지막 거래 2026년 2분기","11000UQ181PS202302070002":"마지막 거래 2026년 2분기","11000UQ181PS201912150087":"최근 1년 거래 0건 · 예전 계산 값","11000UQ181PS201912150635":"최근 1년 거래 2건 · 예전 계산 값","11000UQ181PS202409250002":"마지막 거래 2026년 1분기","11380UQ181PS202606290001":"마지막 거래 2026년 2분기","ADD:서울_일반재개발:84":"마지막 거래 2026년 2분기","LSMD_CONT_UD602_41_202610.shp#300":"마지막 거래 2026년 2분기","LSMD_CONT_UD602_41_202610.shp#94":"최근 1년 거래 2건 · 예전 계산 값"};   // 작업156: 대표 프리미엄의 마지막 거래가 6개월 넘은 구역·최근 1년 거래가 3건 안 돼 예전 계산 값이 남은 구역(기준일 2026-12-23, 값은 그대로 두고 옆에 표시만)
+  const LTB = (b) => (b && RT21_LT[b.b] ? `<span class="rt-ltb">${esc(RT21_LT[b.b])}</span>` : '');
   // 49차: 투자금·프리미엄 칸 배지 설명(제목, 본문). 계산 조건 — 이주비: C탭 투자금 계산 방식이 '이주비'(관리처분 이후 이주 단계) · 감정 시점 확인 필요: 그중 감정 시점이 오래된 곳 · 참고: C탭 상태 '거래 적음·참고'(대표 기간 거래 3~4건) · 직거래 위주: 상태 '직거래 위주·확인 필요'
   const TGT = { mig: ['이주비 기준', '관리처분 이후 구역이라 이주비 대출을 활용한다고 보고 계산한 추정 투자금이에요.'],
     mig2: ['감정 시점 확인 필요', '이주비 기준 투자금인데, 감정평가 시점이 오래돼 실제 이주비와 차이가 클 수 있어요. 조합 안내로 확인해 주세요.'],
@@ -3050,7 +3052,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     of: (b) => { if (b.s === 'none') return rb('none', '판단 불가(거래 부족)');   // 116차
       if (b.s === 'direct') return `<span class="rt-bdg" data-rt-hb="dir" tabindex="0" data-rt-tip-h="${esc(TGT.dir[0])}" data-rt-tip="${esc(TGT.dir[1])}">직거래 위주·확인 필요</span>`;
       const ok = b.s === 'ok' || b.s === 'few', ref = b.s === 'few' ? '<small>참고</small>' : '';
-      const iv = ok && b.inv && b.inv[0] != null ? rb('inv', `투자금 ${e1(b.inv[0])}${ref}`) : '', pv = ok && b.p && b.p[0] != null ? rb('p', `프리미엄 ${e1(z0(b.p[0]))}${ref}`) : '';
+      const iv = ok && b.inv && b.inv[0] != null ? rb('inv', `투자금 ${e1(b.inv[0])}${ref}`) : '', pv = ok && b.p && b.p[0] != null ? rb('p', `프리미엄 ${e1(z0(b.p[0]))}${ref}${RT21_LT[b.b] ? '<small> · ' + esc(RT21_LT[b.b]) + '</small>' : ''}`) : '';
       return iv || pv ? iv + pv : rb('none', '자료 없음'); } };
   const won = (m) => (m == null ? '' : `평당 약 ${Number(m).toLocaleString('ko-KR')}만원`);
   const norm = (s) => String(s || '').replace(/[-\s]/g, '');
@@ -3076,7 +3078,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   function cardText(o){   // 39차: 카드 한 줄 "투자금 2.3억 · 프리미엄 1.7억"(대표값), 참고·이주비 작게, 값 없음 '—'. 경계 확인 필요는 줄 없음
     const b = o.b; if (b.s === 'chk') return ''; if (b.s === 'direct') return '직거래 위주·확인 필요';   // 43차
     const r = { inv: b.s === 'ok' || b.s === 'few' ? b.inv : null, p: b.s === 'ok' || b.s === 'few' ? b.p : null }, ref = b.s === 'few' ? tg('ref', '참고') : '';
-    return `투자금 ${r.inv && r.inv[0] != null ? e1(r.inv[0]) + (b.mig ? tg(b.mig === 2 ? 'mig2' : 'mig', '이주비') : '') + ref : '—'} · 프리미엄 ${r.p && r.p[0] != null ? e1(z0(r.p[0])) + ref : '—'}`;
+    return `투자금 ${r.inv && r.inv[0] != null ? e1(r.inv[0]) + (b.mig ? tg(b.mig === 2 ? 'mig2' : 'mig', '이주비') : '') + ref : '—'} · 프리미엄 ${r.p && r.p[0] != null ? e1(z0(r.p[0])) + ref + LTB(b) : '—'}`;
   }
 
   (function(){ const s = document.createElement('style'); s.textContent = '.rt-line{margin-top:4px;font-size:12.5px;line-height:1.45;color:var(--ink-muted,#5B6670);word-break:keep-all;overflow-wrap:anywhere;}'
@@ -3088,6 +3090,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     + '.rt-c-i{stroke:#5B7FD6;stroke-dasharray:5 3;}.rt-d-i{fill:#5B7FD6;}.rt-b-i{background:#5B7FD6;}.rt-st{stroke:#CBD3DA;}.rt-c-p{stroke:#1E3A8A;}.rt-c-j{stroke:#0F766E;}.rt-d-p{fill:#1E3A8A;}.rt-d-j{fill:#0F766E;}.rt-b-p{background:#1E3A8A;}.rt-b-j{background:#0F766E;}.rt-ax{stroke:var(--border,#DCE3E9);}.rt-zero{stroke:var(--ink-faint,#93A1AC);}.rt-gapbg{fill:var(--ink-faint,#93A1AC);opacity:.13;}.rt-gaptx{fill:var(--ink-muted,#5B6670);font-size:9px;}.rt-tx{fill:var(--ink-muted,#5B6670);font-size:10px;}.rt-st{stroke:var(--ink-faint,#93A1AC);}.rt-stx{fill:var(--ink-muted,#5B6670);font-size:9px;}.rt-guide{stroke:var(--ink-muted,#5B6670);}'
     + '.rt-line b.rt-cv,#rtSec b.rt-cv{font-weight:800;color:var(--ink,#1F2A33);}#rtSec .rt-grid dd{font-weight:500;}#rtSec td.rt-wrap{white-space:normal;}.rt-mv{stroke:#8A96A0;}.rt-d-mv{fill:#8A96A0;}#rtSec .rt-lg i.rt-b-mv{height:0;border-top:2px dotted #8A96A0;border-radius:0;}'   // 32차: 굵은 대표값, 이주 이후 회색 점선
     + '#rtSec .rt-warnl{margin:0 0 6px;font-size:12px;line-height:1.45;color:#B45309;word-break:keep-all;}:root[data-theme="dark"] #rtSec .rt-warnl{color:#FDBA74;}#rtSec h4.rt-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;}#rtSec .rt-bdgs{display:inline-flex;flex-wrap:wrap;gap:4px 6px;margin-left:auto;align-items:center;}#rtSec .rt-bdg{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--neutral-bg,#EDF1F4);color:var(--ink,#1F2A33);white-space:nowrap;}#rtSec .rt-bdg small{font-size:10.5px;font-weight:600;color:var(--ink-muted,#5B6670);margin-left:4px;}#rtSec .rt-ref{font-size:11.5px;font-weight:600;color:var(--ink-muted,#5B6670);}#rtSec .rt-hnote{margin:2px 0 6px;font-size:11.5px;color:var(--ink-muted,#5B6670);}'   // 35차: 제목 줄 배지(시세보정 칸 칩과 같은 크기·모양), 반기 안내
+    + '.rt-ltb{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:#9A3412;white-space:nowrap;}:root[data-theme="dark"] .rt-ltb{color:#FDBA74;}'   // 작업156
     + '.rt-oldb{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#FFF4E5;color:#9A3412;border:1px solid #FDBA74;cursor:help;white-space:nowrap;vertical-align:1px;}.rt-sb .rt-oldb{margin-left:0;font-size:11.5px;padding:2px 9px;}'
     + '.rt-tipbox{position:fixed;z-index:100000;background:#182430;color:#fff;font-size:12.5px;line-height:1.55;padding:9px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(12,20,28,.22);pointer-events:none;word-break:keep-all;}'
     + '.rt-region{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;}.rt-region button{font:inherit;font-size:13px;font-weight:600;padding:6px 14px;min-height:36px;border:1px solid var(--border,#DCE3E9);border-radius:999px;background:var(--card,#fff);color:var(--ink-muted,#5B6670);cursor:pointer;}.rt-region button[aria-pressed="true"]{background:var(--accent,#1E3A8A);border-color:var(--accent,#1E3A8A);color:#fff;}.rt-regn{font-size:12.5px;color:var(--ink-muted,#5B6670);}'
@@ -3127,7 +3130,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const town = !!b.town, f = flowText(b.fl), few = b.s === 'few' ? ' · ' + tg('ref', '참고', 'span') : '';
     // 32차(v3): 대표값 굵게 + 하위25%~상위25% 범위. 이주비 방식 구역은 '이주비 기준'
     let g = `<dt>${town ? '추정 투자금(타운)' : '추정 투자금'}</dt><dd>${cen(b.inv)}${MIG(b)}${few}</dd>`
-      + (b.p ? `<dt>${town ? '추정 프리미엄(타운)' : '추정 프리미엄'}</dt><dd>${cenP(b.p)}${few}${OLDB(b)}</dd>` : '')
+      + (b.p ? `<dt>${town ? '추정 프리미엄(타운)' : '추정 프리미엄'}</dt><dd>${cenP(b.p)}${few}${OLDB(b)}${LTB(b)}</dd>` : '')
       + (b.py != null ? `<dt>매매 평당가</dt><dd>${esc(won(b.py))}</dd>` : '')
       + `<dt>기간·건수</dt><dd>최근 ${b.per}개월 ${b.n}건${f === '▲' ? ' ▲' : f ? ' · ' + esc(f) : ''}</dd>`
       + (b.sm || b.nn ? `<dt>참고</dt><dd>${[b.sm ? '거래 소형 위주·참고' : '', b.nn ? '준신축 많음' : ''].filter(Boolean).join(' · ')}</dd>` : '');   // 합본 4): C탭 v3.1 '소형위주'·'준신축' 열
@@ -4035,7 +4038,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const o = rtOf(r), b = o && o.b, ok = b && b.inv && b.n;
     const top = ok
       ? `<div class="ms-sum">최근 ${b.per}개월 거래 <b>${b.n}건</b> 기준 · 초기 투자금 가운데 <b>${msWon(b.inv[0])}</b> <span class="ms-rg">(${msWon(b.inv[1])}~${msWon(b.inv[2])})</span>`
-        + (b.p ? ` · 추정 프리미엄 <b>${msWon(Math.max(0, b.p[0]))}</b> <span class="ms-rg">(${msWon(Math.max(0, b.p[1]))}~${msWon(Math.max(0, b.p[2]))})</span>` : '') + (b.s === 'few' ? ' <span class="ms-few">거래 적음 · 참고</span>' : '') + '</div>'
+        + (b.p ? ` · 추정 프리미엄 <b>${msWon(Math.max(0, b.p[0]))}</b> <span class="ms-rg">(${msWon(Math.max(0, b.p[1]))}~${msWon(Math.max(0, b.p[2]))})</span>` : '') + (b.s === 'few' ? ' <span class="ms-few">거래 적음 · 참고</span>' : '') + LTB(b) + '</div>'
       : '<div class="ms-sum ms-none">최근 거래가 적어 구역 요약이 없어요. 아래에 본 거래 값을 넣으면 계산은 돼요.</div>';
     const F = [['m', '매매가', '필수'], ['j', '전세가(보증금)', '필수'], ['h', '공시가', '선택'], ['v', '비례율(%)', '선택'], ['u', '조합원분양가', '선택']];
     const sv = msGet(r);
@@ -4517,7 +4520,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   function flDraw(box, D){
     const W = Math.max(280, Math.round(box.clientWidth || 520)), mob = W < 480, ML = mob ? 34 : 42, MR = 10, MT = 18, MB = 22, n = D.q.length;
     const X = (i) => ML + (W - ML - MR) * i / Math.max(1, n - 1);
-    const vs = D.vs == null ? 0 : D.vs, T = D.t.map((v, i) => (i < vs ? null : v)), M = D.m.map((v, i) => (i < vs ? null : v)), dsh = D.ue ? D.t.map(() => 1) : D.e;   // A97: 조합원분양가 값의 시점 앞은 그리지 않음
+    const vs = D.vs == null ? 0 : D.vs, T = D.t.map((v, i) => (i < vs || D.uo ? null : v)), M = D.m.map((v, i) => (i < vs || D.uo ? null : v)), dsh = D.ue ? D.t.map(() => 1) : D.e;   // A97: 조합원분양가 값의 시점 앞은 그리지 않음
     const mkG = []; D.mk.forEach((m, j) => { const g = mkG[mkG.length - 1]; if (g && g.i === m[0]) { g.j.push(j); g.nm.push(m[1]); } else mkG.push({ i: m[0], j: [j], nm: [m[1]] }); });   // 같은 분기 단계는 이름표 하나로
     const mkW = (s) => String(s).length * 11 + 8, mkN = mkG.some((g, k) => k > 0 && X(g.i) - X(mkG[k - 1].i) < (mkW(g.nm.join('·')) + mkW(mkG[k - 1].nm.join('·'))) / 2) || mkG.some((g) => mkW(g.nm.join('·')) > W - ML - MR);
     const dots = (v, Y, c) => v.map((y, i) => (y != null && (i === 0 || v[i - 1] == null) && (i === n - 1 || v[i + 1] == null) ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="3.5" fill="${c}"/>` : '')).join('');
@@ -4542,11 +4545,11 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const Y2 = (v) => MT + (H2 - MT - MB) * (1 - (v - z0) / (z1 - z0));
     const mpos = M, clipId = 'rtFlClip' + D.id;
     const s2 = `<svg width="${W}" height="${H2}" role="img" aria-label="안전마진과 구역 프리미엄"><defs><clipPath id="${clipId}a"><rect x="0" y="0" width="${W}" height="${Y2(0).toFixed(1)}"/></clipPath><clipPath id="${clipId}b"><rect x="0" y="${Y2(0).toFixed(1)}" width="${W}" height="${H2}"/></clipPath></defs>`
-      + `${grid(tk2, Y2, H2)}${pre(H2)}${marks(H2)}${line(D.p, Y2, FLC.p, 1.6, D.e)}<g clip-path="url(#${clipId}a)">${line(mpos, Y2, FLC.m, 2.6, dsh)}${dots(mpos, Y2, FLC.m)}</g><g clip-path="url(#${clipId}b)">${line(mpos, Y2, FLC.neg, 2.6, dsh)}${dots(mpos, Y2, FLC.neg)}</g>${yrs(H2)}`
+      + `${grid(tk2, Y2, H2)}${pre(H2)}${marks(H2)}${line(D.p, Y2, FLC.p, 1.6, D.e)}${dots(D.p, Y2, FLC.p)}<g clip-path="url(#${clipId}a)">${line(mpos, Y2, FLC.m, 2.6, dsh)}${dots(mpos, Y2, FLC.m)}</g><g clip-path="url(#${clipId}b)">${line(mpos, Y2, FLC.neg, 2.6, dsh)}${dots(mpos, Y2, FLC.neg)}</g>${yrs(H2)}`
       + `<line class="rt-fl-xh" x1="0" x2="0" y1="${MT}" y2="${H2 - MB}" stroke="#61707D" stroke-width="1" style="display:none"/><rect x="${ML}" y="${MT}" width="${W - ML - MR}" height="${H2 - MT - MB}" fill="transparent"/></svg>`;
     const lg = (a) => `<div class="rt-fl-lg">${a.map(([c, nm, k]) => `<span><i class="${k || ''}" style="${k === 'sw' ? 'background:' + c : k === 'dash' ? 'color:' + c : 'background:' + c}"></i>${nm}</span>`).join('')}</div>`;
     box.innerHTML = `<div class="rt-fl-pt">비교 아파트와 구역 예상 총매가 (억 원)</div>${lg([[FLC.kb, '비교 아파트 34평 KB'], [FLC.t, D.ue ? '구역 예상 총매가(추정 조합원분양가로 계산, 점선)' : '구역 예상 총매가'], ['rgba(30,142,90,.35)', '안전마진(+)', 'sw'], ['rgba(180,35,24,.35)', '안전마진(−)', 'sw']])}${s1}`
-      + `<div class="rt-fl-pt">안전마진과 구역 프리미엄 (억 원)</div>${lg([[FLC.m, '안전마진'], [FLC.neg, '0 아래'], [FLC.p, '구역 프리미엄(추정)'], [FLC.ax, '점선 = 거래 적은 분기 추정', 'dash']])}${s2}`
+      + `<div class="rt-fl-pt">안전마진과 구역 프리미엄 (억 원)</div>${lg([[FLC.m, '안전마진'], [FLC.neg, '0 아래'], [FLC.p, '구역 프리미엄(추정)'], [FLC.ax, '점선 = 거래 적은 분기 추정·최근 1년 묶음', 'dash']])}${s2}`
       + (mkN ? `<div class="rt-fl-mkl">${D.mk.map((m, j) => `<span>${flNum[j] || ''} ${esc(m[1])} ${esc(m[2])}</span>`).join('')}</div>` : '')
       + (D.vs ? `<div class="rt-fl-prel">${D.vc ? `조합원분양가가 ${esc(D.vt.replace(/^(\d+)\.0?(\d+)$/, '$1년 $2월'))} 값이라, 그 앞 분기(회색)는 그리지 않고 가장 최근 분기(${esc(flQ(D.q[D.last]))})만 견줬어요.` : `회색 구간은 조합원분양가(${esc(D.vt.replace(/^(\d+)\.0?(\d+)$/, '$1년 $2월'))} 기준)가 나오기 전이라 예상 총매가·안전마진을 그리지 않았어요.`}</div>` : '');
     const svgs = [...box.querySelectorAll('svg')], tip = document.getElementById('rtFlTip') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'rtFlTip' }));
@@ -4554,7 +4557,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
       box.querySelectorAll('.rt-fl-xh').forEach((l) => { l.setAttribute('x1', X(i)); l.setAttribute('x2', X(i)); l.style.display = ''; });
       const row = (c, k, v, cls) => `<div class="r"><span class="k"><i style="background:${c}"></i>${k}</span><b${cls ? ` class="${cls}"` : ''}>${v}</b></div>`, mk = D.mk.filter((m) => m[0] === i).map((m) => m[1]).join('·');
       tip.innerHTML = `<div class="h">${flQ(D.q[i])}${mk ? ' · ' + esc(mk) : ''}</div>` + row(FLC.kb, '비교 아파트 KB', flE(D.kb[i])) + row(FLC.t, D.ue ? '예상 총매가(추정)' : '예상 총매가', T[i] == null ? '—' : flE(T[i]) + (D.e[i] ? ' *' : ''))
-        + row(M[i] != null && M[i] < 0 ? FLC.neg : FLC.m, '안전마진', flS(M[i]), M[i] != null && M[i] < 0 ? 'neg' : '') + row(FLC.p, '구역 프리미엄', flE(D.p[i]) + (D.e[i] ? ' *' : '')) + (D.e[i] ? '<div class="f">* 거래 적은 분기, 앞뒤 분기 사이 추정</div>' : '');
+        + row(M[i] != null && M[i] < 0 ? FLC.neg : FLC.m, '안전마진', flS(M[i]), M[i] != null && M[i] < 0 ? 'neg' : '') + row(FLC.p, '구역 프리미엄', D.e[i] === 3 ? '최근 거래 부족' : flE(D.p[i]) + (D.e[i] ? ' *' : '')) + (D.e[i] === 4 ? `<div class="f">* ${esc(D.pn || '최근 거래 적음')}</div>` : D.e[i] === 2 ? '<div class="f">* 최근 1년 묶음(최근 4개 분기 거래를 묶은 가운데값)</div>' : D.e[i] === 1 ? '<div class="f">* 거래 적은 분기, 앞뒤 분기 사이 추정</div>' : '');
       tip.style.display = 'block'; TIPX(tip, [box, e.currentTarget], r0.left + X(i)); };   // 작업2021: 좌우만 따라감(그래프 묶음 위 자리, 선을 가리지 않음)
     const out = () => { tip.style.display = 'none'; box.querySelectorAll('.rt-fl-xh').forEach((l) => { l.style.display = 'none'; }); };
     svgs.forEach((s) => { s.addEventListener('mousemove', move); s.addEventListener('touchmove', move, { passive: true }); s.addEventListener('touchstart', move, { passive: true }); s.addEventListener('mouseleave', out); s.addEventListener('touchend', out); });
@@ -4562,18 +4565,20 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   }
   function flowSec(tb, r){
     if (tb.querySelector('#rtFlow') || tb.dataset.rtFlw === uid(r)) return; tb.dataset.rtFlw = uid(r);
-    loadFlow().then(() => { const D0 = (window.RT_FLOW95 || {})[uid(r)]; if (!D0 || tb.querySelector('#rtFlow')) return;
+    loadFlow().then(() => { const D0 = (window.RT_FLOW95 || {})[uid(r)]; if (!D0 && (window.RT_FLOW95_WAIT || {})[uid(r)] && !tb.querySelector('#rtFlow')) { tb.insertAdjacentHTML('beforeend', '<div class="modal-section" id="rtFlow"><h4>흐름 <span class="rt-fl-tag">추정 참고</span></h4><div class="rt-fl-sum"><span class="rt-fl-w">비교할 아파트를 찾는 중</span></div></div>'); try { arrange(tb); } catch (e) { /* 순서 맞추기는 없어도 됨 */ } return; }   // 작업156: 숨긴 구역은 한 줄만
+      if (!D0 || tb.querySelector('#rtFlow')) return;
       const cmK = FLOW_CMP === 'top3' && FLOW_CMP_WIDE ? 'top3w' : FLOW_CMP, cmN = cmK === 'top3w' ? (D0.cmnw || 0) : (D0.cmn || 0);
       const cmOk = FLOW_CMP === 'now' || (D0.cm && D0.cm[cmK] && (FLOW_CMP !== 'top3' || cmN >= FLOW_CMP_MIN));   // ③은 조건 맞는 단지가 FLOW_CMP_MIN곳보다 적으면 지금 방식으로
       const cmk = cmOk ? cmK : 'now', cmx = D0.cm && D0.cm[cmk];
-      const D = cmk === 'now' || !cmx ? D0 : Object.assign({}, D0, { kb: cmx.kb, m: cmx.m, c: cmx.c, last: cmx.last });
-      const cmNote = cmk === 'now' ? (FLOW_CMP !== 'now' ? '조건에 맞는 단지가 1곳뿐이거나 없어 지금 주변 비교 단지(임시) 평균으로 그렸어요.' : '비교 아파트는 지금 주변 비교 단지(임시)예요.')
+      const pk = FLOW_CMP === 'top3' && D0.pk;   // 작업155: 같은 생활권으로 다시 고른 비교(또는 대표님이 정한 비교)가 있으면 그것이 기본
+      const D = pk ? Object.assign({}, D0, { kb: pk.kb, m: pk.m, c: pk.c, last: pk.last }) : cmk === 'now' || !cmx ? D0 : Object.assign({}, D0, { kb: cmx.kb, m: cmx.m, c: cmx.c, last: cmx.last });
+      const cmNote = pk ? esc(pk.note || '') : cmk === 'now' ? (FLOW_CMP !== 'now' ? '조건에 맞는 단지가 1곳뿐이거나 없어 지금 주변 비교 단지(임시) 평균으로 그렸어요.' : '비교 아파트는 지금 주변 비교 단지(임시)예요.')
         : cmk === 'top1' ? `비교 아파트는 구역에서 ${esc(cmx.sc)} 안, 준공 10년 이내·300세대 이상 단지 중 34평 시세가 가장 높은 1곳이에요.`
         : `비교 아파트는 구역에서 ${esc(cmx.sc)} 안, 준공 10년 이내·300세대 이상 단지 중 34평 시세가 높은 ${cmx.c.length < 3 ? '조건에 맞는 ' + cmx.c.length + '곳' : '상위 3곳'}의 평균이에요.`;
       const L = D.last, m = D.m[L], neg = m != null && m < 0, cn = D.c.length > 1 ? `${D.c.map(esc).join(' · ')} <span class="rt-fl-w">(${D.c.length}개 단지 평균)</span>` : esc(D.c[0] || '—');
       const stg = '';   // A97: 단계는 그래프 이름표·아래 범례로 옮김
       const html = `<div class="modal-section" id="rtFlow"><h4>흐름 <span class="rt-fl-tag">추정 참고</span>${D.ue ? ' <span class="rt-fl-tag rt-fl-est">조합원분양가 추정</span>' : ''}</h4>`
-        + `<div class="rt-fl-sum">${D.ue ? '<span class="rt-fl-tag rt-fl-est rt-fl-badge">추정</span> ' : ''}${esc(flQ(D.q[L]))} 안전마진 <b class="${neg ? 'rt-fl-n' : 'rt-fl-p'}">${flS(m)}</b>${D.ue ? ' <span class="rt-fl-esti">(추정)</span>' : ''}<span class="rt-fl-w"> · ${D.ue ? '조합원분양가 추정' : D.vt ? '조합원분양가 ' + esc(D.vt.replace(/^(\d+)\.0?(\d+)$/, '$1년 $2월')) + ' 기준' : '조합원분양가 시점 미상'}</span><br><span class="rt-fl-w">비교 아파트 ${flE(D.kb[L])} · 구역 예상 총매가 ${flE(D.t[L])}${D.kbm ? ' · KB 시세 ' + esc(String(D.kbm).replace(/^(\d{4})0?(\d+)$/, '$1년 $2월')) + '까지' : ''}</span></div>`
+        + `<div class="rt-fl-sum">${D.ue ? '<span class="rt-fl-tag rt-fl-est rt-fl-badge">추정</span> ' : ''}${esc(flQ(D.q[L]))} 안전마진 ${D.ov && D.ov.mlo != null ? `<b class="rt-fl-p">${flS(D.ov.mlo)}${D.ov.mhi !== D.ov.mlo ? '~' + flS(D.ov.mhi) : ''}</b> <span class="rt-fl-esti">(${esc(D.ov.tag || '추정')})</span>` : D.uo ? '<b class="rt-fl-w">계산 안 함</b> <span class="rt-fl-w">(조합원분양가가 오래된 값이라 계산하지 않음)</span>' : m == null && D.ps === 'short' ? '<b class="rt-fl-w">—</b> <span class="rt-fl-w">(최근 거래 부족)</span>' : `<b class="${neg ? 'rt-fl-n' : 'rt-fl-p'}">${flS(m)}</b>`}${D.ue && !D.uo ? ' <span class="rt-fl-esti">(추정)</span>' : ''}<span class="rt-fl-w"> · ${D.ue ? '조합원분양가 추정' : D.vt ? '조합원분양가 ' + esc(D.vt.replace(/^(\d+)\.0?(\d+)$/, '$1년 $2월')) + ' 기준' : '조합원분양가 시점 미상'}</span><br><span class="rt-fl-w">비교 아파트 ${D.ov ? esc(D.ov.nm) + ' ' + D.ov.lo + (D.ov.hi !== D.ov.lo ? '~' + D.ov.hi : '') + '억 <b class="rt-fl-esti">' + esc(D.ov.tag || '추정') + '</b>' : flE(D.kb[L])} · 구역 예상 총매가 ${D.uo ? '—' : flE(D.t[L])}${D.kbm ? ' · KB 시세 ' + esc(String(D.kbm).replace(/^(\d{4})0?(\d+)$/, '$1년 $2월')) + '까지' : ''}${D.ps === 'pool' ? ' · 프리미엄은 최근 1년 묶음' : D.ps === 'short' ? ' · 프리미엄은 최근 거래 부족' : D.ps === 'fixed' && D.pn ? ' · 프리미엄은 ' + esc(D.pn) : ''}</span>${D.ov ? `<br><span class="rt-fl-w">실제 시세 확인: ${esc(D.c[0] || '')} ${flE(D.kb[L])} → 안전마진 ${flS(m)}</span><br><span class="rt-fl-w">${esc(D.ov.basis)}</span>` : ''}</div>`
         + `<div class="rt-fl-box"></div>`
         + `<div class="rt-fl-meta"><div><b>비교 아파트</b> ${cn}</div><div><b>34평 조합원분양가</b> ${D.ue ? '<b class="rt-fl-esti">추정</b> ' : ''}${flE(D.u)}${D.ue ? ' <span class="rt-fl-w">· 아직 발표된 값이 없어 주변 시세로 어림한 값이에요. 실제 값이 나오면 바뀌어요</span>' : ''}${D.rg ? ` <span class="rt-fl-w">(알려진 범위 ${esc(D.rg)}의 가운데)</span>` : ''}${D.w ? ` <span class="rt-fl-w">· ${esc(D.w)} 값</span>` : ''} <span class="rt-fl-w">· ${D.vt ? (D.vc ? '가장 최근 분기만 견줌' : esc(D.vt.replace(/^(\d+)\.0?(\d+)$/, '$1년 $2월')) + ' 이후 분기에만 씀') : D.ue ? '모든 분기에 같게 씀' : '모든 분기에 같게 씀(값의 시점 미상)'}</span></div>`
         + `<div><b>구역 예상 총매가</b> = 34평 조합원분양가 + 그 분기 구역 프리미엄(추정)</div>${stg ? `<div class="rt-fl-stg"><b>단계</b> ${stg}</div>` : ''}</div>`
