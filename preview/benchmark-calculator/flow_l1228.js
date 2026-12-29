@@ -120,7 +120,7 @@
   .fx-pop .h button{margin-left:auto;border:0;background:none;font-size:16px;color:#6B7280;cursor:pointer}
   .fx-pop .nt{font-size:10.5px;color:#6B7280;margin-top:3px;line-height:1.35}
   .fx-pop .lg2{margin-top:6px;border-top:1px solid #E5E7EB;padding-top:5px;font-size:12px}.fx-pop .lg2 small{color:#6B7280;font-size:10.5px}
-  .fx-pop .lg2 table{width:100%;border-collapse:collapse;margin-top:3px}.fx-pop .lg2 td{padding:3px 2px;border-bottom:1px solid #F1F5F9;font-size:11.5px;white-space:nowrap}.fx-pop .lg2 td:first-child{white-space:normal;font-weight:700;color:#0B1F4D}.fx-pop .lg2 tr{cursor:pointer}
+  .fx-pop .lg2 table{width:100%;min-width:0!important;table-layout:auto;border-collapse:collapse;border-spacing:0;margin-top:3px;font-size:11.5px}.fx-pop .lg2 td{padding:3px 2px;border-bottom:1px solid #F1F5F9;font-size:11.5px;white-space:nowrap;text-align:right;width:1%}.fx-pop .lg2 td:first-child{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left;width:auto;font-weight:700;color:#0B1F4D}.fx-pop .lg2 td.j{font-size:10.5px;font-weight:700}   /* 7차 ㉠: 계산기 전체 table{min-width:560px}에 밀려 오른쪽 숫자가 잘리던 것 — 표 폭 = 창 폭 */.fx-pop .lg2 tr{cursor:pointer}
   .fx-pop .lg2 .lgo{margin-top:5px;border:1px solid #1E3A8A;background:#fff;color:#1E3A8A;border-radius:8px;font:700 11.5px inherit;padding:5px 8px;cursor:pointer}
   @media (max-width:767px){ .fx-bar{bottom:62px;padding:6px 8px;gap:3px} .fx-bar .seg button{padding:6px 7px;font-size:11.5px} .fx-bar .nt{display:none} .fx-bar .tx{font-size:11.5px;line-height:1.35;min-height:0} .fx-bar .lg{font-size:10.5px;gap:2px 7px} .fx-bar .lg i{width:10px;height:10px} .fx-pop{top:auto;bottom:200px} }
   `;
@@ -484,8 +484,8 @@
     if (!st.rec || !Object.keys(st.rec).length) return '<div class="nt">덜 회복한 단지 불러오는 중…</div>';
     const x = lagRows(code, o); if (!x) return '';
     const top = x.list.slice(0, LAG.max);
-    return `<div class="lg2"><b>덜 회복한 단지</b> <small>같은 구 대장 무리 회복률 ${Math.round(x.L * 100)}%보다 ${Math.round(LAG.gap * 100)}%p 넘게 낮은 곳 ${x.list.length}곳 중 차이 큰 순 ${top.length}곳</small>`
-      + (top.length ? '<table>' + top.map(r => `<tr data-id="${esc(r.it.id)}"><td>${esc(r.it.name)}</td><td>${Math.round(r.r * 100)}%</td><td>-${Math.round(r.gap * 100)}%p</td><td>${esc(r.f && r.f.badge ? '판정 ' + r.f.badge : '')}</td></tr>`).join('') + '</table>' : '<div class="nt">해당 단지 없음</div>')
+    return `<div class="lg2"><b>덜 회복한 단지</b> <small>표: 이름 · 회복률 · 대장과 차이 · 적정가 판정. 같은 구 대장 무리 회복률 ${Math.round(x.L * 100)}%보다 ${Math.round(LAG.gap * 100)}%p 넘게 낮은 곳 ${x.list.length}곳 중 차이 큰 순 ${top.length}곳</small>`
+      + (top.length ? '<table>' + top.map(r => `<tr data-id="${esc(r.it.id)}"><td>${esc(r.it.name)}</td><td>${Math.round(r.r * 100)}%</td><td>-${Math.round(r.gap * 100)}%p</td><td class="j" style="color:${(LAB[r.f && r.f.badge] || [0, '#6B7280'])[1]}">${esc(r.f && r.f.badge ? r.f.badge : '')}</td></tr>`).join('') + '</table>' : '<div class="nt">해당 단지 없음</div>')
       + `<button type="button" class="lgo">이 구 단지를 회복률 꼬리표로 보기</button><div class="nt">회복률 = 최근 3개월(없으면 6개월) 실거래 중앙값 ÷ 2021~22 전고점. 200세대 이상, 입주 3년 넘은 단지. 덜 회복했다고 더 오른다는 뜻은 아님(지난 자료로 되짚어 보니 뚜렷하지 않음).</div></div>`;
   }
   function wireLag(el, code, f){
