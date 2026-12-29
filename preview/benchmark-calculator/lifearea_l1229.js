@@ -1,7 +1,11 @@
 // 작업162(12-29 시험): 지도 [생활권 보기] — 생활권마다 범위(색 영역)와 이름, 누르면 구성원 단지와 동네 대장 금·은·동(구 대장 포함).
 // 묶음·순위는 급지표·지도 별과 같은 자료만 씀: daejang_l1229.json(m[id].s·r·g·z·zk) + 지도자료_202612/lifearea_l1229.json(구성원, build_daejang_l1229.js가 함께 만듦). 따로 계산하지 않음.
 (function () {
-  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1229e';
+  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1229f';
+  // 작업166 후속: 생활권 설명(zone_desc) · 송도 공구(songdo_gonggu) — 못 읽어도 생활권 보기는 그대로
+  const DIR_ = '../preview/benchmark-calculator/지도자료_202612/';
+  let DESC = null, SG = null;
+  const extra = () => Promise.all(['zone_desc_l1229.json', 'songdo_gonggu_l1229.json'].map(f => fetch(DIR_ + f + '?v=1229f').then(r => r.ok ? r.json() : null))).then(([d, g]) => { DESC = d; SG = g; }, () => {});
   const NAMED_Z = 12, DONG_Z = 13, NAME1_Z = 14;
   const COL = ['#D9480F', '#5F3DC4', '#0B7285', '#C2255C', '#2B8A3E', '#1864AB', '#8F5B00', '#862E9C'];
   const V = { on: false, d: null, wait: null, layers: [], sel: null };
@@ -23,13 +27,15 @@
   .fx-lp .it{display:flex;align-items:baseline;gap:6px}.fx-lp .it b{flex:1;min-width:0}.fx-lp .it span{flex:none;font-size:12px;font-weight:800;color:#1E3A8A}
   .fx-lp .md{display:inline-flex;align-items:center;gap:1px;font-size:10px;font-weight:800;color:#4B5563;margin-right:5px;vertical-align:middle;white-space:nowrap}.fx-lp .md svg{display:block}
   .fx-la small svg{vertical-align:-3px;margin-right:2px}.fx-mb svg{display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}.fx-mb em{background:#fff;color:#374151}
+  .fx-lp .ds p{margin:2px 0;font-size:12.5px;line-height:1.45;color:#1F2937;font-weight:600}.fx-lp .ds small{display:block;font-size:10.5px;color:#6B7280;margin-top:3px}.fx-lp .ds em{font-style:normal;font-weight:800;color:#1E3A8A}
+  .fx-gg{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;background:#0B1F4D;color:#fff;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   @media (max-width:767px){ .fx-lg2{bottom:auto;top:134px;left:10px;transform:none;max-width:calc(100% - 90px);justify-content:flex-start;font-size:11px;gap:2px 8px;padding:5px 8px} }`;
   // 10차: 순위는 글자(금·은·동) 대신 지도와 같은 메달 모양. 메달은 1~3위만, 4위부터는 숫자 글만
   const medal = (n, w) => host.medal(n).replace('class="fxm"', `class="fxla-m" width="${w}" height="${Math.round(w * 26 / 22)}" role="img" aria-label="${n}위"`);
   const tag = (kind, n) => `<span class="md">${kind}${n <= 3 ? medal(n, 17) : ' ' + n + '위'}</span>`;
   function load() {
     if (V.d) return Promise.resolve(V.d);
-    if (!V.wait) V.wait = fetch(URL_).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { V.d = d; return d; }, e => { V.wait = null; throw e; });
+    if (!V.wait) V.wait = extra().then(() => fetch(URL_)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { V.d = d; return d; }, e => { V.wait = null; throw e; });
     return V.wait;
   }
   // 묶음 만들기: 구성원 좌표 → 영역(볼록 다각형)·가운데·대장
@@ -83,6 +89,11 @@
       const m = new NV.Marker({ map, position: new NV.LatLng(g.lat, g.lng), zIndex: g.zone ? 70 : 50, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-la${g.zone ? '' : ' d'}" style="--c:${g.col}" data-la="${esc(g.k)}"><b>${esc(g.label)}</b>${one ? '<small>' + (r0 <= 3 ? medal(r0, 13) : '') + esc(one) + '</small>' : ''}</div>` } });
       NV.Event.addListener(m, 'click', () => open(g)); V.layers.push(m);
     });
+    // 송도 공구: 공식 원문으로 배정이 확인된 단지들의 가운데에만 공구 이름
+    const sz = zm >= DONG_Z && SG && G.find(x => x.zone && x.name === SG.zone);
+    if (sz) SG.list.forEach(q => { const L = sz.mem.filter(x => (SG.assign[x.it.id] || {}).g === q.n); if (!L.length) return;
+      const la = L.reduce((s, x) => s + x.it.lat, 0) / L.length, ln = L.reduce((s, x) => s + x.it.lng, 0) / L.length;
+      V.layers.push(new NV.Marker({ map, position: new NV.LatLng(la, ln), zIndex: 75, clickable: false, icon: { anchor: new NV.Point(0, 0), content: '<span class="fx-gg">' + esc(q.n) + '</span>' } })); });
     const g = V.sel && G.find(x => x.k === V.sel);
     if (g && zm >= NAMED_Z) g.mem.forEach(x => {   // 고른 생활권의 구성원: 대장은 별·순위, 나머지는 점
       const s = x.m && x.m.z === g.name && x.m.s, gm = x.m && x.m.g, top = s || gm;
@@ -106,17 +117,25 @@
     }
     return p;
   }
+  function byTxt(g) { const t = g.top.find(x => x.m && x.m.zb); return t ? '25년 넘은 단지 포함, 전용 ' + t.m.zb + '㎡대 평당가' : '국평 환산가'; }
+  function about(g) {
+    const d = g.zone && DESC && DESC[g.name];
+    let h = d ? '<div class="nt ds">' + d.t.map(t => '<p>' + esc(t) + '</p>').join('') + '<small>근거: ' + esc(d.s) + '</small></div>' : '';
+    if (SG && g.zone && SG.zone === g.name) h += '<div class="nt ds"><b>송도 공구</b>' + SG.list.map(x => '<p><em>' + esc(x.n) + '</em> ' + esc(x.t) + '</p>').join('') + '<small>근거: ' + esc(SG.src) + '. 공구 경계 선과 대부분 단지의 공구는 공식 원문에서 확인하지 못해 표시하지 않았어요.</small></div>';
+    return h;
+  }
   function open(g) {
     V.sel = g.k;
     const p = panel();
     const row = (x) => {
       const s = x.m && x.m.z === g.name && x.m.s, rk = s ? (x.m.r || s) : 0, gm = x.m && x.m.g;
       let cur = ''; try { const f = A.info(x.it); if (f && f.cur != null) cur = eok(f.cur) + (f.p === 25 ? ' (25평)' : ''); } catch (e) {}
-      return `<button type="button" class="it" data-id="${esc(x.it.id)}"><b>${s ? tag('동네', rk) : ''}${gm ? tag('구', gm) : ''}${esc(x.it.name)}<small>${x.it.units ? Number(x.it.units).toLocaleString('ko-KR') + '세대' : ''}${x.it.built ? ' · ' + x.it.built + '년' : ''}</small></b><span>${cur}</span></button>`;
+      const gg = SG && SG.zone === g.name && SG.assign[x.it.id];
+      return `<button type="button" class="it" data-id="${esc(x.it.id)}"><b>${s ? tag('동네', rk) : ''}${gm ? tag('구', gm) : ''}${gg ? '<span class="md">' + esc(gg.g) + '</span>' : ''}${esc(x.it.name)}<small>${x.it.units ? Number(x.it.units).toLocaleString('ko-KR') + '세대' : ''}${x.it.built ? ' · ' + x.it.built + '년' : ''}</small></b><span>${cur}</span></button>`;
     };
     const rest = g.mem.filter(x => !g.top.includes(x));
     p.innerHTML = `<header><b>${esc(g.label)} <small>${esc(g.zone ? '손으로 정한 생활권' : '법정동 ' + g.where)}</small></b><button type="button" data-x="1" aria-label="닫기">✕</button></header>
-      <div class="bd"><div class="nt"><b>동네 대장 ${g.top.length}곳</b> — 급지표·지도 별과 같은 순위(국평 환산가). 구 대장은 늘 포함</div>${g.top.map(row).join('') || '<div class="nt">대장 후보(300세대 이상·25년 안)가 없는 곳</div>'}
+      <div class="bd">${about(g)}<div class="nt"><b>동네 대장 ${g.top.length}곳</b> — 급지표·지도 별과 같은 순위(${byTxt(g)}). 구 대장은 늘 포함</div>${g.top.map(row).join('') || '<div class="nt">대장 후보(300세대 이상·25년 안)가 없는 곳</div>'}
       <div class="nt"><b>그 밖의 단지 ${rest.length}곳</b> (국평 환산가 높은 순)</div>${rest.map(row).join('')}</div>`;
     p.hidden = false; host.hideCard(); draw();
   }

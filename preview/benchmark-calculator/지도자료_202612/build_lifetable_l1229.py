@@ -21,6 +21,7 @@ def fits(z, x):
     an = [byGu[(z['gu'], n)] for n in z['a'] if (z['gu'], n) in byGu]
     if z.get('d') and x['dong'].split(' ')[-1] in z['d'] and (not z.get('since') or x['built'] >= z['since']): return True
     return bool(z.get('r') and an and min(dist(x, q) for q in an) <= z['r'])
+DESC = load(os.path.join(D, 'zone_desc_l1229.json')); SG = load(os.path.join(D, 'songdo_gonggu_l1229.json'))
 rows = []; seen = collections.Counter()
 for z in Z:
     ids = LA.get('Z:' + z['name'], []); seen.update(ids)
@@ -51,7 +52,9 @@ for z in Z:
                  '범위': ' + '.join(rng), '빼기': ' · '.join(z.get('빼기', [])), '소속 단지 수': len(ids), '300세대 이상': sum(by[i]['units'] >= 300 for i in ids),
                  '대장 1': top[0][1] if len(top) > 0 else '', '대장 2': top[1][1] if len(top) > 1 else '', '대장 3': top[2][1] if len(top) > 2 else '',
                  '애매 수': len(vague), '애매 단지(큰 순)': ' · '.join(f"{by[i]['name']}({'·'.join(vague[i])})" for i in big if i in vague),
-                 '소속 단지(큰 순)': ' · '.join(by[i]['name'] for i in big), '배정 학교(학군·학원가만)': sch, '근거(출처)': src})
+                 '소속 단지(큰 순)': ' · '.join(by[i]['name'] for i in big), '배정 학교(학군·학원가만)': sch, '설명': ' / '.join((DESC.get(z['name']) or {}).get('t', [])),
+                 '대장 기준': (DJ['dong'].get('Z:' + z['name']) or {}).get('by', ''),
+                 '근거(출처)': '범위·이름: ' + src + ((' ‖ 설명: ' + DESC[z['name']]['s']) if z['name'] in DESC else '')})
 assert not [i for i, n in seen.items() if n > 1], '두 생활권에 든 단지'
 order = lambda r: (0 if r['구'].startswith('서울') else 1 if r['구'].startswith('인천') is False else 2, r['구'], r['생활권'])
 rows.sort(key=order)
@@ -60,9 +63,10 @@ with open(os.path.join(D, '생활권목록_1229.csv'), 'w', encoding='utf-8-sig'
 md = ['# 이름 있는 생활권 목록 (12-29, 작업166)', '',
       '고치는 법: 생활권 이름·대표 단지·반경·법정동을 고치고 싶으면 이 표에 적어 주시면 됩니다(원본 = named_zone_l1229.json). 소속 단지 전체·애매 단지 전체는 같은 이름의 .csv에 있습니다.',
       '애매 = 반경 80% 밖(경계) · 학군 다름(대표 단지와 중학교 학군이 다르거나 자료 없음) · 지구 전 단지?(법정동 전체로 묶었는데 2005년 전 준공) · 두 생활권 걸침.', '',
-      '| 구 | 생활권 | 종류 | 구분 | 대표 단지 | 범위 | 단지(300+) | 애매 | 대장 1~3 | 근거 |', '|---|---|---|---|---|---|---|---|---|---|']
+      '| 구 | 생활권 | 설명 | 종류 | 구분 | 대표 단지 | 범위 | 단지(300+) | 애매 | 대장 1~3 | 대장 기준 | 근거 |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
 for r in rows:
-    md.append(f"| {r['구']} | {r['생활권']} | {r['종류']} | {r['구분']} | {r['대표 단지']} | {r['범위']} | {r['소속 단지 수']}({r['300세대 이상']}) | {r['애매 수']} | {' · '.join(x for x in (r['대장 1'], r['대장 2'], r['대장 3']) if x)} | {r['근거(출처)']} |")
+    md.append(f"| {r['구']} | {r['생활권']} | {r['설명']} | {r['종류']} | {r['구분']} | {r['대표 단지']} | {r['범위']} | {r['소속 단지 수']}({r['300세대 이상']}) | {r['애매 수']} | {' · '.join(x for x in (r['대장 1'], r['대장 2'], r['대장 3']) if x)} | {r['대장 기준'] or '국평 환산가'} | {r['근거(출처)']} |")
+md += ['', '## 송도 공구 (' + SG['src'] + ')', '', '| 공구 | 특징 | 배정 확인된 단지 |', '|---|---|---|'] + [f"| {g['n']} | {g['t']} | {' · '.join(by[i]['name'] for i, v in SG['assign'].items() if v['g'] == g['n'] and i in by)} |" for g in SG['list']] + ['', '배정 근거: ' + ' / '.join(v['src'] for v in SG['assign'].values()) + '. 그 밖의 송도 단지는 공식 원문에서 공구를 확인하지 못해 빈칸. 공구 경계 선은 공개 자료를 못 찾아 지도에 그리지 않음.']
 md += ['', '## 학군·학원가 생활권의 배정 학교(참고, 학구도 공개 자료)', ''] + [f"- {r['생활권']}({r['구']}): {r['배정 학교(학군·학원가만)']}" for r in rows if r['배정 학교(학군·학원가만)']]
 open(os.path.join(D, '생활권목록_1229.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(md) + '\n')
 print('줄', len(rows), '소속', sum(seen.values()), '애매', sum(r['애매 수'] for r in rows), '빈 생활권', [r['생활권'] for r in rows if not r['소속 단지 수']])
