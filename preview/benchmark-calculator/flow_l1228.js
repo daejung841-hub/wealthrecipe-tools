@@ -22,8 +22,12 @@
   //       ④ 확대: 멀리(단지 말풍선 첫 단계) = 구 1위만 · 중간 = 메달 3 + 금별 · 가까이 = + 은·동별. 옛 5메달 = 주소 ?대장=V1b
   const N1 = { min: 300, old: 30, tie: 0.03, guTop: 3, starOld: 20, z1Units: 1000, topShare: 0.3, zoneMax: 2, grpM: 600, amb: 0.8, midZ: 15, nearZ: 16, cap: 3, capWide: 5 };
   RULES.N1 = { min: 300, old: 30, act: true, zone: 'named', tie: 0.03, n1: true };
-  const MEDAL = { rule: 'N1', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
-  const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', P0_URL = DIR + 'medal_p0_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json', NZ_URL = DIR + 'named_zone_l1229.json?v=1229a';
+  // 7차 D7(12-29 대표님, 기본): 메달·별은 결과 파일 한 개(daejang_l1229.json — 지도자료_202612/build_daejang_l1229.js가 만듦, 급지표도 같은 파일)를 그대로 씀
+  //   확대: 모든 단계 구 메달 1~5(대표님 12-29 10:55, 멀리서는 작게·이름은 자리 있을 때만) · 16 = + 금별 · 17 = + 은·동별. 겹치면 높은 순위가 자리를 먼저 잡음(말풍선 겹침 처리 그대로). 옛 규칙 = 주소 ?대장=N1|V1b
+  const D7 = { url: '../preview/benchmark-calculator/daejang_l1229.json?v=1229a', farMax: 5, midZ: 15, nearZ: 16, nearerZ: 17 };
+  RULES.D7 = { min: 300, d7: true };
+  const MEDAL = { rule: 'D7', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
+  const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', P0_URL = DIR + 'medal_p0_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json', NZ_URL = DIR + 'named_zone_l1229.json?v=1229b';
   const MCOL = { 1: ['#E0A100', '#5C4300', '금'], 2: ['#A7B1BC', '#2F3A46', '은'], 3: ['#B8692E', '#fff', '동'], 4: ['#1E3A8A', '#fff', '4위'], 5: ['#1E3A8A', '#fff', '5위'] };
 
   // ---- ② 보조 꼬리표(말풍선 크기는 그대로, 모서리 바깥 작은 꼬리표 하나) ----
@@ -57,6 +61,7 @@
   const CSS = `
   .cm84-bb .fxm{position:absolute;left:-15px;top:-20px;width:25px;height:30px;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
   .cm84-bb .fxs{position:absolute;left:-10px;top:-11px;width:18px;height:18px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+  .cm84-bb .fxs.two{left:6px;top:-16px;width:16px;height:16px}   /* 7차: 메달 옆에 별(구 대장이면서 동네 대장) */
   .cm84-bb .fxt{position:absolute;right:-7px;top:-11px;font:800 10px/13px "Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-style:normal;color:#fff;background:var(--fx);border:1px solid #fff;border-radius:7px;padding:0 4px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.3);pointer-events:none;z-index:2}
   .cm84-bb.fxdim{opacity:.42}
   .cm84-bb .fxt.b{top:auto;bottom:-10px}
@@ -81,6 +86,8 @@
   .cm84-frow button.fxu2[aria-pressed="true"]{background:#1E8E5A;border-color:#1E8E5A;color:#fff}
   .fx-pin{position:absolute;left:0;top:0;transform:translate(-11px,-26px);display:flex;align-items:flex-start;gap:2px;cursor:pointer;white-space:nowrap}
   .fx-pin svg{flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+  .fx-pin b em{font-style:normal;font-weight:900;margin-left:2px}.fx-pin.sm b{font-size:10px;margin-top:1px}
+  .cm84-bb em.fxrc{font-style:normal;font-weight:900;font-size:10.5px;margin-left:3px;background:#fff;border-radius:4px;padding:0 2px}   /* 7차: 메달 단지 회복률 */
   .fx-pin b{font:800 11px/1.3 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;color:#0B1F4D;background:rgba(255,255,255,.94);border:1px solid #C7D2FE;border-radius:5px;padding:0 4px;margin-top:2px}
   .fx-lg{font-size:11px;line-height:1.45}.fx-lg .t{font-weight:800;color:#0B1F4D;margin-bottom:2px}
   .fx-lg span{display:flex;align-items:center;gap:5px;white-space:nowrap}.fx-lg i{flex:none;width:16px;height:16px;display:inline-flex}
@@ -146,6 +153,8 @@
   const ovrHas = (k, it) => !!(st.ovr && (st.ovr[k] || []).some(n => n === it.id || n === it.name));
   function ranks(){
     const L = items(), ch = !!window.SEED_CHIPS; if (st.rk && st.rkN === L.length && st.rkC === ch) return st.rk;   // 첫 화면(가벼운 파일)은 seedChips가 늦게 옴 → 오면 다시 매김
+    if ((RULES[st.rule] || {}).d7){ if (!st.d7) return new Map(); const rk = new Map(), M = st.d7.m || {}; L.forEach(it => { const v = M[it.id]; if (v) rk.set(it.id, { g: v.g || 0, d: v.s || 0, zn: v.z || '', zk: v.zk || '' }); });
+      st.rk = rk; st.rkN = L.length; st.rkC = ch; window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { medal: { rule: st.rule, ranked: rk.size, made: (st.d7.meta || {}).made } }); return rk; }
     if (!st.area || !st.zone) return new Map();   // 넓이·생활권 표를 받기 전에는 메달 없음(받으면 다시 그림)
     const R = RULES[st.rule] || RULES.V1;
     const rk = new Map(), gu = new Map(), dg = new Map(), ex = { units: 0, py: 0, small: 0, name: 0, ids: 0, region: 0, old: 0, ok: 0 };
@@ -196,18 +205,29 @@
       x.top.forEach((o, j) => { if (!rk.has(o.it.id)) rk.set(o.it.id, { g: 0, d: j + 1, o, zn: x.z.name }); }); }); });
     st.nzr = out;
   }
+  // 7차: 반짝이는 금·은·동(그라데이션 + 윗부분 빛) — 정의는 문서에 한 번(fxDefs)
+  const SHINE = { 1: ['#FFF4B0', '#FFC928', '#C88A00', '#5C3D00'], 2: ['#FFFFFF', '#D9E1EA', '#8E9BAA', '#1F2A36'], 3: ['#FFD7B0', '#E08A45', '#9A4B17', '#fff'] };
+  function defs(){ if (document.getElementById('fxDefs')) return; document.body.insertAdjacentHTML('beforeend', '<svg id="fxDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + [1, 2, 3].map(n => `<linearGradient id="fxG${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${SHINE[n][0]}"/><stop offset=".45" stop-color="${SHINE[n][1]}"/><stop offset="1" stop-color="${SHINE[n][2]}"/></linearGradient>`).join('') + '<linearGradient id="fxRib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B5BDB"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient></defs></svg>'); }
   function medalSvg(n, big){
-    const [c, t] = MCOL[n];
     if (!big) return '';
+    if (n <= 3 && (RULES[st.rule] || {}).d7) return `<svg class="fxm" viewBox="0 0 22 26" aria-hidden="true"><path d="M6.5 14 3.5 25l4-2.6L10.5 25l1-10.5Z" fill="url(#fxRib)"/><path d="M15.5 14l3 11-4-2.6-3 2.6-1-10.5Z" fill="url(#fxRib)"/><circle cx="11" cy="10" r="9" fill="url(#fxG${n})" stroke="#fff" stroke-width="1.4"/><circle cx="11" cy="10" r="6.6" fill="none" stroke="rgba(255,255,255,.7)" stroke-width=".9"/><ellipse cx="8.2" cy="5.6" rx="4" ry="1.8" fill="rgba(255,255,255,.75)" transform="rotate(-25 8.2 5.6)"/><text x="11" y="13.8" text-anchor="middle" font-size="10" font-weight="900" font-family="Pretendard,Arial,sans-serif" fill="${SHINE[n][3]}">${n}</text></svg>`;
+    const [c, t] = MCOL[n];
     return `<svg class="fxm" viewBox="0 0 22 26" aria-hidden="true"><path d="M6.5 14 3.5 25l4-2.6L10.5 25l1-10.5Z" fill="#1E3A8A"/><path d="M15.5 14l3 11-4-2.6-3 2.6-1-10.5Z" fill="#3B5BA9"/><circle cx="11" cy="10" r="9" fill="${c}" stroke="#fff" stroke-width="1.6"/><circle cx="11" cy="10" r="6.4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/><text x="11" y="13.6" text-anchor="middle" font-size="10" font-weight="800" font-family="Pretendard,Arial,sans-serif" fill="${t}">${n}</text></svg>`;
   }
-  function starSvg(n){
+  function starSvg(n, two){
+    if ((RULES[st.rule] || {}).d7) return `<svg class="fxs${two ? ' two' : ''}" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .7l2.2 4.6 5 .6-3.7 3.5.95 5L8 12l-4.45 2.4.95-5L.8 5.9l5-.6Z" fill="url(#fxG${n})" stroke="#fff" stroke-width=".9"/><path d="M8 2.6l1.3 2.8L6 6.2Z" fill="rgba(255,255,255,.8)"/></svg>`;
     const c = MCOL[n][0];
     return `<svg class="fxs" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L8 11.9l-4.3 2.4.9-4.9L1 6l4.9-.6Z" fill="${c}" stroke="#0B1F4D" stroke-width="1"/></svg>`;
   }
+  // 7차: 구 대장(메달) 단지 이름 옆 전고점 회복률 — 지역분석·흐름 보기와 같은 값(단지회복.json, 실거래 없으면 KB). 2021~22 전고점이 없는 새 단지 = '신축'
+  function recTxt(it){ const v = st.rec && st.rec[it.id]; if (v && v.r != null){ const r = v.r; return [Math.round(r * 100) + '%', r >= 1 ? '#E03131' : r >= .9 ? '#E8590C' : '#1971C2']; } if (st.rec && it.built && it.built >= 2021) return ['신축', '#6B7280']; return null; }
   function medalOf(it){ const m = medalOf0(it); if (m && st.show && (RULES[st.rule] || {}).n1 && !st.show.has(it.id)) return null; return m; }
   function medalOf0(it){
     const zm = A.map().getZoom(), Z = A.ZM(), r = ranks().get(it.id); if (!r) return null;
+    if (RULES[st.rule] && RULES[st.rule].d7){
+      const g = r.g && (r.g <= D7.farMax || zm >= D7.midZ) ? r.g : 0, s = r.d && ((r.d === 1 && zm >= D7.nearZ) || zm >= D7.nearerZ) ? r.d : 0;
+      if (g) return { k: 'g', n: g, s, zn: r.zn }; if (s) return { k: 'd', n: s, zn: r.zn }; return null;
+    }
     if (RULES[st.rule] && RULES[st.rule].n1){   // N1 확대 단계: 멀리 = 구 1위 · 중간 = 메달 3 + 금별 · 가까이 = + 은·동별
       if (r.g) return (r.g === 1 || zm >= N1.midZ) ? { k: 'g', n: r.g } : null;
       if (r.d) return (zm >= N1.nearZ || (r.d === 1 && zm >= N1.midZ)) ? { k: 'd', n: r.d, zn: r.zn } : null;
@@ -247,9 +267,10 @@
   // calc_map bubble()이 부름: pre(메달·별·꼬리표 — 말풍선 바깥에 걸림), lab(안쪽 글자 — 이제 비움), sty, cls, title
   function bub(it, f, detail){
     const m = medalOf(it), t = tagOf(it, f, !!m);
-    const pre = (m ? (m.k === 'g' ? medalSvg(m.n, true) : starSvg(m.n)) : '') + (t ? `<i class="fxt${st.lab === 'B' ? ' b' : ''}" style="--fx:${t[1]}">${esc(t[0])}</i>` : '');
-    const jt = judgeTxt(f), mt = m ? (m.k === 'g' ? '구 대장 ' + m.n + '위' : (m.zn ? m.zn + ' ' : '생활권 ') + '대장 ' + m.n + '위') + '(' + st.rule + ')' : '';
-    return { pre, lab: '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
+    const pre = (m ? (m.k === 'g' ? medalSvg(m.n, true) + (m.s ? starSvg(m.s, true) : '') : starSvg(m.n)) : '') + (t ? `<i class="fxt${st.lab === 'B' ? ' b' : ''}" style="--fx:${t[1]}">${esc(t[0])}</i>` : '');
+    const jt = judgeTxt(f), mt = m ? ((m.k === 'g' ? '구 대장 ' + m.n + '위' + (m.s ? ' · ' + (m.zn || '동네') + ' 대장 ' + m.s + '위' : '') : (m.zn ? m.zn + ' ' : '생활권 ') + '대장 ' + m.n + '위') + ((RULES[st.rule] || {}).d7 ? '' : '(' + st.rule + ')')) : '';
+    const rc = m && m.k === 'g' && (RULES[st.rule] || {}).d7 ? recTxt(it) : null;
+    return { pre, lab: rc ? `<em class="fxrc" style="color:${rc[1]}">${esc(rc[0])}</em>` : '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
   }
   function box(it, f, detail){ return tagOf(it, f, !!medalOf(it)) ? [8, 9] : [0, 0]; }
   function order(list){   // 메달 단지가 먼저 자리를 잡음 + 화면 안 '저평가 폭 큰 단지 KEY_MAX곳'을 고름
@@ -311,14 +332,23 @@
     const map = A.map(), NV = A.NV(), zm = map.getZoom(), Z = A.ZM();
     if (F.on || A.cxHidden() || zm >= Z.cx || zm < 12) return;
     const v = A.view(), rk = ranks(), boxes = [], hit = (b) => boxes.some(q => !(b.r < q.l || b.l > q.r || b.b < q.t || b.t > q.b));
-    const top = (RULES[st.rule] || {}).n1 ? 1 : Math.min(3, MEDAL.guTop);   // N1: 멀리 볼 때는 구 1위만
+    const d7 = (RULES[st.rule] || {}).d7, top = d7 ? 5 : (RULES[st.rule] || {}).n1 ? 1 : Math.min(3, MEDAL.guTop);   // N1: 멀리 볼 때는 구 1위만 · 7차 D7: 구 메달 1~5 모두(대표님 12-29)
+    if (d7){ const mr = A.mapEl.getBoundingClientRect(); A.mapEl.querySelectorAll('.cm84-dg').forEach(e => { const r = e.getBoundingClientRect(); if (r.width) boxes.push({ l: r.left - mr.left - 2, r: r.right - mr.left + 2, t: r.top - mr.top - 2, b: r.bottom - mr.top + 2 }); }); }   // 구 이름표('강서구 177') 자리는 비워 둠
     const list = items().filter(it => { const r = rk.get(it.id); return r && r.g && r.g <= top && pass(it); }).sort((a, b) => rk.get(a.id).g - rk.get(b.id).g);
     for (const it of list){
       if (it.lat < v.sw.lat() || it.lat > v.ne.lat() || it.lng < v.sw.lng() || it.lng > v.ne.lng()) continue;
       const n = rk.get(it.id).g, pt = v.proj.fromCoordToOffset(new NV.LatLng(it.lat, it.lng)), x = pt.x - v.oSW.x, y = pt.y - v.oNE.y;
+      let html;
+      if (d7){   // 아이콘은 늘 그림(멀리서는 조금 작게), 이름·회복률은 1위부터 자리 있을 때만 — 없으면 아이콘만(누르거나 올리면 이름)
+        const sm = zm < 13, iw = sm ? 17 : 22, ih = sm ? 20 : 26, rc = recTxt(it), lbl = (it.name || '') + (rc ? ' ' + rc[0] : ''), wl = Math.min(130, lbl.length * (sm ? 9.5 : 10.5) + 10);
+        const bi = { l: x - iw / 2, r: x + iw / 2, t: y - ih, b: y }, bl = { l: x + iw / 2, r: x + iw / 2 + wl, t: y - ih, b: y - ih + 17 }, showL = !hit(bl) && !hit(bi);
+        boxes.push(bi); if (showL) boxes.push(bl);
+        html = `<div class="fx-pin${sm ? ' sm' : ''}" style="transform:translate(-${iw / 2}px,-${ih}px)" title="${esc(it.name)} — 구 대장 ${n}위(국평 환산가 순)${rc ? ' · 전고점 회복률 ' + rc[0] : ''}">${medalSvg(n, true).replace('class="fxm"', `width="${iw}" height="${ih}"`)}${showL ? '<b>' + esc(it.name) + (rc ? ` <em style="color:${rc[1]}">${esc(rc[0])}</em>` : '') + '</b>' : ''}</div>`;
+      } else {
       const w = n === 1 ? 26 + Math.min(90, (it.name || '').length * 11) : 22, b = { l: x - 11, r: x - 11 + w, t: y - 26, b: y };
       if (hit(b)) continue; boxes.push(b);
-      const html = `<div class="fx-pin" title="${esc(it.name)} — 구 대장 ${n}위(국평 환산 KB 현재가 순)">${medalSvg(n, true).replace('class="fxm"', 'width="22" height="26"')}${n === 1 ? '<b>' + esc(it.name) + '</b>' : ''}</div>`;
+      html = `<div class="fx-pin" title="${esc(it.name)} — 구 대장 ${n}위(국평 환산 KB 현재가 순)">${medalSvg(n, true).replace('class="fxm"', 'width="22" height="26"')}${n === 1 ? '<b>' + esc(it.name) + '</b>' : ''}</div>`;
+      }
       const mk = new NV.Marker({ map, position: new NV.LatLng(it.lat, it.lng), zIndex: 80 - n, icon: { content: html, anchor: new NV.Point(0, 0) } });
       NV.Event.addListener(mk, 'click', () => A.open(it));
       st.pins.push(mk);
@@ -619,6 +649,7 @@
     A = api; root = api.root(); items = api.items;
     try { const u = new URLSearchParams(location.search), q = u.get('꼬리표') || u.get('라벨'); if (q === 'A' || q === 'B') st.lab = q; const r = u.get('대장'); if (RULES[r]) st.rule = r; } catch (e) {}
     if (!document.getElementById('fxCss1228')) document.head.insertAdjacentHTML('beforeend', '<style id="fxCss1228">' + CSS + '</style>');
+    defs();
     const sb = root.querySelector('#cm84Search'), after = sb && (sb.querySelector('#cm84Flt') || sb.querySelector('.qbox'));
     // 6차: [저평가만]·[범위]는 검색 줄에서 뺌 → [저평가만]은 필터 줄 [초기화] 옆(calc_map renderFrow가 frowTail을 붙임), 범위는 칩 펼침 안 손잡이
     const vb = root.querySelector('.cm84-vbtns');
@@ -635,11 +666,11 @@
     try { const b = localStorage.getItem('fxBadge1228'); if (BADGES.some(x => x[0] === b)) setBadge(b); const p = localStorage.getItem('fxPm1228'); if (p === 'py' || p === 'kb') setPm(p); } catch (e) {}
     // 범례: 메달·별
     const lg = root.querySelector('#cm84Legend');
-    if (lg) lg.insertAdjacentHTML('beforeend', `<span class="fxlg" title="${(RULES[st.rule] || {}).n1 ? '구 대장(메달) = 구 1~3위(멀리서는 1위만). 동네 대장(별) = 뉴타운·택지지구·학군처럼 이름 있는 동네의 1~3위(금별은 조금 확대, 은·동별은 더 확대)' : '대장 규칙 ' + st.rule + ': 구 1~' + MEDAL.guTop + '위 = 메달, 생활권 1~' + MEDAL.dongTop + '위 = 별(확대해야 보임)'}"><i style="background:none;width:auto;height:auto;display:inline-flex">${medalSvg(1, true).replace('class="fxm"', 'width="13" height="15"')}</i>구 대장(메달) <i style="background:none;width:auto;height:auto;display:inline-flex">${starSvg(1).replace('class="fxs"', 'width="12" height="12"')}</i>${(RULES[st.rule] || {}).n1 ? '동네 대장(별)' : '생활권 대장'}</span>`);
+    if (lg) lg.insertAdjacentHTML('beforeend', `<span class="fxlg" title="${(RULES[st.rule] || {}).d7 ? '구 대장(메달) = 구에서 국평 환산가 1~5위(준공 25년 이하, 모자라면 재건축 단지로 채움 · 멀리서는 1~3위만). 동네 대장(별) = 이름 있는 생활권(없으면 법정동)에서 25년 이하 300세대 이상 1~3위(금별은 확대 16, 은·동별은 17부터). 구 대장이면서 동네 대장이면 메달 옆에 별.' : (RULES[st.rule] || {}).n1 ? '구 대장(메달) = 구 1~3위(멀리서는 1위만). 동네 대장(별) = 뉴타운·택지지구·학군처럼 이름 있는 동네의 1~3위(금별은 조금 확대, 은·동별은 더 확대)' : '대장 규칙 ' + st.rule + ': 구 1~' + MEDAL.guTop + '위 = 메달, 생활권 1~' + MEDAL.dongTop + '위 = 별(확대해야 보임)'}"><i style="background:none;width:auto;height:auto;display:inline-flex">${medalSvg(1, true).replace('class="fxm"', 'width="13" height="15"')}</i>구 대장(메달) <i style="background:none;width:auto;height:auto;display:inline-flex">${starSvg(1).replace('class="fxs"', 'width="12" height="12"')}</i>${(RULES[st.rule] || {}).n1 ? '동네 대장(별)' : '생활권 대장'}</span>`);
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { lab: st.lab, rule: st.rule });
     if (!window.SEED_CHIPS){ const t0 = Date.now(), iv = setInterval(() => { if (window.SEED_CHIPS || Date.now() - t0 > 180000){ clearInterval(iv); if (window.SEED_CHIPS){ st.rk = null; st.py.clear(); A.groupsClear(); A.redraw(); } } }, 1500); }
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({})), get(P0_URL).catch(() => ({ a: {} })), get(NZ_URL).catch(() => ({ zones: [] }))]).then(([a, z, o, q, nz]) => { st.nz = nz; st.p0 = q.a || {}; st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
+    Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({})), get(P0_URL).catch(() => ({ a: {} })), get(NZ_URL).catch(() => ({ zones: [] })), get(D7.url).catch(() => null)]).then(([a, z, o, q, nz, d7]) => { st.d7 = d7; if (d7 && !st.rec){ st.rec = {}; get(REC_URL).then(j => { st.rec = j; A.groupsClear(); A.redraw(); }).catch(() => {}); } st.nz = nz; st.p0 = q.a || {}; st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
     return { bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { toggleUnder(!!v); if (A.frow) A.frow(); }, rgLabel: (ck) => RK[ck] ? rgChip(RK[ck]) : null, rgOn, fdrop, wireFdrop, rgClear, frowTail, toggleUnder, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), qText: (k) => qText(k), quarters: () => quarters(), load: () => load(), setMode: (m) => { F.mode = m; draw(); } };
   }
   window.FLOW_L1228 = { init };
