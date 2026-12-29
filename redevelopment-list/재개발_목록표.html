@@ -3927,7 +3927,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   // 68차 1부: 거래 내역 표 v3 — 열 7개(계약·위치·면적·층·연식·매매가·초기 투자금·추정 프리미엄), 가로 스크롤 없음. 추정 전세는 초기 투자금 툴팁, 이주비 구역은 투자금 두 줄
   //   기본 = 대표값에 쓴 거래 + 저가 거래(연한 회색 줄, 시세 산정에는 넣지 않음), '제외된 거래도 보기' = 그 밖의 제외·대표기간 밖. 사유·참고는 줄 아래 작은 회색 한 줄
   //   행 [0 하위구역, 1 계약연월, 2 위치, 3 대지권, 4 전용, 5 층, 6 건축년도, 7 매매가, 8 전세 하단, 9 상단, 10 전세 기준, 11 초기 투자금, 12 이주비 반영, 13 프리미엄, 14 표시(0 사용·1 저가·2 그 밖의 제외·3 대표기간 밖), 15 대표값 사용, 16 하위 대표값 사용, 17 사유]
-  const TX_NOTE = '추정 전세·투자금·프리미엄은 부의레시피 자체 추정이에요. 전세는 구역 전세 범위 기준이라 실제와 다를 수 있어요. 초기 투자금에 손을 올리면(휴대폰은 누르면) 기준 전세가 보여요.';
+  const TX_NOTE = '추정 전세·투자금·프리미엄은 부의레시피 자체 추정이에요. 전세는 구역 전세 범위 기준이라 실제와 다를 수 있어요. 초기 투자금에 손을 올리면(휴대폰은 누르면) 기준 전세가 보여요. 공시가는 계약 당시 연도 값이고, 옆 작은 글씨가 올해 값이에요.';
   const TX_LOW = '저가 거래 · 시세 산정에는 반영하지 않았어요';
   const eok = (v) => (v == null || v === '' ? '—' : fE59(v));
   const eokP = (v) => (v == null || v === '' ? '—' : eok(Math.max(0, v)));   // 프리미엄은 화면 규칙대로 0원 아래면 0원
@@ -3936,8 +3936,47 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   const txScope = (r) => { const o = rtOf(r); if (!o) return null; const N = (window.RT_TXN || {})[o.b.b]; if (!N) return null;
     const S = N[5] || {}, sub = o.self && o.mine && S[o.self] ? o.self : null; return { b: o.b.b, sub, n: sub ? S[sub][0] : N[0], low: sub ? S[sub][1] : N[1], all: N[2], mig: N[4], moa: r.sheet === '모아타운' && !!(o.b.town) }; };
   const GS_LOAD = {};   // 96차: 지번 상세 공시가 자료(구역별, 팝업 열 때만)
-  const gsFile = (b) => '공시가/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js';
-  const loadGs = (b) => GS_LOAD[b] || (GS_LOAD[b] = new Promise((ok, no) => { if ((window.RT_GS || {})[b]) return ok(); loadScript(gsFile(b), () => ok(), () => { delete GS_LOAD[b]; no(); }); }));
+  const GS_V = '?v=20261229L';   // 작업143: 예전 파일이 캐시에 남지 않게 버전 꼬리
+  const gsFile = (b) => '공시가/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
+  // 작업143(12-29, 대표님 12:22 라이브 OK): 공시가 이력 보충 — 화면 파일에 2026 한 해 값만 있는 호는 국토교통부 공동주택가격 원자료(2005~2025)에서 이전 연도를 채운 보조 파일(공시가이력/)을 함께 읽음.
+  //   기존 값은 바꾸지 않고, 한 해 값만 있는 호에만 앞쪽 연도를 붙임(원자료 2026 값이 화면 값과 같은 호만). 보조 파일이 없거나 못 읽어도 화면은 그대로
+  const GSH_LOAD = {};
+  const gshFile = (b) => '공시가이력/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
+  //   못 읽으면 — 파일이 원래 없는 구역(404)은 조용히 넘어가고, 그 밖(끊김·막힘)은 1.5초 뒤 한 번 더. 그래도 못 읽으면 GSH_FAIL 표시 + 저장 안 함(다시 열면 재시도)
+  const GSH_FAIL = {};
+  const loadGsh = (b) => GSH_LOAD[b] || (GSH_LOAD[b] = new Promise((ok) => { if ((window.RT_GSH || {})[b]) return ok();
+    const good = () => { delete GSH_FAIL[b]; ok(); };
+    const gone = () => fetch(gshFile(b), { method: 'HEAD', cache: 'no-store' }).then((r) => r.status === 404, () => false);
+    const bad = () => { GSH_FAIL[b] = 1; delete GSH_LOAD[b]; delete GS_LOAD[b]; ok(); };
+    loadScript(gshFile(b), good, () => gone().then((g) => (g ? ok() : setTimeout(() => loadScript(gshFile(b) + '&r=2', good, () => gone().then((g2) => (g2 ? ok() : bad()))), 1500)))); }));
+  const gshMerge = (b) => { const D = (window.RT_GS || {})[b], H = (window.RT_GSH || {})[b]; if (!D || !H || D.__gsh) return; D.__gsh = 1;
+    Object.keys(H).forEach((k) => { const J = D.j && D.j[k]; if (!J) return; J.u.forEach((u) => { const f = H[k][u[2]]; if (f && u[3] === 2026 && u[4].length === 1) { u[3] = f[0]; u[4] = f[1].concat(u[4]); u[5] = 1; } }); }); };
+  const loadGs = (b) => GS_LOAD[b] || (GS_LOAD[b] = Promise.all([new Promise((ok, no) => { if ((window.RT_GS || {})[b]) return ok(); loadScript(gsFile(b), () => ok(), () => { delete GS_LOAD[b]; no(); }); }), loadGsh(b)]).then(() => gshMerge(b)));
+  // 작업143: 거래 한 줄의 공시가 — 계약일 기준 그 해 공시가(4/30부터 새 공시), 올해(26년)·작년(25년) 값, 연도별 값. 같은 층·전용 호(없으면 같은 전용) 평균
+  const TX_NOW = 2026;
+  const txGy = (x) => { const y = +String(x[1]).slice(0, 4), m = +String(x[1]).slice(5, 7), d = +x[20] || 1; return m * 100 + d >= 430 ? y : y - 1; };
+  function txGsInfo(b, x){
+    const D = (window.RT_GS || {})[b], J = D && D.j && D.j[x[2]]; if (!J || !J.u) return null;
+    const near = (u) => Math.abs(u[1] - x[4]) <= 0.05, mine = J.u.filter((u) => near(u) && String(u[0]) === String(x[5])), m2 = mine.length ? mine : J.u.filter(near); if (!m2.length) return null;
+    const by = {}; let fill = 0; m2.forEach((u) => { if (u[5]) fill = 1; u[4].forEach((v, k) => { if (v != null) (by[u[3] + k] = by[u[3] + k] || []).push(v); }); });
+    const Y = {}; Object.keys(by).forEach((y) => { Y[y] = by[y].reduce((p, q) => p + q, 0) / by[y].length / 10000; });
+    const gy = txGy(x); return { gy, ct: Y[gy], now: Y[TX_NOW], last: Y[TX_NOW - 1], Y, fill };
+  }
+  const yy2 = (y) => String(y).slice(2);
+  const txJump = (I) => (I && I.now != null && I.last ? I.now / I.last - 1 : null);
+  const jumpTag = (j) => (j == null ? '' : `<span class="${j >= 0.3 ? 'rt-gsjump rt-gsjump-hi' : 'rt-gsjump'}" tabindex="0" data-rt-tip="${yy2(TX_NOW - 1)}년 → ${yy2(TX_NOW)}년 공시가 변화">${j >= 0 ? '▲' : '▼'}${Math.abs(Math.round(j * 100))}%</span>`);
+  function txGsCell(b, x){   // 기본 = 계약 당시 공시가(연도), 옆 작은 글씨 = 올해 값(계약 당시가 올해면 작년 값) · 연도별은 눌러서 펼침
+    const I = txGsInfo(b, x);
+    if (!I || I.ct == null) return x[19] ? `공시가 ${eok(x[19][0])}` : '공시가 미확인';
+    let side = '';
+    if (I.gy >= TX_NOW) side = I.last != null ? ` <span class="rt-gsside">· 작년 ${eok(I.last)}</span>` : ' <span class="rt-gsside">· 작년 값 없음</span>';
+    else if (I.now != null) side = ` <span class="rt-gsside">· ${yy2(TX_NOW)}년 ${eok(I.now)}</span>`;
+    const ys = []; for (let y = TX_NOW - 6; y <= TX_NOW; y++) if (I.Y[y] != null) ys.push(`${yy2(y)}년 ${eok(I.Y[y])}`);
+    const hist = ys.length > 1 ? `<details class="rt-gsyr"><summary>연도별</summary>${ys.join(' · ')}</details>` : '';
+    return `공시가 ${eok(I.ct)}(${yy2(I.gy)}년)${side} ${jumpTag(txJump(I))}${hist}`;
+  }
+  const txAge = (x) => (x[6] ? `${x[6]}년 · ${TX_NOW - x[6]}년 차` : '연식 미확인');
+
   const TX_PAGE = 10;   // 1108b: 거래 내역 처음 10건 + 더 보기 10건씩
 
   // A 30차: 구역 거래 요약 — 최근 거래 요약 + 직접 입력 계산(입력은 이 기기에만 저장)
@@ -4033,7 +4072,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     sec.insertAdjacentHTML('beforeend', `<div class="rt-tx" data-rt-tx="${esc(sc.b)}"><h4 class="rt-txh">거래 내역</h4><div class="rt-txbody" data-rt-txbody><div class="rt-sub">거래 내역을 불러오는 중…</div></div></div>`);
     const body = sec.querySelector('[data-rt-txbody]');
     try { gsqAdd(sec, sc.b); } catch (e) { /* A 74: 공시가 지번 입력칸은 없어도 됨 */ }
-    loadTx(sc.b).then(() => txRender(body, r), () => { body.innerHTML = '<div class="rt-sub">거래 내역을 불러오지 못했어요.</div>'; });
+    Promise.all([loadTx(sc.b), loadGs(sc.b).catch(() => null)]).then(() => { txRender(body, r); if (GSH_FAIL[sc.b]) body.insertAdjacentHTML('afterbegin', '<div class="rt-sub" data-rt-gshfail style="color:#9CA3AF;font-size:12px;margin:0 0 4px">과거 공시가를 못 불러왔어요 · 새로고침해 주세요</div>'); }, () => { body.innerHTML = '<div class="rt-sub">거래 내역을 불러오지 못했어요.</div>'; });   // 작업143: 공시가(이력)도 함께
   }
   const txUsed = (x, sc) => (sc.sub ? !!x[16] : x[14] === 0);
   const txTag = (x, sc) => { if (txUsed(x, sc)) return ''; const w = String(x[17] || '');
@@ -4049,12 +4088,12 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   const dotDate = (ym, d) => `${String(ym).slice(0, 4)}.${String(ym).slice(5, 7)}${d ? '.' + String(d).padStart(2, '0') : ''}`;
   const apOf = (pr, p) => (pr == null || pr === '' || p == null || p === '' ? '' : `추정 감정가 ${eok(Math.round((pr - p) * 1000) / 1000)}`);   // A93 추가3: 매매가 − P = 그 P를 낼 때 쓴 추정 감정가(새 계산 아님)
   function txRowHtml(x, i, sc, mig, moa){   // 116차: 계약일 · 지번(3줄: 지번 / 빌라 이름·층 / 전용·대지 평) · 매매가(3줄: 매매가 / 공시가 / 추정 전세) · 투자금 (P)
-    const dt = dotDate(x[1], x[20]), gs = x[19] ? `공시가 ${eok(x[19][0])}` : '공시가 미확인', jz = `추정 전세 ${x[22] == null ? '-' : eok(x[22])}`;
+    const dt = dotDate(x[1], x[20]), gs = txGsCell(sc.b, x), jz = `추정 전세 ${x[22] == null ? '-' : eok(x[22])}`;   // 작업143: 계약 당시 공시가(연도) · 올해 값
     const ap = apOf(x[7], x[13]);   // A93 추가3: P 계산에 쓴 추정 감정가 표시만(없으면 줄 없음)
     const tip = x[10] && x[8] != null ? ` tabindex="0" data-rt-tip-h="초기 투자금" data-rt-tip="${esc(`추정 전세 ${eok(x[8])}~${eok(x[9])} 기준`)}"` : '';
     const inv = `<span class="rt-txinv"${tip}>${eok(x[11])} (${eokP(x[13])})</span>${mig && x[12] != null ? `<br><span class="rt-txmig">이주비 반영 ${eok(x[12])}</span>` : ''}`;
     const jb = `<button type="button" class="rt-txj" data-rt-txj="${i}">${esc(x[2])}</button>`, sm = `${moa && x[0] ? `<div class="rt-txsub">${esc(x[0])}</div>` : ''}${x[18] ? '<div class="rt-txsub">경계 필지</div>' : ''}`;
-    const fl = `${x[21] ? esc(x[21]) + ' · ' : ''}${esc(x[5] || '—')}층`, ar = `전용 ${py1(x[4])}평 · ${landTxt(x[23], x[24])}`;
+    const fl = `${x[21] ? esc(x[21]) + ' · ' : ''}${esc(x[5] || '—')}층 · <span class="rt-txage">${txAge(x)}</span>`, ar = `전용 ${py1(x[4])}평 · ${landTxt(x[23], x[24])}`;
     const tr = `<tr class="rt-txr"><td>${dt}</td><td class="rt-txloc">${jb}<div class="rt-txsub">${fl}</div><div class="rt-txsub">${ar}</div>${sm}</td><td class="rt-txpr"><b>${eok(x[7])}</b><div class="rt-txgs">${gs}</div>${ap ? `<div class="rt-txgs">${ap}</div>` : ''}<div class="rt-txgs">${jz}</div></td><td>${inv}</td></tr>`;
     const card = `<div class="rt-txcard"><div class="rt-txc1">${dt} · ${jb}</div><div class="rt-txsub">${fl}</div><div class="rt-txsub">${ar}</div>${sm}<div class="rt-txc2"><b class="rt-txprc">${eok(x[7])}</b> <span class="rt-txgs">${gs}</span></div>${ap ? `<div class="rt-txsub">${ap}</div>` : ''}<div class="rt-txsub">${jz}</div><div class="rt-txc2">투자금 (P) <b>${inv}</b></div></div>`;
     return [tr, card];
@@ -4140,14 +4179,18 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const near = (u) => Math.abs(u[1] - x[4]) <= 0.05, mine = J.u.filter((u) => near(u) && String(u[0]) === String(x[5])), m2 = mine.length ? mine : J.u.filter(near), rest = J.u.filter((u) => !m2.includes(u));
     const yr = (u) => u[4].map((v, k) => [u[3] + k, v]).filter((t) => t[1] != null);
     const byY = {}; m2.forEach((u) => yr(u).forEach(([y, v]) => { (byY[y] = byY[y] || []).push(v); }));
-    const rowsY = Object.keys(byY).sort((a, b) => b - a).map((y) => `<tr><td>${y}년</td><td>${man(byY[y].reduce((a, b) => a + b, 0) / byY[y].length)}</td></tr>`).join('');
+    const avY = (y) => (byY[y] ? byY[y].reduce((a, b) => a + b, 0) / byY[y].length : null), fillM = m2.some((u) => u[5]);   // 작업143: 전년 대비 칸
+    const rowsY = Object.keys(byY).sort((a, b) => b - a).map((y) => { const v = avY(y), p = avY(+y - 1), j = p ? v / p - 1 : null;
+      return `<tr><td>${y}년</td><td>${man(v)}</td><td>${j == null ? '—' : `<span class="${j >= 0.3 ? 'rt-gsjump rt-gsjump-hi' : 'rt-gsjump'}">${j >= 0 ? '▲' : '▼'}${Math.abs(Math.round(j * 100))}%</span>`}</td></tr>`; }).join('');
     const restH = rest.length ? `<details class="rt-gsrest"><summary>같은 건물 다른 호 ${rest.length}개</summary><table class="rt-gstab"><tr><th>층·전용</th><th>호</th><th>최근 공시가</th></tr>${rest.map((u) => { const t = yr(u), l = t[t.length - 1]; return `<tr><td>${esc(u[0] || '—')}층 · ${m2n(u[1])}㎡</td><td>${esc(u[2] || '—')}</td><td>${l ? man(l[1]) + ' (' + String(l[0]).slice(2) + '년)' : '—'}</td></tr>`; }).join('')}</table></details>` : '';
-    const gsOf = (h) => { const dm = String(h[0]).split('-').map(Number), gy = dm[1] * 100 + dm[2] >= 430 ? dm[0] : dm[0] - 1, us = J.u.filter((u) => Math.abs(u[1] - h[2]) <= 0.05 && String(u[0]) === String(h[1])), vs = us.map((u) => (yr(u).find((t) => t[0] === gy) || [])[1]).filter((v) => v != null); return vs.length ? `공시가 ${man(vs.reduce((p, q) => p + q, 0) / vs.length)}` : '공시가 미확인'; };
-    const hsA = (J.h || []).map((h) => `<tr><td>${esc(String(h[0]).replace(/-/g, '.'))}</td><td>${esc(x[2])}<div class="rt-gsest">${h[10] ? esc(h[10]) + ' · ' : ''}${esc(h[1] || '—')}층</div><div class="rt-gsest">전용 ${py1(h[2])}평 · ${landTxt(h[12], h[13])}</div></td><td><b>${eok(h[3])}</b><div class="rt-gsest">${gsOf(h)}</div>${apOf(h[3], h[8]) ? `<div class="rt-gsest">${apOf(h[3], h[8])}</div>` : ''}<div class="rt-gsest">추정 전세 ${h[11] == null ? '-' : eok(h[11])}</div></td><td>${dash(h[9], eok)} (${dash(h[8], eokP)})</td></tr>`);
+    const gsOf = (h) => { const dm = String(h[0]).split('-').map(Number), gy = dm[1] * 100 + dm[2] >= 430 ? dm[0] : dm[0] - 1, us = J.u.filter((u) => Math.abs(u[1] - h[2]) <= 0.05 && String(u[0]) === String(h[1])), vs = us.map((u) => (yr(u).find((t) => t[0] === gy) || [])[1]).filter((v) => v != null); return vs.length ? `공시가 ${man(vs.reduce((p, q) => p + q, 0) / vs.length)}(${String(gy).slice(2)}년)` : '공시가 미확인'; };
+    const TXD = (window.RT_TX || {})[b], byH = {}; ((TXD && TXD.r) || []).forEach((t) => { if (t[2] === x[2]) byH[`${String(t[1]).slice(0, 7)}-${String(t[20] || '').padStart(2, '0')}|${t[5]}|${t[4]}`] = t[6]; });
+    const hAge = (h) => { const by = byH[`${h[0]}|${h[1]}|${h[2]}`] || x[6]; return by ? `${by}년 · ${TX_NOW - by}년 차` : '연식 미확인'; };   // 작업143: 같은 거래의 건축년도(없으면 누른 거래 것)
+    const hsA = (J.h || []).map((h) => `<tr><td>${esc(String(h[0]).replace(/-/g, '.'))}</td><td>${esc(x[2])}<div class="rt-gsest">${h[10] ? esc(h[10]) + ' · ' : ''}${esc(h[1] || '—')}층 · ${hAge(h)}</div><div class="rt-gsest">전용 ${py1(h[2])}평 · ${landTxt(h[12], h[13])}</div></td><td><b>${eok(h[3])}</b><div class="rt-gsest">${gsOf(h)}</div>${apOf(h[3], h[8]) ? `<div class="rt-gsest">${apOf(h[3], h[8])}</div>` : ''}<div class="rt-gsest">추정 전세 ${h[11] == null ? '-' : eok(h[11])}</div></td><td>${dash(h[9], eok)} (${dash(h[8], eokP)})</td></tr>`);
     window.__rtGsRows = hsA; window.__rtGsShown = Math.min(20, hsA.length); const hs = hsA.slice(0, 20).join('');   // 117차: 처음 20건 + 더 보기
     const sub = sc.sub && q.s && q.s[sc.sub] ? sc.sub : null, ql = sub ? q.s[sub] : q.t, nm = sub ? sub + ' 하위구역' : (sc.moa ? '타운' : '구역');
-    return `<h3 class="rt-gsh">${esc(x[2])}</h3><div class="rt-gsmeta">${esc(J.t || '공동주택')} · 준공 ${x[6] ? esc(x[6]) + '년' : '—'} · 전용 ${m2n(x[4])}㎡${x[3] ? ' · 대지권 ' + m2n(x[3]) + '㎡' : ''} · ${esc(x[5] || '—')}층</div>`
-      + `<h4 class="rt-gsh4">연도별 실제 공시가${m2.length ? '' : ' — 맞는 호를 찾지 못했어요'}</h4>${m2.length ? `<div class="rt-gsnote">${mine.length ? '이 거래와 같은 층·전용면적 호' : '같은 전용면적 호'}${m2.length > 1 ? ` ${m2.length}개 평균` : ''} · 공동주택가격(국토교통부 공시)</div><table class="rt-gstab"><tr><th>연도</th><th>공시가</th></tr>${rowsY}</table>` : ''}${restH}`
+    return `<h3 class="rt-gsh">${esc(x[2])}</h3><div class="rt-gsmeta">${esc(J.t || '공동주택')} · 준공 ${x[6] ? esc(x[6]) + '년(' + (TX_NOW - x[6]) + '년 차)' : '—'} · 전용 ${m2n(x[4])}㎡${x[3] ? ' · 대지권 ' + m2n(x[3]) + '㎡' : ''} · ${esc(x[5] || '—')}층</div>`
+      + `<h4 class="rt-gsh4">연도별 실제 공시가${m2.length ? '' : ' — 맞는 호를 찾지 못했어요'}</h4>${m2.length ? `<div class="rt-gsnote">${mine.length ? '이 거래와 같은 층·전용면적 호' : '같은 전용면적 호'}${m2.length > 1 ? ` ${m2.length}개 평균` : ''} · 공동주택가격(국토교통부 공시)</div><table class="rt-gstab"><tr><th>연도</th><th>공시가</th><th>전년 대비</th></tr>${rowsY}</table>` : ''}${restH}`
       + `<h4 class="rt-gsh4">이 지번 거래 ${(J.h || []).length}건</h4><div class="rt-gsnote">감정·P(프리미엄)·투자는 부의레시피 자체 추정이에요. 값이 없으면 - 로 보여요.</div><div class="rt-gsscr"><table class="rt-gstab"><tr><th>계약일</th><th>지번</th><th>매매가</th><th>투자금 (P)</th></tr>${hs}</table></div>${hsA.length > 20 ? `<button type="button" class="rt-txmore" data-rt-gsmore>더 보기 (${hsA.length - 20}건 남음)</button>` : ''}`
       + `<h4 class="rt-gsh4">분기별 추정 프리미엄</h4>${gsChart(J, ql, nm, r)}`;
   }
@@ -4247,6 +4290,8 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     if (t.hasAttribute('data-rt-txmore')) { txMore(body); return; }
     if (t.hasAttribute('data-rt-txj')) { const x = body.__tx.rows[+t.dataset.rtTxj]; if (x) gsOpen(body.__tx.sc.b, x, body.__tx.sc, body.__tx.r); }
   });
+  (function(){ const st = document.createElement('style'); st.textContent = '.rt-gsside{font-size:10.5px;color:var(--ink-muted,#5B6670);}.rt-gsjump{display:inline-block;font-size:10px;font-weight:700;padding:0 4px;border-radius:6px;background:#EEF1F4;color:#5B6670;white-space:nowrap;}.rt-gsjump-hi{background:#FFEDD5;color:#C2410C;}.rt-gsyr{font-size:10.5px;color:var(--ink-muted,#5B6670);line-height:1.5;}.rt-gsyr summary{cursor:pointer;color:var(--info,#1E5FA8);display:inline;list-style:none;}.rt-gsyr summary::-webkit-details-marker{display:none;}.rt-gsyr summary::after{content:" ▾";}.rt-gsyr[open] summary::after{content:" ▴";}.rt-txage{white-space:nowrap;}';
+    document.head.appendChild(st); })();   // 작업143
   (function(){ const st = document.createElement('style'); st.textContent = '.rt-txh{margin:14px 0 6px;font-size:14px;}.rt-txtag{display:inline-block;margin-left:4px;padding:0 5px;border-radius:8px;font-size:10.5px;background:var(--neutral-bg,#EEF1F4);color:var(--ink-muted,#5B6670);}.rt-txgs{font-size:11px;color:var(--ink-muted,#5B6670);}'
     + '.rt-txj{background:none;border:0;padding:0;font:inherit;color:var(--info,#1E5FA8);text-decoration:underline dotted;cursor:pointer;text-align:left;}'
     + '.rt-gsov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10050;display:flex;align-items:center;justify-content:center;}.rt-gsov[hidden]{display:none!important;}'
