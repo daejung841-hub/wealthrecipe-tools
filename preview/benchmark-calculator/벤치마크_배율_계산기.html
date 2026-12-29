@@ -13165,6 +13165,13 @@ function geupHrefL126(){ const r = geupRegionL126(); return '급지표.html' + (
 if (BUNDLES.L126 && typeof document !== 'undefined') ['pointerdown', 'focusin', 'mouseover', 'click'].forEach(ev => document.addEventListener(ev, e => {
   const a = e.target && e.target.closest ? e.target.closest('a[href^="급지표.html"]') : null; if (a) a.setAttribute('href', geupHrefL126());
 }, true));
+// 작업128 7차(12-29): 시험 계산기의 [급지표]는 시험 급지표로(<base>가 실제 계산기 폴더라 '급지표.html'이 실제 급지표로 가던 것). href·CSS 선택자는 그대로 두고 누를 때만 길을 바꿈
+if (typeof document !== 'undefined' && /\/preview\//.test(location.pathname)) ['click', 'auxclick'].forEach(ev => document.addEventListener(ev, e => {
+  const a = e.target && e.target.closest ? e.target.closest('a[href^="급지표.html"]') : null; if (!a || (ev === 'auxclick' && e.button !== 1)) return;
+  const u = new URL('../preview/benchmark-calculator/' + (BUNDLES.L126 ? geupHrefL126() : a.getAttribute('href')), document.baseURI).href;
+  e.preventDefault(); e.stopPropagation();
+  if (ev === 'auxclick' || e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank') window.open(u, '_blank', 'noopener'); else location.href = u;
+}));
 if (BUNDLES.L112 && typeof document !== 'undefined') document.documentElement.classList.add('l112');
 if (BUNDLES.L113 && typeof document !== 'undefined') document.documentElement.classList.add('l113');
 if (BUNDLES.L114 && typeof document !== 'undefined') document.documentElement.classList.add('l114');
