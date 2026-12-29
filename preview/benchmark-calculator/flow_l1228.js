@@ -351,9 +351,9 @@
     st.pins.forEach(m => m.setMap(null)); st.pins = [];
     const map = A.map(), NV = A.NV(), zm = map.getZoom(), Z = A.ZM();
     if (F.on || A.cxHidden() || zm >= Z.cx || zm < 12) return;
-    const v = A.view(), rk = ranks(), boxes = [], hit = (b) => boxes.some(q => !(b.r < q.l || b.l > q.r || b.b < q.t || b.t > q.b));
+    const v = A.view(), rk = ranks(), boxes = [], gl = [], hit = (b) => boxes.some(q => !(b.r < q.l || b.l > q.r || b.b < q.t || b.t > q.b));
     const d7 = (RULES[st.rule] || {}).d7, top = d7 ? 5 : (RULES[st.rule] || {}).n1 ? 1 : Math.min(3, MEDAL.guTop);   // N1: 멀리 볼 때는 구 1위만 · 7차 D7: 구 메달 1~5 모두(대표님 12-29)
-    if (d7){ const mr = A.mapEl.getBoundingClientRect(); A.mapEl.querySelectorAll('.cm84-dg').forEach(e => { const r = e.getBoundingClientRect(); if (r.width) boxes.push({ l: r.left - mr.left - 2, r: r.right - mr.left + 2, t: r.top - mr.top - 2, b: r.bottom - mr.top + 2 }); }); }   // 구 이름표('강서구 177') 자리는 비워 둠
+    if (d7){ const mr = A.mapEl.getBoundingClientRect(); A.mapEl.querySelectorAll('.cm84-dg').forEach(e => { const r = e.getBoundingClientRect(); if (r.width){ const q = { l: r.left - mr.left - 2, r: r.right - mr.left + 2, t: r.top - mr.top - 2, b: r.bottom - mr.top + 2 }; boxes.push(q); gl.push(q); } }); }   // 구 이름표('강서구 177') 자리는 비워 둠
     const list = items().filter(it => { const r = rk.get(it.id); return r && r.g && r.g <= top && pass(it); }).sort((a, b) => rk.get(a.id).g - rk.get(b.id).g);
     for (const it of list){
       if (it.lat < v.sw.lat() || it.lat > v.ne.lat() || it.lng < v.sw.lng() || it.lng > v.ne.lng()) continue;
@@ -361,9 +361,11 @@
       let html;
       if (d7){   // 아이콘은 늘 그림(멀리서는 조금 작게), 이름·회복률은 1위부터 자리 있을 때만 — 없으면 아이콘만(누르거나 올리면 이름)
         const sm = zm < 13, iw = sm ? 17 : 22, ih = sm ? 20 : 26, rc = recTxt(it), lbl = (it.name || '') + (rc ? ' ' + rc[0] : ''), wl = Math.min(130, lbl.length * (sm ? 9.5 : 10.5) + 10);
-        const bi = { l: x - iw / 2, r: x + iw / 2, t: y - ih, b: y }, bl = { l: x + iw / 2, r: x + iw / 2 + wl, t: y - ih, b: y - ih + 17 }, showL = !hit(bl) && !hit(bi);
+        let dy = 0; const gh = gl.find(q => !(x + iw / 2 < q.l || x - iw / 2 > q.r || y < q.t || y - ih > q.b));   // 구 이름표와 겹치면 아이콘을 이름표 위나 아래로 살짝 옮김(30px 안)
+        if (gh){ const up = gh.t - 1 - y, dn = gh.b + 1 - (y - ih), c = Math.abs(up) <= Math.abs(dn) ? up : dn; if (Math.abs(c) <= 30) dy = Math.round(c); }
+        const yy = y + dy, bi = { l: x - iw / 2, r: x + iw / 2, t: yy - ih, b: yy }, bl = { l: x + iw / 2, r: x + iw / 2 + wl, t: yy - ih, b: yy - ih + 17 }, showL = !hit(bl) && !hit(bi);
         boxes.push(bi); if (showL) boxes.push(bl);
-        html = `<div class="fx-pin${sm ? ' sm' : ''}" style="transform:translate(-${iw / 2}px,-${ih}px)" title="${esc(it.name)} — 구 대장 ${n}위(국평 환산가 순)${rc ? ' · 전고점 회복률 ' + rc[0] : ''}">${medalSvg(n, true).replace('class="fxm"', `width="${iw}" height="${ih}"`)}${showL ? '<b>' + esc(it.name) + (rc ? ` <em style="color:${rc[1]}">${esc(rc[0])}</em>` : '') + '</b>' : ''}</div>`;
+        html = `<div class="fx-pin${sm ? ' sm' : ''}" style="transform:translate(-${iw / 2}px,${dy - ih}px)" title="${esc(it.name)} — 구 대장 ${n}위(국평 환산가 순)${rc ? ' · 전고점 회복률 ' + rc[0] : ''}">${medalSvg(n, true).replace('class="fxm"', `width="${iw}" height="${ih}"`)}${showL ? '<b>' + esc(it.name) + (rc ? ` <em style="color:${rc[1]}">${esc(rc[0])}</em>` : '') + '</b>' : ''}</div>`;
       } else {
       const w = n === 1 ? 26 + Math.min(90, (it.name || '').length * 11) : 22, b = { l: x - 11, r: x - 11 + w, t: y - 26, b: y };
       if (hit(b)) continue; boxes.push(b);
