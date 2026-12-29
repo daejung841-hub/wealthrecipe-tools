@@ -1,0 +1,2179 @@
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<base href="../../benchmark-calculator/"><!-- 시험 주소: 바뀌지 않은 자료·스크립트는 원래 폴더에서 읽음 -->
+<script>/* 시험 주소(미리보기) 표시 — preview 폴더 전용 */document.addEventListener("DOMContentLoaded",function(){if(window.top!==window)return;var d=document.createElement("div");d.id="previewBannerTest";d.textContent="시험 주소(미리보기) — 실제 사이트 아님";d.setAttribute("style","position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483646;background:#b91c1c;color:#fff;font:600 12px/1.5 sans-serif;padding:2px 12px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.92;white-space:nowrap");document.body.appendChild(d);});</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>급지표</title>
+<script src="../config.js"></script>
+<script src="../gate.js"></script>
+<script src="../resume.js?v=1228b"></script><!-- 작업122(12-28): 마지막 보던 자리에서 다시 열기 -->
+<script>
+(function(){
+  var H = document.documentElement, GO = '../index.html';
+  H.classList.add('gate-pending');   // 잠금 확인이 끝나기 전에는 내용을 보여 주지 않음(11-03 잠금 안전장치 — 목록표·재개발 지도와 같은 방식)
+  var st = document.createElement('style');
+  st.textContent = 'html.gate-pending body > *:not(#gateFail){display:none!important;}#gateFail{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#fff;color:#182430;font:16px/1.5 sans-serif;}#gateFail button{height:44px;padding:0 22px;border:0;border-radius:10px;background:#1E3A8A;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;}';
+  document.head.appendChild(st);
+  var ready = function(){ return typeof requireSiteAuth === 'function' && typeof isSiteAuthed === 'function' && typeof SITE_PASSWORD !== 'undefined'; };
+  var run = function(){ requireSiteAuth(GO); if (isSiteAuthed()) { H.classList.remove('gate-pending'); try { window.dispatchEvent(new Event('resize')); } catch (e) {} } };   // 인증이 안 됐으면 requireSiteAuth가 첫 화면으로 보냄(그동안 내용은 계속 숨김). 보여 줄 때 화면 크기 다시 맞춤(지도·그래프)
+  var fail = function(){
+    var mk = function(){ if (document.getElementById('gateFail')) return; var d = document.createElement('div'); d.id = 'gateFail'; d.setAttribute('role', 'alert');
+      d.innerHTML = '<div>잠금 확인 파일을 불러오지 못했어요.<br>잠시 뒤 다시 불러와 주세요.</div><button type="button" id="gateRetry">다시 불러오기</button>'; document.body.appendChild(d);
+      document.getElementById('gateRetry').addEventListener('click', function(){ location.reload(); }); };
+    if (document.body) mk(); else document.addEventListener('DOMContentLoaded', mk);
+  };
+  if (ready()) { run(); return; }
+  var tries = 0, need = function(){ return typeof SITE_PASSWORD === 'undefined' ? '../config.js' : '../gate.js'; };
+  (function retry(){
+    if (ready()) { run(); return; }
+    if (tries >= 3) { fail(); return; }
+    tries++; var sc = document.createElement('script'); sc.src = need() + '?r=' + Date.now() + tries;
+    sc.onload = function(){ retry(); }; sc.onerror = function(){ setTimeout(retry, 700); };
+    document.head.appendChild(sc);
+  })();
+})();
+</script>
+<script src="../feedback-widget.js?v=52cf1fae" data-calculator="geup-jipyo"></script>
+<style>
+  :root{
+    --bg:#f7f7f5; --card-bg:#fff; --border:#e2e2df; --text:#222; --muted:#888;
+    --base-color:#2563eb; --compare-color:#f97316;
+    --badge-bg:#eef2ff; --badge-text:#3949ab;
+  }
+  body{ margin:0; font-family:'Noto Sans KR',sans-serif; background:var(--bg); color:var(--text); }
+  /* feedback-widget.js는 여러 계산기가 공유하는 파일이라 직접 고치지
+     않고(건드리면 재개발목록표/시세보정계산기/저평가단지계산기/
+     비례율계산기 전부 영향받음), 이 페이지에서만 .fw-fab 위치를
+     !important로 덮어쓴다(2026-09 세션) — 우측 하단 고정(right:20px;
+     bottom:20px)이 급지표의 하단 고정바(.bottom-bar, 시세비교 버튼)와
+     겹쳐서 클릭이 불편하다는 피드백으로, 페이지 우측 상단으로 옮긴다. */
+  .fw-fab{ top:14px !important; bottom:auto !important; right:20px !important; }
+  .header{ padding:16px 20px 4px; }
+  .header h1{ font-size:20px; margin:0 0 4px; }
+  .header .criteria{ font-size:13px; color:var(--muted); }
+  /* 12-16 홈 버튼(대표님 요청): 다른 도구의 [🏠 초기화면]과 같은 모양 — PC 머리줄 제목 옆, 폰 제목 줄(ⓘ 왼쪽) */
+  .hd-row-l1216{ display:flex; align-items:center; gap:10px; margin:0 0 4px; }
+  .hd-row-l1216 h1{ margin:0; }
+  .home-l1216{ display:inline-flex; align-items:center; gap:4px; box-sizing:border-box; min-height:32px; padding:6px 11px; border:1px solid var(--border); border-radius:8px; background:var(--card-bg); color:var(--text); font-size:13px; font-weight:500; line-height:1.2; text-decoration:none; white-space:nowrap; }
+  .home-l1216:hover{ border-color:var(--base-color); color:var(--base-color); }
+  .m-title-row .home-l1216{ margin-left:auto; min-height:40px; font-size:14px; }
+  .tabs{ display:flex; gap:6px; padding:12px 20px; flex-wrap:wrap; border-bottom:1px solid var(--border); }
+  .tab-btn{ padding:6px 14px; border-radius:16px; border:1px solid var(--border); background:var(--card-bg); cursor:pointer; font-size:13px; }
+  .tab-btn.active{ background:var(--base-color); color:#fff; border-color:var(--base-color); }
+  .filters{ display:flex; align-items:center; gap:14px; padding:8px 20px; flex-wrap:wrap; border-bottom:1px solid var(--border); font-size:13px; background:var(--card-bg); }
+  .filters .filter-group{ display:flex; align-items:center; gap:4px; }
+  .filters label{ color:var(--muted); }
+  .filters select, .filters input[type=number]{ padding:4px 6px; border:1px solid var(--border); border-radius:4px; font-size:12px; background:var(--card-bg); color:var(--text); }
+  .filters input[type=number]{ width:64px; }
+  .filters input[type=number]:disabled{ background:var(--bg); color:var(--muted); }
+  .filters button{ padding:5px 12px; border-radius:14px; border:1px solid var(--border); background:var(--card-bg); cursor:pointer; font-size:12px; }
+  .filters button:hover{ background:var(--bg); }
+  .filters .rental-filter label{ display:inline-flex; align-items:center; gap:4px; cursor:pointer; }
+  .filters .rental-count{ font-size:11px; color:var(--muted); }
+  .complex-card{ border:1px solid var(--border); border-radius:6px; padding:4px 6px; background:var(--card-bg); cursor:pointer; user-select:none; margin-bottom:3px; }
+  .complex-card:last-child{ margin-bottom:0; }
+  .complex-card .name{ font-weight:700; font-size:11px; margin-bottom:2px; line-height:1.25; }
+  .complex-card .badges{ display:flex; gap:3px; flex-wrap:nowrap; }
+  .badge{ display:inline-block; padding:1px 5px; border-radius:8px; font-size:9px; background:var(--badge-bg); color:var(--badge-text); white-space:nowrap; }
+  .badge.badge-price{ background:var(--base-color); color:#fff; font-weight:700; }
+  .badge.badge-jeonse{ background:#dc2626; color:#fff; font-weight:700; }
+  .complex-card .name .badge-price, .complex-card .name .badge-jeonse{ margin-left:4px; vertical-align:1px; line-height:1.2; }
+  .badge.badge-pyeong{ background:#fff3e0; color:#e65100; }
+  .badge.badge-gap{ background:#e6f7ee; color:#1e8e5a; }
+  /* 임대 배지 — 이름 줄 끝 인라인(B안). 줄이 모자라면 배지째 다음 줄 왼쪽으로 내려간다(.badge가 nowrap). 두 단계 색은 아래. */
+  .badge.badge-rental{ margin-left:4px; font-weight:700; cursor:help; vertical-align:1px; line-height:1.2; }
+  .badge.badge-rental.rental-warn{ background:#fde8c8; color:#7c2d12; }
+  .badge.badge-rental.rental-heavy{ background:#b91c1c; color:#fff; }
+  .complex-card.role-base{ border-color:var(--base-color); box-shadow:0 0 0 1px var(--base-color) inset; }
+  .complex-card.role-compare{ border-color:var(--compare-color); box-shadow:0 0 0 1px var(--compare-color) inset; }
+  .complex-card .role-badge{ display:none; font-size:9px; font-weight:700; margin-top:2px; }
+  .complex-card.role-base .role-badge{ display:block; color:var(--base-color); }
+  .complex-card.role-compare .role-badge{ display:block; color:var(--compare-color); }
+  .bottom-bar{ position:fixed; left:0; right:0; bottom:0; z-index:50; /* 가격축 sticky th(z-index 1~3)보다 위 — 없으면 두 번째 이후 칩이 구간 라벨 열 뒤로 가려졌다(2026-10). ctx-menu(100)보다는 아래 */ background:var(--card-bg); border-top:1px solid var(--border); padding:10px 20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .bottom-bar .chip{ font-size:12px; padding:4px 10px; border-radius:12px; background:#eee; }
+  .bottom-bar .chip.base{ background:var(--base-color); color:#fff; }
+  .bottom-bar .chip.compare{ background:var(--compare-color); color:#fff; }
+  .bottom-bar .empty{ font-size:12px; color:var(--muted); }
+  .bottom-bar button{ margin-left:auto; padding:8px 18px; border-radius:8px; border:none; background:var(--base-color); color:#fff; font-weight:700; cursor:pointer; }
+  .bottom-bar button:disabled{ background:#ccc; cursor:not-allowed; }
+  body{ padding-bottom:60px; }
+  .ctx-menu{ position:fixed; background:var(--card-bg); border:1px solid var(--border); border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.15); padding:4px 0; z-index:100; }
+  .ctx-menu button{ display:block; width:100%; padding:8px 16px; border:none; background:none; text-align:left; cursor:pointer; font-size:13px; }
+  .ctx-menu button:hover{ background:var(--bg); }
+  /* 왼쪽 padding을 두면 sticky left:0인 가격축 열이 컨테이너 끝이 아니라 padding 안쪽(20px 지점)에
+     붙어, 가로 스크롤 시 그 틈으로 카드 조각이 비쳐 보였다(2026-09-30 확인: 스크롤 후 th.left-wrap.left=20px).
+     그래서 왼쪽 padding을 0으로 하고 오른쪽·아래 여백만 둔다. */
+  .all-grid-wrap{ overflow:auto; max-height:calc(100vh - 200px); padding:0 20px 20px 0; background:var(--bg); }
+  /* border-collapse:collapse는 sticky 셀과 함께 쓰면 셀 사이 경계선이
+     스크롤 시 함께 이동하지 않아 그 틈으로 뒤쪽 콘텐츠가 비쳐 보이는
+     브라우저 렌더링 버그가 있다. border-collapse:separate + box-shadow
+     테두리로 바꿔 각 셀이 스스로 배경/테두리를 온전히 그리게 한다. */
+  .all-grid{ border-collapse:separate; border-spacing:0; }
+  .all-grid th, .all-grid td{ box-shadow:inset -1px -1px 0 0 var(--border); padding:2px 4px; vertical-align:top; }
+  .all-grid thead th{ position:sticky; top:0; background:var(--bg); font-size:11px; white-space:nowrap; z-index:2; }
+  .all-grid tbody th{ position:sticky; left:0; background:var(--bg); font-size:11px; white-space:nowrap; text-align:right; padding-right:8px; z-index:1; }
+  .all-grid thead th:first-child{ position:sticky; left:0; background:var(--bg); z-index:3; }
+  .all-grid tbody th.band-high{ color:var(--base-color); font-weight:700; }
+  /* 항목4(2026-09 세션) — 구/시 이름·카드 내용이 줄바꿈되면 행이
+     세로로 길어지므로, 줄바꿈 없이 한 줄에 들어가도록 컬럼 폭을
+     넉넉히 주고 가로 스크롤을 허용한다(세로로 늘어지는 것보다 낫다는
+     판단 — 사용자 확인). 이후(2026-09 세션 추가 요청) 172px는 여백이
+     과했다는 피드백으로, 전체 단지명(캔버스 measureText 실측)을 폭
+     후보별로 대조해 "80% 이상이 한 줄에 들어가는 가장 좁은 폭"을
+     찾았다 — 120px 76.6%, 123px 77.7%, 124px 80.6%로 124~125px가
+     임계값이라 125px로 정함(나머지 20%인 "e편한세상"류 긴 이름만
+     의도적으로 줄바꿈되도록 .name의 white-space:nowrap도 제거).
+     구/시 컬럼명(th)은 짧아서 영향 없어 그대로 nowrap 유지. */
+  .all-grid td{ min-width:125px; }
+  /* 서울→경기, 경기→인천 등 권역이 바뀌는 첫 컬럼에 구분선 표시
+     ("전체보기" 탭에서 경기/인천 시작 지점을 구분해달라는 요청). */
+  .all-grid th.region-start, .all-grid td.region-start{
+    box-shadow: inset 2px 0 0 0 var(--base-color), inset -1px -1px 0 0 var(--border);
+  }
+  .all-grid thead th:first-child.region-start{ box-shadow: inset -1px -1px 0 0 var(--border); }
+  .region-tag{ display:block; font-size:9px; color:var(--base-color); font-weight:700; margin-bottom:1px; }
+  /* 좌측 구/시 체크박스 트리 패널(2026-09-29 세션 추가 요청). 접으면 .layout에
+     .panel-collapsed가 붙어 패널이 사라지고 그리드가 전체 폭을 쓴다. */
+  .layout{ display:flex; align-items:flex-start; }
+  .main-col{ flex:1; min-width:0; }
+  .region-panel{ width:210px; flex:none; box-sizing:border-box; position:sticky; top:0; max-height:calc(100vh - 60px); overflow-y:auto; background:var(--card-bg); border-right:1px solid var(--border); border-bottom:1px solid var(--border); padding:8px 10px 12px; font-size:12px; }
+  .layout.panel-collapsed .region-panel{ display:none; }
+  .region-panel .panel-actions{ display:flex; gap:6px; margin-bottom:6px; }
+  .region-panel .panel-actions button{ padding:3px 9px; border-radius:12px; border:1px solid var(--border); background:var(--card-bg); cursor:pointer; font-size:11px; }
+  .region-panel .panel-actions button:hover{ background:var(--bg); }
+  .region-group{ margin-bottom:4px; }
+  .region-group-head{ display:flex; align-items:center; gap:4px; font-weight:700; padding:3px 0; }
+  .region-group-head .caret{ border:none; background:none; cursor:pointer; padding:0 2px; font-size:11px; color:var(--muted); width:16px; }
+  .region-group-head label{ display:flex; align-items:center; gap:4px; cursor:pointer; flex:1; }
+  .region-children{ margin-left:20px; }
+  .region-group.collapsed .region-children{ display:none; }
+  .region-children label{ display:flex; align-items:center; gap:5px; padding:2px 0; cursor:pointer; font-weight:400; }
+  .region-children label.unchecked{ color:var(--muted); }
+  .region-children label.region-city-head{ font-weight:600; } /* 경기도 안 구가 있는 시 줄(시 → 구 3단) */
+  .region-city-children{ margin-left:16px; }
+  /* 묶음 L125G(구현22): 큰 지역 이름 조금 크게 + 큰 지역 사이 구분선 · 경기 시 아래 구 접힘 · 처음 안내 줄 */
+  .region-group-head label{ font-size:14px; }
+  .region-group + .region-group{ border-top:1px solid var(--border); margin-top:6px; padding-top:6px; }
+  .region-city-head-row{ display:flex; align-items:center; }
+  .region-city-head-row .city-caret{ border:none; background:none; cursor:pointer; padding:0 2px; font-size:11px; color:var(--muted); width:16px; flex:none; margin-left:-18px; }
+  .region-city-head-row label{ flex:1; }
+  .region-city.closed .region-city-children{ display:none; }
+  .pick-hint-l125{ margin:8px 0; padding:10px 12px; border:1px dashed var(--border); border-radius:10px; background:var(--card-bg); color:var(--muted); font-size:14px; font-weight:600; text-align:center; }
+  .pick-hint-l125[hidden]{ display:none; }
+  .region-count{ color:var(--muted); font-size:10px; margin-left:auto; }
+  .region-panel input[type=checkbox]{ margin:0; cursor:pointer; }
+  /* 지역 패널 접기/펴기 버튼(2026-10): 패널 오른쪽 가장자리(스크롤바 바로 옆)에 붙는 22×56px ◀/▶ 하나(기준 파란색 배경·흰 글자). 폭 0짜리 sticky 래퍼라 자리를 차지하지 않고,
+     화면 세로 가운데(top = 50vh − 버튼 높이/2)에 붙어 스크롤해도 따라온다. 패널을 접으면 같은 래퍼가 그리드 왼쪽 끝으로 와서 같은 높이에서 ▶가 된다. */
+  .panel-edge{ position:sticky; top:calc(50vh - 28px); flex:none; width:0; height:0; align-self:flex-start; z-index:6; }
+  .panel-toggle{ position:absolute; left:0; top:0; width:22px; height:56px; padding:0; border:1px solid var(--base-color); border-left:none; border-radius:0 8px 8px 0; background:var(--base-color); color:#fff; font-size:14px; line-height:1; cursor:pointer; box-shadow:1px 1px 4px rgba(0,0,0,.18); }
+  .panel-toggle:hover{ background:#1d4ed8; border-color:#1d4ed8; }
+  /* 지역 패널 스크롤바(크롬·엣지·삼성인터넷): 얇고 둥근 연한 색, 올리면 조금 진하게. 이 패널에만 적용 */
+  .region-panel::-webkit-scrollbar{ width:7px; background:transparent; }
+  .region-panel::-webkit-scrollbar-thumb{ background:#d6d6d0; border-radius:4px; }
+  .region-panel::-webkit-scrollbar-thumb:hover{ background:#b5b5ae; }
+  @media (max-width:700px){
+    .layout{ flex-direction:column; }
+    .region-panel{ width:100%; position:static; max-height:38vh; border-right:none; }
+    .panel-edge{ position:static; width:auto; height:auto; padding:4px 20px; }
+    .panel-toggle{ position:static; width:auto; height:auto; padding:3px 12px; border:1px solid var(--base-color); border-radius:12px; font-size:12px; box-shadow:none; }
+  }
+  /* 평형 모드 선택(평형: 34평 | 25평 | 전체 보기) — 지역 탭·필터·체크박스와 독립적으로 동작한다. */
+  .mode-bar{ display:flex; align-items:center; gap:10px; padding:10px 20px 0; flex-wrap:wrap; }
+  .mode-bar .mode-label{ font-size:12px; color:var(--muted); }
+  .mode-seg{ display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--card-bg); }
+  .mode-seg button{ padding:6px 16px; border:none; border-right:1px solid var(--border); background:none; cursor:pointer; font-size:13px; }
+  .mode-seg button:last-child{ border-right:none; }
+  .mode-seg button.active{ background:var(--base-color); color:#fff; font-weight:700; }
+  .mode-seg button:disabled{ cursor:wait; opacity:.6; }
+  .mode-status{ font-size:12px; color:var(--muted); }
+  .mode-status.err{ color:#c0392b; }
+  /* 25평/34평 카드 구분 — "25평" 태그와 다른 배경색(전체 보기에서 두 평형이 한 축에 섞일 때) */
+  .badge.badge-kind25{ background:#d97706; color:#fff; font-weight:700; }
+  .badge.badge-kind34{ background:#64748b; color:#fff; font-weight:700; }
+  .badge.badge-stale{ background:#fee2e2; color:#b91c1c; }
+  .badge.badge-m2{ background:#fef3c7; color:#92400e; }
+  .complex-card.kind-25{ background:#fff7e6; border-color:#f0c987; }
+  .complex-card.has-kind .badges{ flex-wrap:wrap; row-gap:2px; }
+  .complex-card.role-base.kind-25{ border-color:var(--base-color); }
+  .complex-card.role-compare.kind-25{ border-color:var(--compare-color); }
+</style>
+<style id="mobileStyle">
+  /* ===== 모바일 전용 화면(폭 700px 이하 또는 ?view=mobile) =====
+     body.m-on 일 때만 적용된다. 위의 PC 규칙은 한 줄도 바꾸지 않았고, 아래 규칙은 모두 .m-* 클래스나
+     body.m-on 아래에만 있어 PC 화면(폭 701px 이상, ?view=desktop)에는 영향이 없다. */
+  #mRoot{ display:none; }
+  body.m-on{ padding-bottom:92px; font-size:14px; -webkit-tap-highlight-color:transparent; }
+  body.m-on.m-lock{ overflow:hidden; }
+  body.m-on #mRoot{ display:block; max-width:700px; margin:0 auto; overflow-x:clip; } /* 폰 Chrome은 가로로 넘치는 내용이 있으면 페이지 전체를 줄여 그린다(예전 PC 표가 그랬다) — 넘침을 잘라 막는다. clip은 sticky 헤더를 깨지 않는다 */
+  body.m-on .header, body.m-on .layout{ display:none !important; }
+  #mRoot [hidden]{ display:none !important; }
+  #mRoot *{ box-sizing:border-box; }
+  :where(#mRoot) button{ font-family:inherit; color:inherit; }
+  /* 의견 보내기 버튼(공유 위젯)이 상단 슬림 바를 가리지 않게 우측 하단 원형 버튼으로 옮긴다(이 페이지에서만). */
+  body.m-on .fw-fab{ top:auto !important; bottom:76px !important; right:10px !important; width:44px; height:44px; padding:0 !important; box-sizing:border-box; justify-content:center; font-size:0 !important; opacity:.9; }
+  body.m-on .fw-fab::before{ content:'💬'; font-size:20px; line-height:1; }
+  /* 기존 하단 고정 선택 바(기준·비교 칩 + 시세비교 버튼)를 한 줄 가로 스크롤로 */
+  body.m-on .bottom-bar{ flex-wrap:nowrap; overflow-x:auto; gap:8px; padding:8px 12px; z-index:50; }
+  body.m-on .bottom-bar .chip{ flex:none; font-size:13px; padding:7px 12px; border-radius:16px; }
+  body.m-on .bottom-bar .empty{ font-size:13px; flex:1; }
+  body.m-on .bottom-bar button{ flex:none; min-height:44px; min-width:96px; padding:0 18px; font-size:15px; margin-left:auto; }
+  body.m-on .ctx-menu button{ min-height:44px; font-size:15px; padding:0 20px; white-space:nowrap; }
+
+  .m-intro{ padding:12px 16px 0; }
+  .m-title-row{ display:flex; align-items:center; justify-content:space-between; }
+  .m-title-row h1{ margin:0; font-size:22px; }
+  .m-info{ width:44px; height:44px; border:none; background:none; font-size:22px; color:var(--base-color); cursor:pointer; }
+  .m-info-text{ font-size:14px; color:var(--muted); line-height:1.6; background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin:0 0 8px; }
+  .m-controls{ padding:4px 12px 4px; }
+  .m-seg{ display:flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--card-bg); }
+  .m-seg button{ flex:1; min-height:44px; border:none; border-right:1px solid var(--border); background:none; font-size:15px; cursor:pointer; padding:0 4px; }
+  .m-seg button:last-child{ border-right:none; }
+  .m-seg button.active{ background:var(--base-color); color:#fff; font-weight:700; }
+  .m-seg button:disabled{ opacity:.6; cursor:wait; }
+  .m-status{ font-size:13px; color:var(--muted); min-height:0; }
+  .m-status:not(:empty){ padding:6px 2px 0; }
+  .m-status.err{ color:#c0392b; }
+  .m-region-row{ display:flex; gap:6px; margin:10px 0 8px; }
+  .m-chip{ flex:1 1 auto; min-height:44px; border:1px solid var(--border); border-radius:22px; background:var(--card-bg); font-size:14px; padding:0 8px; cursor:pointer; white-space:nowrap; }
+  .m-chip.active{ background:var(--base-color); color:#fff; border-color:var(--base-color); font-weight:700; }
+  .m-chip.m-regionbtn{ flex:0 0 auto; padding:0 12px; font-weight:700; }
+  .m-search{ position:relative; margin-bottom:6px; }
+  .m-search svg{ position:absolute; left:13px; top:50%; margin-top:-9px; width:18px; height:18px; color:var(--muted); pointer-events:none; }
+  .m-search input{ width:100%; height:44px; border:1px solid var(--border); border-radius:10px; background:var(--card-bg); padding:0 46px 0 38px; font-size:16px; font-family:inherit; color:var(--text); -webkit-appearance:none; appearance:none; }
+  .m-search input:focus{ outline:2px solid var(--base-color); outline-offset:-1px; }
+  .m-search .m-clear{ position:absolute; right:0; top:0; width:44px; height:44px; border:none; background:none; font-size:16px; color:var(--muted); cursor:pointer; }
+  .m-filter-row{ display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; }
+  .m-filter-btn{ min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:22px; background:var(--card-bg); font-size:15px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .m-filter-btn.on{ border-color:var(--base-color); color:var(--base-color); }
+  .m-badge{ display:none; min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--base-color); color:#fff; font-size:12px; line-height:20px; text-align:center; }
+  .m-badge.on{ display:inline-block; }
+  .m-count{ margin-left:auto; font-size:14px; color:var(--muted); }
+  .m-active{ display:flex; flex-wrap:wrap; width:100%; }
+  .m-achip{ min-height:44px; border:none; background:none; padding:0 3px 0 0; cursor:pointer; display:inline-flex; align-items:center; }
+  .m-achip span{ display:inline-flex; align-items:center; gap:6px; background:var(--badge-bg); color:var(--badge-text); border-radius:16px; padding:6px 12px; font-size:13px; }
+  .m-slim{ position:fixed; top:0; left:0; right:0; max-width:700px; margin:0 auto; height:52px; padding:4px 8px; display:flex; align-items:center; gap:8px; background:var(--card-bg); border-bottom:1px solid var(--border); z-index:60; visibility:hidden; }
+  body.m-slimon .m-slim{ visibility:visible; }
+  .m-slim .m-seg{ flex:1; min-width:0; }
+  .m-slim .m-seg button{ font-size:14px; }
+  .m-ic{ width:44px; height:44px; flex:none; border:1px solid var(--border); border-radius:22px; background:var(--card-bg); display:grid; place-items:center; cursor:pointer; position:relative; color:var(--text); }
+  .m-ic svg{ width:20px; height:20px; }
+  .m-ic.on{ border-color:var(--base-color); color:var(--base-color); }
+  .m-ic.on::after{ content:''; position:absolute; top:8px; right:8px; width:8px; height:8px; border-radius:50%; background:var(--base-color); }
+  .m-slim .m-filter-btn{ flex:none; padding:0 12px; }
+  #mList{ margin-top:8px; }
+  .m-sec{ margin:0; }
+  .m-sec-h{ position:sticky; top:52px; z-index:40; margin:0; min-height:36px; display:flex; align-items:center; padding:0 16px; font-size:15px; font-weight:700; background:var(--bg); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .m-sec-h.high{ color:var(--base-color); }
+  .m-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 10px; min-height:56px; padding:8px 12px 8px 14px; background:var(--card-bg); border-bottom:1px solid var(--border); cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .m-row:active{ background:#f1f1ee; }
+  .m-row.kind-25{ background:#fff7e6; }
+  .m-row.role-base{ background:#eef4ff; box-shadow:inset 4px 0 0 var(--base-color); }
+  .m-row.role-compare{ background:#fff3e8; box-shadow:inset 4px 0 0 var(--compare-color); }
+  .m-l1{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; line-height:1.3; }
+  .m-name{ font-size:16px; font-weight:700; word-break:keep-all; overflow-wrap:anywhere; }
+  .m-tag{ font-size:12px; font-weight:700; color:var(--base-color); white-space:nowrap; }
+  .m-l2{ display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+  .m-l3{ display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; } /* 매·전 가격 배지 줄(연식·세대수 줄 아래) */
+  .m-row .badge{ font-size:13px; padding:2px 8px; border-radius:10px; line-height:1.35; }
+  .m-row .badge.badge-rental{ margin-left:0; vertical-align:baseline; }
+  .m-side{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+  .m-role-badge{ grid-column:1 / -1; display:none; font-size:12px; font-weight:700; }
+  .m-row.role-base .m-role-badge{ display:block; color:var(--base-color); }
+  .m-row.role-compare .m-role-badge{ display:block; color:var(--compare-color); }
+  .m-empty{ padding:36px 20px; text-align:center; color:var(--muted); font-size:15px; line-height:1.7; }
+  .m-empty button{ margin-top:10px; min-height:44px; padding:0 20px; border:1px solid var(--border); border-radius:22px; background:var(--card-bg); font-size:15px; cursor:pointer; }
+  .m-sheet{ position:fixed; inset:0; z-index:10001; }
+  .m-sheet-back{ position:absolute; inset:0; background:rgba(0,0,0,.45); }
+  .m-sheet-panel{ position:absolute; left:0; right:0; bottom:0; max-width:700px; margin:0 auto; max-height:88vh; max-height:88dvh; background:var(--card-bg); border-radius:16px 16px 0 0; display:flex; flex-direction:column; animation:mUp .18s ease-out; }
+  @keyframes mUp{ from{ transform:translateY(40px); opacity:.6; } to{ transform:none; opacity:1; } }
+  .m-sheet-head{ display:flex; align-items:center; gap:4px; padding:4px 4px 4px 16px; border-bottom:1px solid var(--border); }
+  .m-sheet-head b{ flex:1; font-size:17px; }
+  .m-sheet-head button{ min-width:44px; min-height:44px; border:none; background:none; font-size:15px; cursor:pointer; padding:0 10px; }
+  .m-sheet-head .m-reset{ color:var(--base-color); font-weight:700; }
+  .m-sheet-body{ flex:1; overflow-y:auto; overscroll-behavior:contain; padding:4px 16px 14px; }
+  .m-sheet-body h3{ margin:16px 0 6px; font-size:15px; }
+  .m-pills{ display:flex; flex-wrap:wrap; gap:6px; }
+  .m-pill{ min-height:44px; padding:0 16px; border:1px solid var(--border); border-radius:22px; background:var(--card-bg); font-size:15px; cursor:pointer; }
+  .m-pill.active{ background:var(--base-color); border-color:var(--base-color); color:#fff; font-weight:700; }
+  .m-pills.off .m-pill{ opacity:.45; pointer-events:none; }
+  .m-inline{ display:flex; align-items:center; gap:8px; margin-top:8px; font-size:14px; color:var(--muted); }
+  .m-inline input{ width:110px; height:44px; border:1px solid var(--border); border-radius:10px; padding:0 10px; font-size:16px; font-family:inherit; text-align:right; background:var(--card-bg); color:var(--text); }
+  .m-inline input:disabled{ background:var(--bg); }
+  .m-switch-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; border:1px solid var(--border); border-radius:12px; background:var(--card-bg); padding:0 14px; font-size:15px; cursor:pointer; text-align:left; }
+  .m-switch{ flex:none; width:50px; height:30px; border-radius:15px; background:#cfcfcb; position:relative; transition:background .15s; }
+  .m-switch::after{ content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .15s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .m-switch-row[aria-checked="true"] .m-switch{ background:var(--base-color); }
+  .m-switch-row[aria-checked="true"] .m-switch::after{ transform:translateX(20px); }
+  .m-help{ font-size:13px; color:var(--muted); line-height:1.5; margin:6px 2px 0; }
+  .m-sheet-foot{ padding:10px 12px; border-top:1px solid var(--border); }
+  .m-apply{ width:100%; min-height:48px; border:none; border-radius:12px; background:var(--base-color); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  /* 지역(구·시) 시트 안에서는 기존 지역 패널(#regionPanel)을 그대로 쓰되 손가락 크기로 키운다 */
+  .m-sheet .region-panel{ width:auto; position:static; max-height:none; overflow:visible; border:none; padding:0; font-size:15px; background:none; }
+  .m-sheet .region-panel .panel-actions{ gap:8px; margin:6px 0; }
+  .m-sheet .region-panel .panel-actions button{ min-height:44px; padding:0 16px; font-size:14px; border-radius:22px; }
+  .m-sheet .region-group-head{ gap:0; padding:0; }
+  .m-sheet .region-group-head .caret{ width:44px; height:44px; font-size:16px; }
+  .m-sheet .region-group-head label{ min-height:44px; font-size:15px; }
+  .m-sheet .region-children{ margin-left:44px; }
+  .m-sheet .region-children label{ min-height:44px; padding:0 4px; font-size:15px; gap:10px; }
+  .m-sheet .region-city-children{ margin-left:28px; }
+  .m-sheet .region-group-head label{ font-size:17px; }   /* 묶음 L125G */
+  .m-sheet .region-city-head-row .city-caret{ width:28px; height:44px; font-size:15px; margin-left:-30px; }
+  .m-sheet .region-panel input[type=checkbox]{ width:22px; height:22px; flex:none; }
+  .m-sheet .region-count{ font-size:13px; }
+</style>
+
+<style id="pcSearchStyle">
+  /* PC 필터 줄의 단지명 검색 — 새로 추가한 요소(.pc-search*)에만 적용된다 */
+  .filters .pc-search-group{ position:relative; gap:6px; }
+  .filters input.pc-search{ width:190px; padding:5px 26px 5px 8px; border:1px solid var(--border); border-radius:4px; font-size:12px; background:var(--card-bg); color:var(--text); }
+  .filters input.pc-search:focus{ outline:2px solid var(--base-color); outline-offset:-1px; }
+  .filters .pc-search-clear{ position:absolute; left:162px; top:50%; transform:translateY(-50%); padding:0 6px; border:none; background:none; color:var(--muted); cursor:pointer; font-size:12px; line-height:1; }
+  .filters .pc-search-clear:hover{ background:none; color:var(--text); }
+  .filters .pc-search-group .rental-count{ min-width:0; }
+</style>
+<style id="densStyleL1229">
+  /* 작업141(12-29) 급지표 촘촘하게 — 대표님 "축척이 너무 커, 한눈에 여러 단지를 보며 흐름을 느끼는 표".
+     html.dz-s(작게, 기본)·dz-m(보통)은 칸 하나 = 이름·가격 한 줄 + 연식·세대수 한 줄. dz-l(크게)은 예전 카드 그대로.
+     위쪽 머리·도구 줄도 한 줄씩으로 줄여 표가 화면의 85% 이상을 쓰게 한다. 폰 화면(body.m-on)은 아래 별도 규칙. */
+  .header{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; padding:4px 12px 3px; }
+  .header .hd-row-l1216{ margin:0; gap:8px; }
+  .header h1{ font-size:16px; margin:0; }
+  .header .criteria{ font-size:11px; }
+  .header .home-l1216{ min-height:24px; padding:2px 8px; font-size:12px; border-radius:6px; }
+  .fw-fab{ top:4px !important; padding:4px 12px !important; font-size:12px !important; min-height:0 !important; }
+  .tb-l1229{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; padding:3px 10px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--card-bg); }
+  .tb-l1229 .mode-bar, .tb-l1229 .tabs, .tb-l1229 .filters{ padding:0; border:none; gap:4px; background:none; }
+  .tb-l1229 .filters{ gap:4px 10px; }
+  .tb-l1229 .mode-bar .mode-label{ font-size:11px; }
+  .tb-l1229 .mode-seg button{ padding:3px 10px; font-size:12px; }
+  .tb-l1229 .tab-btn{ padding:3px 10px; font-size:12px; border-radius:12px; }
+  .tb-l1229 .filters button{ padding:3px 10px; }
+  .tb-l1229 .filters input.pc-search{ width:150px; padding:3px 22px 3px 6px; }
+  .tb-l1229 .filters .pc-search-clear{ left:126px; }
+  .tb-l1229 .filters select, .tb-l1229 .filters input[type=number]{ padding:2px 4px; }
+  .dens-bar{ display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); }
+  .dens-seg{ display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--card-bg); }
+  .dens-seg button{ padding:3px 9px; border:none; border-right:1px solid var(--border); background:none; cursor:pointer; font-size:12px; color:var(--text); }
+  .dens-seg button:last-child{ border-right:none; }
+  .dens-seg button.active{ background:#334155; color:#fff; font-weight:700; }
+  .bottom-bar{ padding:5px 14px; }
+  .bottom-bar button{ padding:6px 16px; }
+  body{ padding-bottom:44px; }
+  .all-grid-wrap{ max-height:none; padding:0 8px 8px 0; }
+  .region-panel{ max-height:calc(100vh - 44px); }
+  /* 작은 칸(작게·보통) */
+  html.dz-s .all-grid td, html.dz-m .all-grid td{ min-width:0; padding:1px 2px; }
+  html.dz-s .all-grid thead th, html.dz-m .all-grid thead th{ padding:2px 3px; font-size:11px; }
+  html.dz-s .all-grid tbody th{ font-size:10px; padding:1px 5px 1px 3px; }
+  html.dz-s .region-tag{ font-size:9px; margin:0; }
+  .complex-card.cc{ position:relative; box-sizing:border-box; width:var(--cc-w); padding:1px 3px 1px 4px; margin-bottom:1px; border-radius:4px; line-height:1.22; }
+  .cc .cc1{ display:flex; align-items:flex-start; gap:3px; }
+  .cc .cc-n{ flex:1; min-width:0; font-weight:700; font-size:var(--cc-f1); overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; word-break:break-all; letter-spacing:-.2px; }   /* 긴 이름은 두 줄까지(대표님: 이름은 늘 보이게) */
+  .cc .cc-p{ flex:none; font-weight:700; font-size:var(--cc-f1); color:var(--base-color); font-variant-numeric:tabular-nums; letter-spacing:-.2px; }
+  .cc .cc2{ font-size:var(--cc-f2); color:#8a8a86; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.2px; }
+  .cc .cc-m{ flex:none; font-size:var(--cc-f1); line-height:1; margin-right:-1px; }
+  .cc .cc-r{ flex:none; align-self:center; width:6px; height:6px; border-radius:50%; background:#f59e0b; }
+  .cc .cc-r.heavy{ background:#b91c1c; }
+  .cc .role-badge{ display:none !important; }
+  .ccg{ display:grid; grid-auto-flow:column; column-gap:2px; align-content:start; }
+  .split-l1229{ display:inline-flex; align-items:center; gap:3px; margin-left:4px; cursor:pointer; color:var(--text); }
+  .split-l1229[hidden]{ display:none; }
+  .complex-card.cc.role-base{ box-shadow:0 0 0 1px var(--base-color) inset, 3px 0 0 var(--base-color) inset; background:#eef4ff; }
+  .complex-card.cc.role-compare{ box-shadow:0 0 0 1px var(--compare-color) inset, 3px 0 0 var(--compare-color) inset; background:#fff3e8; }
+  .complex-card.cc:hover{ border-color:#94a3b8; }
+  html.dz-s{ --cc-w:108px; --cc-f1:11px; --cc-f2:9.5px; }
+  html.dz-m{ --cc-w:130px; --cc-f1:12px; --cc-f2:10.5px; }
+  html.dz-m .complex-card.cc{ padding:2px 4px 2px 5px; margin-bottom:2px; }
+  /* 칸에 올리면(폰·태블릿은 누르면) 나오는 자세히 보기 */
+  .cc-tip{ position:fixed; z-index:90; max-width:300px; padding:6px 8px; border:1px solid var(--border); border-radius:8px; background:#fff; box-shadow:0 6px 18px rgba(0,0,0,.16); font-size:12px; line-height:1.45; pointer-events:none; }
+  .cc-tip[hidden]{ display:none; }
+  .cc-tip .t-h{ font-weight:700; font-size:13px; }
+  .cc-tip .t-s{ color:var(--muted); font-size:11px; }
+  .cc-tip .badges{ display:flex; flex-wrap:wrap; gap:3px; margin-top:4px; }
+  .cc-tip .badge{ font-size:11px; padding:1px 6px; }
+  .cc-tip .badge.badge-rental{ margin-left:0; }
+  /* 폰 행(촘촘) */
+  .m-row.m-row2{ min-height:46px; padding:5px 12px 5px 12px; gap:0 10px; }
+  .m-row2 .m-l1{ gap:0 5px; line-height:1.25; flex-wrap:nowrap; align-items:center; }
+  .m-row2 .m-name{ font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .m-row2 .m-l2s{ font-size:12px; color:#8a8a86; line-height:1.3; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .m-row2 .m-side{ gap:1px; }
+  .m-row2 .m-pr{ font-size:15px; font-weight:700; color:var(--base-color); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .m-row2 .m-sub{ font-size:12px; color:#8a8a86; white-space:nowrap; }
+  .m-row2 .m-rt{ flex:none; font-size:11px; font-weight:700; padding:0 5px; border-radius:8px; background:#fde8c8; color:#7c2d12; }
+  .m-row2 .m-rt.heavy{ background:#b91c1c; color:#fff; }
+  .m-row2 .m-k25, .m-row2 .m-k34{ flex:none; font-size:11px; font-weight:700; padding:0 5px; border-radius:8px; color:#fff; background:#d97706; }
+  .m-row2 .m-k34{ background:#64748b; }
+  .m-row2 .m-main{ min-width:0; }
+  body.m-on .m-sec-h{ min-height:30px; font-size:14px; }
+</style>
+<div class="header">
+  <div class="hd-row-l1216"><h1>급지표</h1><a class="home-l1216" href="../preview/index.html" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a></div>
+  <div class="criteria">분류 기준: 최신월 매매일반평균가</div>
+  <div class="criteria" id="dataMonth"></div>
+</div>
+<div class="layout" id="layout">
+  <aside class="region-panel" id="regionPanel"></aside>
+  <div class="panel-edge"><button id="panelToggle" class="panel-toggle" type="button"></button></div>
+  <div class="main-col">
+    <div class="tb-l1229" id="toolbarL1229">   <!-- 작업141(12-29): 평형·지역 탭·크기·필터를 한 줄로 모아 표 자리를 넓힘 -->
+      <div class="mode-bar" id="modeBar"></div>
+      <div class="tabs" id="priceTabs"></div>
+      <div class="dens-bar" id="densBar"></div>
+      <div class="filters" id="filterBar"></div>
+    </div>
+    <div class="pick-hint-l125" id="pickHintL125" role="status" hidden>보고 싶은 지역을 골라 주세요</div>   <!-- 묶음 L125G -->
+    <div id="bandContent"></div>
+  </div>
+</div>
+<div class="bottom-bar" id="bottomBar"></div>
+<!-- 모바일 전용 화면(body.m-on일 때만 보임). PC 화면에서는 display:none이라 아무 영향이 없다. 동작은 아래 모바일 스크립트. -->
+<div id="mRoot" aria-label="급지표 모바일 화면">
+  <div class="m-slim" id="mSlim">
+    <div class="m-seg" id="mModeSlim"></div>
+    <button type="button" class="m-ic" id="mSlimSearch" aria-label="단지명 검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    <button type="button" class="m-filter-btn" data-open="filter">필터<span class="m-badge"></span></button>
+  </div>
+  <header class="m-intro">
+    <div class="m-title-row"><h1>급지표</h1><a class="home-l1216" href="../preview/index.html" title="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a><button type="button" class="m-info" id="mInfoBtn" aria-expanded="false" aria-controls="mInfo" aria-label="분류 기준 보기">ⓘ</button></div>
+    <div class="m-info-text" id="mInfo" hidden></div>
+  </header>
+  <div class="m-controls" id="mControls">
+    <div class="m-seg" id="mModeFull"></div>
+    <div class="m-status" id="mStatus"></div>
+    <div class="m-region-row" id="mRegionRow"></div>
+    <div class="m-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="mSearch" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="단지명 검색" aria-label="단지명 검색">
+      <button type="button" class="m-clear" id="mSearchClear" aria-label="검색어 지우기" hidden>✕</button>
+    </div>
+    <div class="m-filter-row">
+      <button type="button" class="m-filter-btn" data-open="filter">필터<span class="m-badge"></span></button>
+      <span class="m-count" id="mCount"></span>
+      <div class="m-active" id="mActive"></div>
+    </div>
+  </div>
+  <div id="mSentinel"></div>
+  <div class="pick-hint-l125" id="mPickHintL125" role="status" hidden>보고 싶은 지역을 골라 주세요</div>   <!-- 묶음 L125G -->
+  <main id="mList"></main>
+  <div class="m-sheet" id="mFilterSheet" role="dialog" aria-modal="true" aria-label="필터" hidden>
+    <div class="m-sheet-back" data-close></div>
+    <div class="m-sheet-panel">
+      <div class="m-sheet-head"><b>필터</b><button type="button" class="m-reset" id="mReset">초기화</button><button type="button" data-close aria-label="닫기">✕</button></div>
+      <div class="m-sheet-body">
+        <h3>연식</h3>
+        <div class="m-pills" id="mAgeMode">
+          <button type="button" class="m-pill" data-age-mode="none">전체</button>
+          <button type="button" class="m-pill" data-age-mode="within">이내(신축 위주)</button>
+          <button type="button" class="m-pill" data-age-mode="over">이상(구축 위주)</button>
+        </div>
+        <div class="m-pills" id="mAgeYears" style="margin-top:6px"></div>
+        <div class="m-inline"><label for="mAgeInput">직접 입력</label><input id="mAgeInput" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="연식 년수"><span>년</span></div>
+        <h3>세대수</h3>
+        <div class="m-pills" id="mUnitsPills"></div>
+        <div class="m-inline"><label for="mUnitsInput">직접 입력</label><input id="mUnitsInput" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="예: 500" aria-label="세대수 이상"><span>세대 이상</span></div>
+        <h3>임대</h3>
+        <button type="button" class="m-switch-row" id="mRental" role="switch" aria-checked="false"><span id="mRentalLabel"></span><span class="m-switch"></span></button>
+        <div class="m-help" id="mRentalHelp"></div>
+      </div>
+      <div class="m-sheet-foot"><button type="button" class="m-apply" id="mApply" data-close>단지 보기</button></div>
+    </div>
+  </div>
+  <div class="m-sheet" id="mRegionSheet" role="dialog" aria-modal="true" aria-label="구·시 선택" hidden>
+    <div class="m-sheet-back" data-close></div>
+    <div class="m-sheet-panel">
+      <div class="m-sheet-head"><b>구·시 선택</b><button type="button" data-close aria-label="닫기">✕</button></div>
+      <div class="m-sheet-body" id="mRegionBody"></div>
+      <div class="m-sheet-foot"><button type="button" class="m-apply" data-close id="mRegionApply">단지 보기</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js?v=8e8ee813"></script>
+<script src="seedComplexes.js?v=2ca37424"></script>
+<script>
+const ALL = window.SEED_COMPLEXES || [];
+
+// 항목2(2026-09 세션) — 컬럼(구/시) 노출 순서를 사용자가 지정한 순서로
+// 하드코딩한다. seedComplexes.js의 district는 "구" 단위(또는 그
+// 이하 KB 자체 생활권 코드)라 사용자가 준 "시" 단위 경기 리스트와
+// 바로 맞지 않는다 — build_seed_complexes.py에 추가한 regionCity
+// 필드(서울/인천은 "서울"/"인천", 경기는 실제 시·군명)로 상위 권역을
+// 판별하고, 같은 시 안에 여러 구가 있으면(예: 성남시=분당/수정/중원)
+// 그 시 위치에 구들을 가나다순으로 묶어서 배치한다(사용자가 시 산하
+// 구 순서까지는 지정하지 않아 가나다순을 기본값으로 정함).
+const SEOUL_ORDER = ['강남구','서초구','용산구','송파구','성동구','마포구','광진구','양천구','동작구','강동구','영등포구','중구','성북구','서대문구','동대문구','종로구','강서구','은평구','노원구','관악구','구로구','중랑구','강북구','금천구','도봉구'];
+// 사용자가 준 27개 시 순서 그대로 + 데이터에 실존하지만 리스트에
+// 없던 "포천시"(2개 단지 확인됨)를 맨 뒤에 추가했다(사용자 확인 완료).
+// "이천시"·"여주시"는 현재 데이터에 해당 단지가 없어 컬럼이 자동으로
+// 생략된다(문제 아님 — 나중에 데이터가 들어오면 그 자리에 자동 노출).
+const GG_CITY_ORDER = ['과천시','성남시','광명시','안양시','수원시','구리시','의왕시','용인시','하남시','군포시','고양시','부천시','안산시','화성시','남양주시','의정부시','시흥시','김포시','오산시','광주시','파주시','양주시','평택시','이천시','동두천시','안성시','여주시','포천시'];
+// 사용자가 준 인천 리스트 그대로. "중구"·"동구"·"제물포구"는 현재
+// 데이터에 없어 자동 생략된다. "서구"는 KB 원자료 자체가 "서해구"로
+// 표기해 실제 district 값이 "서해구"인데, DISTRICT_DISPLAY_FIX로
+// 화면 표시만 "서구"로 교정한다(district 원본 값은 그대로 둠).
+const IC_ORDER = ['연수구','부평구','서구','남동구','계양구','중구','미추홀구','강화군','동구','제물포구','영종구','검단구'];
+const DISTRICT_DISPLAY_FIX = { '서해구':'서구' };
+
+// build_seed_complexes.py의 extract_district는 정규식으로 "OO구"를
+// 통째로 추출하는데, "김포신곡6지구"·"영신지구"·"향산지구"처럼 택지
+// 지구명이 우연히 "구"로 끝나 오탐되는 경우가 있다(2026-09 세션 실측
+// 3건 — 고촌센트럴자이/평택지제역자이/힐스테이트리버시티1단지). 실제
+// 존재하는 구/군만 화이트리스트로 인정하고, 그 외는 무효 처리해 해당
+// 시(regionCity)의 "구 없음" 컬럼으로 되돌린다.
+const VALID_DISTRICT = new Set([
+  ...SEOUL_ORDER,
+  '분당구','수정구','중원구', '동안구','만안구', '영통구','권선구','장안구','팔달구',
+  '기흥구','수지구','처인구', '단원구','상록구', '일산동구','일산서구','덕양구',
+  '소사구','오정구','원미구', '동탄구','병점구','만세구','효행구',
+  '연수구','부평구','서해구','남동구','계양구','중구','미추홀구','강화군','영종구','검단구','제물포구'
+]);
+function validDistrict(c){ return (c.district && VALID_DISTRICT.has(c.district)) ? c.district : null; }
+
+function regionOfComplex(c){
+  if (c.regionCity === '서울') return 'seoul';
+  if (c.regionCity === '인천') return 'incheon';
+  if (c.regionCity) return 'gyeonggi';
+  return 'unclassified';
+}
+
+function districtDisplayName(d){ return DISTRICT_DISPLAY_FIX[d] || d; }
+
+// 컬럼을 구분하는 고유 key. 서울/인천은 구 이름이 곧 key, 경기는
+// "시명::구명"(구가 없으면 "시명::시명")으로 접두를 둬 다른 권역의
+// 동명 구(예: 서울 중구/인천 중구)와 절대 섞이지 않게 한다.
+function colKeyOfComplex(c){
+  const region = regionOfComplex(c);
+  const d = validDistrict(c);
+  if (region === 'seoul') return d || '미분류';
+  if (region === 'incheon') return 'IC::' + districtDisplayName(d || '미분류');
+  if (region === 'gyeonggi') return c.regionCity + '::' + (d ? districtDisplayName(d) : c.regionCity);
+  return '미분류';
+}
+
+function buildColumns(complexes){
+  const bySeoul = new Map(); // key -> true
+  const byGG = new Map(); // city -> Set(colLabel)
+  const byIC = new Map(); // colLabel -> true
+  let hasUnclassified = false;
+
+  complexes.forEach(c => {
+    const region = regionOfComplex(c);
+    const d = validDistrict(c);
+    if (region === 'seoul'){
+      bySeoul.set(d || '미분류', true);
+    } else if (region === 'incheon'){
+      byIC.set(districtDisplayName(d || '미분류'), true);
+    } else if (region === 'gyeonggi'){
+      const label = d ? districtDisplayName(d) : c.regionCity;
+      if (!byGG.has(c.regionCity)) byGG.set(c.regionCity, new Set());
+      byGG.get(c.regionCity).add(label);
+    } else {
+      hasUnclassified = true;
+    }
+  });
+
+  const cols = [];
+
+  SEOUL_ORDER.forEach(d => { if (bySeoul.has(d)) cols.push({ key: d, label: d, region: 'seoul' }); });
+  [...bySeoul.keys()].filter(d => !SEOUL_ORDER.includes(d)).sort((a,b)=>a.localeCompare(b,'ko'))
+    .forEach(d => cols.push({ key: d, label: d, region: 'seoul' }));
+
+  let ggFirst = true;
+  function pushGGCity(city){
+    const labels = byGG.get(city);
+    if (!labels || !labels.size) return;
+    const sorted = [...labels].sort((a,b) => {
+      if (a === city) return -1; // 구 없이 시 자체가 컬럼인 경우 먼저
+      if (b === city) return 1;
+      return a.localeCompare(b, 'ko');
+    });
+    sorted.forEach((label, i) => {
+      cols.push({ key: city+'::'+label, label: (label===city ? city : city+'·'+label), region: 'gyeonggi', regionStart: ggFirst && i===0 });
+      ggFirst = false;
+    });
+  }
+  GG_CITY_ORDER.forEach(pushGGCity);
+  [...byGG.keys()].filter(city => !GG_CITY_ORDER.includes(city)).sort((a,b)=>a.localeCompare(b,'ko')).forEach(pushGGCity);
+
+  let icFirst = true;
+  function pushIC(label){
+    if (!byIC.has(label)) return;
+    cols.push({ key: 'IC::'+label, label: label, region: 'incheon', regionStart: icFirst });
+    icFirst = false;
+  }
+  IC_ORDER.forEach(d => pushIC(districtDisplayName(d)));
+  [...byIC.keys()].filter(l => !IC_ORDER.map(districtDisplayName).includes(l)).sort((a,b)=>a.localeCompare(b,'ko')).forEach(pushIC);
+
+  if (hasUnclassified) cols.push({ key: '미분류', label: '미분류', region: 'unclassified' });
+
+  if (cols.length && cols[0].region === 'seoul') cols[0].regionStart = true;
+
+  return cols;
+}
+
+const REGION_TAG_LABEL = { seoul: '서울', gyeonggi: '경기', incheon: '인천', unclassified: '미분류' };
+
+// 동명 단지 지역명 부기(2026-09 세션) — 벤치마크_배율_계산기.html의
+// disambiguateCommonComplexNames()와 실측 확인 결과 급지표는 그 스크립트를
+// 로드하지 않아(계산기 HTML에만 있는 인라인 IIFE) "현대"/"우성" 같은
+// 완전 동일 이름 단지가 지역 구분 없이 그대로 표시되고 있었다. 계산기는
+// window.SEED_COMPLEXES[].name 자체를 로드 직후 한 번 변형해 모든 표시
+// 지점에 자동 반영시키는 방식이지만, 급지표는 그 인라인 스크립트를 그대로
+// 옮기지 않고 원본 데이터는 그대로 둔 채 "이름을 그리는 지점"(cardHtml,
+// renderBottomBar)에서만 표시용 이름으로 바꿔 쓴다 — id로만 매칭하는
+// 급지표 로직(toggleCard/roleOf 등)이 원본 .name에 의존하지 않기도 하고,
+// 데이터 자체를 건드리지 않는 편이 더 안전하다는 판단.
+// 판단 기준은 계산기와 동일: 이름이 완전히 같은 단지가 2개 이상이고,
+// 그중 district(유효한 구/군만 — validDistrict)가 서로 다른 경우만
+// "이름(구)" 형태로 표기한다(district가 없거나 유효하지 않은 단지는
+// 원래 이름 그대로 둔다 — 구분할 지역 정보가 없으므로).
+// "건영(3차)"처럼 원본 이름 끝에 이미 괄호가 있는 경우 단순히
+// "건영(3차)(관악)"처럼 괄호를 이어붙이면 어색해서(2026-09 세션, 8개
+// 대상 그룹 중 2개— 건영(3차)/현대(1차) — 가 해당), 그 괄호를 풀어
+// 본문에 합친 뒤("건영3차") 지역명 괄호를 새로 붙인다("건영3차(관악)").
+function mergeTrailingParen(name){
+  const m = name.match(/^(.*)\(([^()]+)\)$/);
+  return m ? (m[1] + m[2]) : name;
+}
+const DISPLAY_NAME_BY_ID = (function(){
+  const map = new Map();
+  const byName = new Map();
+  ALL.forEach(c => {
+    if (!c || !c.name) return;
+    if (!byName.has(c.name)) byName.set(c.name, []);
+    byName.get(c.name).push(c);
+  });
+  byName.forEach(group => {
+    if (group.length < 2) return;
+    const districts = new Set(group.map(c => validDistrict(c)).filter(Boolean));
+    if (districts.size < 2) return;
+    group.forEach(c => {
+      const d = validDistrict(c);
+      if (!d) return;
+      map.set(c.id, mergeTrailingParen(c.name) + '(' + d.replace(/구$/, '') + ')');
+    });
+  });
+  return map;
+})();
+function displayName(complex){ return DISPLAY_NAME_BY_ID.get(complex.id) || complex.name; }
+
+// ─── 평형 모드(2026-09-29 세션 추가): 평형: [34평 | 25평 | 전체 보기] ───────────────────
+// 34평 모드는 이 기능이 생기기 전과 화면·HTML이 완전히 같아야 한다(회귀 금지) — 34평 카드는
+// seedComplexes.js의 단지 객체를 그대로 쓰고(_kind 없음), 25평 카드만 seedComplexes25.js의
+// text를 얹은 파생 객체(_kind:'25')로 만든다. 25평 데이터(약 10.6MB)는 25평/전체 보기를
+// 처음 고를 때만 <script>로 동적으로 불러와 한 번만 쓴다. 선택(기준/비교) 상태는 카드 key로
+// 관리한다 — 34평 카드 key = seed 단지 id(기존과 동일), 25평 카드 key = '25:'+id.
+let viewMode = '34'; // '34' | '25' | 'both'
+const MODE_LABEL = { '34': '34평', '25': '25평', 'both': '전체 보기' };
+const SEED25_URL = 'seedComplexes25.js';
+// 25평 카드의 "전용 ○○.○○㎡" 배지는 대표 전용면적이 이 범위(58.00~60.00㎡, 경계 포함)면 숨긴다.
+const M2_BADGE_HIDE_MIN = 58;
+const M2_BADGE_HIDE_MAX = 60;
+let seed25State = 'idle'; // 'idle' | 'loading' | 'loaded' | 'error'
+let seed25Promise = null;
+let SEED25_BY_ID = new Map();
+let SEED25_LATEST_YM = null;
+const DERIVED25 = new Map(); // seed id -> 25평 파생 단지 객체(재사용)
+
+function cardKey(complex){ return complex._kind === '25' ? '25:' + complex.id : complex.id; }
+function realIdOfKey(key){ return String(key).replace(/^25:/, ''); }
+function isKey25(key){ return String(key).startsWith('25:'); }
+
+function loadSeed25(){
+  if (seed25State === 'loaded') return Promise.resolve();
+  if (seed25Promise) return seed25Promise;
+  seed25State = 'loading';
+  seed25Promise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = SEED25_URL;
+    s.onload = () => {
+      const list = window.SEED_COMPLEXES_25;
+      if (!Array.isArray(list) || !list.length){ seed25State = 'error'; seed25Promise = null; reject(new Error('empty')); return; }
+      SEED25_BY_ID = new Map(list.map(e => [e.id, e]));
+      let maxYm = null;
+      list.forEach(e => { const ym = latestSaleYm(e.text); if (ym != null && (maxYm == null || ym > maxYm)) maxYm = ym; });
+      SEED25_LATEST_YM = maxYm;
+      seed25State = 'loaded';
+      resolve();
+    };
+    s.onerror = () => { seed25State = 'error'; seed25Promise = null; s.remove(); reject(new Error('load failed')); };
+    document.head.appendChild(s);
+  });
+  return seed25Promise;
+}
+
+function latestSaleYm(text){
+  const rows = window.SharedLib.parseComplexCsv(text);
+  for (let i = rows.length - 1; i >= 0; i--) if (rows[i].saleMid != null) return rows[i].ym;
+  return null;
+}
+function fmtYm(ym){ return Math.floor(ym / 100) + '.' + String(ym % 100).padStart(2, '0'); }
+
+// 34평 모드 표시 대상: 공급평 30~39평이거나 전용 81~86㎡인 단지. 그 밖(대형·소형 등)은 34평 모드에서 숨기고 전체 보기에서만 보인다.
+function is84m2(c){ return c.exclusiveArea != null && c.exclusiveArea >= 81 && c.exclusiveArea <= 86; }
+function in34Set(c){ return (c.pyeongType != null && c.pyeongType >= 30 && c.pyeongType <= 39) || is84m2(c); }
+// ㎡는 화면 표기에서만 소수점 이하를 버린다(59.96 → 59). 데이터 값은 그대로 둔다.
+function m2Text(v){ return String(Math.floor(v)); }
+function has25Type(c){ return SEED25_BY_ID.has(c.id); }
+function derived25(c){
+  let d = DERIVED25.get(c.id);
+  if (!d){
+    d = Object.assign({}, c, { text: SEED25_BY_ID.get(c.id).text, _kind: '25', _e25: SEED25_BY_ID.get(c.id) });
+    DERIVED25.set(c.id, d);
+  }
+  return d;
+}
+// 모드별로 그릴 카드 목록: [{complex, price}] (가격 없는 단지는 제외). 34평 모드는 예전 식 그대로다.
+const DERIVED34 = new Map(); // 전체 보기의 34평 카드용 파생 객체(매 렌더마다 복제하지 않고 재사용)
+function derived34(c){
+  let d = DERIVED34.get(c.id);
+  if (!d){ d = Object.assign({}, c, { _kind: '34' }); DERIVED34.set(c.id, d); }
+  return d;
+}
+// 34평 모드: 34평 표시 대상(in34Set)만 / 25평 모드: 25평 데이터가 있는 단지의 25평 카드만 /
+// 전체 보기: 34평 대상은 34평 카드, 그 밖의 단지는 기타 평형 카드(seed 시세, 태그 없음), 25평 데이터가 있으면 25평 카드를 추가.
+function buildModeItems(list){
+  const out = [];
+  list.forEach(c => {
+    if (viewMode === '34'){
+      if (in34Set(c)) out.push({ complex: c, price: priceInEok(c) });
+      return;
+    }
+    const h25 = has25Type(c);
+    if (viewMode === 'both'){
+      // seed 시세 자체가 25평대(전용 56~62㎡)이고 25평 카드가 있는 단지는 기타 카드를 만들지 않는다(25평 카드와 중복).
+      const dup25 = !in34Set(c) && h25 && c.exclusiveArea != null && c.exclusiveArea >= 56 && c.exclusiveArea <= 62;
+      if (!dup25) out.push({ complex: in34Set(c) ? derived34(c) : c, price: priceInEok(c) });
+    }
+    if (h25){
+      const d = derived25(c);
+      out.push({ complex: d, price: priceInEok(d) });
+    }
+  });
+  return out.filter(p => p.price != null);
+}
+
+const MAX_TOTAL_SELECTED = 11; // 기준 1 + 비교 10 (계산기 MAX_SLOTS와 동일)
+let baseId = null;
+let compareIds = []; // 클릭 순서 유지
+
+function roleOf(id){
+  if (id === baseId) return 'base';
+  if (compareIds.includes(id)) return 'compare';
+  return null;
+}
+
+function totalSelectedCount(){
+  return (baseId ? 1 : 0) + compareIds.length;
+}
+
+function selectAsBase(id){
+  if (baseId === id) return;
+  compareIds = compareIds.filter(x => x !== id);
+  if (baseId && !compareIds.includes(baseId)){
+    if (compareIds.length >= MAX_TOTAL_SELECTED - 1){
+      compareIds[compareIds.length - 1] = baseId;
+    } else {
+      compareIds.push(baseId);
+    }
+  }
+  baseId = id;
+}
+
+// 기준/비교 선택이 바뀌었을 때 그리드 전체를 다시 그리지 않고, 역할이 바뀐 카드(이전·현재 선택 카드)의
+// 클래스와 역할 배지 글자만 갱신한다. 결과 HTML은 cardHtml이 그린 것과 같다(클래스 순서 포함).
+let renderedSelection = [];
+function currentSelectionIds(){ return (baseId ? [baseId] : []).concat(compareIds); }
+function refreshSelectionView(){
+  const wrap = document.getElementById('bandContent');
+  const ids = new Set(renderedSelection.concat(currentSelectionIds()));
+  ids.forEach(id => {
+    const card = wrap.querySelector('.complex-card[data-id="'+CSS.escape(id)+'"]');
+    if (!card) return;
+    const role = roleOf(id);
+    const rest = [...card.classList].filter(x => x !== 'complex-card' && x !== 'role-base' && x !== 'role-compare');
+    card.className = 'complex-card' + (role ? ' role-'+role : '') + (rest.length ? ' '+rest.join(' ') : '');
+    const rb = card.querySelector('.role-badge');
+    if (rb) rb.textContent = role === 'base' ? '기준단지' : role === 'compare' ? '비교단지' : '';
+  });
+  renderedSelection = currentSelectionIds();
+}
+
+function toggleCard(id){
+  if (id === baseId){
+    baseId = null;
+    refreshSelectionView(); renderBottomBar();
+    return;
+  }
+  const compareIdx = compareIds.indexOf(id);
+  if (compareIdx >= 0){
+    compareIds.splice(compareIdx, 1);
+    refreshSelectionView(); renderBottomBar();
+    return;
+  }
+  if (totalSelectedCount() >= MAX_TOTAL_SELECTED){
+    alert('최대 '+MAX_TOTAL_SELECTED+'개(기준 1 + 비교 10)까지만 선택할 수 있습니다.');
+    return;
+  }
+  if (!baseId){
+    baseId = id;
+  } else {
+    compareIds.push(id);
+  }
+  refreshSelectionView(); renderBottomBar();
+}
+
+function renderBottomBar(){
+  const bar = document.getElementById('bottomBar');
+  const chips = [];
+  const suffix = key => isKey25(key) ? ' (25평)' : '';
+  if (baseId){
+    const c = ALL.find(x=>x.id===realIdOfKey(baseId));
+    if (c) chips.push('<span class="chip base">기준: '+esc(displayName(c)+suffix(baseId))+'</span>');
+  }
+  compareIds.forEach(id => {
+    const c = ALL.find(x=>x.id===realIdOfKey(id));
+    if (c) chips.push('<span class="chip compare">'+esc(displayName(c)+suffix(id))+'</span>');
+  });
+  // (2026-09-30) 계산기가 25평을 지원하므로 25평 카드도 시세비교로 넘긴다. 25평·34평이 섞여도 막지 않는다.
+  bar.innerHTML = (chips.length ? chips.join('') : '<span class="empty">단지를 클릭해 선택하세요</span>') +
+    '<button id="compareBtn"'+(baseId ? '' : ' disabled')+'>'+(baseId && !compareIds.length ? '내 단지 보기' : '시세비교')+'</button>';   // (11-17 구현15) 1곳 = 내 단지 보기
+  document.getElementById('compareBtn').addEventListener('click', goToCalculator);
+  fitBottomPad();
+}
+// 하단 바가 두 줄 이상으로 늘면(칩이 많을 때, 91px~) 표 끝이 바에 가려지므로 PC에서만 body 하단 여백을 바 높이 + 12px로 맞춘다.
+// 한 줄(≤60px)·칩 없음·모바일(body.m-on, CSS 92px)은 인라인 값을 비워 원래 CSS 값(60px / 92px)으로 돌린다.
+function fitBottomPad(){
+  const bar = document.getElementById('bottomBar');
+  if (!bar) return;
+  const pc = !document.body.classList.contains('m-on');
+  document.body.style.paddingBottom = (pc && bar.offsetHeight > 60) ? (bar.offsetHeight + 12) + 'px' : '';
+  if (typeof fitGridHeightL1229 === 'function') fitGridHeightL1229();
+}
+window.addEventListener('resize', fitBottomPad);
+
+// 계산기 URL: 34평 카드는 기존과 같은 id 그대로, 25평 카드는 비교단지에 "id:25", 기준단지면 기준평형=25를 붙인다.
+function goToCalculator(){
+  if (!baseId) return;
+  const params = new URLSearchParams();
+  if (!compareIds.length){   // (11-17 구현15) 1곳만: 계산기 지도로 가서 그 단지 상세를 연다(?단지=id, 25평 카드면 &평형=25)
+    params.set('단지', realIdOfKey(baseId));
+    if (isKey25(baseId)) params.set('평형', '25');
+    window.location.href = '../preview/benchmark-calculator/벤치마크_배율_계산기.html?' + params.toString();
+    return;
+  }
+  params.set('기준단지', realIdOfKey(baseId));
+  if (isKey25(baseId)) params.set('기준평형', '25');
+  if (compareIds.length) params.set('비교단지', compareIds.map(k => isKey25(k) ? realIdOfKey(k) + ':25' : k).join(','));
+  window.location.href = '../preview/benchmark-calculator/벤치마크_배율_계산기.html?' + params.toString();
+}
+
+function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// 연식/세대수 필터(2026-09 세션 추가 요청) — 4탭 공통으로 적용되는
+// AND 조건 필터. 탭 전환 시에도 이 상태는 그대로 유지된다(module-level
+// 변수라 renderTabs()가 건드리지 않음). 준공연도가 없는("정보없음")
+// 단지는 연식 필터가 걸려 있으면 "몇 년차인지 알 수 없어 조건을
+// 판단할 수 없다"는 의미로 자동 제외한다(필터가 꺼져 있을 때는 그대로
+// 노출). 세대수도 같은 논리로, 세대수 필터가 걸려 있는데 세대수 정보가
+// 없으면 제외한다.
+let ageFilterMode = 'none'; // 'none' | 'within' | 'over'
+let ageFilterYears = 20;
+let unitsFilterMin = null;
+// "임대 30%↑ 단지만"(임대 필터는 이 토글 하나뿐) — 연식·세대수·구/시 필터와 AND. 탭을 바꿔도 유지되고 "필터 초기화"가 되돌린다.
+// 어떤 단계를 남길지는 이 상수 한 곳에서 정한다: ['warn','heavy'] = 임대 비율 30% 이상 전부(임대 주의 30~50% + 임대 과다 50% 초과, 기본),
+// ['heavy'] = 임대 과다(50% 초과)만. 바꾸면 아래 이름·툴팁 상수도 함께 맞춘다.
+// 임대 정보가 없는 단지는 단계가 없어(rentalTierOf = null) 토글을 켜면 자연히 빠진다(별도 표기·안내 없음).
+const RENTAL_FILTER_TIERS = ['warn', 'heavy'];
+const RENTAL_FILTER_LABEL = '임대 30%↑ 단지만';
+const RENTAL_FILTER_TIP = '임대 주의(30~50%)와 임대 과다(50% 초과) 단지만 표시. 임대 정보가 없는 단지는 판정할 수 없어 빠짐';
+let rentalOnly = false;
+
+function complexPassesFilters(c){
+  if (rentalOnly && !RENTAL_FILTER_TIERS.includes(rentalTierOf(c))) return false;
+  if (ageFilterMode !== 'none'){
+    if (c.builtYear == null) return false;
+    const age = new Date().getFullYear() - c.builtYear;
+    if (ageFilterMode === 'within' && age > ageFilterYears) return false;
+    if (ageFilterMode === 'over' && age < ageFilterYears) return false;
+  }
+  if (unitsFilterMin != null){
+    if (c.units == null || c.units < unitsFilterMin) return false;
+  }
+  return true;
+}
+
+// 구/시 체크박스 필터(2026-09-29 세션 추가 요청) — 좌측 트리 패널에서 체크
+// 해제한 컬럼(colKey)을 hiddenCols에 모은다. 연식/세대수 필터와 같은
+// module-level 상태라 탭을 오가도 유지되고, 그리드에서는 이 컬럼을 뺀 나머지만
+// 그린다(AND 조건 — 컬럼이 숨겨지면 그 단지도 40억 이상/가격대 행 집계에서
+// 함께 빠진다). 기본값은 빈 Set = 전체 체크.
+const hiddenCols = new Set();
+const collapsedGroups = new Set();
+// 지역 패널 접힘 상태 기억(2026-10): 사용자가 직접 바꾼 값(localStorage)이 있으면 그것을, 없으면 화면 폭이 좁을 때(PANEL_NARROW_MAX 이하) 접힌 채 시작한다.
+// 저장소를 못 쓰는 환경(시크릿 모드·차단)은 try/catch로 건너뛰고 폭 기준만 쓴다. 기본값은 저장하지 않는다(직접 바꿀 때만 저장).
+const PANEL_PREF_KEY = 'geupPanelCollapsed';
+const PANEL_NARROW_MAX = 900;
+function readPanelPref(){ try { const v = localStorage.getItem(PANEL_PREF_KEY); return v === '1' ? true : v === '0' ? false : null; } catch (e) { return null; } }
+function savePanelPref(v){ try { localStorage.setItem(PANEL_PREF_KEY, v ? '1' : '0'); } catch (e) {} }
+let panelCollapsed = (function(){ const p = readPanelPref(); return p != null ? p : window.innerWidth <= PANEL_NARROW_MAX; })();
+
+const REGION_GROUP_ORDER = ['seoul', 'gyeonggi', 'incheon', 'unclassified'];
+const REGION_GROUP_LABEL = { seoul: '서울특별시', gyeonggi: '경기도', incheon: '인천광역시', unclassified: '미분류' };
+
+// 트리에 보여줄 (권역 → 컬럼 목록). 현재 탭의 권역 단지만 대상으로 하고, 연식/
+// 세대수 필터와 무관하게 시세가 있는 전 단지 기준으로 만들어 체크박스가 필터
+// 조작에 따라 사라지거나 흔들리지 않게 한다.
+function regionTreeData(){
+  const cfg = TAB_CONFIG[activeTab];
+  // 트리의 구/시 목록·개수도 현재 모드의 카드 기준으로 만든다(34평 모드는 예전과 같은 결과).
+  const priced = buildModeItems(ALL.filter(cfg.filter)).map(p => p.complex);
+  const counts = new Map();
+  priced.forEach(c => { const k = colKeyOfComplex(c); counts.set(k, (counts.get(k) || 0) + 1); });
+  const groups = new Map();
+  buildColumns(priced).forEach(col => {
+    if (!groups.has(col.region)) groups.set(col.region, []);
+    groups.get(col.region).push({ key: col.key, label: col.label, count: counts.get(col.key) || 0 });
+  });
+  return REGION_GROUP_ORDER.filter(r => groups.has(r)).map(r => ({ region: r, cols: groups.get(r) }));
+}
+
+// 시 → 구 3단(2026-10): 경기도 안에서 구가 있는 시(부천·안산·화성 등)는 시 줄 아래에 구 줄을 둔다. 시 체크박스는 그 시의 구 키(시::구)를
+// hiddenCols에서 한꺼번에 넣고 뺄 뿐이라 키 형식·hiddenCols·collapsedGroups는 그대로다(시 단위 접힘은 없음). 구가 없는 시·서울·인천은 예전처럼 한 줄.
+function cityOfColKey(key){ const i = key.indexOf('::'); return i > 0 ? key.slice(0, i) : null; }
+function regionColItems(g){
+  if (g.region !== 'gyeonggi') return g.cols.map(c => ({ col: c }));
+  const out = [], byCity = new Map();
+  g.cols.forEach(c => {
+    const city = cityOfColKey(c.key);
+    const hasGu = city && g.cols.some(x => cityOfColKey(x.key) === city && x.key !== city + '::' + city);
+    if (!hasGu){ out.push({ col: c }); return; }
+    if (!byCity.has(city)){ const item = { city: city, cols: [] }; byCity.set(city, item); out.push(item); }
+    byCity.get(city).cols.push(c);
+  });
+  return out;
+}
+function regionColLabelHtml(c, label){
+  return '<label class="'+(hiddenCols.has(c.key) ? 'unchecked' : '')+'"><input type="checkbox" data-col="'+esc(c.key)+'"'+(hiddenCols.has(c.key) ? '' : ' checked')+'> '+esc(label)+'<span class="region-count">'+c.count+'</span></label>';
+}
+const L125G = true;   // 묶음 L125G(구현22): false면 예전과 같음
+const openCitiesL125 = new Set();   // 펼쳐 둔 경기 시(구 줄 보임). 기본 = 모두 접힘
+function regionItemHtml(it){
+  if (!it.city) return regionColLabelHtml(it.col, it.col.label);
+  if (L125G){
+    const on = it.cols.filter(c => !hiddenCols.has(c.key)).length, sum = it.cols.reduce((s, c) => s + c.count, 0), open = openCitiesL125.has(it.city);
+    return '<div class="region-city'+(open ? '' : ' closed')+'"><div class="region-city-head-row"><button type="button" class="city-caret" data-city-caret="'+esc(it.city)+'" title="구 접기/펼치기" aria-expanded="'+open+'">'+(open ? '▾' : '▸')+'</button><label class="region-city-head'+(on ? '' : ' unchecked')+'"><input type="checkbox" data-city="'+esc(it.city)+'"'+(on === it.cols.length ? ' checked' : '')+'> '+esc(it.city)+'<span class="region-count">'+sum+'</span></label></div>' +
+      '<div class="region-city-children">' + it.cols.map(c => regionColLabelHtml(c, c.key === it.city + '::' + it.city ? '구 없음' : c.key.slice(it.city.length + 2))).join('') + '</div></div>';
+  }
+  const on = it.cols.filter(c => !hiddenCols.has(c.key)).length;
+  const sum = it.cols.reduce((s, c) => s + c.count, 0);
+  return '<div class="region-city"><label class="region-city-head'+(on ? '' : ' unchecked')+'"><input type="checkbox" data-city="'+esc(it.city)+'"'+(on === it.cols.length ? ' checked' : '')+'> '+esc(it.city)+'<span class="region-count">'+sum+'</span></label>' +
+    '<div class="region-city-children">' + it.cols.map(c => regionColLabelHtml(c, c.key === it.city + '::' + it.city ? '구 없음' : c.key.slice(it.city.length + 2))).join('') + '</div></div>';
+}
+
+function renderRegionPanel(){
+  const el = document.getElementById('regionPanel');
+  if (!el) return;
+  const savedTop = el.scrollTop;
+  const tree = regionTreeData();
+  let html = '<div class="panel-actions"><button type="button" data-act="all">전체 선택</button><button type="button" data-act="none">전체 해제</button></div>';
+  tree.forEach(g => {
+    const total = g.cols.length;
+    const on = g.cols.filter(c => !hiddenCols.has(c.key)).length;
+    const groupCount = g.cols.reduce((s, c) => s + c.count, 0);
+    html += '<div class="region-group'+(collapsedGroups.has(g.region) ? ' collapsed' : '')+'" data-region="'+g.region+'">' +
+      '<div class="region-group-head"><button type="button" class="caret" data-caret="'+g.region+'" title="접기/펼치기">'+(collapsedGroups.has(g.region) ? '▸' : '▾')+'</button>' +
+      '<label><input type="checkbox" data-group="'+g.region+'"'+(on === total ? ' checked' : '')+'> '+esc(REGION_GROUP_LABEL[g.region])+
+      '<span class="region-count">'+groupCount+'</span></label></div>' +
+      '<div class="region-children">' +
+      regionColItems(g).map(regionItemHtml).join('') +
+      '</div></div>';
+  });
+  el.innerHTML = html;
+  // 하위 일부만 체크된 시/도는 indeterminate(부분 선택) 표시
+  tree.forEach(g => {
+    const on = g.cols.filter(c => !hiddenCols.has(c.key)).length;
+    const box = el.querySelector('input[data-group="'+g.region+'"]');
+    if (box) box.indeterminate = on > 0 && on < g.cols.length;
+    regionColItems(g).filter(it => it.city).forEach(it => {   // 시 줄도 일부 구만 켜져 있으면 부분 선택 표시
+      const cb = el.querySelector('input[data-city="'+CSS.escape(it.city)+'"]');
+      const onC = it.cols.filter(c => !hiddenCols.has(c.key)).length;
+      if (cb) cb.indeterminate = onC > 0 && onC < it.cols.length;
+    });
+  });
+  el.scrollTop = savedTop;
+  if (L125G) pickHintSyncL125(tree);   // 묶음 L125G
+
+  el.querySelectorAll('input[data-col]').forEach(box => {
+    box.addEventListener('change', () => {
+      if (box.checked) hiddenCols.delete(box.dataset.col); else hiddenCols.add(box.dataset.col);
+      renderRegionPanel(); renderBandContent();
+    });
+  });
+  el.querySelectorAll('input[data-group]').forEach(box => {
+    box.addEventListener('change', () => {
+      const g = tree.find(t => t.region === box.dataset.group);
+      if (!g) return;
+      g.cols.forEach(c => { if (box.checked) hiddenCols.delete(c.key); else hiddenCols.add(c.key); });
+      renderRegionPanel(); renderBandContent();
+    });
+  });
+  el.querySelectorAll('input[data-city]').forEach(box => {
+    box.addEventListener('change', () => {
+      const g = tree.find(t => t.region === 'gyeonggi');
+      if (!g) return;
+      g.cols.forEach(c => { if (cityOfColKey(c.key) !== box.dataset.city) return; if (box.checked) hiddenCols.delete(c.key); else hiddenCols.add(c.key); });
+      renderRegionPanel(); renderBandContent();
+    });
+  });
+  el.querySelectorAll('button[data-city-caret]').forEach(btn => {   // 묶음 L125G: 경기 시 ▸/▾
+    btn.addEventListener('click', () => { const c = btn.dataset.cityCaret; if (openCitiesL125.has(c)) openCitiesL125.delete(c); else openCitiesL125.add(c); renderRegionPanel(); });
+  });
+  el.querySelectorAll('button[data-caret]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const r = btn.dataset.caret;
+      if (collapsedGroups.has(r)) collapsedGroups.delete(r); else collapsedGroups.add(r);
+      renderRegionPanel();
+    });
+  });
+  el.querySelectorAll('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      // 현재 탭에 보이는 구/시에만 적용(다른 탭 권역의 체크 상태는 건드리지 않음)
+      tree.forEach(g => g.cols.forEach(c => { if (btn.dataset.act === 'all') hiddenCols.delete(c.key); else hiddenCols.add(c.key); }));
+      renderRegionPanel(); renderBandContent();
+    });
+  });
+}
+
+// ---- 묶음 L125G(구현22): 처음엔 지역 전체 해제 + 안내 줄. 주소 ?지역=…이면 그 지역만 켬 ----
+const L126G = true;   // 묶음 L126G(구현24): false면 g19와 같음
+function allOffL126(){ try { return !!(L125G && L126G && ALL.length && buildColumns(ALL).every(c => hiddenCols.has(c.key))); } catch (e) { return false; } }
+function allOffSetL126(){ hiddenCols.clear(); buildColumns(ALL).forEach(c => hiddenCols.add(c.key)); }
+function pickHintSyncL125(tree){
+  const t = tree || regionTreeData(), any = t.some(g => g.cols.some(c => !hiddenCols.has(c.key)));
+  ['pickHintL125', 'mPickHintL125'].forEach(id => { const h = document.getElementById(id); if (h) h.hidden = any; });
+}
+const REGION_ALIAS_L125 = { '서울': 'seoul', '서울시': 'seoul', '서울특별시': 'seoul', '경기': 'gyeonggi', '경기도': 'gyeonggi', '인천': 'incheon', '인천시': 'incheon', '인천광역시': 'incheon' };
+let _startedL125 = false;
+function startRegionsL125(){   // PC(init)·폰(enterMobile) 어느 쪽이 먼저 열려도 한 번만
+  if (_startedL125 || !ALL.length) return; _startedL125 = true;
+  const cols = buildColumns(ALL);
+  cols.forEach(c => hiddenCols.add(c.key));   // 처음 = 전체 해제
+  let want = []; try { const q = new URLSearchParams(window.location.search); want = String(q.get('지역') || q.get('region') || '').split(',').map(s => s.trim()).filter(Boolean); } catch (e) { want = []; }
+  if (!want.length) return;
+  want.forEach(w => {
+    const r = REGION_ALIAS_L125[w];
+    cols.forEach(c => { if ((r && c.region === r) || c.key === w || c.label === w || cityOfColKey(c.key) === w || c.key.slice(c.key.indexOf('::') + 2) === w) hiddenCols.delete(c.key); });   // 구 이름만(분당구) = 시::구의 뒤쪽
+  });
+  cols.forEach(c => { const city = cityOfColKey(c.key); if (city && !hiddenCols.has(c.key) && want.indexOf(city) < 0) openCitiesL125.add(city); });   // 구만 골라 왔으면 그 시는 펼침
+}
+// 폭 700 이하(CSS @media와 같은 기준)에서는 패널이 위에 쌓여 위아래로 접히므로 ▲/▼, 그 위 폭은 ◀/▶
+const NARROW_MQ = window.matchMedia('(max-width:700px)');
+function panelGlyph(collapsed){ return NARROW_MQ.matches ? (collapsed ? '▼' : '▲') : (collapsed ? '▶' : '◀'); }
+function setPanelCollapsed(collapsed){
+  panelCollapsed = collapsed;
+  document.getElementById('layout').classList.toggle('panel-collapsed', collapsed);
+  const btn = document.getElementById('panelToggle');
+  if (btn){ btn.textContent = panelGlyph(collapsed); btn.title = btn.ariaLabel = collapsed ? '지역 패널 열기' : '지역 패널 접기'; }
+}
+if (NARROW_MQ.addEventListener) NARROW_MQ.addEventListener('change', () => setPanelCollapsed(panelCollapsed)); // 폭이 700 경계를 넘으면(폴드 접기·펴기) 글자만 다시 맞춘다
+
+// 단지명 검색(2026-10 세션) — PC와 모바일이 같은 상태(searchRaw/searchNorm)와 같은 판정 함수(searchKey/matchesSearch)를 쓴다.
+// 공백은 모두 무시하고(소문자화) 이름 전체에서 부분 일치로 찾는다: "래미안 원베일리"는 "래미안원베일리"로 본다. 표시 이름·원래 이름 어느 쪽이든 일치하면 남긴다.
+// 검색어는 URL에 넣지 않고, 선택(기준·비교) 상태와도 무관하다(가려져도 baseId/compareIds는 그대로).
+let searchRaw = '';  // 입력칸에 보이는 글자
+let searchNorm = ''; // 판정에 쓰는 정규화된 검색어(비어 있으면 검색 없음)
+function searchKey(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+function matchesSearch(c, q){
+  if (!q) return true;
+  return searchKey(displayName(c)).indexOf(q) >= 0 || searchKey(c.name).indexOf(q) >= 0;
+}
+function commitSearch(raw){ searchRaw = String(raw == null ? '' : raw); searchNorm = searchKey(searchRaw); }
+function passesSearch(c){ return !searchNorm || matchesSearch(c, searchNorm); }
+
+function initFilterBar(){
+  const el = document.getElementById('filterBar');
+  el.innerHTML =
+    '<div class="filter-group pc-search-group"><input type="text" id="pcSearch" class="pc-search" placeholder="단지명 검색" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="단지명 검색">' +
+    '<button type="button" id="pcSearchClear" class="pc-search-clear" aria-label="검색어 지우기" hidden>✕</button>' +
+    '<span id="pcSearchCount" class="rental-count"></span></div>' +
+    '<div class="filter-group"><label>연식</label>' +
+    '<select id="ageMode">' +
+      '<option value="none">전체</option>' +
+      '<option value="within">이내(신축 위주)</option>' +
+      '<option value="over">이상(구축 위주)</option>' +
+    '</select>' +
+    '<input type="number" id="ageYears" min="0" step="1" value="'+ageFilterYears+'" disabled> 년</div>' +
+    '<div class="filter-group"><label>세대수</label>' +
+    '<input type="number" id="unitsMin" min="0" step="100" placeholder="예: 500"> 세대 이상</div>' +
+    '<div class="filter-group rental-filter"><label title="'+esc(RENTAL_FILTER_TIP)+'"><input type="checkbox" id="rentalOnly"> '+esc(RENTAL_FILTER_LABEL)+'</label>' +
+    '<span id="rentalCount" class="rental-count"></span></div>' +
+    '<button id="filterReset" type="button">필터 초기화</button>';
+
+  const ageModeEl = document.getElementById('ageMode');
+  const ageYearsEl = document.getElementById('ageYears');
+  const unitsMinEl = document.getElementById('unitsMin');
+  const rentalOnlyEl = document.getElementById('rentalOnly');
+  // 단지명 검색: 입력칸은 다시 그리지 않고(이 줄은 처음 한 번만 만든다) 입력이 멈춘 뒤(150ms) 표만 다시 그린다.
+  // 한글 조합 중(compositionstart~end)에는 Esc를 IME 취소로 보고 검색어를 지우지 않으며, 조합이 끝나면 바로 반영한다.
+  const pcSearchEl = document.getElementById('pcSearch');
+  const pcSearchClearEl = document.getElementById('pcSearchClear');
+  let pcSearchTimer = null, pcComposing = false;
+  const applyPcSearch = () => {
+    clearTimeout(pcSearchTimer);
+    pcSearchClearEl.hidden = !pcSearchEl.value;
+    if (pcSearchEl.value === searchRaw) return;
+    commitSearch(pcSearchEl.value);
+    renderBandContent(); // 결과 개수(#pcSearchCount)는 renderBandContent가 갱신한다
+    const wrap = document.querySelector('.all-grid-wrap'); // 검색 결과는 맨 위·맨 왼쪽부터 보여 준다(이전 스크롤 위치에는 카드가 없을 수 있다)
+    if (wrap){ wrap.scrollTop = 0; wrap.scrollLeft = 0; }
+  };
+  pcSearchEl.addEventListener('input', () => {
+    pcSearchClearEl.hidden = !pcSearchEl.value;
+    clearTimeout(pcSearchTimer);
+    pcSearchTimer = setTimeout(applyPcSearch, 150);
+  });
+  pcSearchEl.addEventListener('compositionstart', () => { pcComposing = true; });
+  pcSearchEl.addEventListener('compositionend', () => { pcComposing = false; applyPcSearch(); });
+  pcSearchEl.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !pcComposing && !e.isComposing && pcSearchEl.value){
+      e.preventDefault();
+      pcSearchEl.value = '';
+      applyPcSearch();
+    }
+  });
+  pcSearchClearEl.addEventListener('click', () => { pcSearchEl.value = ''; applyPcSearch(); pcSearchEl.focus(); });
+  rentalOnlyEl.addEventListener('change', () => {
+    rentalOnly = rentalOnlyEl.checked;
+    renderBandContent(); // 남은 단지 수(#rentalCount)는 renderBandContent가 갱신한다
+  });
+
+  ageModeEl.addEventListener('change', () => {
+    ageFilterMode = ageModeEl.value;
+    ageYearsEl.disabled = (ageFilterMode === 'none');
+    renderBandContent();
+  });
+  // 숫자 입력은 키를 누를 때마다 그리드를 다시 그리지 않도록 입력이 멈춘 뒤(250ms) 한 번만 반영한다.
+  let filterTimer = null;
+  const renderSoon = () => { clearTimeout(filterTimer); filterTimer = setTimeout(renderBandContent, 250); };
+  ageYearsEl.addEventListener('input', () => {
+    const v = parseInt(ageYearsEl.value, 10);
+    ageFilterYears = (Number.isFinite(v) && v >= 0) ? v : 0;
+    if (ageFilterMode !== 'none') renderSoon();
+  });
+  unitsMinEl.addEventListener('input', () => {
+    const raw = unitsMinEl.value.trim();
+    const v = parseInt(raw, 10);
+    unitsFilterMin = (raw === '' || !Number.isFinite(v) || v <= 0) ? null : v;
+    renderSoon();
+  });
+  document.getElementById('filterReset').addEventListener('click', () => {
+    ageFilterMode = 'none';
+    ageFilterYears = 20;
+    unitsFilterMin = null;
+    ageModeEl.value = 'none';
+    ageYearsEl.value = '20';
+    ageYearsEl.disabled = true;
+    unitsMinEl.value = '';
+    rentalOnly = false;
+    rentalOnlyEl.checked = false;
+    if (typeof L126G !== 'undefined' && L126G) allOffSetL126(); else hiddenCols.clear();   // 묶음 L126G: 지역 = 전체 해제(첫 화면과 같게)
+    clearTimeout(pcSearchTimer); // 필터 초기화는 검색어도 지운다
+    pcSearchEl.value = '';
+    pcSearchClearEl.hidden = true;
+    commitSearch('');
+    renderRegionPanel();
+    renderBandContent();
+  });
+  document.getElementById('panelToggle').addEventListener('click', () => { setPanelCollapsed(!panelCollapsed); savePanelPref(panelCollapsed); });
+  setPanelCollapsed(panelCollapsed);
+}
+
+const TAB_CONFIG = {
+  all: { label: '전체보기', filter: () => true, showRegionLabel: true },
+  seoul: { label: '서울', filter: c => regionOfComplex(c)==='seoul', showRegionLabel: false },
+  gyeonggi: { label: '경기', filter: c => regionOfComplex(c)==='gyeonggi', showRegionLabel: false },
+  incheon: { label: '인천', filter: c => regionOfComplex(c)==='incheon', showRegionLabel: false }
+};
+const TAB_KEYS = ['all', 'seoul', 'gyeonggi', 'incheon'];
+let activeTab = 'all';
+
+// 평형 모드 선택 바 — 지역 탭·연식/세대수 필터·구/시 체크박스는 모드와 무관하게 그대로 AND로 적용된다.
+function renderModeBar(statusText, isError){
+  const el = document.getElementById('modeBar');
+  if (!el) return;
+  const busy = seed25State === 'loading';
+  el.innerHTML = '<span class="mode-label">평형:</span><div class="mode-seg">' +
+    ['34', '25', 'both'].map(m => '<button type="button" data-mode="'+m+'" class="'+(viewMode === m ? 'active' : '')+'"'+(busy ? ' disabled' : '')+'>'+MODE_LABEL[m]+'</button>').join('') +
+    '</div><span class="mode-status'+(isError ? ' err' : '')+'" id="modeStatus">'+esc(statusText || '')+'</span>';
+  el.querySelectorAll('button[data-mode]').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+}
+
+async function setMode(m){
+  if (m === viewMode || seed25State === 'loading') return;
+  if (m !== '34' && seed25State !== 'loaded'){
+    const loading = loadSeed25(); // 먼저 시작해 상태를 'loading'으로 만든 뒤 표시(로딩 중 모드 버튼 잠금)
+    renderModeBar('⏳ 25평 시세 데이터를 불러오는 중… (약 10MB, 처음 한 번만)', false);
+    try {
+      await loading;
+    } catch (err) {
+      console.error('급지표: 25평 데이터 로드 실패', err);
+      renderModeBar('25평 데이터를 불러오지 못했습니다. seedComplexes25.js가 급지표.html과 같은 폴더에 있는지 확인하세요.', true);
+      return;
+    }
+  }
+  viewMode = m;
+  if (m === '34'){
+    // 34평 화면에는 25평 카드가 없으므로 선택에서도 뺀다
+    if (baseId && isKey25(baseId)) baseId = null;
+    compareIds = compareIds.filter(k => !isKey25(k));
+  }
+  renderModeBar('', false);
+  renderRegionPanel();
+  renderBandContent();
+  renderBottomBar();
+}
+
+function renderTabs(){
+  const el = document.getElementById('priceTabs');
+  el.innerHTML = '';
+  TAB_KEYS.forEach(key => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (activeTab===key ? ' active' : '');
+    btn.textContent = TAB_CONFIG[key].label;
+    btn.addEventListener('click', () => { activeTab=key; renderTabs(); renderRegionPanel(); renderBandContent(); });
+    el.appendChild(btn);
+  });
+}
+
+// 항목5(2026-09 세션) — 참고 이미지 스타일대로 연식·세대수를 옅은
+// 배경의 작은 뱃지로 표시한다. shared.js의 ageLabel()은 계산기와
+// 공유하는 함수라(전체 문장을 반환) 건드리지 않고, 급지표 전용으로
+// 따로 계산한다. (2026-09 세션 추가 요청) "26년차"식 연차 표기는
+// seedComplexes.js의 builtYear를 그대로 "1999년"처럼 준공연도로
+// 바꿔 표시한다 — 계산 없이 원본 값 그대로.
+function ageBadgeText(builtYear){
+  if (builtYear == null) return '정보없음';
+  return builtYear + '년';
+}
+
+// 급지표의 시세는 전 단지가 국민평형(84형, 전용 84㎡대)을 기준으로
+// 비교된다. 공급면적 기준 평형(pyeongType)은 단지별 전용률(공급 대비
+// 전용면적 비율)에 따라 31~38평까지 폭넓게 흩어지므로, 공급평형만으로
+// "다른 평형"이라 단정하면 실제로는 84형인데도 배지가 뜨는 오탐이
+// 나온다(2026-09 세션 실측: 광명역써밋플레이스 37평·광명두산위브
+// 트레지움 36평도 전용면적은 84㎡대). 그래서 31~38평 구간은 전용면적이
+// 84형 범위(81~86㎡)인지 한 번 더 확인하고, 84형이 맞으면 배지를
+// 띄우지 않는다. 31~38평 밖이면 전용면적을 볼 것도 없이 84형이 아니므로
+// 바로 배지를 띄운다. (81~86㎡ 범위는 2026-09 세션에서 장미(1차)/(2차)
+// 82.45㎡, 반포센트레빌아스테리움 82.01㎡처럼 84형과 사실상 같게 보는
+// 경계 사례를 반영해 83~86㎡에서 넓힌 것 — 사용자 확인 완료.)
+// (2026-09-30 세션) 표기 규칙 변경: 전용 81~86㎡ 카드는 배지 없음, 그 밖의 카드는 "○○평 · ○○㎡"
+// (공급평 · 전용㎡ 정수). 공급평이나 전용면적 중 하나가 없으면 있는 쪽만 표시한다.
+function pyeongBadgeText(pyeongType, exclusiveArea){
+  if (exclusiveArea != null && exclusiveArea >= 81 && exclusiveArea <= 86) return null;
+  const parts = [];
+  if (pyeongType != null) parts.push(pyeongType + '평');
+  if (exclusiveArea != null) parts.push(m2Text(exclusiveArea) + '㎡');
+  return parts.length ? parts.join(' · ') : null;
+}
+
+// 갭투자금(2026-09-22 세션) — 매매가-전세가(부대비용 별도). shared.js의
+// getLatestGapInvestment를 재사용해 계산기 화면(saleStatsHtml)과 같은
+// 로직·같은 숫자를 쓴다.
+// (2026-09-30 세션) 시세 CSV 파싱 결과에서 화면에 필요한 값(가격·갭·기준월)만 카드 key별로 한 번만 계산해
+// 캐시한다 — 필터·탭·체크박스를 바꿀 때마다 전 단지 CSV를 다시 파싱하던 것이 반응 지연의 주원인이었다.
+// 시세 데이터는 페이지 수명 동안 바뀌지 않으므로 무효화가 필요 없다.
+const CARD_INFO = new Map(); // cardKey -> { price(억), gap(억), saleYm(최신 매매 유효월), lastYm(마지막 행 월) }
+function cardInfo(complex){
+  const key = cardKey(complex);
+  let info = CARD_INFO.get(key);
+  if (!info){
+    const rows = window.SharedLib.parseComplexCsv(complex.text);
+    const priceManwon = window.SharedLib.getLatestSaleMid(rows);
+    const g = window.SharedLib.getLatestGapInvestment(rows);
+    let saleYm = null, jeonseManwon = null;
+    for (let i = rows.length - 1; i >= 0; i--) if (rows[i].saleMid != null){ saleYm = rows[i].ym; jeonseManwon = rows[i].jeonseMid; break; }
+    info = {
+      price: priceManwon == null ? null : Math.round(priceManwon / 1000) / 10, // 0.1억 단위 반올림
+      gap: g ? Math.round(g.gap / 1000) / 10 : null,                           // 0.1억 단위 반올림
+      jeonse: jeonseManwon == null ? null : Math.round(jeonseManwon / 1000) / 10, // 매매가와 같은 달의 전세일반평균가(없으면 null)
+      saleYm,
+      lastYm: rows.length ? rows[rows.length - 1].ym : null
+    };
+    CARD_INFO.set(key, info);
+  }
+  return info;
+}
+function gapInEok(complex){ return cardInfo(complex).gap; }
+
+// 임대 비율 표기·판정 — 계산기와 같은 규칙을 복제했다(shared.js는 건드리지 않음).
+// 출처: 벤치마크_배율_계산기.html의 RENTAL_HEAVY_RATIO / findRentalRatio() / rentalHeavyChip()
+//       (wt-hotfix 브랜치 2554b5b 기준 소스, 최초 도입 커밋 0259c89 "계산기/급지표: 갭투자금·임대 과다…").
+// 규칙: seed의 rentalHouseholds가 null(정보 없음)이거나 units가 없으면 판정하지 않는다(배지 없음, 0%로 표시 금지).
+//       임대 비율 = 임대세대 / 총세대 × 100(반올림 전 값으로 판정), 표기는 Math.round.
+// 두 단계(급지표에서 추가): 30% 이상 50% 이하 = "임대 주의"(30은 계산기의 RENTAL_HEAVY_RATIO, 계산기는 30% 이상을 "임대 과다"로 부름),
+//       50% 초과(반올림 전 값이 50을 넘을 때만) = "임대 과다". 50.0%는 주의다. 임대 종류(분양전환·장기 등)는 구분하지 않는다.
+// 25평 카드도 단지 전체(seed 항목) 기준이라 34평 카드와 같은 값이다(derived25/derived34가 seed 항목을 복제하므로 units·rentalHouseholds 그대로).
+const RENTAL_HEAVY_RATIO = 30;   // 이 값 이상이면 배지 표시(계산기와 같은 값)
+const RENTAL_EXCESS_RATIO = 50;  // 이 값 "초과"면 임대 과다(이하는 임대 주의)
+function rentalRatioOf(c){
+  if (c.rentalHouseholds == null || !c.units) return null;
+  return c.rentalHouseholds / c.units * 100;
+}
+// 'warn'(임대 주의) | 'heavy'(임대 과다) | null(표기 없음: 정보 없음·30% 미만)
+function rentalTierOf(c){
+  const ratio = rentalRatioOf(c);
+  if (ratio == null || ratio < RENTAL_HEAVY_RATIO) return null;
+  return ratio > RENTAL_EXCESS_RATIO ? 'heavy' : 'warn';
+}
+const RENTAL_TIER_LABEL = { warn: '임대 주의', heavy: '임대 과다' };
+const RENTAL_TIER_RANGE = { warn: '(' + RENTAL_HEAVY_RATIO + '~' + RENTAL_EXCESS_RATIO + '%)', heavy: '(' + RENTAL_EXCESS_RATIO + '% 초과)' };
+// 이름 줄 끝에 붙이는 인라인 배지(이름이 길어 다음 줄로 밀리면 배지도 줄과 함께 이름 아래 왼쪽으로 내려간다).
+function rentalBadgeHtml(c, kind25){
+  const tier = rentalTierOf(c);
+  if (!tier) return '';
+  const tip = RENTAL_TIER_LABEL[tier] + RENTAL_TIER_RANGE[tier] + ' · 임대세대 ' + c.rentalHouseholds.toLocaleString('ko-KR') + ' / 총 ' + c.units.toLocaleString('ko-KR') + '세대' +
+    (kind25 ? ' · 단지 전체 기준이라 25평 타입의 임대 비중과 다를 수 있음' : '');
+  return '<span class="badge badge-rental rental-'+tier+'" title="'+esc(tip)+'">'+RENTAL_TIER_LABEL[tier]+' '+Math.round(rentalRatioOf(c))+'%</span>';
+}
+
+// 카드 HTML 중 선택 상태(기준/비교)와 무관한 부분(클래스 접미·툴팁·이름·배지)은 카드 key+모드+가격표시 여부별로 캐시한다.
+const CARD_STATIC = new Map();
+// ─── 작업141(12-29): 칸 크기 [작게 | 보통 | 크게] — 작게(기본)·보통은 촘촘한 칸(이름·가격 / 연식·세대수), 크게는 예전 카드 ───
+const DENS_KEY_L1229 = 'geupDensity1229';
+const DENS_LABEL_L1229 = { s: '작게', m: '보통', l: '크게' };
+let densityL1229 = (function(){ try { const v = localStorage.getItem(DENS_KEY_L1229); return DENS_LABEL_L1229[v] ? v : 's'; } catch (e) { return 's'; } })();
+function applyDensityClassL1229(){ const h = document.documentElement; ['s', 'm', 'l'].forEach(k => h.classList.toggle('dz-' + k, densityL1229 === k)); }
+applyDensityClassL1229();
+const SPLIT_KEY_L1229 = 'geupSplit1229', SPLIT_CAP_L1229 = 10, SPLIT_MAX_L1229 = 3;   // 한 칸에 10곳 넘게 몰리면 그 구 열을 2~3줄로
+let splitOnL1229 = (function(){ try { return localStorage.getItem(SPLIT_KEY_L1229) !== '0'; } catch (e) { return true; } })();
+function renderDensBarL1229(){
+  const el = document.getElementById('densBar');
+  if (!el) return;
+  el.innerHTML = '<span>크기</span><div class="dens-seg">' + ['s', 'm', 'l'].map(k => '<button type="button" data-dens="' + k + '" class="' + (densityL1229 === k ? 'active' : '') + '">' + DENS_LABEL_L1229[k] + '</button>').join('') + '</div>' +
+    '<label class="split-l1229" title="한 칸에 단지가 10곳 넘게 몰린 구는 칸을 2~3줄로 나눠 세로 길이를 줄입니다(순서: 위→아래, 다음 줄)"' + (densityL1229 === 'l' ? ' hidden' : '') + '><input type="checkbox" id="splitL1229"' + (splitOnL1229 ? ' checked' : '') + '> 몰린 칸 나눔</label>';
+  const sp = document.getElementById('splitL1229');
+  if (sp) sp.addEventListener('change', () => { splitOnL1229 = sp.checked; try { localStorage.setItem(SPLIT_KEY_L1229, splitOnL1229 ? '1' : '0'); } catch (e) {} hideCardTipL1229(); renderBandContent(); });
+  el.querySelectorAll('button[data-dens]').forEach(b => b.addEventListener('click', () => setDensityL1229(b.dataset.dens)));
+}
+function setDensityL1229(k){
+  if (!DENS_LABEL_L1229[k] || k === densityL1229) return;
+  densityL1229 = k;
+  try { localStorage.setItem(DENS_KEY_L1229, k); } catch (e) {}
+  applyDensityClassL1229(); renderDensBarL1229(); hideCardTipL1229();
+  renderBandContent();
+}
+const CUR_YEAR_L1229 = new Date().getFullYear();
+function ageShortL1229(c){ return c.builtYear == null ? '연식?' : Math.max(0, CUR_YEAR_L1229 - c.builtYear) + '년'; }
+function unitsShortL1229(c){ return c.units == null ? '세대?' : c.units.toLocaleString('ko-KR') + '세대'; }
+// 메달·별 칸(2부에서 채움). 지금은 빈 글자.
+function medalHtmlL1229(complex){ return (typeof medalOfL1229 === 'function') ? medalOfL1229(complex) : ''; }
+function compactInnerL1229(complex, priceLabel){
+  const tier = rentalTierOf(complex);
+  return '<div class="cc1">' + medalHtmlL1229(complex) + '<span class="cc-n">' + esc(displayName(complex)) + '</span>' +
+    (tier ? '<span class="cc-r' + (tier === 'heavy' ? ' heavy' : '') + '"></span>' : '') +
+    (priceLabel != null ? '<span class="cc-p">' + priceLabel.toFixed(1) + '</span>' : '') + '</div>' +
+    '<div class="cc2">' + esc(ageShortL1229(complex) + ' · ' + unitsShortL1229(complex)) + '</div>';
+}
+function cardHtml(complex, priceLabel){
+  const key = cardKey(complex);
+  const role = roleOf(key);
+  if (densityL1229 !== 'l'){
+    TIP_ITEMS_L1229.set(key, { complex: complex, price: priceLabel });
+    const ck = 'cc|' + key + '|' + viewMode + '|' + (priceLabel != null ? priceLabel : '');
+    let cs = CARD_STATIC.get(ck);
+    if (!cs){ const st0 = cardStatic(complex, priceLabel, key, true); cs = { cls: st0.cls, inner: compactInnerL1229(complex, priceLabel) }; CARD_STATIC.set(ck, cs); }
+    return '<div class="complex-card cc'+(role ? ' role-'+role : '')+cs.cls+'" data-id="'+esc(key)+'" data-p="'+(priceLabel != null ? priceLabel : '')+'">' + cs.inner + '<div class="role-badge"></div></div>';
+  }
+  const roleLabel = role === 'base' ? '기준단지' : role === 'compare' ? '비교단지' : '';
+  const sk = key + '|' + viewMode + '|' + (priceLabel != null ? priceLabel : '');
+  let st = CARD_STATIC.get(sk);
+  if (!st){ st = cardStatic(complex, priceLabel, key, true); CARD_STATIC.set(sk, st); }
+  return '<div class="complex-card'+(role ? ' role-'+role : '')+st.cls+'" data-id="'+esc(key)+'"'+st.title+'>' +
+    st.inner +
+    '<div class="role-badge">'+esc(roleLabel)+'</div>' +
+    '</div>';
+}
+
+// nameBadges=true(PC 표): 가격(매·전) 배지를 이름 줄 임대 배지 뒤에 붙이고 배지 줄에는 넣지 않는다. 모바일 행은 4번째 인자 없이 불러 예전 모양(배지 줄 끝 가격 칩) 그대로.
+function cardStatic(complex, priceLabel, key, nameBadges){
+  const kind = complex._kind || null; // '25' | '34'(전체 보기의 34평 카드) | null(34평 모드 카드·전체 보기의 기타 평형 카드)
+  const clsSuffix = (kind ? ' has-kind' : '') + (kind === '25' && viewMode === 'both' ? ' kind-25' : '');
+  const kindBadge = kind === '25' ? '<span class="badge badge-kind25"'+(complex._e25 ? ' title="대표 전용 '+m2Text(complex._e25.exclusiveM2)+'㎡ · '+(complex._e25.method === '가중평균' ? '세대수 가중평균('+complex._e25.typeCount+'개 타입)' : '최다 세대수 타입('+complex._e25.repUnits+'세대) 기준')+'"' : '')+'>25평</span>'
+    : kind === '34' ? '<span class="badge badge-kind34">34평</span>' : '';
+  const ageBadge = '<span class="badge">'+esc(ageBadgeText(complex.builtYear))+'</span>';
+  const unitsBadge = '<span class="badge">'+esc(complex.units!=null ? complex.units+'세대' : '정보없음')+'</span>';
+  const pyeongText = pyeongBadgeText(complex.pyeongType, complex.exclusiveArea);
+  const pyeongBadge = (pyeongText!=null && kind !== '25') ? '<span class="badge badge-pyeong">'+esc(pyeongText)+'</span>' : '';
+  // 25평 카드: 대표 전용면적 + 시세가 끊긴 단지는 시세 기준월을 표시(최신 25평 데이터 월보다 오래된 경우)
+  let e25Badge = '', cardTitle = '';
+  if (kind === '25' && complex._e25){
+    const e = complex._e25;
+    // 대표 전용면적이 58.00~60.00㎡(25평 표준대)면 배지를 숨긴다 — 그 밖(58 미만/60 초과)일 때만 표시.
+    // 배지를 숨겨도 "25평" 태그의 툴팁에는 대표 전용㎡와 산정 방식이 남는다.
+    if (e.exclusiveM2 < M2_BADGE_HIDE_MIN || e.exclusiveM2 > M2_BADGE_HIDE_MAX){
+      e25Badge = '<span class="badge badge-m2">전용 '+m2Text(e.exclusiveM2)+'㎡</span>';
+    }
+    const ym = cardInfo(complex).saleYm;
+    if (ym != null && SEED25_LATEST_YM != null && ym < SEED25_LATEST_YM) e25Badge += '<span class="badge badge-stale">시세 기준월 '+fmtYm(ym)+'</span>';
+    cardTitle = ' title="25평형(전용 '+m2Text(e.exclusiveM2)+'㎡) · '+(e.method === '가중평균' ? '세대수 가중평균('+e.typeCount+'개 타입)' : '최다 세대수 타입('+e.repUnits+'세대) 기준')+'"';
+  }
+  const gapEok = gapInEok(complex);
+  const gapBadge = gapEok!=null ? '<span class="badge badge-gap" title="갭투자금(매매가-전세가, 부대비용 별도)">갭 '+gapEok.toFixed(1)+'억</span>' : '';
+  const rentalBadge = rentalBadgeHtml(complex, kind === '25');
+  const priceBadge = priceLabel!=null ? '<span class="badge badge-price">'+(nameBadges ? '매 ' : '')+priceLabel.toFixed(1)+'억</span>' : '';
+  const jeonseEok = nameBadges ? cardInfo(complex).jeonse : null;
+  const jeonseBadge = (jeonseEok!=null && jeonseEok>0) ? '<span class="badge badge-jeonse">전 '+jeonseEok.toFixed(1)+'억</span>' : '';
+  return {
+    cls: clsSuffix,
+    title: cardTitle,
+    // 임대 배지(B안)는 이름 줄 끝에 인라인으로 붙인다. 배지가 없는 카드는 이름 줄이 변경 전과 글자까지 같다.
+    inner: '<div class="name">'+esc(displayName(complex))+rentalBadge+(nameBadges ? priceBadge+jeonseBadge : '')+'</div>' +
+      '<div class="badges">'+kindBadge+ageBadge+unitsBadge+pyeongBadge+e25Badge+gapBadge+(nameBadges ? '' : priceBadge)+'</div>'
+  };
+}
+
+function wireCardEvents(container){
+  container.querySelectorAll('.complex-card').forEach(card => {
+    card.addEventListener('click', () => toggleCard(card.dataset.id));
+    card.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      showContextMenu(e.clientX, e.clientY, card.dataset.id);
+    });
+  });
+}
+
+function priceInEok(complex){ return cardInfo(complex).price; }
+
+// 항목1(2026-09 세션) — 40억 이상은 통합 행, 30~40억은 3억 단위,
+// 30억 미만은 기존처럼 0.5억 단위로 묶는다. 30~40억 구간은 정확히
+// 40억에서 끝나야 해서 마지막 구간(39~40억)만 폭이 1억으로 잘린다
+// (사용자 예시와 일치하는 의도된 동작).
+// (2026-09-29 세션) 가격 구간을 모드별 설정 객체로 분리했다 — 구간을 바꾸려면 이 객체만 고치면 된다.
+//  · highThreshold: 이 가격(억) 이상은 "통합 행" 하나로 묶고(가격 순 정렬, 카드에 "(oo.o억)" 표기)
+//  · segments: start(억) 이상 구간의 묶음 폭(억). 마지막으로 start를 넘은 segment가 적용되고,
+//    폭이 1억 미만이면 0.1억 반올림 후 폭 단위로, 1억 이상이면 start 기준으로 나눈다.
+//    구간 끝은 highThreshold를 넘지 않게 잘린다(34평: 39~40억, 25평: 28~30억).
+// 34평: 40억 이상 통합 / 30~40억 3억 단위 / 30억 미만 0.5억 단위(2026-09 세션 항목1, 현행 유지)
+// 25평: 30억 이상 통합 / 20~30억 2억 단위 / 8~20억 1억 단위 / 8억 미만 0.5억 단위
+// 전체 보기: 34평과 같은 구간(같은 가격 축에 두 평형을 올리므로 현행 34평 구간 그대로)
+const PRICE_BIN_CONFIG_34 = { highThreshold: 40, segments: [ { start: 0, width: 0.5 }, { start: 30, width: 3 } ] };
+const PRICE_BIN_CONFIGS = {
+  '34': PRICE_BIN_CONFIG_34,
+  '25': { highThreshold: 30, segments: [ { start: 0, width: 0.5 }, { start: 8, width: 1 }, { start: 20, width: 2 } ] },
+  'both': PRICE_BIN_CONFIG_34
+};
+function binConfig(){ return PRICE_BIN_CONFIGS[viewMode] || PRICE_BIN_CONFIG_34; }
+function segmentFor(price, cfg){
+  let seg = cfg.segments[0];
+  cfg.segments.forEach(s => { if (price >= s.start) seg = s; });
+  return seg;
+}
+
+function binLowFor(price, cfg){
+  const seg = segmentFor(price, cfg);
+  if (seg.width < 1){
+    const tenths = Math.round(price * 10);
+    return Math.floor(tenths / (seg.width * 10)) * seg.width;
+  }
+  return seg.start + Math.floor((price - seg.start) / seg.width) * seg.width;
+}
+function binHighFor(binLow, cfg){
+  const seg = segmentFor(binLow, cfg);
+  return Math.min(binLow + seg.width, cfg.highThreshold);
+}
+function fmtBin(binLow, binHigh){
+  return binLow.toFixed(1) + '~' + binHigh.toFixed(1) + '억';
+}
+
+function sortByPriceDesc(a, b){
+  return b.price - a.price || a.complex.name.localeCompare(b.complex.name, 'ko');
+}
+
+function entriesInCol(list, col){
+  return list.filter(p => colKeyOfComplex(p.complex) === col.key).sort(sortByPriceDesc);
+}
+
+function renderPriceRowGrid(content, regionFilterFn, showRegionLabel){
+  const inRegion = ALL.filter(regionFilterFn);
+  // 구/시 체크박스에서 해제된 컬럼의 단지는 여기서 함께 걸러낸다 — 그래야 40억 이상
+  // 통합행/가격대 행 집계에도 안 잡히고, 숨긴 컬럼만 있던 가격대 행은 사라진다.
+  const priced = buildModeItems(inRegion)
+    .filter(p => !hiddenCols.has(colKeyOfComplex(p.complex)));
+
+  if (!priced.length && !searchNorm && allOffL126()){ content.innerHTML = ''; return; }   // 묶음 L126G: 첫 화면(지역 전체 해제)은 안내 줄만
+  if (!priced.length){
+    const msg = searchNorm ? '검색 결과가 없어요. 검색어나 필터를 바꿔 보세요.' : hiddenCols.size ? '선택된 구/시(또는 연식·세대수 조건)에 해당하는 단지가 없습니다.' : '해당 지역에 단지가 없습니다.';
+    content.innerHTML = '<div class="district-section"><div style="color:var(--muted);font-size:13px;padding:16px 20px;">'+msg+'</div></div>';
+    return;
+  }
+
+  const cols = buildColumns(priced.map(p => p.complex));
+  if (!cols.length){
+    content.innerHTML = '<div class="district-section"><div style="color:var(--muted);font-size:13px;padding:16px 20px;">해당 지역에 단지가 없습니다.</div></div>';
+    return;
+  }
+  // 권역 첫 컬럼 구분선/태그는 "실제로 보이는" 컬럼 기준으로 다시 계산한다(서울이
+  // 전부 숨겨지면 경기의 첫 보이는 컬럼이 구분선을 받아야 함).
+  { const seen = new Set(); cols.forEach(col => { col.regionStart = !seen.has(col.region); seen.add(col.region); }); }
+
+  const bcfg = binConfig();
+  const high = priced.filter(p => p.price >= bcfg.highThreshold).sort(sortByPriceDesc);
+  const normal = priced.filter(p => p.price < bcfg.highThreshold);
+
+  const binMap = new Map(); // binLow -> [{complex, price}]
+  normal.forEach(p => {
+    const binLow = binLowFor(p.price, bcfg);
+    if (!binMap.has(binLow)) binMap.set(binLow, []);
+    binMap.get(binLow).push(p);
+  });
+  const bins = [...binMap.keys()].sort((a, b) => b - a);
+
+  let html = '<div class="all-grid-wrap"><table class="all-grid"><thead><tr><th>시세(억)</th>';
+  cols.forEach(col => {
+    const cls = col.regionStart ? ' class="region-start"' : '';
+    const tag = (showRegionLabel && col.regionStart) ? '<span class="region-tag">'+esc(REGION_TAG_LABEL[col.region])+'</span>' : '';
+    html += '<th'+cls+'>'+tag+esc(col.label)+'</th>';
+  });
+  html += '</tr></thead><tbody>';
+
+  // 작업141(12-29): 행(가격대)마다 칸 목록을 먼저 모은 뒤 그린다. 작게·보통 + [몰린 칸 나눔]이면 단지가 많이 몰린 구(예: 강남 30~33억)의
+  // 칸을 2~3줄로 나눠(위→아래, 다음 줄 순서 그대로) 행 높이를 줄인다 — 한 화면에 더 많은 가격대가 들어오게.
+  const rowsL = [];
+  if (high.length) rowsL.push({ th: '<th class="band-high">'+bcfg.highThreshold+'억 이상</th>', cells: cols.map(col => entriesInCol(high, col)) });
+  bins.forEach(binLow => {
+    const list = binMap.get(binLow);
+    rowsL.push({ th: '<th>'+fmtBin(binLow, binHighFor(binLow, bcfg))+'</th>', cells: cols.map(col => entriesInCol(list, col)) });
+  });
+  const splitN = cols.map((col, ci) => {
+    if (densityL1229 === 'l' || !splitOnL1229) return 1;
+    let mx = 0; rowsL.forEach(r => { if (r.cells[ci].length > mx) mx = r.cells[ci].length; });
+    return Math.min(SPLIT_MAX_L1229, Math.max(1, Math.ceil(mx / SPLIT_CAP_L1229)));
+  });
+  rowsL.forEach(r => {
+    html += '<tr>' + r.th;
+    cols.forEach((col, ci) => {
+      const entries = r.cells[ci], n = splitN[ci];
+      const cls = col.regionStart ? ' class="region-start"' : '';
+      const cards = entries.map(p => cardHtml(p.complex, p.price)).join('');
+      html += '<td'+cls+'>' + (n > 1 && entries.length > 1 ? '<div class="ccg" style="grid-template-columns:repeat('+n+',var(--cc-w));grid-template-rows:repeat('+Math.ceil(entries.length / n)+',auto)">' + cards + '</div>' : cards) + '</td>';
+    });
+    html += '</tr>';
+  });
+
+
+  html += '</tbody></table></div>';
+  content.innerHTML = html;
+}
+
+let didInitialScroll = false; // '전체보기' 최초 진입 시 1회만 기준 단지로 스크롤
+
+function scrollToAnchorComplex(){
+  if (didInitialScroll) return;
+  didInitialScroll = true;
+  const anchor = ALL.find(c => c.name === '잠실엘스');
+  if (!anchor) return;
+  const card = document.querySelector('.complex-card[data-id="'+CSS.escape(anchor.id)+'"]') || document.querySelector('.complex-card[data-id="'+CSS.escape('25:'+anchor.id)+'"]');
+  const wrap = document.querySelector('.all-grid-wrap');
+  if (!card || !wrap) return;
+  // scrollIntoView({block:'center'})는 sticky thead가 차지하는 영역까지
+  // "보이는 영역"으로 계산해 카드가 중앙보다 위쪽에 걸리므로, wrap 기준
+  // 실제 픽셀 위치를 직접 계산해 중앙에 맞춘다.
+  const cardRect = card.getBoundingClientRect();
+  const wrapRect = wrap.getBoundingClientRect();
+  const cardOffsetInWrap = (cardRect.top - wrapRect.top) + wrap.scrollTop;
+  wrap.scrollTop = cardOffsetInWrap - (wrap.clientHeight / 2) + (cardRect.height / 2);
+}
+
+function renderBandContent(){
+  const content = document.getElementById('bandContent');
+  const prevWrap = content.querySelector('.all-grid-wrap');
+  const savedScrollLeft = prevWrap ? prevWrap.scrollLeft : 0;
+  const savedScrollTop = prevWrap ? prevWrap.scrollTop : 0;
+  content.innerHTML = '';
+
+  const cfg = TAB_CONFIG[activeTab];
+  const combinedFilter = c => cfg.filter(c) && complexPassesFilters(c) && passesSearch(c);
+  renderPriceRowGrid(content, combinedFilter, cfg.showRegionLabel);
+  const newWrap = content.querySelector('.all-grid-wrap');
+  if (newWrap) { newWrap.scrollLeft = savedScrollLeft; newWrap.scrollTop = savedScrollTop; }
+  wireCardEvents(content);
+  { const rc = document.getElementById('rentalCount'); // 임대 토글이 켜져 있을 때만 현재 모드의 남은 카드 수를 센다
+    if (rc) rc.textContent = rentalOnly ? content.querySelectorAll('.complex-card').length + '개' : ''; }
+  { const sc = document.getElementById('pcSearchCount'); // 검색어가 있을 때만 현재 모드의 남은 카드 수
+    if (sc) sc.textContent = searchNorm ? content.querySelectorAll('.complex-card').length + '개 단지' : ''; }
+  fitGridHeightL1229();   // 작업141: 표 높이 = 화면 끝까지
+  renderedSelection = currentSelectionIds(); // 전체 재렌더 시점의 선택 상태(refreshSelectionView의 기준)
+  if (activeTab === 'all'){
+    // 페이지 최초 로드 시 100vh 기반 max-height(.all-grid-wrap)가 첫 렌더
+    // 프레임에는 아직 최종값으로 반영되지 않을 수 있어, 두 프레임 뒤로
+    // 미뤄서 실제 레이아웃(및 뷰포트 크기)이 확정된 뒤에 중앙 위치를 계산한다.
+    requestAnimationFrame(() => requestAnimationFrame(scrollToAnchorComplex));
+  }
+}
+
+// ─── 작업141(12-29): 칸에 올리면(터치는 누르면) 자세히 보기 — 매·전·갭·평형·임대 등 예전 카드에 있던 것 ───
+const TIP_ITEMS_L1229 = new Map();   // 카드 key -> { complex, price } (cardHtml이 그릴 때 채움)
+function regionLabelL1229(c){
+  const region = regionOfComplex(c), d = validDistrict(c);
+  if (region === 'seoul') return '서울 ' + (d || '');
+  if (region === 'incheon') return '인천 ' + (d ? districtDisplayName(d) : '');
+  if (region === 'gyeonggi') return c.regionCity + (d ? ' ' + districtDisplayName(d) : '');
+  return '';
+}
+function tipHtmlL1229(key){
+  const it = TIP_ITEMS_L1229.get(key);
+  if (!it) return '';
+  const c = it.complex, st = cardStatic(c, it.price, key, true);
+  const badges = (st.inner.match(/<span class="badge[^"]*"[^>]*>[\s\S]*?<\/span>/g) || []).join('');
+  const extra = (typeof tipExtraL1229 === 'function') ? tipExtraL1229(c) : '';
+  return '<div class="t-h">' + medalHtmlL1229(c) + esc(displayName(c)) + '</div>' +
+    '<div class="t-s">' + esc([regionLabelL1229(c), c.dong || '', c.builtYear != null ? '준공 ' + c.builtYear + '년(' + ageShortL1229(c) + ')' : ''].filter(Boolean).join(' · ')) + '</div>' + extra +
+    '<div class="badges">' + badges + '</div>';
+}
+let tipElL1229 = null, tipKeyL1229 = null;
+function hideCardTipL1229(){ if (tipElL1229) tipElL1229.hidden = true; tipKeyL1229 = null; }
+function showCardTipL1229(card){
+  if (densityL1229 === 'l') return;
+  const key = card.dataset.id;
+  if (!tipElL1229){ tipElL1229 = document.createElement('div'); tipElL1229.className = 'cc-tip'; tipElL1229.setAttribute('role', 'tooltip'); document.body.appendChild(tipElL1229); }
+  if (tipKeyL1229 !== key){ tipElL1229.innerHTML = tipHtmlL1229(key); tipKeyL1229 = key; }
+  tipElL1229.hidden = false;
+  const r = card.getBoundingClientRect(), w = tipElL1229.offsetWidth, h = tipElL1229.offsetHeight;
+  let x = r.right + 6; if (x + w > window.innerWidth - 6) x = Math.max(6, r.left - w - 6);
+  let y = Math.max(6, r.top); if (y + h > window.innerHeight - 50) y = Math.max(6, window.innerHeight - 50 - h);
+  tipElL1229.style.left = x + 'px'; tipElL1229.style.top = y + 'px';
+}
+(function wireTipL1229(){
+  const bc = document.getElementById('bandContent');
+  if (!bc) return;
+  let lastPointer = 'mouse';
+  bc.addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'mouse'; }, true);
+  bc.addEventListener('mouseover', e => { if (lastPointer !== 'mouse') return; const card = e.target.closest('.complex-card.cc'); if (card) showCardTipL1229(card); });
+  bc.addEventListener('mouseout', e => { const card = e.target.closest('.complex-card.cc'); if (card && !card.contains(e.relatedTarget)) hideCardTipL1229(); });
+  bc.addEventListener('click', e => { if (lastPointer === 'mouse') return; const card = e.target.closest('.complex-card.cc'); if (card) showCardTipL1229(card); else hideCardTipL1229(); });   // 터치: 누르면 선택 + 자세히
+  bc.addEventListener('scroll', hideCardTipL1229, true);
+  window.addEventListener('scroll', hideCardTipL1229, { passive: true });
+})();
+// ─── 작업141(12-29): 표 높이를 화면 끝(아래 선택 바 위)까지 채움 — 브라우저를 줄여 봐도 아래 빈칸이 생기지 않게 ───
+function fitGridHeightL1229(){
+  if (document.body.classList.contains('m-on')) return;
+  const wrap = document.querySelector('.all-grid-wrap');
+  if (!wrap) return;
+  const bar = document.getElementById('bottomBar');
+  const top = wrap.getBoundingClientRect().top + window.scrollY;
+  const h = Math.max(240, window.innerHeight - top - (bar ? bar.offsetHeight : 0) - 2);
+  wrap.style.height = h + 'px';
+}
+window.addEventListener('resize', () => requestAnimationFrame(fitGridHeightL1229));
+
+function showContextMenu(x, y, id){
+  closeContextMenu();
+  const menu = document.createElement('div');
+  menu.className = 'ctx-menu';
+  menu.style.left = x+'px';
+  menu.style.top = y+'px';
+  menu.innerHTML = '<button id="ctxMakeBase">기준단지로 지정</button>';
+  document.body.appendChild(menu);
+  menu.querySelector('#ctxMakeBase').addEventListener('click', () => {
+    selectAsBase(id);
+    closeContextMenu();
+    refreshSelectionView(); renderBottomBar();
+  });
+  setTimeout(() => document.addEventListener('click', closeContextMenu, { once:true }), 0);
+}
+
+function closeContextMenu(){
+  document.querySelectorAll('.ctx-menu').forEach(m => m.remove());
+}
+
+function showFatalError(message){
+  const content = document.getElementById('bandContent');
+  content.innerHTML = '<div class="district-section"><div style="color:#c0392b;font-size:13px;line-height:1.6;padding:16px 20px;">'+
+    esc(message)+'</div></div>';
+}
+
+function renderDataMonth(){
+  // 단지별 CSV 원자료(시세기준월)에서 최신 연월을 직접 계산 — seedComplexes.js에
+  // 별도의 "기준월" 필드가 없어서 매번 스캔하지만, 1200개 규모에서도 비용이 미미하다.
+  let latestYm = null;
+  ALL.forEach(c => {
+    const last = cardInfo(c).lastYm; // 파싱 결과는 캐시되어 첫 그리드 렌더에서 재사용된다
+    if (last == null) return;
+    if (latestYm == null || last > latestYm) latestYm = last;
+  });
+  const el = document.getElementById('dataMonth');
+  if (!el) return;
+  if (latestYm == null){ el.textContent = ''; return; }
+  const y = Math.floor(latestYm / 100), m = latestYm % 100;
+  el.textContent = '기준월: ' + y + '년 ' + m + '월 / 31~34평 국민평형 기준 81~86㎡ 기준';
+}
+
+function init(){
+  try {
+    if (!window.SharedLib){
+      showFatalError('shared.js를 불러오지 못했습니다. 급지표.html과 같은 폴더에 shared.js 파일이 있는지 확인하세요. (개발자 도구 콘솔에서 자세한 오류를 확인할 수 있습니다)');
+      console.error('급지표: window.SharedLib가 없습니다. <script src="shared.js"> 로드에 실패했을 수 있습니다.');
+      return;
+    }
+    if (!ALL.length){
+      showFatalError('seedComplexes.js에서 단지 데이터를 불러오지 못했습니다. 급지표.html과 같은 폴더에 seedComplexes.js 파일이 있는지 확인하세요. (개발자 도구 콘솔에서 자세한 오류를 확인할 수 있습니다)');
+      console.error('급지표: window.SEED_COMPLEXES가 비어 있거나 없습니다. <script src="seedComplexes.js"> 로드에 실패했을 수 있습니다.');
+      return;
+    }
+    renderDataMonth();
+    renderModeBar('', false);
+    renderTabs();
+    renderDensBarL1229();   // 작업141
+    initFilterBar();
+    if (L125G) startRegionsL125();   // 묶음 L125G
+    renderRegionPanel();
+    renderBandContent();
+    renderBottomBar();
+  } catch (err) {
+    console.error('급지표 초기화 중 오류:', err);
+    showFatalError('화면을 불러오는 중 오류가 발생했습니다: ' + (err && err.message ? err.message : err) + ' (개발자 도구 콘솔(F12)에서 자세한 내용을 확인해 알려주세요)');
+  }
+}
+// PC 화면 시작 함수 — 바로 부르지 않고 아래 모바일 스크립트가 화면 폭에 따라 부른다(PC 코드 자체는 그대로).
+window.__geupInit = init;
+</script>
+<script id="mobileScript">
+// ───────── 모바일 전용 화면(폭 700px 이하 또는 ?view=mobile, ?view=desktop이면 항상 PC) ─────────
+// PC용 렌더링 코드는 건드리지 않는다. 모바일일 때만 renderBandContent / renderModeBar / refreshSelectionView를
+// 이 파일 아래의 모바일 함수로 바꿔 끼우고(PC로 돌아가면 원래 함수로 복원), 필터링·가격 구간·카드 칩 HTML은 PC와 같은
+// 함수(buildModeItems, complexPassesFilters, binLowFor, cardStatic …)를 그대로 재사용한다.
+// 선택 상태(baseId/compareIds)·toggleCard·renderBottomBar·goToCalculator(계산기 이동 주소)도 PC와 같은 함수를 그대로 쓴다.
+(function(){
+  'use strict';
+  const MQ = window.matchMedia('(max-width:700px)');
+  function viewParam(){ try { return new URLSearchParams(window.location.search).get('view'); } catch (e) { return null; } }
+  function wantMobile(){ const v = viewParam(); if (v === 'mobile') return true; if (v === 'desktop') return false; return MQ.matches; }
+
+  // ───── 순수 함수(tests/test_mobile_list.js에서 이 파일의 소스를 그대로 꺼내 시험) ─────
+  // 필터링이 끝난 [{complex, price}]를 PC와 같은 구간 규칙(40억·30억 통합행 포함)으로 묶는다. 단지가 없는 구간은 만들지 않는다.
+  function buildMobileSections(items, bcfg){
+    const high = items.filter(p => p.price >= bcfg.highThreshold).sort(sortByPriceDesc);
+    const normal = items.filter(p => p.price < bcfg.highThreshold);
+    const binMap = new Map();
+    normal.forEach(p => {
+      const low = binLowFor(p.price, bcfg);
+      if (!binMap.has(low)) binMap.set(low, []);
+      binMap.get(low).push(p);
+    });
+    const sections = [];
+    if (high.length) sections.push({ key: 'high', title: bcfg.highThreshold + '억 이상', high: true, rows: high });
+    [...binMap.keys()].sort((a, b) => b - a).forEach(low => {
+      sections.push({ key: String(low), title: fmtBin(low, binHighFor(low, bcfg)), high: false, rows: binMap.get(low).sort(sortByPriceDesc) });
+    });
+    return sections;
+  }
+  // 검색 판정(searchKey/matchesSearch)과 검색 상태(searchRaw/searchNorm)는 PC와 같은 것을 쓴다 — 위쪽 메인 스크립트 참고
+  // 행의 지역 태그: 서울=구, 경기=시(·구), 인천="인천 구"(서울 중구와 구분)
+  function regionTagOf(c){
+    const region = regionOfComplex(c), d = validDistrict(c);
+    if (region === 'seoul') return d || '서울';
+    if (region === 'incheon') return d ? '인천 ' + districtDisplayName(d) : '인천';
+    if (region === 'gyeonggi') return d ? c.regionCity + '·' + districtDisplayName(d) : c.regionCity;
+    return '미분류';
+  }
+  // cardStatic()이 만든 카드 안쪽 HTML(이름 줄 + 칩 줄)을 모바일 행 조각으로 나눈다 — 칩 내용·표시 조건은 PC와 같다.
+  function splitCardInner(inner){
+    const m = /^<div class="name">([\s\S]*?)<\/div><div class="badges">([\s\S]*)<\/div>$/.exec(inner);
+    if (!m) return null;
+    let nameHtml = m[1], rental = '', sale = '', jeonse = '';
+    nameHtml = nameHtml.replace(/<span class="badge badge-price">[\s\S]*?<\/span>/, t => { sale = t; return ''; });      // 매 배지(이름 줄, cardStatic nameBadges)
+    nameHtml = nameHtml.replace(/<span class="badge badge-jeonse">[\s\S]*?<\/span>/, t => { jeonse = t; return ''; }); // 전 배지
+    const ri = nameHtml.indexOf('<span class="badge badge-rental');
+    if (ri >= 0){ rental = nameHtml.slice(ri); nameHtml = nameHtml.slice(0, ri); }
+    const kind = [], meta = [], gap = [], price = [];
+    const re = /<span class="([^"]*)"[^>]*>[\s\S]*?<\/span>/g;
+    let s;
+    while ((s = re.exec(m[2])) !== null){
+      const cls = s[1];
+      if (cls.indexOf('badge-kind') >= 0) kind.push(s[0]);
+      else if (cls.indexOf('badge-gap') >= 0) gap.push(s[0]);
+      else if (cls.indexOf('badge-price') >= 0) price.push(s[0]);
+      else meta.push(s[0]);
+    }
+    if (rental) meta.splice(Math.min(2, meta.length), 0, rental); // 연식·세대수 다음에 임대 배지
+    return { name: nameHtml, kind: kind.join(''), meta: meta.join(''), gap: gap.join(''), price: price.join(''), sale: sale, jeonse: jeonse };
+  }
+  // 적용 중인 필터 칩(누르면 해제). st = { ageMode, ageYears, unitsMin, rentalOnly, rentalLabel, hiddenCount }
+  function activeChipsOf(st){
+    const out = [];
+    if (st.ageMode === 'within') out.push({ key: 'age', label: '연식 ' + st.ageYears + '년 이내' });
+    else if (st.ageMode === 'over') out.push({ key: 'age', label: '연식 ' + st.ageYears + '년 이상' });
+    if (st.unitsMin != null) out.push({ key: 'units', label: '세대수 ' + Number(st.unitsMin).toLocaleString('ko-KR') + ' 이상' });
+    if (st.rentalOnly) out.push({ key: 'rental', label: st.rentalLabel });
+    if (st.hiddenCount > 0 && !allOffL126()) out.push({ key: 'region', label: '구·시 ' + st.hiddenCount + '곳 제외' });   // 묶음 L126G: 전체 해제(첫 화면)일 땐 칩 없음
+    return out;
+  }
+
+  // ───── 화면 상태·그리기 ─────
+  const $ = id => document.getElementById(id);
+  const MODE_LABEL_M = { '34': '34평', '25': '25평', 'both': '전체' };
+  const AGE_YEAR_PRESETS = [5, 10, 15, 20, 25, 30];
+  const UNITS_PRESETS = [null, 500, 1000, 2000];
+  const CHUNK = 20;
+  const PC = { renderBandContent: window.renderBandContent, renderModeBar: window.renderModeBar, refreshSelectionView: window.refreshSelectionView };
+  const ROW_CACHE = new Map();
+  const perf = { boot: null, lastRender: null, renders: 0 };
+  let inMobile = false, desktopInited = false, mobileBuilt = false, sheetPushed = false;
+  let renderToken = 0, mRenderedSel = [], lastResult = null, filterTimer = null, searchTimer = null, slimTick = false;
+
+  function staticOf(c, priceLabel, key){
+    const sk = key + '|' + viewMode + '|' + (priceLabel != null ? priceLabel : '');
+    let st = CARD_STATIC.get(sk);
+    if (!st){ st = cardStatic(c, priceLabel, key, true); CARD_STATIC.set(sk, st); }
+    return st;
+  }
+  function rowParts(c, priceLabel, key){
+    const sk = key + '|' + viewMode + '|' + (priceLabel != null ? priceLabel : '');
+    let r = ROW_CACHE.get(sk);
+    if (!r){
+      const st = staticOf(c, priceLabel, key);
+      r = { cls: st.cls, title: st.title, inner: st.inner, p: splitCardInner(st.inner), tag: regionTagOf(c) };
+      ROW_CACHE.set(sk, r);
+    }
+    return r;
+  }
+  function roleText(role){ return role === 'base' ? '기준단지' : role === 'compare' ? '비교단지' : ''; }
+  // 매·전 배지는 연식·세대수 배지 줄(.m-l2) 아래 새 줄(.m-l3)에 나란히 놓는다. 오른쪽(.m-side)에는 갭 배지만 둔다.
+  // 작업141(12-29): 폰 행도 촘촘하게 — 1줄 이름 + 가격(오른쪽), 2줄 연식·세대수·지역(옅게), 오른쪽 아래 전·갭(옅게). 글자는 11px 아래로 내리지 않음.
+  function rowHtml(p, high){
+    const c = p.complex, key = cardKey(c);
+    const role = roleOf(key);
+    const kind = c._kind || null;
+    const cls = 'm-row m-row2' + (role ? ' role-' + role : '') + (kind === '25' && viewMode === 'both' ? ' kind-25' : '');
+    const info = cardInfo(c), tier = rentalTierOf(c);
+    const pyeong = kind !== '25' ? pyeongBadgeText(c.pyeongType, c.exclusiveArea) : null;
+    const meta = [ageShortL1229(c), unitsShortL1229(c), regionTagOf(c)].concat(pyeong ? [pyeong] : []).join(' · ');
+    const sub = [info.jeonse != null && info.jeonse > 0 ? '전 ' + info.jeonse.toFixed(1) : '', info.gap != null ? '갭 ' + info.gap.toFixed(1) : ''].filter(Boolean).join(' · ');
+    const kindTag = kind === '25' ? '<span class="m-k25">25평</span>' : kind === '34' ? '<span class="m-k34">34평</span>' : '';
+    return '<div class="' + cls + '" data-id="' + esc(key) + '">' +
+      '<div class="m-main"><div class="m-l1">' + kindTag + medalHtmlL1229(c) + '<span class="m-name">' + esc(displayName(c)) + '</span>' + (tier ? '<span class="m-rt ' + tier + '">' + RENTAL_TIER_LABEL[tier] + ' ' + Math.round(rentalRatioOf(c)) + '%</span>' : '') + '</div>' +
+      '<div class="m-l2s">' + esc(meta) + '</div></div>' +
+      '<div class="m-side"><span class="m-pr">' + (p.price != null ? p.price.toFixed(1) + '억' : '') + '</span>' + (sub ? '<span class="m-sub">' + esc(sub) + '</span>' : '') + '</div>' +
+      '<div class="m-role-badge">' + roleText(role) + '</div></div>';
+  }
+  function rowHtmlOldL1229(p, high){
+    const c = p.complex, key = cardKey(c);
+    const r = rowParts(c, p.price, key); // 40억 이상 행만이 아니라 모든 행에 가격(매·전) 배지
+    const role = roleOf(key);
+    const cls = 'm-row' + (role ? ' role-' + role : '') + (r.cls.indexOf('kind-25') >= 0 ? ' kind-25' : '');
+    const q = r.p;
+    const l1 = q ? q.kind + '<span class="m-name">' + q.name + '</span><span class="m-tag">' + esc(r.tag) + '</span>' : '<span class="m-name">' + esc(displayName(c)) + '</span>';
+    return '<div class="' + cls + '" data-id="' + esc(key) + '"' + r.title + '>' +
+      '<div class="m-main"><div class="m-l1">' + l1 + '</div><div class="m-l2">' + (q ? q.meta : '') + '</div>' + (q && q.sale ? '<div class="m-l3">' + q.sale + q.jeonse + '</div>' : '') + '</div>' +
+      '<div class="m-side">' + (q ? q.gap : '') + '</div>' +
+      '<div class="m-role-badge">' + roleText(role) + '</div></div>';
+  }
+
+  // 지금 화면 조건(지역 탭·연식·세대수·임대·구/시 체크·검색)에 맞는 항목과 구간 묶음. PC와 같은 필터 함수를 쓴다.
+  function compute(){
+    const cfg = TAB_CONFIG[activeTab];
+    const inRegion = ALL.filter(c => cfg.filter(c) && complexPassesFilters(c));
+    let items = buildModeItems(inRegion).filter(p => !hiddenCols.has(colKeyOfComplex(p.complex)));
+    if (searchNorm) items = items.filter(p => matchesSearch(p.complex, searchNorm));
+    return { items: items, sections: buildMobileSections(items, binConfig()) };
+  }
+  function hiddenCountInTab(){
+    if (!hiddenCols.size) return 0;
+    let n = 0;
+    regionTreeData().forEach(g => g.cols.forEach(c => { if (hiddenCols.has(c.key)) n++; }));
+    return n;
+  }
+  function filterState(){
+    return { ageMode: ageFilterMode, ageYears: ageFilterYears, unitsMin: unitsFilterMin, rentalOnly: rentalOnly, rentalLabel: RENTAL_FILTER_LABEL, hiddenCount: hiddenCountInTab() };
+  }
+
+  function updateChrome(res){
+    const n = res.items.length;
+    $('mCount').textContent = '총 ' + n.toLocaleString('ko-KR') + '개';
+    const chips = activeChipsOf(filterState());
+    $('mActive').innerHTML = chips.map(c => '<button type="button" class="m-achip" data-clear="' + c.key + '"><span>' + esc(c.label) + ' ✕</span></button>').join('');
+    document.querySelectorAll('#mRoot .m-badge').forEach(b => { b.textContent = chips.length ? String(chips.length) : ''; b.classList.toggle('on', chips.length > 0); });
+    document.querySelectorAll('#mRoot .m-filter-btn').forEach(b => b.classList.toggle('on', chips.length > 0));
+    $('mSlimSearch').classList.toggle('on', !!searchNorm);
+    const label = n.toLocaleString('ko-KR') + '개 단지 보기';
+    $('mApply').textContent = label; $('mRegionApply').textContent = label;
+  }
+
+  function renderList(res){
+    const my = ++renderToken, list = $('mList'), secs = res.sections, t0 = performance.now();
+    perf.renders++;
+    if (!secs.length && !searchNorm && allOffL126()){ list.innerHTML = ''; perf.lastRender = { rows: 0, firstMs: 0, allMs: 0, sections: 0 }; mRenderedSel = currentSelectionIds(); return; }   // 묶음 L126G: 첫 화면은 안내 줄만
+    if (!secs.length){
+      list.innerHTML = '<div class="m-empty">조건에 맞는 단지가 없습니다.<br><button type="button" data-reset-all>필터·검색 초기화</button></div>';
+      perf.lastRender = { rows: 0, firstMs: performance.now() - t0, allMs: performance.now() - t0, sections: 0 };
+      mRenderedSel = currentSelectionIds();
+      return;
+    }
+    list.innerHTML = secs.map((s, i) => '<section class="m-sec"><h2 class="m-sec-h' + (s.high ? ' high' : '') + '">' + esc(s.title) + ' · ' + s.rows.length + '개</h2><div class="m-sec-b" data-i="' + i + '"></div></section>').join('');
+    const bodies = list.querySelectorAll('.m-sec-b');
+    const queue = [];
+    secs.forEach((s, i) => { for (let a = 0; a < s.rows.length; a += CHUNK) queue.push([i, a]); });
+    let qi = 0, rendered = 0;
+    const total = res.items.length;
+    function fill(){
+      const job = queue[qi++], s = secs[job[0]];
+      bodies[job[0]].insertAdjacentHTML('beforeend', s.rows.slice(job[1], job[1] + CHUNK).map(p => rowHtml(p, s.high)).join(''));
+      rendered += Math.min(CHUNK, s.rows.length - job[1]);
+    }
+    function step(budget, minRows){
+      const t = performance.now();
+      while (qi < queue.length && (rendered < minRows || performance.now() - t < budget)) fill();
+    }
+    step(0, 40); // 첫 화면: 최소 40행은 바로 그린다
+    perf.lastRender = { rows: total, firstMs: performance.now() - t0, allMs: null, sections: secs.length, done: false };
+    function finish(){ perf.lastRender.allMs = performance.now() - t0; perf.lastRender.done = true; }
+    function tick(){
+      if (my !== renderToken) return;
+      step(10, 0); // 나머지는 10ms씩 끊어 그린다(구간 안에서 20행 단위)
+      if (qi < queue.length) setTimeout(tick, 0); else finish();
+    }
+    if (qi < queue.length) setTimeout(tick, 0); else finish();
+    mRenderedSel = currentSelectionIds();
+  }
+
+  function mRender(){
+    const res = compute();
+    lastResult = res;
+    updateChrome(res);
+    renderList(res);
+  }
+  function mRenderModeBar(statusText, isError){
+    const busy = seed25State === 'loading';
+    const html = ['34', '25', 'both'].map(m => '<button type="button" data-mode="' + m + '" class="' + (viewMode === m ? 'active' : '') + '"' + (busy ? ' disabled' : '') + '>' + MODE_LABEL_M[m] + '</button>').join('');
+    $('mModeFull').innerHTML = html; $('mModeSlim').innerHTML = html;
+    const st = $('mStatus'); st.textContent = statusText || ''; st.classList.toggle('err', !!isError);
+  }
+  function mRefreshSelection(){
+    const list = $('mList'), ids = new Set(mRenderedSel.concat(currentSelectionIds()));
+    ids.forEach(id => {
+      const row = list.querySelector('.m-row[data-id="' + CSS.escape(id) + '"]');
+      if (!row) return;
+      const role = roleOf(id);
+      row.classList.toggle('role-base', role === 'base');
+      row.classList.toggle('role-compare', role === 'compare');
+      const rb = row.querySelector('.m-role-badge');
+      if (rb) rb.textContent = roleText(role);
+    });
+    mRenderedSel = currentSelectionIds();
+  }
+  function renderRegionRow(){
+    $('mRegionRow').innerHTML = TAB_KEYS.map(k => '<button type="button" class="m-chip' + (activeTab === k ? ' active' : '') + '" data-tab="' + k + '">' + esc(TAB_CONFIG[k].label) + '</button>').join('') +
+      '<button type="button" class="m-chip m-regionbtn" data-open="region">구·시 ▾</button>';
+  }
+
+  // ───── 필터 시트 ─────
+  function buildSheetStatic(){
+    $('mAgeYears').innerHTML = AGE_YEAR_PRESETS.map(y => '<button type="button" class="m-pill" data-age-years="' + y + '">' + y + '년</button>').join('');
+    $('mUnitsPills').innerHTML = UNITS_PRESETS.map(u => '<button type="button" class="m-pill" data-units="' + (u == null ? '' : u) + '">' + (u == null ? '전체' : u.toLocaleString('ko-KR') + ' 이상') + '</button>').join('');
+    $('mRentalLabel').textContent = RENTAL_FILTER_LABEL;
+    $('mRentalHelp').textContent = RENTAL_FILTER_TIP;
+  }
+  function syncSheet(){
+    document.querySelectorAll('#mAgeMode .m-pill').forEach(b => b.classList.toggle('active', b.dataset.ageMode === ageFilterMode));
+    const none = ageFilterMode === 'none';
+    $('mAgeYears').classList.toggle('off', none);
+    document.querySelectorAll('#mAgeYears .m-pill').forEach(b => b.classList.toggle('active', !none && Number(b.dataset.ageYears) === ageFilterYears));
+    const ai = $('mAgeInput'); ai.disabled = none;
+    if (document.activeElement !== ai) ai.value = String(ageFilterYears);
+    const preset = UNITS_PRESETS.indexOf(unitsFilterMin) >= 0;
+    document.querySelectorAll('#mUnitsPills .m-pill').forEach(b => b.classList.toggle('active', b.dataset.units === '' ? unitsFilterMin == null : Number(b.dataset.units) === unitsFilterMin));
+    const ui = $('mUnitsInput');
+    if (document.activeElement !== ui) ui.value = (unitsFilterMin != null && !preset) ? String(unitsFilterMin) : '';
+    $('mRental').setAttribute('aria-checked', rentalOnly ? 'true' : 'false');
+  }
+  function renderSoon(){ clearTimeout(filterTimer); filterTimer = setTimeout(mRender, 250); }
+  function resetAllFilters(){
+    ageFilterMode = 'none'; ageFilterYears = 20; unitsFilterMin = null; rentalOnly = false;
+    if (typeof L126G !== 'undefined' && L126G) allOffSetL126(); else hiddenCols.clear();   // 묶음 L126G: 지역 = 전체 해제
+    renderRegionPanel(); syncSheet(); mRender();
+  }
+  function clearOne(key){
+    if (key === 'age') ageFilterMode = 'none';
+    else if (key === 'units') unitsFilterMin = null;
+    else if (key === 'rental') rentalOnly = false;
+    else if (key === 'region') regionTreeData().forEach(g => g.cols.forEach(c => hiddenCols.delete(c.key)));
+    renderRegionPanel(); syncSheet(); mRender();
+  }
+  function openSheet(name){
+    const el = $(name === 'filter' ? 'mFilterSheet' : 'mRegionSheet');
+    if (!el.hidden) return;
+    if (name === 'filter') syncSheet(); else renderRegionPanel();
+    el.hidden = false;
+    document.body.classList.add('m-lock');
+    try { history.pushState({ geupSheet: name }, ''); sheetPushed = true; } catch (e) { sheetPushed = false; }
+  }
+  function hideSheets(){
+    ['mFilterSheet', 'mRegionSheet'].forEach(id => { const el = $(id); if (el) el.hidden = true; });
+    document.body.classList.remove('m-lock');
+  }
+  function closeSheets(){
+    if (sheetPushed){ sheetPushed = false; try { history.back(); return; } catch (e) { /* 아래에서 그냥 닫는다 */ } }
+    hideSheets();
+  }
+
+  // ───── 이벤트(위임) ─────
+  function showMenuClamped(x, y, id){
+    showContextMenu(x, y, id);
+    const m = document.querySelector('.ctx-menu');
+    if (m){
+      m.style.left = '0px'; // 화면 오른쪽 끝에서 눌러도 메뉴 폭이 줄어들지 않게 먼저 왼쪽에 두고 크기를 잰다
+      const w = m.offsetWidth, h = m.offsetHeight;
+      m.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px';
+      m.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 8)) + 'px';
+    }
+  }
+  function updateSlim(){
+    slimTick = false;
+    const s = $('mSentinel');
+    if (!s || !inMobile) return;
+    document.body.classList.toggle('m-slimon', s.getBoundingClientRect().top <= 52); // body 클래스 이름은 슬림 바 자체의 .m-slim과 달라야 한다
+  }
+  function onSearchInput(){
+    const v = $('mSearch').value;
+    $('mSearchClear').hidden = !v;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { if (v === searchRaw) return; commitSearch(v); mRender(); }, 150);
+  }
+  function wireMobile(){
+    const root = $('mRoot');
+    root.addEventListener('click', e => {
+      const t = e.target;
+      let el;
+      if ((el = t.closest('[data-mode]'))){ setMode(el.dataset.mode); return; }
+      if ((el = t.closest('[data-tab]'))){ activeTab = el.dataset.tab; renderRegionRow(); renderRegionPanel(); mRender(); return; }
+      if ((el = t.closest('[data-open]'))){ openSheet(el.dataset.open); return; }
+      if (t.closest('[data-close]')){ closeSheets(); return; }
+      if ((el = t.closest('[data-clear]'))){ clearOne(el.dataset.clear); return; }
+      if (t.closest('[data-reset-all]')){ $('mSearch').value = ''; $('mSearchClear').hidden = true; commitSearch(''); resetAllFilters(); return; } // 빈 결과 화면의 버튼: 필터와 검색어를 모두 비운다
+      if ((el = t.closest('[data-age-mode]'))){ ageFilterMode = el.dataset.ageMode; syncSheet(); mRender(); return; }
+      if ((el = t.closest('[data-age-years]'))){ ageFilterYears = Number(el.dataset.ageYears); syncSheet(); mRender(); return; }
+      if ((el = t.closest('[data-units]'))){ unitsFilterMin = el.dataset.units === '' ? null : Number(el.dataset.units); syncSheet(); mRender(); return; }
+      if (t.closest('#mRental')){ rentalOnly = !rentalOnly; syncSheet(); mRender(); return; }
+      if (t.closest('#mReset')){ resetAllFilters(); return; }
+      if (t.closest('#mInfoBtn')){
+        const box = $('mInfo'), open = box.hidden;
+        if (open) box.innerHTML = [...document.querySelectorAll('.header .criteria')].map(x => '<div>' + esc(x.textContent) + '</div>').join('');
+        box.hidden = !open; $('mInfoBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+        return;
+      }
+      if (t.closest('#mSlimSearch')){ window.scrollTo(0, 0); setTimeout(() => $('mSearch').focus(), 0); return; }
+      if (t.closest('#mSearchClear')){ $('mSearch').value = ''; $('mSearchClear').hidden = true; commitSearch(''); mRender(); $('mSearch').focus(); return; }
+      if ((el = t.closest('.m-row'))){ toggleCard(el.dataset.id); return; }
+    });
+    root.addEventListener('contextmenu', e => {
+      const row = e.target.closest('.m-row');
+      if (!row) return;
+      e.preventDefault();
+      showMenuClamped(e.clientX, e.clientY, row.dataset.id);
+    });
+    $('mSearch').addEventListener('input', onSearchInput);
+    $('mSearch').addEventListener('compositionend', onSearchInput);
+    $('mSearch').addEventListener('keydown', e => { if (e.key === 'Enter') $('mSearch').blur(); });
+    $('mAgeInput').addEventListener('input', () => {
+      const raw = $('mAgeInput').value.replace(/[^0-9]/g, '');
+      if (raw !== $('mAgeInput').value) $('mAgeInput').value = raw;
+      const v = parseInt(raw, 10);
+      ageFilterYears = Number.isFinite(v) ? v : 0;
+      syncSheetPills(); renderSoon();
+    });
+    $('mUnitsInput').addEventListener('input', () => {
+      const raw = $('mUnitsInput').value.replace(/[^0-9]/g, '');
+      if (raw !== $('mUnitsInput').value) $('mUnitsInput').value = raw;
+      const v = parseInt(raw, 10);
+      unitsFilterMin = (raw === '' || !Number.isFinite(v) || v <= 0) ? null : v;
+      syncSheetPills(); renderSoon();
+    });
+    window.addEventListener('scroll', () => { if (!inMobile || slimTick) return; slimTick = true; requestAnimationFrame(updateSlim); }, { passive: true });
+    window.addEventListener('popstate', () => { sheetPushed = false; hideSheets(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && inMobile) closeSheets(); });
+  }
+  function syncSheetPills(){ // 숫자 입력 중에는 입력칸을 건드리지 않고 칩 강조만 갱신
+    document.querySelectorAll('#mAgeYears .m-pill').forEach(b => b.classList.toggle('active', ageFilterMode !== 'none' && Number(b.dataset.ageYears) === ageFilterYears));
+    document.querySelectorAll('#mUnitsPills .m-pill').forEach(b => b.classList.toggle('active', b.dataset.units === '' ? unitsFilterMin == null : Number(b.dataset.units) === unitsFilterMin));
+  }
+  function buildMobile(){
+    buildSheetStatic();
+    wireMobile();
+    mobileBuilt = true;
+  }
+
+  // ───── PC ↔ 모바일 전환 ─────
+  function syncPcFilterInputs(){
+    const g = id => document.getElementById(id);
+    if (!g('ageMode')) return;
+    g('ageMode').value = ageFilterMode;
+    g('ageYears').value = String(ageFilterYears);
+    g('ageYears').disabled = ageFilterMode === 'none';
+    g('unitsMin').value = unitsFilterMin == null ? '' : String(unitsFilterMin);
+    g('rentalOnly').checked = rentalOnly;
+    if (g('pcSearch')){ g('pcSearch').value = searchRaw; g('pcSearchClear').hidden = !searchRaw; } // 모바일에서 넣은 검색어도 PC 입력칸에
+  }
+  function enterMobile(){
+    const t0 = performance.now();
+    inMobile = true;
+    if (typeof L125G !== 'undefined' && L125G){ startRegionsL125(); try { pickHintSyncL125(); } catch (e) {} }   // 묶음 L125G: 폰으로 먼저 열어도 처음 = 지역 전체 해제
+    document.body.classList.add('m-on');
+    window.renderBandContent = mRender;
+    window.renderModeBar = mRenderModeBar;
+    window.refreshSelectionView = mRefreshSelection;
+    try {
+      if (!mobileBuilt) buildMobile();
+      $('mSearch').value = searchRaw; $('mSearchClear').hidden = !searchRaw; // PC에서 넣은 검색어도 모바일 입력칸에
+      const panel = $('regionPanel'), body = $('mRegionBody');
+      if (panel && body && panel.parentNode !== body) body.appendChild(panel); // 기존 지역 패널을 시트 안으로(같은 선택 상태)
+      if (!window.SharedLib || !ALL.length){
+        $('mList').innerHTML = '<div class="m-empty">' + (!window.SharedLib ? 'shared.js를 불러오지 못했습니다.' : 'seedComplexes.js에서 단지 데이터를 불러오지 못했습니다.') + '<br>급지표.html과 같은 폴더에 파일이 있는지 확인하세요.</div>';
+        return;
+      }
+      renderDataMonth();
+      mRenderModeBar('', false);
+      renderRegionRow();
+      renderRegionPanel();
+      syncSheet();
+      mRender();
+      renderBottomBar();
+      updateSlim();
+      perf.boot = { enterMs: performance.now() - t0, atMs: performance.now() };
+    } catch (err) {
+      console.error('급지표 모바일 화면 초기화 중 오류:', err);
+      $('mList').innerHTML = '<div class="m-empty">화면을 불러오는 중 오류가 발생했습니다: ' + esc(err && err.message ? err.message : err) + '</div>';
+    }
+  }
+  function enterDesktop(){
+    inMobile = false;
+    renderToken++; // 진행 중인 모바일 청크 그리기 중단
+    if (mobileBuilt && $('mList')) $('mList').innerHTML = ''; // 숨긴 모바일 목록은 비운다(메모리)
+    document.body.classList.remove('m-on', 'm-slimon', 'm-lock');
+    hideSheets();
+    window.renderBandContent = PC.renderBandContent;
+    window.renderModeBar = PC.renderModeBar;
+    window.refreshSelectionView = PC.refreshSelectionView;
+    const panel = $('regionPanel'), layout = $('layout');
+    if (panel && layout && panel.parentNode !== layout) layout.insertBefore(panel, layout.firstChild);
+    if (!desktopInited){ desktopInited = true; window.__geupInit(); syncPcFilterInputs(); return; } // 모바일에서 먼저 켜진 필터가 있으면 PC 입력칸에도 맞춘다(처음부터 PC면 기본값 그대로)
+    syncPcFilterInputs();
+    PC.renderModeBar('', false);
+    renderTabs();
+    renderRegionPanel();
+    PC.renderBandContent();
+    renderBottomBar();
+  }
+  function apply(){ const m = wantMobile(); if (m === inMobile && (m || desktopInited)) return; if (m) enterMobile(); else enterDesktop(); }
+  if (MQ.addEventListener) MQ.addEventListener('change', () => { if (!viewParam()) apply(); });
+  else if (MQ.addListener) MQ.addListener(() => { if (!viewParam()) apply(); });
+  window.addEventListener('load', () => { if (!viewParam()) apply(); }); // 로딩 중에는 스크롤바 폭이 빠진 폭으로 계산될 수 있어(폭 701~715px 데스크톱 창) 로딩이 끝난 뒤 한 번 더 확인
+  window.addEventListener('resize', () => { if (!viewParam()) apply(); }); // 일부 브라우저는 미디어쿼리 변경 이벤트가 늦어 resize도 함께 듣는다(apply는 같은 상태면 아무 것도 안 한다)
+
+  window.GeupMobile = { rowHtml, buildMobileSections, searchKey, matchesSearch, regionTagOf, splitCardInner, activeChipsOf, compute, updateSlim, apply, perf: perf, state: () => ({ inMobile, search: searchNorm, last: lastResult }) };
+  apply();
+})();
+</script>
