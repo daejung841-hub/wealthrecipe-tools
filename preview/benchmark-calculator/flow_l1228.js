@@ -128,6 +128,7 @@
   .fx-dot{width:10px;height:10px;border-radius:50%;box-sizing:border-box;cursor:pointer}
   .fx-dot.p{background:#FFA8A8;border:1.5px solid #fff}.fx-dot.h{background:#fff;border:2px solid #FF8787}.fx-dot.w{background:#CED4DA;border:1.5px solid #fff;width:8px;height:8px}
   .fx-bar .cau{font-size:10.5px;color:#9C3D00;font-weight:700}
+  @media (max-width:767px){ .fx-bar.lc .lg span:nth-child(n+4){display:none} .fx-lc span{display:none} .fx-lc b{font-size:10px!important;white-space:normal;word-break:keep-all;line-height:1.05;padding:0 2px} .fx-lc .dn{font-size:8.5px} }
   .fx-bar.lc .seg,.fx-bar.lc .pl{display:none}.fx-bar.lc .lg i.fx-lc{display:inline-block;border-radius:50%}.fx-bar.lc .lg .fx-dot{display:inline-block;border-radius:50%}
   .cm84-vbtns.fxg{gap:6px;overflow:visible!important;max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important}.fx-g{position:relative;display:flex;justify-content:flex-end}.fx-g[hidden]{display:none}
   .cm84-vbtns .fx-gb{position:relative;display:inline-flex;align-items:center;gap:3px}.fx-gb .ic{font-size:13px;line-height:1}
@@ -532,7 +533,7 @@
     const oS = new Set(sc.o), nS = new Set(sc.n), srcS = new Set(sc.ar.map(x => x[0]).filter(id => !oS.has(id) && !nS.has(id)));
     const qd = (m) => { const k = lcQof(m); return k == null ? null : k <= q; };
     const dropOf = (a) => { const d = a.dq && a.dq[qi]; return d != null && d <= -0.05 ? d : null; };
-    const big = (hub ? (zm >= 12 ? 1.05 : zm >= 11 ? .9 : zm >= 10 ? .8 : .7) : (zm >= 15 ? 1 : .86)) * (innerWidth < 768 ? .86 : 1);
+    const big = (hub ? (zm >= 12 ? 1.05 : zm >= 11 ? .9 : zm >= 10 ? .8 : .7) : (zm >= 15 ? 1 : .86)) * (innerWidth < 768 ? .74 : 1);
     const pairs = new Set(sc.ar.map(x => x[0] + '>' + x[1]).concat(sc.ar.map(x => x[1] + '>' + x[0]))), AG = 30;   // 화살표로 이은 두 원은 화살표 자리(AG px)만큼 더 띄움
     const cc = [];
     L.forEach(a => { if (!inV(a)) return; const pos = new NV.LatLng(a.lat, a.lng), o = pr.fromCoordToOffset(pos), dr = dropOf(a);
