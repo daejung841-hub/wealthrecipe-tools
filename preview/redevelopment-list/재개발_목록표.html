@@ -4509,7 +4509,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   }
   // ── A95: '흐름' 칸 — 비교 아파트 34평 KB · 구역 예상 총매가 · 안전마진 · 구역 프리미엄(추정) 분기 흐름(시장 분석 그래프 방식) ──
   let flLoad = null;
-  const loadFlow = () => flLoad || (flLoad = new Promise((ok, no) => { if (window.RT_FLOW95) return ok(); loadScript('흐름그래프/flow_data.js', () => ok(), () => { flLoad = null; no(); }); }));
+  const loadFlow = () => flLoad || (flLoad = new Promise((ok, no) => { if (window.RT_FLOW95) return ok(); loadScript((location.pathname.indexOf('/preview/') >= 0 ? location.pathname.replace(/[^\/]*$/, '') : '') + '흐름그래프/flow_data.js', () => ok(), () => { flLoad = null; no(); }); }));
   const FLC = { kb: '#0E5C6B', t: '#C2410C', m: '#1E8E5A', neg: '#B42318', p: '#2F6FE0', grid: 'rgba(24,36,48,.08)', ax: '#61707D', zero: '#93A1AC', mk: '#B42318' };
   const flNum = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
   const FLOW_CMP_MIN = 2;   // ★ ③(상위 3곳 평균)을 쓰려면 조건 맞는 단지가 이만큼 있어야 함(모자라면 지금 방식). A100 대표님 결정: 2곳 이상
