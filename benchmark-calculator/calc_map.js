@@ -54,11 +54,13 @@
     foldOpen: '실제 거래 자세히', newHighMonths: 12, endMonths: 3, endMin: 3, kbLegend: 'KB 시세(판정 기준)', rtLegend: '실거래(실제 팔린 가격)' };
   const l93 = () => { try { return !!(BUNDLES.L93 && l92()); } catch (e) { return false; } };
   // 묶음 L94(배치 조정 + 진학률) 설정 한 곳 — PC 패널 기본 폭(화면 비율·최소·최대), 패널 안 저평가 : 실거래 비율, 실거래 칸 최소, 끌어 정한 폭 저장 이름, 진학률 파일 자리
-  const L94CFG = { share: .44, min: 780, max: 880, diag: .55, rtMin: 300, key: 'calcMapPanelW94', rateBase: '지도자료_202609/진학률/' };
+  // 7차 ②(12-29 대표님 '70~80%로 줄인 화면이 좋다'): PC(768px 이상) 지도 화면의 왼쪽 패널·검색·필터·범례를 PZ배로 작게(CSS zoom), 지도는 원래 크기. 주소 ?패널=100 이면 예전 그대로
+  const PZ = (() => { try { return /[?&](%ED%8C%A8%EB%84%90|패널)=100/.test(location.search) ? 1 : 0.75; } catch (e) { return 0.75; } })();
+  const L94CFG = { share: PZ < 1 ? .36 : .44, min: PZ < 1 ? 700 : 780, max: 880, diag: .55, rtMin: 300, key: 'calcMapPanelW94', rateBase: '지도자료_202609/진학률/' };
   const l94 = () => { try { return !!(BUNDLES.L94 && l93()); } catch (e) { return false; } };
   // 묶음 L95(대표님 확인 피드백) 설정 한 곳 — 진단 칸 최소 폭(그래프 버튼 줄 [매매가 추이]~[상승률 겹쳐보기]가 두 줄에 드는 폭 = 버튼 둘째 줄 487px + 칸 여백 47px + 여유), 끌어 정한 폭 저장 이름(새 기본 폭이 보이게 L94와 나눔),
   //   학군 이름표 = 화면과 겹친 부분 안쪽(찾는 격자 칸 수), 실거래 '해제 여부 확인 불가' 기준 계약연월(이 달 앞 = 원자료에 해제 칸이 없던 시기)
-  const L95CFG = { diagMin: 545, key: 'calcMapPanelW95', labelGrid: 7, noCancelBefore: 202001 };
+  const L95CFG = { diagMin: PZ < 1 ? 500 : 545, key: 'calcMapPanelW95', labelGrid: 7, noCancelBefore: 202001 };
   const l95 = () => { try { return !!(BUNDLES.L95 && l94()); } catch (e) { return false; } };
   const l96 = () => { try { return !!(BUNDLES.L96 && l95()); } catch (e) { return false; } };   // 묶음 L96: 단지에서 연 학군 창 — 거리·가까운 3곳(계산기 HTML rateTableL94)
   // 묶음 L97(모바일 보완 + 단지 링크 이동) 설정 한 곳 — 단지 이름(detailZoom)·세대수·연식 줄(infoZoom)이 보이는 확대 단계, 단지 링크로 옮길 때 확대,
@@ -145,6 +147,7 @@
   .cm84-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
   .cm84-main{position:relative;height:min(72vh,760px);min-height:420px;border:1px solid var(--cm-line);border-radius:12px;overflow:hidden;display:flex;background:#fff}
   .cm84-map{flex:1;min-width:0;position:relative}
+  @media (min-width:768px){ .l85-map #mapSectionL84 .cm84.pz{zoom:.75} .l85-map #mapSectionL84 .cm84.pz #cm84Map{zoom:1.333333} }   /* 7차 ② PZ — 바꾸면 위 PZ 값과 같이 */
   .cm84-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:200;background:rgba(255,255,255,.95);border:1px solid var(--cm-line);border-radius:999px;font-size:12.5px;color:var(--cm-sub);padding:6px 12px;box-shadow:0 1px 4px rgba(0,0,0,.12);pointer-events:none;white-space:nowrap}
   .cm84-err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:14px;color:var(--cm-sub);background:#fff;z-index:300}
   /* 검색창(지도 왼쪽 위) */
@@ -339,6 +342,15 @@
   .cm84-frow .fz:disabled{color:#9CA3AF;cursor:default;box-shadow:none}
   .cm84-fd{position:absolute;z-index:275;min-width:200px;max-width:min(260px,calc(100% - 12px));background:#fff;border:1px solid var(--cm-line);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
   .cm84-fd[hidden]{display:none}
+  .cm84-fd.f1{max-width:min(330px,calc(100% - 12px));width:330px;overflow-y:auto;gap:0}
+  .cm84-fd.f1 .f1s{border-bottom:1px solid var(--cm-line);padding:4px 0 6px}
+  .cm84-fd.f1 .f1h{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 0;font-size:12.5px;color:var(--cm-ink)}
+  .cm84-fd.f1 .f1h .f1x{font-size:11px;padding:3px 7px;color:#C92A2A;background:#FFF5F5;border-radius:6px}
+  .cm84-fd.f1 .fx-rgi{border-bottom:0;margin-bottom:0;padding-bottom:0;min-width:0}.cm84-fd.f1 .fx-rgi .t{font-size:11px}
+  .cm84-fd.f1 .f1o{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px}
+  .cm84-fd.f1 .f1o button{font-size:11.5px;padding:4px 8px;border:1px solid var(--cm-line);border-radius:999px;background:#fff}
+  .cm84-fd.f1 .f1o button[aria-pressed="true"]{background:var(--cm-navy);border-color:var(--cm-navy);color:#fff}.cm84-fd.f1 .f1o button[aria-pressed="true"]::before{content:""}
+  .cm84-frow .fb.f1 .f1n{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#E03131;color:#fff;font-size:10.5px;font-weight:800;text-align:center;margin-left:4px;padding:0 3px}
   .cm84-fd button{text-align:left;border:0;background:transparent;font:inherit;font-size:13.5px;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--cm-ink)}
   .cm84-fd button:hover{background:var(--cm-navy-soft)}
   .cm84-fd button[aria-pressed="true"]{color:var(--cm-navy);font-weight:800;background:var(--cm-navy-soft)}
@@ -397,6 +409,7 @@
   .cm84.vb98b #cm84Sv[aria-pressed="true"]{background:#1C7ED6;border-color:#1C7ED6;color:#fff}
   .cm84.vb98b #cm84Cad[aria-pressed="true"]{background:#5F3DC4;border-color:#5F3DC4;color:#fff}
   @media (max-width:767px){ .cm84.vb98b .cm84-vbtns button{width:auto;font-size:11.5px;padding:5px 9px} }
+  @media (max-width:767px){ .cm84.l89.vb98b .cm84-vbtns{top:98px} .cm84.l89 .cm84-frow{width:calc(100% - 20px);gap:5px} .cm84.l89 .cm84-frow button{font-size:12.5px;padding:5px 9px} .cm84.vb98b .cm84-vbtns{max-height:calc(100% - 360px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 2px 10px;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)} .cm84.vb98b .cm84-vbtns::-webkit-scrollbar{display:none} }   /* 작업128 6차: 폰에서 오른쪽 단추가 내 위치·확대 단추와 겹치지 않게 — 안쪽 스크롤 묶음 */
   .vtip98b{position:absolute;z-index:300;transform:translateY(-50%);background:#111827;color:#fff;font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .cm84-sv{position:absolute;z-index:260;left:0;top:0;bottom:0;right:34%;background:#111;overflow:hidden}   /* 묶음 L98B: 거리뷰 화면 나누기(PC 왼쪽 크게 · 폰 위) */
   .cm84-sv[hidden],.cm84-svh[hidden]{display:none}
@@ -873,6 +886,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
+  let FX = null; const FX_URL = 'flow_l1228.js?v=1229p';   // 작업128(12-28): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -881,7 +895,7 @@
   const isL85 = () => document.body.classList.contains('l85');
   function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   function addFont(){ if (document.getElementById('cm84Font')) return; const l = document.createElement('link'); l.id = 'cm84Font'; l.rel = 'stylesheet'; l.href = FONT_URL; document.head.appendChild(l); }
-  const resize = () => { if (map) { map.setSize(new NV.Size(mapEl.clientWidth, mapEl.clientHeight)); drawAll(); } };
+  const resize = () => { if (map) { try { mapEl.style.width = ''; mapEl.style.height = ''; } catch (e) {} map.setSize(new NV.Size(mapEl.clientWidth, mapEl.clientHeight)); drawAll(); } };   // 7차 ②: 네이버 지도가 붙여 둔 옛 높이(px)를 먼저 지움 — 화면 축소(브라우저 70~80%) 때 지도 아래 빈칸이 생기던 원인
 
   function build(sec){
     root = sec; built = true;
@@ -900,6 +914,8 @@
         <aside class="cm84-panel" id="cm84Panel" aria-label="단지 진단"></aside><aside class="cm84-zpanel" id="cm84ZPanel" aria-label="재개발 구역"></aside></div></div>`;
     mapEl = sec.querySelector('#cm84Map'); panel = sec.querySelector('#cm84Panel'); mainEl = sec.querySelector('.cm84-main'); zpanel = sec.querySelector('#cm84ZPanel');
     syncL87();
+    if (PZ < 1){ const t = sec.querySelector('.cm84'); if (t) t.classList.add('pz'); }
+    if (window.ResizeObserver){ let rq = 0; new ResizeObserver(() => { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; if (map && !root.closest('[hidden]') && mainEl.offsetHeight) resize(); }); }).observe(mainEl); }   // 7차 ②: 칸 크기가 바뀌면(화면 확대·축소·패널) 지도 크기도
     window.addEventListener('storage', (ev) => { if (!ev || ev.key === RECENT_KEY) renderRecent(); });
     root.querySelector('#cm84Legend').innerHTML = BAND.map(([t, , c]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');
     try { const w = +localStorage.getItem(PANEL_W_KEY); if (w >= PANEL_W_MIN) mainEl.style.setProperty('--pw', w + 'px'); } catch (e) {}
@@ -954,7 +970,8 @@
       window.navermap_authFailure = () => fail('auth', '네이버 지도 인증에 실패했어요.<br><span style="font-size:12px">네이버 클라우드 콘솔의 Web 서비스 URL에 이 주소가 등록돼 있는지 확인해 주세요.</span>');
       return loadScript('https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + encodeURIComponent(id) + (l98b() ? '&submodules=panorama' : ''));   // 묶음 L98B: 거리뷰(공식 권장 — 처음부터 같이)
     });
-    return Promise.all([coords, naver]).then(() => {
+    const fxl = loadScript(FX_URL).catch(() => null);   // 작업128
+    return Promise.all([coords, naver, fxl]).then(() => {
       if (!window.naver || !window.naver.maps) throw new Error('naver');
       items.sort((a, b) => (b.units || 0) - (a.units || 0));   // 겹치면 세대수 큰 단지 먼저
       window.CALC_MAP_L84.stats = { items: items.length, seed: (window.SEED_COMPLEXES || []).length, light: !!LIGHT };
@@ -975,7 +992,7 @@
         const c = buildComplex(text, nm, nm); c._pyeong = p;
         if (c.rows.length){
           const r = computeSlot(getVirtualBenchmarkComplex(pickBenchGroupForTarget(stripPyeongSuffix(nm)).groupKey), c);
-          if (!r.error){ const v = badgeViewL61(r.diag); out = { p, cur: r.curSaleKbL101 != null ? r.curSaleKbL101 : r.curSalePrice, badge: v.text, rt: (r.rtAdjL100 && r.rtAdjL100.applied) ? 1 : 0 }; }
+          if (!r.error){ const v = badgeViewL61(r.diag); out = { p, cur: r.curSaleKbL101 != null ? r.curSaleKbL101 : r.curSalePrice, badge: v.text, rt: (r.rtAdjL100 && r.rtAdjL100.applied) ? 1 : 0, fair: r.fairSale == null ? null : Math.round(r.fairSale) /* 작업128: 판정 이름표 % 표시용 */ }; }
         }
       }
     } catch (e) { out = null; }
@@ -998,7 +1015,7 @@
       else if (p === 25 && e && l129()){ const t25 = seed25TextRT(it.id); if (t25){ text = t25; nm = e.name + PYEONG25_SUFFIX; } }   // 묶음 L129: 지도 쪽 25평 파일 전이면 패널 안 계산기가 받은 25평 시세로
       if (text){
         const c = buildComplex(text, nm, nm); c._pyeong = p;
-        if (c.rows.length){ const r = computeSlot(getVirtualBenchmarkComplex(pickBenchGroupForTarget(stripPyeongSuffix(nm)).groupKey), c); if (!r.error){ const v = badgeViewL61(r.diag); out = { p, cur: r.curSaleKbL101 != null ? r.curSaleKbL101 : r.curSalePrice, badge: v.text, rt: (r.rtAdjL100 && r.rtAdjL100.applied) ? 1 : 0 }; } }
+        if (c.rows.length){ const r = computeSlot(getVirtualBenchmarkComplex(pickBenchGroupForTarget(stripPyeongSuffix(nm)).groupKey), c); if (!r.error){ const v = badgeViewL61(r.diag); out = { p, cur: r.curSaleKbL101 != null ? r.curSaleKbL101 : r.curSalePrice, badge: v.text, rt: (r.rtAdjL100 && r.rtAdjL100.applied) ? 1 : 0, fair: r.fairSale == null ? null : Math.round(r.fairSale) /* 작업128: 판정 이름표 % 표시용 */ }; } }
       }
     } catch (e) { out = null; }
     if (out == null && p === 25 && l129() && !(typeof seed25State !== 'undefined' && seed25State === 'loaded')) return out;   // 묶음 L129: 25평 파일 전의 빈 값은 캐시에 남기지 않음
@@ -1020,18 +1037,20 @@
   }
   function nmTipL96(it){ const s = nmSubL96(it); return '<span class="nmt"><span class="n1">' + esc(it.name) + '</span>' + (s ? '<span class="n2">' + esc(s) + '</span>' : '') + '</span>'; }
   function bubble(it, f, detail, info){
-    const [, , col] = bandOf(f.badge), price = eok(f.cur) + (f.p === 25 ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">25평</small>' : (f.p === 0 && f.py ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">' + f.py + '평</small>' : ''));
+    const [, , col] = bandOf(f.badge), fxp = FX ? FX.ptxt(it, f) : null, price = (fxp != null ? fxp : eok(f.cur)) + (f.p === 25 ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">25평</small>' : (f.p === 0 && f.py ? '<small style="font-size:9.5px;color:#6B7280;margin-left:1px">' + f.py + '평</small>' : ''));
     const inf = info ? infoText(it) : '';
     const rtm = f.rt ? '<i class="rt101" title="판정에 최근 실거래 사용">실거래</i>' : '';   // 묶음 L101
-    const body = detail ? `<span class="col"><b>${price}</b><span class="nm">${esc(it.name)}</span>${inf ? `<span class="if">${esc(inf)}</span>` : ''}${rtm}</span>` : `<b>${price}</b>${rtm}`;
+    const fx = FX ? FX.bub(it, f, detail) : null, fxl = fx ? fx.lab : '';   // 작업128: 메달·별·판정 이름표
+    const body = detail ? `<span class="col"><b>${price}</b>${fxl}<span class="nm">${esc(it.name)}</span>${inf ? `<span class="if">${esc(inf)}</span>` : ''}${rtm}</span>` : `<b>${price}</b>${fxl}${rtm}`;
     const tg = detail ? rtTagHtml(rtTagOf(it.id)) : '';   // 지도 1-2: 단지 이름이 보이는 단계부터 실거래 꼬리표(±7%·3건을 넘을 때만)
     const k120 = pkIdx120(it.id);   // 묶음 L120: 선택 모드에서 선택한 단지 = 주황 테두리 + 순번
-    return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}" style="--b:${col}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}>${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it) : ''}</div>`;
+    return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}${fx ? fx.cls : ''}" style="--b:${col};${fx ? fx.sty : ''}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}${fx && fx.title ? ` aria-label="${esc(it.name + ' — ' + fx.title)}"` + (l96() ? '' : ` title="${esc(it.name + ' — ' + fx.title)}"`) : ''}>${fx ? fx.pre : ''}${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it).replace(/<\/span>$/, fx && fx.title ? '<span class="n2">' + esc(fx.title) + '</span></span>' : '</span>') : ''}</div>`;
   }
   function boxOf(it, f, detail, info){   // 겹침 판단용 크기(글자 수로 어림 — 말풍선은 글자에 맞춰 늘어나므로 넘치지 않음)
     const t = eok(f.cur).length * 7.4 + (f.p === 25 ? 18 : (f.p === 0 && f.py ? 18 : 0)); const nm = detail ? Math.min(96, it.name.length * 9) : 0;
     const inf = info ? Math.min(112, infoText(it).length * 5.6) : 0;
-    return [20 + Math.max(t, nm, inf) + (detail && rtTagOf(it.id) ? 44 : 0), detail ? (info && infoText(it) ? 47 : 36) : 22];   // 정보 줄이 있으면 약 1/3 높게, 실거래 꼬리표는 옆으로
+    const fa = FX ? FX.box(it, f, detail) : [0, 0];   // 작업128: 판정 이름표 자리
+    return [20 + Math.max(t, nm, inf) + fa[0] + (detail && rtTagOf(it.id) ? 44 : 0), (detail ? (info && infoText(it) ? 47 : 36) : 22) + fa[1]];   // 정보 줄이 있으면 약 1/3 높게, 실거래 꼬리표는 옆으로
   }
   function view(){
     const b = map.getBounds(), sw = b.getSW(), ne = b.getNE(), proj = map.getProjection();
@@ -1051,6 +1070,7 @@
     marks.forEach(m => m.setMap(null)); marks = []; DG99.clear();
     const zm = map.getZoom(), hint = root.querySelector('#cm84Hint');
     syncL87();
+    if (FX && FX.hideCx()){ hint.hidden = true; window.CALC_MAP_L84.last = { zoom: zm, shown: 0, flow: true, W: mapEl.clientWidth, H: mapEl.clientHeight }; return; }   // 작업128: 흐름 보기 중
     if (cxHidden && l92()){ hint.hidden = true; window.CALC_MAP_L84.last = { zoom: zm, shown: 0, hidden: true, W: mapEl.clientWidth, H: mapEl.clientHeight }; return; }   // 묶음 L92: 단지 숨김
     const Z = ZM();   // 묶음 L89: 확대 단계 설정 한 곳
     if (l87() && zm < Z.dist){ hint.hidden = true; drawDistricts(); return; }
@@ -1059,7 +1079,8 @@
     const v = view(), detail = zm >= Z.detail, info = detail && l88() && zm >= Z.info, boxes = [], t0 = performance.now();
     const sel = selId ? itemsById.get(selId) : null;
     const L97 = l97() && detail;   // 묶음 L97: 이름이 보이는 단계에서는 세대수 큰 단지부터 자리를 잡고, 이름 말풍선이 겹치는 작은 단지는 이름 없이 가격만(그래도 겹치면 숨김)
-    const base = L97 ? items.slice().sort((a, b) => (Number(b.units) || 0) - (Number(a.units) || 0)) : items;
+    let base = L97 ? items.slice().sort((a, b) => (Number(b.units) || 0) - (Number(a.units) || 0)) : items;
+    if (FX) base = FX.order(base);   // 작업128: 대장 메달 단지가 먼저 자리를 잡음
     let list = sel ? [sel].concat(base.filter(x => x !== sel)) : base;
     const pkS = new Set(pk120() ? pkL120().map(x => x.id) : []);   // 묶음 L120: 선택한 단지는 누른 단지 다음으로 먼저 자리 잡고 늘 보임
     if (pkS.size) list = list.filter(x => x === sel || pkS.has(x.id)).concat(list.filter(x => x !== sel && !pkS.has(x.id)));
@@ -1083,7 +1104,7 @@
     }
     window.CALC_MAP_L84.last = { zoom: zm, shown: marks.length, info, flt: fltCount(), ms: Math.round(performance.now() - t0), W: mapEl.clientWidth, H: mapEl.clientHeight };
   }
-  function drawAll(){ drawCx(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); shDraw1224(); avDraw1224(); if (window.PREF_L1224) window.PREF_L1224.draw(); } }   // 지도 1-3: 학구도
+  function drawAll(){ drawCx(); if (FX) FX.draw(); drawZones(); if (SC.on()) drawSchool(); if (l99a()){ drawBounds99(); azDraw99(); if (l99c()) azDraw99c(); shDraw1224(); avDraw1224(); if (window.PREF_L1224) window.PREF_L1224.draw(); } }   // 지도 1-3: 학구도
 
   // ---------- 묶음 L88: 연식·세대수 필터 ----------
   // 연식 = 계산기 나이 규칙(L76: seed 시세 기준월의 연도 − 준공연도). 연식은 여러 개(어느 하나라도 맞으면), 세대수는 하나.
@@ -1117,7 +1138,7 @@
   }
   let FLT = readFilter();
   const fltCount = () => l88() ? FLT.age.length + (FLT.units ? 1 : 0) + (l89() ? (FLT.py ? 1 : 0) + (FLT.price ? 1 : 0) : 0) + (acF99() && FLT.ac ? 1 : 0) : 0;
-  const fltSig = () => fltCount() ? '|' + FLT.age.join(',') + '|' + FLT.units + (l89() ? '|' + FLT.py + '|' + FLT.price : '') + (acF99() && FLT.ac ? '|' + FLT.ac + (ACAD ? '' : '?') : '') : '';
+  const fltSig = () => (FX ? FX.sig() : '') + (fltCount() ? '|' + FLT.age.join(',') + '|' + FLT.units + (l89() ? '|' + FLT.py + '|' + FLT.price : '') + (acF99() && FLT.ac ? '|' + FLT.ac + (ACAD ? '' : '?') : '') : '');
   function writeFilter(){
     try { sessionStorage.setItem(FLT_KEY, JSON.stringify(FLT)); } catch (e) {}
     try {
@@ -1136,6 +1157,7 @@
     return new Date().getFullYear();
   }
   function passFilter(it, f){
+    if (FX && !FX.pass(it, f)) return false;   // 작업128: [저평가만]
     if (!fltCount()) return true;
     if (FLT.units && !((it.units || 0) >= FLT.units)) return false;
     if (acF99() && FLT.ac && !acadPass99(it)) return false;   // 묶음 L99A: 학원가
@@ -1177,7 +1199,9 @@
   }
   // ---------- 묶음 L89: 늘 보이는 필터 줄 [연식▾][세대수▾][가격▾][평형▾][초기화] — 누르면 그 자리에서 작게 펼침, 고른 값이 버튼에 ----------
   let frowOpen = '';
+  const F1 = !/[?&]필터=따로/.test(location.search);   // 작업128 7차 3: 필터 한 단추(frowOpen === '*' = 네 줄 한꺼번에)
   function frowLabel(k){
+    const fxl = FX && FX.rgLabel ? FX.rgLabel(k) : null; if (fxl) return fxl;   // 작업128 6차: 손잡이로 고른 범위('23억~')
     if (k === 'age') return FLT.age.length ? AGE_OPTS.find(x => x[0] === FLT.age[0])[1] + (FLT.age.length > 1 ? ' 외 ' + (FLT.age.length - 1) : '') : '연식';
     if (k === 'units') return FLT.units ? FLT.units.toLocaleString('ko-KR') + '세대↑' : '세대수';
     if (k === 'price') return FLT.price ? L89CFG.prices.find(x => x[0] === FLT.price)[1] : '가격';
@@ -1187,17 +1211,21 @@
   const FROW_KEYS0 = [['age', '연식'], ['units', '세대수'], ['price', '가격'], ['py', '평형']];
   const acF99 = () => l99a() && L99A_MAP.acadFilter;
   const frowKeys = () => acF99() ? FROW_KEYS0.concat([['ac', '학원가']]) : FROW_KEYS0;   // 묶음 L99A: [학원가▾]
-  const frowOn = (k) => k === 'age' ? FLT.age.length > 0 : k === 'units' ? !!FLT.units : k === 'price' ? !!FLT.price : k === 'ac' ? !!FLT.ac : !!FLT.py;
+  const frowOn = (k) => (FX && FX.rgOn && FX.rgOn(k)) || frowOn0(k);
+  const frowOn0 = (k) => k === 'age' ? FLT.age.length > 0 : k === 'units' ? !!FLT.units : k === 'price' ? !!FLT.price : k === 'ac' ? !!FLT.ac : !!FLT.py;
   function renderFrow(){
     const el = root && root.querySelector('#cm84Frow'); if (!el) return;
-    el.innerHTML = frowKeys().map(([k, t]) => `<button type="button" class="fb" data-fk="${k}" aria-haspopup="listbox" aria-expanded="${frowOpen === k}" aria-pressed="${frowOn(k)}" title="${esc(t)}">${esc(frowLabel(k))}<i>▾</i></button>`).join('')
-      + `<button type="button" class="fz" data-fz="1"${fltCount() ? '' : ' disabled'}>초기화</button>`;
+    const nOn = frowKeys().filter(([k]) => frowOn(k)).length;
+    el.innerHTML = F1 ? `<button type="button" class="fb f1" data-fk="*" aria-haspopup="listbox" aria-expanded="${frowOpen === '*'}" aria-pressed="${nOn > 0}" title="연식·세대수·가격·평형 한 번에">필터${nOn ? `<b class="f1n">${nOn}</b>` : ''}<i>▾</i></button>`
+      + `<button type="button" class="fz" data-fz="1"${fltCount() || (FX && FX.rgOn && FX.rgOn()) || (FX && FX.st && (FX.st.under || FX.st.boss)) ? '' : ' disabled'}>초기화</button>` + (FX && FX.frowTail ? FX.frowTail() : '') : frowKeys().map(([k, t]) => `<button type="button" class="fb" data-fk="${k}" aria-haspopup="listbox" aria-expanded="${frowOpen === k}" aria-pressed="${frowOn(k)}" title="${esc(t)}">${esc(frowLabel(k))}<i>▾</i></button>`).join('')
+      + `<button type="button" class="fz" data-fz="1"${fltCount() || (FX && FX.rgOn && FX.rgOn()) || (FX && FX.st && (FX.st.under || FX.st.boss)) ? '' : ' disabled'}>초기화</button>` + (FX && FX.frowTail ? FX.frowTail() : '');   // 작업128 6차: [저평가만]은 [초기화] 옆
     renderFdrop();
   }
   function renderFdrop(){
     const d = root.querySelector('#cm84Fd'), el = root.querySelector('#cm84Frow'); if (!d || !el) return;
     if (!frowOpen){ d.hidden = true; return; }
     const opt = (attr, v, t, on) => `<button type="button" role="option" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+    if (frowOpen === '*'){ renderF1(d, el, opt); return; }
     let h = '';
     if (frowOpen === 'age') h = `<div class="fdh">여러 개 고를 수 있어요 · ${baseYear()}년 기준</div>` + AGE_OPTS.map(([k, t]) => opt('data-fa', k, t, FLT.age.includes(k))).join('');
     else if (frowOpen === 'units') h = L88CFG.units.map(u => opt('data-fu', u, u ? u.toLocaleString('ko-KR') + '세대 이상' : '전체', FLT.units === u)).join('');
@@ -1209,24 +1237,53 @@
     }
     else h = opt('data-fy', 0, '기본(34평, 없으면 25평)', !FLT.py) + L89CFG.pyeongs.map(([p, t]) => opt('data-fy', p, t, FLT.py === p)).join('');
     const hit = items.filter(it => passFilter(it)).length;
-    d.innerHTML = h + `<div class="fdn">지도에 보일 단지 ${hit.toLocaleString('ko-KR')}곳</div>`;
+    d.innerHTML = (FX && FX.fdrop ? FX.fdrop(frowOpen) : '') + h + `<div class="fdn">지도에 보일 단지 ${hit.toLocaleString('ko-KR')}곳</div>`;   // 작업128 6차: 펼침 맨 위 두 손잡이
+    d.classList.toggle('fxrg', !!(FX && FX.fdrop && FX.fdrop(frowOpen))); if (FX && FX.wireFdrop) FX.wireFdrop(d, frowOpen);
     const b = el.querySelector(`[data-fk="${frowOpen}"]`), mr = mainEl.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : mr;
-    d.style.left = Math.max(6, Math.min(br.left - mr.left, mainEl.clientWidth - 236)) + 'px'; d.style.top = (br.bottom - mr.top + 4) + 'px';
+    const zf = mr.width / (mainEl.offsetWidth || mr.width) || 1;   // 작업128 7차 ②: 왼쪽 패널 75%(zoom) 안에서는 화면 px ÷ 배율
+    d.style.left = Math.max(6, Math.min((br.left - mr.left) / zf, mainEl.clientWidth - 236)) + 'px'; d.style.top = ((br.bottom - mr.top) / zf + 4) + 'px';
     d.hidden = false;
+  }
+  // 작업128 7차 3: 네 줄 한꺼번에 — 줄마다 [이름 · 고른 값] + 손잡이(작업128 6차) + 작은 범례 단추(여러 칸 한 번에 바꿔도 창은 열린 채)
+  const F1SH = { age: AGE_OPTS.map(([k, t]) => [k, t]), units: null, price: null, py: null };
+  function A_fltClear(k){ const cur = { age: FLT.age, units: FLT.units, py: FLT.py, price: FLT.price, ac: FLT.ac }; if (k === 'age') cur.age = []; else if (k === 'units') cur.units = 0; else if (k === 'price') cur.price = ''; else if (k === 'ac') cur.ac = ''; else return false; setFilter(cur); return true; }
+  function renderF1(d, el, opt){
+    const st0 = d.scrollTop, sec = (k, t) => {
+      let o = '';
+      if (k === 'age') o = AGE_OPTS.map(([v, tt]) => opt('data-fa', v, tt, FLT.age.includes(v))).join('');
+      else if (k === 'units') o = L88CFG.units.filter(u => u).map(u => opt('data-fu', u, u.toLocaleString('ko-KR') + '↑', FLT.units === u)).join('');
+      else if (k === 'price') o = L89CFG.prices.map(([v, tt]) => opt('data-fp', v, tt, FLT.price === v)).join('');
+      else if (k === 'ac') o = ACAD_OPTS.map(([v, tt]) => opt('data-fc', v, tt, FLT.ac === v)).join('');
+      else o = L89CFG.pyeongs.map(([v, tt]) => opt('data-fy', v, tt, FLT.py === v)).join('');
+      return `<div class="f1s" data-sec="${k}"><div class="f1h"><b>${esc(t)}</b>${frowOn(k) ? `<button type="button" class="f1x" data-f1x="${k}">이 줄 풀기</button>` : ''}</div>${FX && FX.fdrop ? FX.fdrop(k) : ''}<div class="f1o">${o}</div></div>`; };
+    const hit = items.filter(it => passFilter(it)).length;
+    d.innerHTML = frowKeys().map(([k, t]) => sec(k, t)).join('') + `<div class="fdn">지도에 보일 단지 ${hit.toLocaleString('ko-KR')}곳 · 손잡이로 범위, 작은 단추로 바로 고르기</div>`;
+    d.classList.add('f1'); d.classList.toggle('fxrg', !!(FX && FX.fdrop));
+    if (FX && FX.wireFdrop) d.querySelectorAll('.f1s').forEach(x => FX.wireFdrop(x, x.dataset.sec));
+    const b = el.querySelector('[data-fk="*"]'), mr = mainEl.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : mr;
+    const zf = mr.width / (mainEl.offsetWidth || mr.width) || 1;
+    d.style.left = Math.max(6, Math.min((br.left - mr.left) / zf, mainEl.clientWidth - 336)) + 'px'; d.style.top = ((br.bottom - mr.top) / zf + 4) + 'px';
+    d.style.maxHeight = Math.max(220, (mr.bottom - br.bottom) / zf - 16) + 'px';
+    d.hidden = false; d.scrollTop = st0;
   }
   function wireFrow(){
     const el = root.querySelector('#cm84Frow'), d = root.querySelector('#cm84Fd'); if (!el || !d) return;
     el.addEventListener('click', (ev) => {
       ev.stopPropagation(); const b = ev.target.closest('[data-fk]');
       if (b){ frowOpen = frowOpen === b.dataset.fk ? '' : b.dataset.fk; renderFrow(); return; }
-      if (ev.target.closest('[data-fz]')){ frowOpen = ''; setFilter({}); }
+      if (ev.target.closest('[data-fz]')){ frowOpen = ''; if (FX && FX.rgClear) FX.rgClear(); setFilter({}); }
+      if (ev.target.closest('[data-fxu]') && FX && FX.toggleUnder){ FX.toggleUnder(); renderFrow(); }
+      if (ev.target.closest('[data-fxb]') && FX && FX.toggleBoss){ FX.toggleBoss(); renderFrow(); }   // 작업162: 대장만 보기
     });
     el.addEventListener('scroll', () => { if (frowOpen) renderFdrop(); });
     d.addEventListener('click', (ev) => {
       ev.stopPropagation();
+      const fx = ev.target.closest('[data-f1x]'); if (fx){ const k = fx.dataset.f1x; if (FX && FX.rgClear) FX.rgClear(k, true); if (k === 'py') setFilter({ age: FLT.age, units: FLT.units, py: 0, price: FLT.price, ac: FLT.ac }); else A_fltClear(k); return; }
       const a = ev.target.closest('[data-fa]'), u = ev.target.closest('[data-fu]'), p = ev.target.closest('[data-fp]'), y = ev.target.closest('[data-fy]'), c = ev.target.closest('[data-fc]');
       const cur = { age: FLT.age, units: FLT.units, py: FLT.py, price: FLT.price, ac: FLT.ac };
       if (a){ const k = a.dataset.fa; cur.age = FLT.age.includes(k) ? FLT.age.filter(x => x !== k) : FLT.age.concat(k); setFilter(cur); return; }   // 연식은 여러 개 — 펼친 채로
+      if (FX && FX.rgClear){ if (a) FX.rgClear('age', true); if (u) FX.rgClear('units', true); if (p) FX.rgClear('price', true); }   // 작업128 6차: 옛 단추를 고르면 같은 칸 손잡이는 풀림
+      if (F1 && frowOpen === '*'){ if (u) cur.units = FLT.units === +u.dataset.fu ? 0 : +u.dataset.fu; else if (p) cur.price = FLT.price === p.dataset.fp ? '' : p.dataset.fp; else if (y) cur.py = FLT.py === +y.dataset.fy ? 0 : +y.dataset.fy; else if (c) cur.ac = FLT.ac === c.dataset.fc ? '' : c.dataset.fc; else return; setFilter(cur); return; }   // 한 번 더 누르면 풂, 창은 열린 채
       if (u) cur.units = +u.dataset.fu; else if (p) cur.price = p.dataset.fp; else if (y) cur.py = +y.dataset.fy; else if (c) cur.ac = c.dataset.fc; else return;
       frowOpen = ''; setFilter(cur);
     });
@@ -1957,7 +2014,7 @@
   function wireResize(){
     let on = false, x0 = 0, w0 = 0;
     panel.addEventListener('mousedown', (e) => { if (!e.target.classList.contains('cm84-rz')) return; on = true; x0 = e.clientX; w0 = panel.offsetWidth; const f = panel.querySelector('iframe'); if (f) f.style.pointerEvents = 'none'; e.preventDefault(); });
-    window.addEventListener('mousemove', (e) => { if (!on) return; const max = mainEl.clientWidth - 240, d = e.clientX - x0, nw = Math.max(PANEL_W_MIN, Math.min(max, mainEl.classList.contains('left84') ? w0 + d : w0 - d));
+    window.addEventListener('mousemove', (e) => { if (!on) return; const max = mainEl.clientWidth - 240, d = (e.clientX - x0) / (PZ < 1 && innerWidth >= 768 ? PZ : 1), nw = Math.max(PANEL_W_MIN, Math.min(max, mainEl.classList.contains('left84') ? w0 + d : w0 - d));
       if (l94() && panel.classList.contains('l91') && !panel.classList.contains('twv') && !panel.classList.contains('fsv')){ dragT94 = rtFolded() ? Math.round(nw / L94CFG.diag) : nw; layoutL87(); return; }   // 묶음 L94: 끄는 폭 = 패널 전체(접혀 있으면 진단 칸 폭으로 거꾸로)
       mainEl.style.setProperty('--pw', nw + 'px'); });
     window.addEventListener('mouseup', () => { if (!on) return; on = false; const f = panel.querySelector('iframe'); if (f) f.style.pointerEvents = '';
@@ -2327,6 +2384,10 @@
       + `<i class="jb" title="전세가율 ${x.ratio.toFixed(1)}%"><i style="width:${Math.max(0, Math.min(100, x.ratio)).toFixed(1)}%"></i></i></div>`).join('') + `<div class="rts">KB 시세 기준(${ymd(rows[0].ym)}) · 갭 = KB 매매 − KB 전세</div></div>`;
   }
   // 실거래 칸 그리기(패널 아래). 처음엔 가격 상자·차이·꼬리표·전세가율, [실거래 자세히]를 누르면 그래프(KB 선 + 실거래 점)·최근 거래 목록
+  // 작업140(12-29): 새 단지 분양권·입주권 전매(국토부) — 접힌 칸 [분양권 N건 보기]로만 보여 줌(판정·중앙값·그래프에 안 씀). 매매 신고가 아직 없는 단지는 '거래 없음' 한 줄
+  function bun140(d){ const b = d && d.분양권; if (!Array.isArray(b) || !b.length) return ''; const r = b.slice().sort((x, y) => (y[0] * 100 + y[1]) - (x[0] * 100 + x[1])).slice(0, 30);
+    return `<details class="bn140" style="margin:6px 0;font-size:12px"><summary style="cursor:pointer;color:#5C3D99;font-weight:600">분양권·입주권 ${b.length}건 보기 <small style="color:#6B7280;font-weight:400">(참고 · 판정에 안 씀)</small></summary><table style="width:100%;border-collapse:collapse;margin-top:4px">`
+      + r.map(t => `<tr style="border-top:1px solid #EEE"><td>${ymd(t[0] * 100 + t[1])}</td><td>${esc(t[6] || '분양권')}</td><td>${Number(t[2]).toFixed(1)}㎡</td><td>${t[3]}층</td><td style="text-align:right"><b>${eokTx(t[4])}</b>${t[5] ? ' <small>해제</small>' : ''}</td></tr>`).join('') + `</table>${b.length > 30 ? `<div class="rts">최근 30건만 · 전체 ${b.length}건</div>` : ''}</details>`; }
   function rtHtmlShell(){ return '<div class="cm84-rt rt12" id="cm84Rt">' + (l93() ? head93('rt') : '') + '<div class="rtb"><div class="rld">실거래를 불러오는 중이에요…</div></div></div>'; }
   // 묶음 L93: 칸 머리 제목 + 한 줄 설명(왼쪽 = KB 판정, 오른쪽 = 실거래 확인용). 색 띠는 두 그래프의 선 색(KB 남색·실거래 주황)과 같음
   function got126Tx(){   // 묶음 L126: 색인 meta.got(국토부 원자료 받은 날) — 없으면 빈 글
@@ -2355,7 +2416,7 @@
         + '</div></div>' + (l93() && d ? '<div class="nhb93" hidden></div><div class="rth93"><div class="rld">최고점을 찾는 중이에요…</div></div>' : '');   // 묶음 L93: 최근 신고가 한 줄 · 최고점 두 줄
       const more = d && !L91 ? `<button type="button" class="rtm" aria-expanded="false">실거래 자세히 ▾</button>` : '';   // 묶음 L91: 접지 않고 늘 펼침
       const L98 = l98(), jm = L98 && rtMode98 === 'jeon', offi = L98 && !!d && d.원자료 === '오피스텔', shTx = L98 && !d && RTX && RTX.show ? RTX.show[id] : null;   // 묶음 L98: 오피스텔 자료·못 맞춘 단지 문구
-      const sale = `${offi ? '<div class="of98">오피스텔 실거래</div>' : ''}${l98b() && d ? '<div class="pk98b-w"></div>' : ''}${box}${oth ? note98b(p, id) : (st ? diffLine(kb, st) : '') + (d ? tagLine(d.꼬리표) : '')}${d ? '' : (shTx ? `<div class="rts sh98">${esc(shTx)}</div>` : '<div class="rts">이 단지는 맞춘 실거래 자료가 없어요.</div>')}<div class="rtj-w"></div>${more}<div class="rtv" hidden></div>`
+      const sale = `${offi ? '<div class="of98">오피스텔 실거래</div>' : ''}${l98b() && d ? '<div class="pk98b-w"></div>' : ''}${box}${oth ? note98b(p, id) : (st ? diffLine(kb, st) : '') + (d ? tagLine(d.꼬리표) : '')}${d && d.표시 ? `<div class="rts sh98">${esc(d.표시)}</div>` : ''}${bun140(d)}${d ? '' : (shTx ? `<div class="rts sh98">${esc(shTx)}</div>` : '<div class="rts">이 단지는 맞춘 실거래 자료가 없어요.</div>')}<div class="rtj-w"></div>${more}<div class="rtv" hidden></div>`
         + `<div class="rts">${esc(offi ? L98CFG.srcOffi : RT.src)} · ${esc(d ? ymd(String(d.기간).split('~')[1]) : (RTX && RTX.meta ? RTX.meta.month.replace('-', '.') : ''))} 기준 · 참고용(판정은 KB 시세로만)${l95() ? ' · 중앙값은 계약 해제·직거래 뺌' : ''}</div>` + (l126() && !offi ? got126() : '');   // 묶음 L126: 수집일 · 신고 지연 안내
       host.innerHTML = (l93() ? head93('rt') : '') + '<div class="rtb">' + (L98 ? md98Html(jm) + `<div class="sv98"${jm ? ' hidden' : ''}>${sale}</div><div class="jv98"${jm ? '' : ' hidden'}></div>` : sale) + '<div class="sc-w"></div></div>';
       if (L98) wire98(host, it, p);
@@ -3219,7 +3280,7 @@
   const l112 = () => { try { return !!BUNDLES.L112; } catch (e) { return false; } };
   const ORDER112 = ['#cm84Zone', '#cm84ScE', '#cm84ScM', '#cm84Az', '#cm84Sh', '#cm84Av', '#cm84Pf', '#cm84Bd', '#cm84Hj', '#cm84Hide', '#cm84Slope', '#cm84Cad', '#cm84Sv', '#cm84Ms'];   // 묶음 L112(구현4): 통일안 순서. 개발 호재는 hjShow:false라 없음(켜면 행정 경계 다음)
   function order112(){
-    const vb = root && root.querySelector('.cm84-vbtns'); if (!vb) return;
+    const vb = root && root.querySelector('.cm84-vbtns'); if (!vb || vb.dataset.fxg) return;   // 작업128 7차 4: 단추를 작은 창으로 묶은 뒤에는 순서 맞추기 안 함
     const bs = ORDER112.map(q => vb.querySelector(q)).filter(Boolean); if (!bs.length) return;
     const anchor = bs[0].previousSibling;   // 목록에 없는 단추(준비 중 등)는 제자리에 둠
     let at = anchor ? anchor.nextSibling : vb.firstChild; bs.forEach(b => { if (b !== at) vb.insertBefore(b, at); at = b.nextSibling; });
@@ -4179,7 +4240,7 @@
     NV = naver.maps;
     map = new NV.Map(mapEl, { center: new NV.LatLng(37.5665, 126.978), zoom: 13, minZoom: 8, maxZoom: 19, zoomControl: true,
       zoomControlOptions: { position: (l118() && window.innerWidth < 768) ? NV.Position.RIGHT_BOTTOM : l89() ? NV.Position.RIGHT_CENTER : NV.Position.LEFT_CENTER, style: NV.ZoomControlStyle.SMALL }, scaleControl: false, mapDataControl: false });   // 묶음 L89: 확대·축소 버튼은 재개발 지도처럼 오른쪽 가운데
-    window.MAP_L140 = map; if (window.MyLoc) MyLoc.attach(map, mapEl);   /* 내 위치(12-24) */   /* 구현39 ⑤ 일자리 층 */ NV.Event.addListener(map, 'idle', () => { clearTimeout(lt); lt = setTimeout(drawAll, 60); if (l98b()) hint98b(); });
+    window.MAP_L140 = map; if (window.MyLoc){ mapEl.__mylocOpt = {}; MyLoc.attach(map, mapEl, mapEl.__mylocOpt); }   /* 내 위치(12-24) · 7차: 흐름 보기 띠가 오른쪽 아래를 덮으면 flow_l1228이 bottom을 올림 */   /* 구현39 ⑤ 일자리 층 */ NV.Event.addListener(map, 'idle', () => { clearTimeout(lt); lt = setTimeout(drawAll, 60); if (l98b()) hint98b(); });
     if (l98b()) NV.Event.addListener(map, 'click', (e) => { if (msTake98b(e)) return; if (SV98.on && e && e.coord) svAt98b(e.coord); });   // 묶음 L98B: 거리뷰 길 위를 누르면 그 자리 거리뷰
     if (l99b()) mapWire99b();   // 묶음 L99B: 개발 호재 그리기·누르기, 경사도 깔기·툴팁
     if (l99a()) mapWire99a();   // 묶음 L99A: 경계 이름 말풍선
@@ -4187,6 +4248,9 @@
     root.querySelector('#cm84Basis').textContent = '가격 34평 기준(34평 시세가 없는 단지는 25평) · ' + seedMonthText() + ' 시세 · 좌표 있는 단지 ' + items.length.toLocaleString('ko-KR') + '곳';
     ready = true; clearTimeout(failTimer);
     if (l89()) syncBasis();   // 묶음 L89: 고른 평형 기준 줄
+    if (window.FLOW_L1228 && !FX) try { FX = window.FLOW_L1228.init({ root: () => root, mapEl, map: () => map, NV: () => NV, items: () => items, info, infoP, seed: (id) => { try { return typeof seedEntryById === 'function' && Array.isArray(window.SEED_COMPLEXES) ? seedEntryById(id) : null; } catch (e) { return null; } },
+      view, ZM, BD: () => BD, loadBound: loadBound99, redraw: drawAll, passAll: (it, f) => passFilter(it, f), frow: () => { try { renderFrow(); } catch (e) {} }, fltClear: (k) => { const cur = { age: FLT.age, units: FLT.units, py: FLT.py, price: FLT.price, ac: FLT.ac }; if (k === 'age'){ if (!FLT.age.length) return; cur.age = []; } else if (k === 'units'){ if (!FLT.units) return; cur.units = 0; } else if (k === 'price'){ if (!FLT.price) return; cur.price = ''; } else return; setFilter(cur); }, groupsClear: () => groupsBy.clear(), cxHidden: () => cxHidden, open: (it) => openPanel(it), relabel: () => { try { relabel98b(); } catch (e) {} }, toast: (t) => { try { toast99(t); } catch (e) {} }, VB98 }); } catch (e) { FX = null; console.warn('작업128 흐름', e); }   // 작업128
+    window.CALC_MAP_L84.FX = FX;
     drawCx(); window.CALC_MAP_L84.readyAt = performance.now();
     if (pendingOpen){ const [id, p, opt] = pendingOpen; pendingOpen = null; openById(id, p, opt); }
     resumeView122();   // 작업122 2차: 이어 열기로 왔으면 단지 패널이 맞춘 뒤 지난 지도 가운데·확대로
