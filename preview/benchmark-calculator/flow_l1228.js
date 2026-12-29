@@ -395,7 +395,7 @@
     hideCard(true);
     st.pins.forEach(m => m.setMap(null)); st.pins = [];
     const map = A.map(), NV = A.NV(), zm = map.getZoom(), Z = A.ZM();
-    if (F.on || A.cxHidden() || zm >= Z.cx || zm < 12) return;
+    if (F.on || laOn() || A.cxHidden() || zm >= Z.cx || zm < 12) return;
     const v = A.view(), rk = ranks(), boxes = [], gl = [], hit = (b) => boxes.some(q => !(b.r < q.l || b.l > q.r || b.b < q.t || b.t > q.b));
     const d7 = (RULES[st.rule] || {}).d7, top = d7 ? 5 : (RULES[st.rule] || {}).n1 ? 1 : Math.min(3, MEDAL.guTop);   // N1: 멀리 볼 때는 구 1위만 · 7차 D7: 구 메달 1~5 모두(대표님 12-29)
     if (d7){ const mr = A.mapEl.getBoundingClientRect(); A.mapEl.querySelectorAll('.cm84-dg').forEach(e => { const r = e.getBoundingClientRect(); if (r.width){ const q = { l: r.left - mr.left - 2, r: r.right - mr.left + 2, t: r.top - mr.top - 2, b: r.bottom - mr.top + 2 }; boxes.push(q); gl.push(q); } }); }   // 구 이름표('강서구 177') 자리는 비워 둠
@@ -431,7 +431,11 @@
   // ---------- 분양 단지: bunyang_l1229.js(작업162) ----------
   const BUN_JS = '../preview/benchmark-calculator/bunyang_l1229.js?v=1229b'; let BUN = null;
   function drawBun(){ if (BUN) BUN.draw(); }
-  function loadBun(){ const go = () => { BUN = window.BUNYANG_L1229.init(A, { flowOn: () => F.on, boss: () => st.boss, hideCard: () => hideCard(true) }); window.CALC_MAP_L84.bun = BUN; BUN.draw(); };
+  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=1229b'; let LA = null;   // [생활권 보기]
+  function loadLa(){ const go = () => { LA = window.LIFEAREA_L1229.init(A, { medals: () => (st.d7 && st.d7.m) || {}, hideCard: () => hideCard(true), entered: () => { if (F.on) setFlow(false); if (BUN) BUN.close(); } }); window.CALC_MAP_L84.life = LA; };
+    if (window.LIFEAREA_L1229) return go(); const el = document.createElement('script'); el.src = LA_JS; el.onload = go; document.head.appendChild(el); }
+  const laOn = () => !!(LA && LA.on);
+  function loadBun(){ const go = () => { BUN = window.BUNYANG_L1229.init(A, { flowOn: () => F.on || laOn(), boss: () => st.boss, hideCard: () => hideCard(true) }); window.CALC_MAP_L84.bun = BUN; BUN.draw(); };
     if (window.BUNYANG_L1229) return go(); const el = document.createElement('script'); el.src = BUN_JS; el.onload = go; document.head.appendChild(el); }
 
   // ---------- ③ 흐름 보기 ----------
@@ -495,7 +499,7 @@
   }
   function draw(){
     const t0 = performance.now();
-    drawPins(); drawBun();
+    drawPins(); drawBun(); if (LA) LA.draw();
     const map = A.map(); if (!map) return;
     const NV = A.NV(), BD = A.BD();
     F.labs.forEach(m => m.setMap(null)); F.labs = []; F.arrows.forEach(a => a.setMap(null)); F.arrows = []; (F.leads || []).forEach(a => a.setMap(null)); F.leads = [];
@@ -805,6 +809,7 @@
     const vb = root && root.querySelector('.cm84-vbtns'); if (vb && innerWidth < 768) vb.style.maxHeight = v ? Math.max(80, Math.round(br.top - 8 - 44 - 8 - vb.getBoundingClientRect().top)) + 'px' : '';   // 올린 단추와 오른쪽 단추 묶음이 겹치지 않게
   }
   function setFlow(on){
+    if (on && laOn()) LA.set(false);
     F.on = on; const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
     if (!on){ stopPlay(); const p = A.mapEl.querySelector('#fxPop'); if (p) p.hidden = true; mylocLift(); }
     A.relabel();
@@ -830,7 +835,7 @@
       F.play = setInterval(() => { const k = Q.indexOf(F.mi); if (k >= Q.length - 1){ stopPlay(); return; } step(Q[k + 1]); }, 1500); syncBar();
     });
   }
-  const hideCx = () => F.on && A.map() && A.map().getZoom() < 16;   // 흐름 보기 중에는 구·동 색이 잘 보이게 단지 말풍선을 숨김(확대 16부터 다시)
+  const hideCx = () => laOn() || (F.on && A.map() && A.map().getZoom() < 16);   // 흐름 보기 중에는 구·동 색이 잘 보이게 단지 말풍선을 숨김(확대 16부터 다시)
 
   // ---------- 범위 필터 판 ----------
   const fmtP = (v) => v === Infinity ? '50억 넘게' : v >= 10000 ? (v / 10000) + '억' : v ? (v / 1000) + '천만' : '0';
@@ -876,7 +881,7 @@
   function toggleUnder(v){ st.under = v == null ? !st.under : !!v; A.groupsClear(); A.redraw(); }
   function ctlHtml(){
     return `<div class="cm84-fxc" id="fxCtl"><span class="seg" role="group" aria-label="가격 표시"><button type="button" data-pm="kb" aria-pressed="true">시세</button><button type="button" data-pm="py" aria-pressed="false">평당가</button></span>`
-      + `<select id="fxBadge" aria-label="말풍선 꼬리표">${BADGES.map(([k, t]) => `<option value="${k}">꼬리표: ${t}</option>`).join('')}</select><button type="button" id="fxBun" aria-pressed="true" title="청약홈 분양 단지 지도 표시 켜고 끄기(가격 순위·판정과 별개)">분양 단지</button><button type="button" id="fxBunL" title="청약홈 분양 단지 목록(정렬·지역·찾기)">분양 목록</button></div>`;
+      + `<select id="fxBadge" aria-label="말풍선 꼬리표">${BADGES.map(([k, t]) => `<option value="${k}">꼬리표: ${t}</option>`).join('')}</select><button type="button" id="fxBun" aria-pressed="true" title="청약홈 분양 단지 지도 표시 켜고 끄기(가격 순위·판정과 별개)">분양 단지</button><button type="button" id="fxBunL" title="청약홈 분양 단지 목록(정렬·지역·찾기)">분양 목록</button><button type="button" id="fxLa" aria-pressed="false" title="생활권(동네) 범위·이름, 누르면 단지와 동네 대장">생활권 보기</button></div>`;
   }
   function setBadge(k){
     st.bm = k; try { localStorage.setItem('fxBadge1228', k); } catch (e) {}
@@ -930,7 +935,7 @@
     A.mapEl.insertAdjacentHTML('beforeend', bar() + ctlHtml()); wireBar(); if (A.frow) A.frow();
     A.mapEl.querySelectorAll('#fxCtl [data-pm]').forEach(b => b.addEventListener('click', () => setPm(b.dataset.pm)));
     A.mapEl.querySelector('#fxBadge').addEventListener('change', (e) => setBadge(e.target.value));
-    A.mapEl.querySelector('#fxBun').addEventListener('click', () => BUN && BUN.toggle()); A.mapEl.querySelector('#fxBunL').addEventListener('click', () => BUN && BUN.openList()); loadBun();
+    A.mapEl.querySelector('#fxBun').addEventListener('click', () => BUN && BUN.toggle()); A.mapEl.querySelector('#fxBunL').addEventListener('click', () => BUN && BUN.openList()); loadBun(); loadLa(); A.mapEl.querySelector('#fxLa').addEventListener('click', () => LA && LA.set(!LA.on));
     try { const b = localStorage.getItem('fxBadge1228'); if (BADGES.some(x => x[0] === b)) setBadge(b); const p = localStorage.getItem('fxPm1228'); if (p === 'py' || p === 'kb') setPm(p); } catch (e) {}
     // 범례: 메달·별
     const lg = root.querySelector('#cm84Legend');

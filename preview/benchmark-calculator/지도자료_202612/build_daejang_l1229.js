@@ -47,5 +47,10 @@ dong.forEach((a, k) => {
 const out = { meta: { made: new Date().toISOString().slice(0, 10), rule: '구 메달 1~5: 준공 25년 이하(2001년 포함) 국평 환산가 높은 순, 모자라면 재건축 단지로 채움 · 동네 별 금은동: 이름 있는 생활권(없으면 법정동) 25년 이하 300세대 이상 국평 환산가 높은 순 · 같은 이름 1·2단지(600m 안) 한 곳', R, src: '국평 환산가 = 지도 말풍선 KB 현재가 × 84 ÷ 그 시세 타입 전용㎡', items: A.length, cand: P.length },
   m: M, gu: guOut, dong: dongOut, zones: zoneInfo };
 fs.writeFileSync(OUT, JSON.stringify(out));
+// 9차: 지도 [생활권 보기]용 구성원 목록 — 위 별을 매긴 것과 똑같은 묶음(이름 있는 생활권, 없으면 법정동). 순위·메달은 daejang_l1229.json을 그대로 읽음
+const mem = new Map();
+A.forEach(x => { const zz = zoneOf.get(x.id), k = zz ? 'Z:' + zz.z : 'D:' + (x.dong || x.gu); (mem.get(k) || mem.set(k, []).get(k)).push([x.id, x.p84 || 0]); });
+const LA = path.join(path.dirname(OUT), '지도자료_202612', 'lifearea_l1229.json');
+if (fs.existsSync(path.dirname(LA))) fs.writeFileSync(LA, JSON.stringify({ meta: { made: out.meta.made, n: mem.size, zones: [...mem.keys()].filter(k => k[0] === 'Z').length }, a: [...mem].map(([k, v]) => ({ k, mem: v.sort((a, b) => b[1] - a[1]) })) }));
 const nG = Object.values(M).filter(v => v.g).length, nS = [1, 2, 3].map(k => Object.values(M).filter(v => v.s === k).length);
 console.log(JSON.stringify({ out: OUT, medals: nG, stars: nS, gu: Object.keys(guOut).length, dong: Object.keys(dongOut).length }));
