@@ -73,15 +73,11 @@ def main():
             c = R.analyse(e); c['reg'] = R.region_of(e); c['dong'] = e.get('dong'); allc.append(c)
         if CA: import pickle; pickle.dump(allc, open(CA, 'wb'))
     print('단지', len(allc), file=sys.stderr)
-    Z = json.load(open(os.path.join(HERE, 'named_zone_l1229.json'), encoding='utf-8'))['zones']
-    byName = {a['name']: a for a in items.values()}
+    # 작업166: 이름 있는 생활권 구성원은 build_daejang_l1229.js가 만든 lifearea_l1229.json을 그대로 씀(별·생활권 보기와 같은 묶음). 먼저 그 스크립트를 돌릴 것
     zone_of = {}
-    for z in Z:
-        an = [byName[n] for n in z.get('a', []) if n in byName]; ex = set(z.get('빼기', []))
-        for a in items.values():
-            if a.get('gu') != z['gu'] or a['name'] in ex or a['id'] in ex: continue
-            m = min([km((a['lat'], a['lng']), (q['lat'], q['lng'])) for q in an] or [99])
-            if m * 1000 <= z['r'] and (a['id'] not in zone_of or m < zone_of[a['id']][1]): zone_of[a['id']] = (RENAME.get(z['name'], z['name']), m)
+    for g in json.load(open(os.path.join(HERE, 'lifearea_l1229.json'), encoding='utf-8'))['a']:
+        if not g['k'].startswith('Z:'): continue
+        for cid, _ in g['mem']: zone_of[cid] = (RENAME.get(g['k'][2:], g['k'][2:]), 0)
     mrg = {}
     for nm, L in MERGE.items():
         for g, d in L: mrg[(g, d)] = nm

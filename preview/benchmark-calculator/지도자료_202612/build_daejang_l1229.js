@@ -32,8 +32,18 @@ gu.forEach((a, g) => {
 });
 // 동네: 이름 있는 생활권 먼저(가장 가까운 대표 단지), 그 밖은 법정동
 const zoneOf = new Map(), zoneInfo = {};
-for (const z of Z){ const an = (z.a || []).map(n => byName.get(n)).filter(Boolean), ex = new Set(z['빼기'] || []); zoneInfo[z.name] = { gu: z.gu, kind: z.kind || '', r: z.r, anc: an.map(x => x.name) };
-  A.forEach(x => { if (x.gu !== z.gu || ex.has(x.name) || ex.has(x.id)) return; let m = Infinity; an.forEach(q => { const d = dist(x, q); if (d < m) m = d; }); if (m <= z.r){ const cur = zoneOf.get(x.id); if (!cur || m < cur.m) zoneOf.set(x.id, { z: z.name, m }); } }); }
+// 작업166(12-29): 생활권 고르기 = 있던 생활권(단계 1) → 손조사로 더한 반경 생활권(2) → 법정동 목록 생활권(3). 같은 단계면 대표 단지에 가까운 곳. 한 단지는 한 곳에만
+//  · d = 그 구의 법정동 목록(since 있으면 그 해 이후 준공만) · mid = 대표 단지와 같은 중학교 학군만(학군 자료 없는 단지는 넣고 표에서 '애매')
+let MID = null;
+const midOf = (id) => { if (!MID){ const t = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'benchmark-calculator', '지도자료_202609', '학구도', 'school_mid_202609.js'), 'utf8'); MID = JSON.parse(t.slice(t.indexOf('=', t.indexOf('window.')) + 1).trim().replace(/;$/, '')); } return MID[id]; };
+const byGu = new Map(); A.forEach(x => byGu.set(x.gu + '|' + x.name, x));
+for (const z of Z){ const an = (z.a || []).map(n => byGu.get(z.gu + '|' + n)).filter(Boolean), ex = new Set(z['빼기'] || []); zoneInfo[z.name] = { gu: z.gu, kind: z.kind || '', r: z.r || 0, anc: an.map(x => x.name) };
+  const tier = !z.add ? 1 : z.d ? 3 : 2, mids = z.mid ? new Set(an.map(x => midOf(x.id)).filter(Boolean)) : null;
+  A.forEach(x => { if (x.gu !== z.gu || ex.has(x.name) || ex.has(x.id)) return; let m = Infinity; an.forEach(q => { const d = dist(x, q); if (d < m) m = d; });
+    const byDong = !!z.d && z.d.includes(String(x.dong || '').split(' ').pop()) && (!z.since || x.built >= z.since);
+    if (!(byDong || (z.r && m <= z.r))) return;
+    if (mids && mids.size && midOf(x.id) && !mids.has(midOf(x.id))) return;
+    const cur = zoneOf.get(x.id); if (!cur || tier < cur.tier || (tier === cur.tier && m < cur.m)) zoneOf.set(x.id, { z: z.name, m, tier }); }); }
 const dong = new Map();
 P.forEach(x => { const zz = zoneOf.get(x.id), k = zz ? 'Z:' + zz.z : 'D:' + (x.dong || x.gu); (dong.get(k) || dong.set(k, []).get(k)).push(x); });
 const dongOut = {};

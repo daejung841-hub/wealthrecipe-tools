@@ -1,7 +1,7 @@
 // 작업162(12-29 시험): 지도 [생활권 보기] — 생활권마다 범위(색 영역)와 이름, 누르면 구성원 단지와 동네 대장 금·은·동(구 대장 포함).
 // 묶음·순위는 급지표·지도 별과 같은 자료만 씀: daejang_l1229.json(m[id].s·r·g·z·zk) + 지도자료_202612/lifearea_l1229.json(구성원, build_daejang_l1229.js가 함께 만듦). 따로 계산하지 않음.
 (function () {
-  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1229a';
+  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1229e';
   const NAMED_Z = 12, DONG_Z = 13, NAME1_Z = 14;
   const COL = ['#D9480F', '#5F3DC4', '#0B7285', '#C2255C', '#2B8A3E', '#1864AB', '#8F5B00', '#862E9C'];
   const V = { on: false, d: null, wait: null, layers: [], sel: null };
