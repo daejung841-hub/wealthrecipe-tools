@@ -5,6 +5,7 @@
 //  · 순위 = 국평 환산가 높은 순(같으면 세대수 많은 순). 예전 '3% 안이면 세대수 먼저' 규칙 없앰
 //  · 구 메달 1~5 = 준공 25년 이하(2001년 준공 포함)에서 비싼 순. 25년 이하가 5곳 못 되면 나머지는 재건축 단지까지 넣어 비싼 순으로 채움. 같은 이름 1·2단지(600m 안)는 한 곳만
 //  · 동네 별 금·은·동 = 동네마다 25년 이하 300세대 이상에서 비싼 순 1~3. 동네 = 이름 있는 생활권(named_zone_l1229.json — 신정뉴타운·목동학군·우장산 등, 대표 단지 둘레 r미터)이 먼저, 그 밖은 법정동. 한 단지는 한 동네에만(가장 가까운 대표 단지 동네)
+//  · 9차(12-29): 구 대장 단지는 반드시 그 동네 대장(별) — 25년 넘은 재건축 채움 단지도 넣음
 //  · 메달과 별은 같이 붙을 수 있음(구 1위이면서 동네 1위)
 const fs = require('fs'), path = require('path');
 const R = { min: 300, oldMax: 25, year: 2026, guTop: 5, starTop: 3, grpM: 600, smallMax: 70 };
@@ -37,9 +38,10 @@ const dong = new Map();
 P.forEach(x => { const zz = zoneOf.get(x.id), k = zz ? 'Z:' + zz.z : 'D:' + (x.dong || x.gu); (dong.get(k) || dong.set(k, []).get(k)).push(x); });
 const dongOut = {};
 dong.forEach((a, k) => {
-  const y = a.filter(x => age(x) <= R.oldMax).sort(by), got = take(y, R.starTop, []);
+  // 9차(대표님 12-29 17:50): 구 대장(메달) 단지는 나이(재건축 채움)·순위와 상관없이 그 동네 대장 순위에 반드시 넣고 자리를 먼저 차지함. 남는 자리를 25년 이하에서 채운 뒤 비싼 순
+  const y = a.filter(x => age(x) <= R.oldMax).sort(by), got = take(y, R.starTop, a.filter(x => (M[x.id] || {}).g)).sort(by);
   const nm = k.slice(2), kind = k[0] === 'Z' ? 'zone' : 'dong';
-  got.forEach((x, i) => { M[x.id] = Object.assign(M[x.id] || {}, { s: i + 1, z: nm, zk: kind }); });
+  got.forEach((x, i) => { M[x.id] = Object.assign(M[x.id] || {}, { s: Math.min(i + 1, R.starTop), z: nm, zk: kind }, i >= R.starTop ? { r: i + 1 } : {}); /* r = 실제 순위(한 동네에 구 대장이 4곳 넘을 때만) */ });
   dongOut[k] = { name: nm, kind, n: a.length, top: got.map(x => [x.id, x.name, x.built, x.units, x.p84]) };
 });
 const out = { meta: { made: new Date().toISOString().slice(0, 10), rule: '구 메달 1~5: 준공 25년 이하(2001년 포함) 국평 환산가 높은 순, 모자라면 재건축 단지로 채움 · 동네 별 금은동: 이름 있는 생활권(없으면 법정동) 25년 이하 300세대 이상 국평 환산가 높은 순 · 같은 이름 1·2단지(600m 안) 한 곳', R, src: '국평 환산가 = 지도 말풍선 KB 현재가 × 84 ÷ 그 시세 타입 전용㎡', items: A.length, cand: P.length },

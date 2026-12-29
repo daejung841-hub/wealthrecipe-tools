@@ -882,7 +882,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1229k';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1229m';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -1213,8 +1213,8 @@
     const el = root && root.querySelector('#cm84Frow'); if (!el) return;
     const nOn = frowKeys().filter(([k]) => frowOn(k)).length;
     el.innerHTML = F1 ? `<button type="button" class="fb f1" data-fk="*" aria-haspopup="listbox" aria-expanded="${frowOpen === '*'}" aria-pressed="${nOn > 0}" title="연식·세대수·가격·평형 한 번에">필터${nOn ? `<b class="f1n">${nOn}</b>` : ''}<i>▾</i></button>`
-      + `<button type="button" class="fz" data-fz="1"${fltCount() || (FX && FX.rgOn && FX.rgOn()) || (FX && FX.st && FX.st.under) ? '' : ' disabled'}>초기화</button>` + (FX && FX.frowTail ? FX.frowTail() : '') : frowKeys().map(([k, t]) => `<button type="button" class="fb" data-fk="${k}" aria-haspopup="listbox" aria-expanded="${frowOpen === k}" aria-pressed="${frowOn(k)}" title="${esc(t)}">${esc(frowLabel(k))}<i>▾</i></button>`).join('')
-      + `<button type="button" class="fz" data-fz="1"${fltCount() || (FX && FX.rgOn && FX.rgOn()) || (FX && FX.st && FX.st.under) ? '' : ' disabled'}>초기화</button>` + (FX && FX.frowTail ? FX.frowTail() : '');   // 작업128 6차: [저평가만]은 [초기화] 옆
+      + `<button type="button" class="fz" data-fz="1"${fltCount() || (FX && FX.rgOn && FX.rgOn()) || (FX && FX.st && (FX.st.under || FX.st.boss)) ? '' : ' disabled'}>초기화</button>` + (FX && FX.frowTail ? FX.frowTail() : '') : frowKeys().map(([k, t]) => `<button type="button" class="fb" data-fk="${k}" aria-haspopup="listbox" aria-expanded="${frowOpen === k}" aria-pressed="${frowOn(k)}" title="${esc(t)}">${esc(frowLabel(k))}<i>▾</i></button>`).join('')
+      + `<button type="button" class="fz" data-fz="1"${fltCount() || (FX && FX.rgOn && FX.rgOn()) || (FX && FX.st && (FX.st.under || FX.st.boss)) ? '' : ' disabled'}>초기화</button>` + (FX && FX.frowTail ? FX.frowTail() : '');   // 작업128 6차: [저평가만]은 [초기화] 옆
     renderFdrop();
   }
   function renderFdrop(){
@@ -1269,6 +1269,7 @@
       if (b){ frowOpen = frowOpen === b.dataset.fk ? '' : b.dataset.fk; renderFrow(); return; }
       if (ev.target.closest('[data-fz]')){ frowOpen = ''; if (FX && FX.rgClear) FX.rgClear(); setFilter({}); }
       if (ev.target.closest('[data-fxu]') && FX && FX.toggleUnder){ FX.toggleUnder(); renderFrow(); }
+      if (ev.target.closest('[data-fxb]') && FX && FX.toggleBoss){ FX.toggleBoss(); renderFrow(); }   // 작업162: 대장만 보기
     });
     el.addEventListener('scroll', () => { if (frowOpen) renderFdrop(); });
     d.addEventListener('click', (ev) => {

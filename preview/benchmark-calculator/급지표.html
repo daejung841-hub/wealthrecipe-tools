@@ -1361,7 +1361,7 @@ const CARD_STATIC = new Map();
 // ─── 작업141(12-29) 2부 ②: 메달·별 — 지도와 같은 결과 파일(daejang_l1229.json)을 읽기만(따로 계산하지 않음). 모양·색도 지도(flow_l1228.js 7차 medalSvg/starSvg)와 같음 ───
 // 메달 = 구 대장 1~5위(1~3 반짝이는 금·은·동, 4·5 남색), 별 = 동네(이름 있는 생활권, 없으면 법정동) 대장 금·은·동. 급지표는 확대 단계가 없어 모두 보임.
 // 결과 파일은 첫 화면이 뜬 뒤 받아서 다시 그림(첫 화면 무게 그대로).
-const MEDAL_URL_L1229 = '../preview/benchmark-calculator/daejang_l1229.json?v=1229a';
+const MEDAL_URL_L1229 = '../preview/benchmark-calculator/daejang_l1229.json?v=1229b';
 const MEDAL_COL_L1229 = { 1: ['#E0A100', '#5C4300', '금'], 2: ['#A7B1BC', '#2F3A46', '은'], 3: ['#B8692E', '#fff', '동'], 4: ['#1E3A8A', '#fff', '4위'], 5: ['#1E3A8A', '#fff', '5위'] };
 const SHINE_L1229 = { 1: ['#FFF4B0', '#FFC928', '#C88A00', '#5C3D00'], 2: ['#FFFFFF', '#D9E1EA', '#8E9BAA', '#1F2A36'], 3: ['#FFD7B0', '#E08A45', '#9A4B17', '#fff'] };
 let MEDAL_MAP_L1229 = null, medalStateL1229 = 'idle';
@@ -1574,8 +1574,8 @@ function viewItemsL1229(items){
     // 순위는 지도 기준(국평 환산가 순) 그대로 — 평당가로 봐도 순위는 바꾸지 않음. 후보 없음 = 지금 보이는 단지 중 25년 안·300세대 이상이 한 곳도 없는 법정동.
     const res = [], seen = new Set(), zones = new Set(), dongs = new Set(), candDong = new Set(); DJ_RANK_L1229.clear();
     out.forEach(p => { const c = p.complex, k = dongKeyL1229(c); dongs.add(k); if (isDjCandL1229(c)) candDong.add(k);
-      const m = medalInfoL1229(c); if (!m || !m.s || m.s > djL1229 || seen.has(c.id)) return;
-      seen.add(c.id); zones.add(m.zk + '|' + m.z); DJ_RANK_L1229.set(cardKey(c), m.s); res.push(p); });
+      const m = medalInfoL1229(c); if (!m || !(m.g || (m.s && m.s <= djL1229)) || seen.has(c.id)) return;   // 9차: 구 대장은 늘 동네 대장에 포함
+      seen.add(c.id); zones.add(m.zk + '|' + m.z); DJ_RANK_L1229.set(cardKey(c), m.r || m.s); res.push(p); });
     viewStatsL1229.dongs = dongs.size; viewStatsL1229.withLeader = zones.size; viewStatsL1229.waiting = !MEDAL_MAP_L1229;
     viewStatsL1229.empty = [...dongs].filter(k => !candDong.has(k)).map(k => { const i = k.lastIndexOf('|'), col = k.slice(0, i); return (col.indexOf('::') >= 0 ? col.split('::').pop() : col) + ' ' + k.slice(i + 1); }).sort((x, y) => x.localeCompare(y, 'ko'));
     out = res;
@@ -1609,11 +1609,11 @@ function viewBarHtmlL1229(){
   let note = viewMsgL1229;
   if (!note && pmL1229 === 'py') note = '평당가 = 시세 ÷ 공급평(지도와 같은 식)' + (st.pyMiss ? ' · 공급평 없는 ' + st.pyMiss.toLocaleString('ko-KR') + '곳 빠짐' : '');
   let dj = '';
-  if (djL1229 > 0) dj = '<span class="vb-note" title="' + esc('지도 별과 같은 결과(daejang_l1229.json): 동네 = 이름 있는 생활권, 없으면 법정동. 그 안 ' + DJ_RULE_L1229.maxAge + '년 안 · ' + DJ_RULE_L1229.minUnits + '세대 이상 중 국평 환산가 순 1~3등(지도 금·은·동 별).' + (st.empty.length ? '\n후보 없는 동네: ' + st.empty.slice(0, 120).join(', ') + (st.empty.length > 120 ? ' …' : '') : '')) + '">' + (st.waiting ? '⏳ 지도 대장 결과 불러오는 중…' : '대장 있는 동네(생활권·법정동) ' + st.withLeader.toLocaleString('ko-KR') + '곳 · 후보 없는 법정동 ' + st.empty.length.toLocaleString('ko-KR') + '곳 / ' + st.dongs.toLocaleString('ko-KR')) + '</span>';
+  if (djL1229 > 0) dj = '<span class="vb-note" title="' + esc('지도 별과 같은 결과(daejang_l1229.json): 동네 = 이름 있는 생활권, 없으면 법정동. 그 안 ' + DJ_RULE_L1229.maxAge + '년 안 · ' + DJ_RULE_L1229.minUnits + '세대 이상 중 국평 환산가 순 1~3등(지도 금·은·동 별). 구 대장(메달) 단지는 늘 동네 대장에 들어감(25년 넘은 재건축 단지 포함).' + (st.empty.length ? '\n후보 없는 동네: ' + st.empty.slice(0, 120).join(', ') + (st.empty.length > 120 ? ' …' : '') : '')) + '">' + (st.waiting ? '⏳ 지도 대장 결과 불러오는 중…' : '대장 있는 동네(생활권·법정동) ' + st.withLeader.toLocaleString('ko-KR') + '곳 · 후보 없는 법정동 ' + st.empty.length.toLocaleString('ko-KR') + '곳 / ' + st.dongs.toLocaleString('ko-KR')) + '</span>';
   return '<div class="dens-seg" role="group" aria-label="가격 기준">' + [['kb', '시세'], ['py', '평당가']].map(x => '<button type="button" data-pm="' + x[0] + '" class="' + (pmL1229 === x[0] ? 'active' : '') + '"' + (chipsStateL1229 === 'loading' ? ' disabled' : '') + '>' + x[1] + '</button>').join('') + '</div>' +
     '<div class="dens-seg" role="group" aria-label="동네 대장">' + [[0, '전체'], [1, '동네 대장'], [3, '1~3등']].map(x => '<button type="button" data-dj="' + x[0] + '" class="' + (djL1229 === x[0] ? 'active' : '') + '" title="' + (x[0] ? '동네(생활권, 없으면 법정동)마다 ' + (x[0] === 1 ? '1등' : '1~3등') + '만 — 지도 별과 같은 순위' : '모든 단지') + '">' + x[1] + '</button>').join('') + '</div>' +
     (note ? '<span class="vb-note">' + esc(note) + '</span>' : '') + dj +
-    (MEDAL_MAP_L1229 ? '<span class="vb-note vb-legend" title="지도와 같은 결과 파일(daejang_l1229.json). 메달 = 구 대장 1~5위(25년 안, 국평 환산가 순, 모자라면 재건축 단지로 채움). 별 = 이름 있는 생활권(없으면 법정동) 대장 금·은·동(25년 안·300세대 이상)"><span class="cc-mw">' + medalSvgL1229(1) + '</span>구 대장 <span class="cc-mw">' + starSvgL1229(1) + '</span>동네 대장</span>' : '');
+    (MEDAL_MAP_L1229 ? '<span class="vb-note vb-legend" title="지도와 같은 결과 파일(daejang_l1229.json). 메달 = 구 대장 1~5위(25년 안, 국평 환산가 순, 모자라면 재건축 단지로 채움). 별 = 이름 있는 생활권(없으면 법정동) 대장 금·은·동(25년 안·300세대 이상, 구 대장은 늘 포함)"><span class="cc-mw">' + medalSvgL1229(1) + '</span>구 대장 <span class="cc-mw">' + starSvgL1229(1) + '</span>동네 대장</span>' : '');
 }
 function renderViewBarL1229(){
   ['viewBarL1229', 'mViewBarL1229'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = viewBarHtmlL1229(); });
