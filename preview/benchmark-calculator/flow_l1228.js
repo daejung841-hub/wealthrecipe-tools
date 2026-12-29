@@ -43,6 +43,7 @@
   // ---- ③ 흐름 보기 색 ----
   const FC = { rec: ['#E03131', '전고점 넘음'], fall: ['#7048E8', '넘은 뒤 신고가 대비 5% 넘게 하락'], near: ['#F08C00', '전고점의 90~100%'], low: ['#1971C2', '전고점의 90% 미만'], none: ['#ADB5BD', '자료 부족'] };
   const DC = [[-0.02, '#F3D9FA', '신고가 근처(-2% 안)'], [-0.05, '#D0BFFF', '-2 ~ -5%'], [-0.10, '#9775FA', '-5 ~ -10%'], [-9, '#5F3DC4', '-10% 넘게']];
+  const CC_GAP = 2, CC_LEAD = 10;   // 7차 ㉢: 구 원 사이 최소 틈(px) · 이 거리(px)보다 많이 비켜나면 이끎 선
   const ARROW_MAX = 10, EMD_ZOOM = 14, NEXT_ON = true, NEXT_USE = [0, 1];   // NEXT_ON: 아직 전고점 전인 구의 그래프 창에만 '참고' 두 줄(지도 이름표에는 안 씀). 되짚어 보기(결과_128 ⑥): ①이웃 넘음 71% vs 11%, ②회복률 오름 33% vs 13% / ③전세가율은 거꾸로(9% vs 31%), ④거래량은 약함(30% vs 23%) → ①②만
   const NEXT_TXT = ['이웃 구가 전고점을 넘음', '최근 3개월 회복률 오름', '전세가율이 자기 평균(2015~) 위', '최근 3개월 거래량이 그 앞 3개월보다 많음'];
 
@@ -387,7 +388,7 @@
     drawPins();
     const map = A.map(); if (!map) return;
     const NV = A.NV(), BD = A.BD();
-    F.labs.forEach(m => m.setMap(null)); F.labs = []; F.arrows.forEach(a => a.setMap(null)); F.arrows = [];
+    F.labs.forEach(m => m.setMap(null)); F.labs = []; F.arrows.forEach(a => a.setMap(null)); F.arrows = []; (F.leads || []).forEach(a => a.setMap(null)); F.leads = [];
     if (!F.on || !F.d){ F.polys.forEach(p => p.setMap(null)); F.epolys.forEach(p => p.setMap(null)); return; }
     if (!BD.sgg){ A.loadBound('sgg').then(draw).catch(() => {}); return; }
     const zm = map.getZoom(), v = A.view(), i = F.mi, vis = (bb) => !(bb.n < v.sw.lat() || bb.s > v.ne.lat() || bb.e < v.sw.lng() || bb.w > v.ne.lng());
@@ -401,6 +402,7 @@
     const rank = (f) => { const o = S(f.code); return !o ? 9e9 : (o.x || 999999) * 10 + (o.k ? 0 : 5); };   // 이름표 자리: 먼저 전고점을 넘은 곳부터(강남·서초가 가려지지 않게)
     // 6차: 구마다 큰 원(색 칠은 옅게만) — 이번 분기 새로 넘은 구 = 가장 크고 진하게, 이미 넘음 = 옅은 빨강, 90~100% = 주황, 아직 = 파랑, 넘은 뒤 신고가 대비 -5% 넘게 = 보라 + '신고가 -N%', 자료 부족 = 빈 원
     const pm = qPrevM(), cm = F.d.months[i], D0 = zm >= 12 ? 56 : zm >= 11 ? 48 : zm >= 10 ? 40 : 34;
+    const cc = [];
     BD.sgg.slice().sort((a, b) => rank(a) - rank(b)).forEach(f => {
       const o = S(f.code), p = o ? polyOf(F.polys, f, f.code, false) : null; if (!p) return;
       if (!vis(f.bb)){ p.setMap(null); return; }
@@ -409,9 +411,20 @@
       if (emdLv && BD.emd) return;
       const pos = f.lab ? new NV.LatLng(f.lab[1], f.lab[0]) : null; if (!pos) return;
       const nm = o.n.split(' ').pop(), Dm = D0 + (c.isNew ? 16 : 0);
-      F.labs.push(new NV.Marker({ map, position: pos, zIndex: c.isNew ? 46 : 40, icon: { anchor: new NV.Point(Dm / 2, Dm / 2), content: `<div class="fx-cc${c.isNew ? ' nw' : ''}${c.empty ? ' em' : ''}" style="width:${Dm}px;height:${Dm}px;background:${c.bg};color:${c.fg};border-color:${c.bd}" title="${esc(o.n + ' · ' + c.tx)}"><b>${esc(nm)}</b><span>${esc(c.tx)}</span></div>` } }));
-      NV.Event.addListener(F.labs[F.labs.length - 1], 'click', () => pop(f.code, 'sgg', f));
+      const q = pr.fromCoordToOffset(pos); cc.push({ f, pos, Dm, x0: q.x, y0: q.y, x: q.x, y: q.y, w: c.isNew ? 0.35 : 1, html: `<div class="fx-cc${c.isNew ? ' nw' : ''}${c.empty ? ' em' : ''}" style="width:${Dm}px;height:${Dm}px;background:${c.bg};color:${c.fg};border-color:${c.bd}" title="${esc(o.n + ' · ' + c.tx)}"><b>${esc(nm)}</b><span>${esc(c.tx)}</span></div>`, z: c.isNew ? 46 : 40 });
     });
+    // 7차 ㉢: 원끼리 겹치면 화면에서 서로 밀어냄(제자리로 당기는 힘 약하게) → 많이 비켜난 원은 원래 자리에 작은 점 + 가는 이끎 선
+    for (let it = 0; it < 80; it++){ let mv = 0;
+      for (let a = 0; a < cc.length; a++) for (let b = a + 1; b < cc.length; b++){ const A1 = cc[a], B1 = cc[b], dx = B1.x - A1.x, dy = B1.y - A1.y, d = Math.hypot(dx, dy) || 0.01, need = (A1.Dm + B1.Dm) / 2 + CC_GAP;
+        if (d >= need) continue; const push = (need - d) / 2, ux = dx / d, uy = dy / d, wa = A1.w / (A1.w + B1.w) * 2, wb = B1.w / (A1.w + B1.w) * 2;
+        A1.x -= ux * push * wa; A1.y -= uy * push * wa; B1.x += ux * push * wb; B1.y += uy * push * wb; mv++; }
+      cc.forEach(k => { k.x += (k.x0 - k.x) * 0.04; k.y += (k.y0 - k.y) * 0.04; }); if (!mv) break; }
+    cc.forEach(k => { const dx = Math.round(k.x - k.x0), dy = Math.round(k.y - k.y0), far = Math.hypot(dx, dy) > CC_LEAD;
+      if (far){ const to = pr.fromOffsetToCoord(new NV.Point(k.x, k.y));
+        F.leads.push(new NV.Polyline({ map, path: [k.pos, to], strokeColor: '#334155', strokeOpacity: .75, strokeWeight: 1.5, clickable: false, zIndex: 34 }));
+        F.leads.push(new NV.Marker({ map, position: k.pos, zIndex: 35, clickable: false, icon: { anchor: new NV.Point(3, 3), content: '<div style="width:6px;height:6px;border-radius:50%;background:#334155;border:1px solid #fff"></div>' } })); }
+      F.labs.push(new NV.Marker({ map, position: k.pos, zIndex: k.z, icon: { anchor: new NV.Point(k.Dm / 2 - dx, k.Dm / 2 - dy), content: k.html } }));
+      NV.Event.addListener(F.labs[F.labs.length - 1], 'click', () => pop(k.f.code, 'sgg', k.f)); });
     F.epolys.forEach((p, code) => { if (!emdLv) p.setMap(null); });
     if (emdLv && BD.emd){
       BD.emd.forEach(f => {
