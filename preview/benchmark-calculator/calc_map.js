@@ -2380,6 +2380,10 @@
       + `<i class="jb" title="전세가율 ${x.ratio.toFixed(1)}%"><i style="width:${Math.max(0, Math.min(100, x.ratio)).toFixed(1)}%"></i></i></div>`).join('') + `<div class="rts">KB 시세 기준(${ymd(rows[0].ym)}) · 갭 = KB 매매 − KB 전세</div></div>`;
   }
   // 실거래 칸 그리기(패널 아래). 처음엔 가격 상자·차이·꼬리표·전세가율, [실거래 자세히]를 누르면 그래프(KB 선 + 실거래 점)·최근 거래 목록
+  // 작업140(12-29 시험): 새 단지 분양권·입주권 전매(국토부) — 접힌 칸 [분양권 N건 보기]로만 보여 줌(판정·중앙값·그래프에 안 씀). 매매 신고가 아직 없는 단지는 '거래 없음' 한 줄
+  function bun140(d){ const b = d && d.분양권; if (!Array.isArray(b) || !b.length) return ''; const r = b.slice().sort((x, y) => (y[0] * 100 + y[1]) - (x[0] * 100 + x[1])).slice(0, 30);
+    return `<details class="bn140" style="margin:6px 0;font-size:12px"><summary style="cursor:pointer;color:#5C3D99;font-weight:600">분양권·입주권 ${b.length}건 보기 <small style="color:#6B7280;font-weight:400">(참고 · 판정에 안 씀)</small></summary><table style="width:100%;border-collapse:collapse;margin-top:4px">`
+      + r.map(t => `<tr style="border-top:1px solid #EEE"><td>${ymd(t[0] * 100 + t[1])}</td><td>${esc(t[6] || '분양권')}</td><td>${Number(t[2]).toFixed(1)}㎡</td><td>${t[3]}층</td><td style="text-align:right"><b>${eokTx(t[4])}</b>${t[5] ? ' <small>해제</small>' : ''}</td></tr>`).join('') + `</table>${b.length > 30 ? `<div class="rts">최근 30건만 · 전체 ${b.length}건</div>` : ''}</details>`; }
   function rtHtmlShell(){ return '<div class="cm84-rt rt12" id="cm84Rt">' + (l93() ? head93('rt') : '') + '<div class="rtb"><div class="rld">실거래를 불러오는 중이에요…</div></div></div>'; }
   // 묶음 L93: 칸 머리 제목 + 한 줄 설명(왼쪽 = KB 판정, 오른쪽 = 실거래 확인용). 색 띠는 두 그래프의 선 색(KB 남색·실거래 주황)과 같음
   function got126Tx(){   // 묶음 L126: 색인 meta.got(국토부 원자료 받은 날) — 없으면 빈 글
@@ -2408,7 +2412,7 @@
         + '</div></div>' + (l93() && d ? '<div class="nhb93" hidden></div><div class="rth93"><div class="rld">최고점을 찾는 중이에요…</div></div>' : '');   // 묶음 L93: 최근 신고가 한 줄 · 최고점 두 줄
       const more = d && !L91 ? `<button type="button" class="rtm" aria-expanded="false">실거래 자세히 ▾</button>` : '';   // 묶음 L91: 접지 않고 늘 펼침
       const L98 = l98(), jm = L98 && rtMode98 === 'jeon', offi = L98 && !!d && d.원자료 === '오피스텔', shTx = L98 && !d && RTX && RTX.show ? RTX.show[id] : null;   // 묶음 L98: 오피스텔 자료·못 맞춘 단지 문구
-      const sale = `${offi ? '<div class="of98">오피스텔 실거래</div>' : ''}${l98b() && d ? '<div class="pk98b-w"></div>' : ''}${box}${oth ? note98b(p, id) : (st ? diffLine(kb, st) : '') + (d ? tagLine(d.꼬리표) : '')}${d ? '' : (shTx ? `<div class="rts sh98">${esc(shTx)}</div>` : '<div class="rts">이 단지는 맞춘 실거래 자료가 없어요.</div>')}<div class="rtj-w"></div>${more}<div class="rtv" hidden></div>`
+      const sale = `${offi ? '<div class="of98">오피스텔 실거래</div>' : ''}${l98b() && d ? '<div class="pk98b-w"></div>' : ''}${box}${oth ? note98b(p, id) : (st ? diffLine(kb, st) : '') + (d ? tagLine(d.꼬리표) : '')}${d && d.표시 ? `<div class="rts sh98">${esc(d.표시)}</div>` : ''}${bun140(d)}${d ? '' : (shTx ? `<div class="rts sh98">${esc(shTx)}</div>` : '<div class="rts">이 단지는 맞춘 실거래 자료가 없어요.</div>')}<div class="rtj-w"></div>${more}<div class="rtv" hidden></div>`
         + `<div class="rts">${esc(offi ? L98CFG.srcOffi : RT.src)} · ${esc(d ? ymd(String(d.기간).split('~')[1]) : (RTX && RTX.meta ? RTX.meta.month.replace('-', '.') : ''))} 기준 · 참고용(판정은 KB 시세로만)${l95() ? ' · 중앙값은 계약 해제·직거래 뺌' : ''}</div>` + (l126() && !offi ? got126() : '');   // 묶음 L126: 수집일 · 신고 지연 안내
       host.innerHTML = (l93() ? head93('rt') : '') + '<div class="rtb">' + (L98 ? md98Html(jm) + `<div class="sv98"${jm ? ' hidden' : ''}>${sale}</div><div class="jv98"${jm ? '' : ' hidden'}></div>` : sale) + '<div class="sc-w"></div></div>';
       if (L98) wire98(host, it, p);
