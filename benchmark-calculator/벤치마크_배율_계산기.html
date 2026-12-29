@@ -99,7 +99,7 @@ function assetUrlL52(path, enabled){
 <script src="rtAdjust.js?v=5c201a57"></script>
 <script src="rep_l163_index.js"></script><!-- 묶음 L163: 대표 평형 판정(시험) 목록 -->
 <script src="grp_l164.js"></script><!-- 묶음 L164: 전용·시세가 거의 같은 평형 무리 합치기 -->
-<script src="shopfine_l1224.js?v=32982236"></script><script src="pref_l1224.js?v=4f02700e"></script><script src="typeprice_k30.js?v=be241db0"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) --><script src="k742_py.js?v=ee6e80b5"></script><!-- 12-26 k742: 34·25평 타입이 없어 대표 평형 시세만 보는 단지 -->
+<script src="shopfine_l1224.js?v=32982236"></script><script src="pref_l1224.js?v=4f02700e"></script><script src="typeprice_k30.js?v=be241db0"></script><script src="typeprice_k30_more.js?v=ad14b1d1"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) --><script src="k742_py.js?v=ee6e80b5"></script><!-- 12-26 k742: 34·25평 타입이 없어 대표 평형 시세만 보는 단지 -->
 <style>
 :root{
   color-scheme: light;
@@ -8933,14 +8933,14 @@ function tpInfoByNameK30(name){
   const m = /^(.*)\((\d+)평(형?)\)$/.exec(String(name || '')); if (!m || (!m[3] && (m[2] === '25' || m[2] === '34'))) return null;   // 12-26 k742: 대표 평형이 25·34평이면 '(N평형)'(25·34평 판정 칸 이름과 겹치지 않게)
   const T = window.TYPE_PRICE_K30; if (!T || !T.idx) return null;
   seedIndexes(); const ids = _seedIdsByName.get(m[1]) || [];
-  for (const id of ids){ if (m[3] && !(window.K742_PY && window.K742_PY[id])) continue; const x = (T.idx[id] || []).find(z => String(z[0]) === m[2] && z[9]); if (x) return { id, plain: m[1], x }; }
+  for (const id of ids){ if (m[3] && !(window.K742_PY && window.K742_PY[id])) continue; const L = T.idx[id] || []; const x = L.find(z => String(z[4]) === _tpPickK30[name] && z[9]) || L.find(z => String(z[0]) === m[2] && z[9]); if (x) return { id, plain: m[1], x }; }
   return null;
 }
 function tpNameK30(id, x){ const e = seedEntryById(id); return (e ? e.name : id) + '(' + x[0] + ((x[0] == 25 || x[0] == 34) && window.K742_PY && window.K742_PY[id] ? '평형)' : '평)'); }
-const _tpLoadK30 = {};
+const _tpLoadK30 = {}; var _tpPickK30 = {};
 function tpEnsureK30(id, x){   // 월별 시세를 라이브러리에 넣는다(이미 있으면 그대로). Promise<boolean>
   const name = tpNameK30(id, x);
-  if (state.library.some(z => z.name === name && z.text)) return Promise.resolve(true);
+  if (state.library.some(z => z.name === name && z.text && (!String(z.id).startsWith('tp30:') || z.id === 'tp30:' + x[3] + '_' + x[4]))) return Promise.resolve(true);
   const k = x[3] + '_' + x[4];
   if (!_tpLoadK30[k]) _tpLoadK30[k] = fetch('typeprice_k30/' + encodeURIComponent(x[9])).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j => { if (!j.text) return false; state.library = state.library.filter(z => z.name !== name); state.library.push({ id: 'tp30:' + k, name, text: j.text, savedAt: new Date().toISOString() }); return true; })
@@ -8949,7 +8949,7 @@ function tpEnsureK30(id, x){   // 월별 시세를 라이브러리에 넣는다(
 }
 function openTypePriceK30(id, aid){
   const x = ((window.TYPE_PRICE_K30 || {}).idx || {})[id], t = x && x.find(z => String(z[4]) === String(aid)); if (!t) return;
-  const name = tpNameK30(id, t);
+  const name = tpNameK30(id, t); _tpPickK30[name] = String(t[4]);
   tpEnsureK30(id, t).then(ok => { if (!ok) return; state.singleTargetName = name; state.singleTargetId = ''; saveState(); renderSingleDiag(name); });
 }
 document.addEventListener('click', (e) => {
