@@ -55,7 +55,7 @@
   const st = { lab: 'A', rule: MEDAL.rule, under: false, rk: null, rkN: -1, pins: [], key: new Set(), bm: 'under', pm: 'kb', sr: new Map(), rec: null, rg: {}, pyN: new Set(), pyMiss: new Set(), py: new Map() };
   // 7차 5: 생활권 장면(대표님 12-29) — 영상(재생) 없이 분기 손잡이만. 멀리 = 큰 생활권 45곳, 확대 13부터 = 생활권·법정동 445곳
   const LC_ON = !/[?&]흐름=구/.test(location.search) && !/[?&]flow=sgg/.test(location.search);
-  const LC_URL = DIR + 'flow_lc_l1229b.json?v=1229c', LC_Z = 13;
+  const LC_URL = DIR + 'flow_lc_l1229b.json?v=1229d', LC_Z = 13;
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);

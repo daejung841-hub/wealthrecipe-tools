@@ -7,7 +7,28 @@ spec = importlib.util.spec_from_file_location('bf', BC_P + 'build_flow_l1228.py'
 R = B.R
 RAW = 'D:/repos/market_tool/기록/작업140_실거래연결_1229/raw_매매/'
 seed = R.parse_seed(os.path.join(R.BC, 'seedComplexes.js'))
-have = set(f[:-5] for f in os.listdir(R.TR_NEW)); old = set(f[:-5] for f in os.listdir(R.TR_OLD))
+# 작업140(6f1a520)이 올린 시험판 실거래(k65·k742 단지별)까지 합쳐 읽음 — 지역분석 회복률·지도 흐름과 같은 거래
+TR_DIRS = [R.TR_OLD, R.TR_NEW] + [os.path.join(BC_P, d) for d in ('k65_단지별_이전', 'k65_단지별', 'k742_단지별_이전', 'k742_단지별')]
+FILES = collections.defaultdict(list)
+for d in TR_DIRS:
+    for f in (os.listdir(d) if os.path.isdir(d) else []):
+        if f.endswith('.json'): FILES[f[:-5]].append(os.path.join(d, f))
+_MC = {}
+def _merged(cid):
+    if cid not in _MC: _MC[cid] = _read(cid)
+    return list(_MC[cid])
+def _read(cid):
+    seen = set(); out = []
+    for p in FILES.get(cid, []):
+        for t in json.load(open(p, encoding='utf-8'))['거래']:
+            t = list(t[:7]); k = tuple(t)
+            if k in seen: continue
+            seen.add(k)
+            if not t[5] and not t[6]: out.append(t)
+    out.sort()
+    return out
+R.load_trades = _merged
+have = set(FILES); old = set(i for i in FILES if any(t[0] < 202101 for t in _merged(i)))
 def rec(x):
     try: return (int(x['dealYear']) * 100 + int(x['dealMonth']), int(x['dealDay']), round(float(x['excluUseAr']), 1), int(x['floor'] or 0), int(str(x['dealAmount']).replace(',', '')))
     except Exception: return None
@@ -26,9 +47,10 @@ sup = {}
 for e in seed:
     i = e['id']
     if i not in have or i in old: continue
-    j = json.load(open(os.path.join(R.TR_NEW, i + '.json'), encoding='utf-8'))
-    nt = j['거래']
+    nt = _merged(i)
     if not nt: continue
+    j = {}
+    for p in FILES[i]: j.update({k: v for k, v in json.load(open(p, encoding='utf-8')).items() if k == '실거래이름'})
     first = min(t[0] for t in nt)
     nm = j.get('실거래이름'); names = nm if isinstance(nm, list) else re.split(r'\s*[|/]\s*', str(nm or ''))
     sido = SIDO.get(e.get('regionCity'), '41'); by = e.get('builtYear') or 0
