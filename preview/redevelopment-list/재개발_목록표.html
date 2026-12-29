@@ -3959,9 +3959,11 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const gone = () => fetch(gshFile(b), { method: 'HEAD', cache: 'no-store' }).then((r) => r.status === 404, () => false);
     const bad = () => { GSH_FAIL[b] = 1; delete GSH_LOAD[b]; delete GS_LOAD[b]; ok(); };
     loadScript(gshFile(b), good, () => gone().then((g) => (g ? ok() : setTimeout(() => loadScript(gshFile(b) + '&r=2', good, () => gone().then((g2) => (g2 ? ok() : bad()))), 1500)))); }));
+  // 작업146: 시군구 빌라 공시가 전년 대비(구역 제외 중앙값) — 지번 창 연도별 표의 '<구> 빌라' 열. 한 번만 읽고, 못 읽으면 '—'
+  let SGGR_P = null; const loadSggr = () => SGGR_P || (SGGR_P = new Promise((ok) => { if (window.RT_SGGR) return ok(); loadScript('../preview/redevelopment-list/' + encodeURIComponent('구빌라_공시가상승률') + '.js' + GS_V, ok, () => { SGGR_P = null; ok(); }); }));
   const gshMerge = (b) => { const D = (window.RT_GS || {})[b], H = (window.RT_GSH || {})[b]; if (!D || !H || D.__gsh) return; D.__gsh = 1;
     Object.keys(H).forEach((k) => { const J = D.j && D.j[k]; if (!J) return; J.u.forEach((u) => { const f = H[k][u[2]]; if (f && u[3] === 2026 && u[4].length === 1) { u[3] = f[0]; u[4] = f[1].concat(u[4]); u[5] = 1; } }); }); };
-  const loadGs = (b) => GS_LOAD[b] || (GS_LOAD[b] = Promise.all([new Promise((ok, no) => { if ((window.RT_GS || {})[b]) return ok(); loadScript(gsFile(b), () => ok(), () => { delete GS_LOAD[b]; no(); }); }), loadGsh(b)]).then(() => gshMerge(b)));
+  const loadGs = (b) => GS_LOAD[b] || (GS_LOAD[b] = Promise.all([new Promise((ok, no) => { if ((window.RT_GS || {})[b]) return ok(); loadScript(gsFile(b), () => ok(), () => { delete GS_LOAD[b]; no(); }); }), loadGsh(b), loadSggr()]).then(() => gshMerge(b)));
   // 작업143: 거래 한 줄의 공시가 — 계약일 기준 그 해 공시가(4/30부터 새 공시), 올해(26년)·작년(25년) 값, 연도별 값. 같은 층·전용 호(없으면 같은 전용) 평균
   const TX_NOW = 2026;
   const txGy = (x) => { const y = +String(x[1]).slice(0, 4), m = +String(x[1]).slice(5, 7), d = +x[20] || 1; return m * 100 + d >= 430 ? y : y - 1; };
@@ -4206,8 +4208,10 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const yr = (u) => u[4].map((v, k) => [u[3] + k, v]).filter((t) => t[1] != null);
     const byY = {}; m2.forEach((u) => yr(u).forEach(([y, v]) => { (byY[y] = byY[y] || []).push(v); }));
     const avY = (y) => (byY[y] ? byY[y].reduce((a, b) => a + b, 0) / byY[y].length : null), fillM = m2.some((u) => u[5]);   // 작업143: 전년 대비 칸
+    const SGN = r && r.gu ? String(r.gu) : '', SG = SGN && window.RT_SGGR ? window.RT_SGGR[SGN] : null;   // 작업146
     const rowsY = Object.keys(byY).sort((a, b) => b - a).map((y) => { const v = avY(y), p = avY(+y - 1), j = p ? v / p - 1 : null;
-      return `<tr><td>${y}년</td><td>${man2(v)}</td><td>${j == null ? '—' : `<span class="${gsJc(j)}">${j >= 0 ? '▲' : '▼'}${Math.abs(Math.round(j * 100))}%</span>`}</td></tr>`; }).join('');
+      const gr = SG && SG.y[y] ? SG.y[y][0] / 100 : null;
+      return `<tr><td>${y}년</td><td>${man2(v)}</td><td>${j == null ? '—' : `<span class="${gsJc(j)}">${j >= 0 ? '▲' : '▼'}${Math.abs(Math.round(j * 100))}%</span>`}</td><td>${gr == null ? '—' : `<span class="${gsJc(gr)}">${Math.round(gr * 100) > 0 ? '▲' : Math.round(gr * 100) < 0 ? '▼' : ''}${Math.abs(Math.round(gr * 100))}%</span>`}</td></tr>`; }).join('');
     const restH = rest.length ? `<details class="rt-gsrest"><summary>같은 건물 다른 호 ${rest.length}개</summary><table class="rt-gstab"><tr><th>층·전용</th><th>호</th><th>최근 공시가</th></tr>${rest.map((u) => { const t = yr(u), l = t[t.length - 1]; return `<tr><td>${esc(u[0] || '—')}층 · ${m2n(u[1])}㎡</td><td>${esc(u[2] || '—')}</td><td>${l ? man2(l[1]) + ' (' + String(l[0]).slice(2) + '년)' : '—'}</td></tr>`; }).join('')}</table></details>` : '';
     const gsOf = (h) => { const dm = String(h[0]).split('-').map(Number), gy = dm[1] * 100 + dm[2] >= 430 ? dm[0] : dm[0] - 1, us = J.u.filter((u) => Math.abs(u[1] - h[2]) <= 0.05 && String(u[0]) === String(h[1])), vs = us.map((u) => (yr(u).find((t) => t[0] === gy) || [])[1]).filter((v) => v != null); return vs.length ? `공시가 ${man2(vs.reduce((p, q) => p + q, 0) / vs.length)}(${String(gy).slice(2)}년)` : '공시가 미확인'; };
     const TXD = (window.RT_TX || {})[b], byH = {}; ((TXD && TXD.r) || []).forEach((t) => { if (t[2] === x[2]) byH[`${String(t[1]).slice(0, 7)}-${String(t[20] || '').padStart(2, '0')}|${t[5]}|${t[4]}`] = t[6]; });
@@ -4219,7 +4223,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     window.__rtGsRows = hsA; window.__rtGsShown = Math.min(20, hsA.length); const hs = hsA.slice(0, 20).join('');   // 117차: 처음 20건 + 더 보기
     const sub = sc.sub && q.s && q.s[sc.sub] ? sc.sub : null, ql = sub ? q.s[sub] : q.t, nm = sub ? sub + ' 하위구역' : (sc.moa ? '타운' : '구역');
     return `<h3 class="rt-gsh">${esc(x[2])}</h3><div class="rt-gsmeta">${esc(J.t || '공동주택')} · 준공 ${x[6] ? esc(x[6]) + '년(' + (TX_NOW - x[6]) + '년 차)' : '—'} · 전용 ${m2n(x[4])}㎡${x[3] ? ' · 대지권 ' + m2n(x[3]) + '㎡' : ''} · ${esc(x[5] || '—')}층</div>`
-      + `<h4 class="rt-gsh4">연도별 실제 공시가${m2.length ? '' : ' — 맞는 호를 찾지 못했어요'}</h4>${m2.length ? `<div class="rt-gsnote">${mine.length ? '이 거래와 같은 층·전용면적 호' : '같은 전용면적 호'}${m2.length > 1 ? ` ${m2.length}개 평균` : ''} · 공동주택가격(국토교통부 공시)${fillM ? ' · [시험] 이전 연도 값은 공시 원자료에서 채움' : ''}</div><table class="rt-gstab"><tr><th>연도</th><th>공시가</th><th>전년 대비</th></tr>${rowsY}</table>` : ''}${restH}`
+      + `<h4 class="rt-gsh4">연도별 실제 공시가${m2.length ? '' : ' — 맞는 호를 찾지 못했어요'}</h4>${m2.length ? `<div class="rt-gsnote">${mine.length ? '이 거래와 같은 층·전용면적 호' : '같은 전용면적 호'}${m2.length > 1 ? ` ${m2.length}개 평균` : ''} · 공동주택가격(국토교통부 공시)${fillM ? ' · [시험] 이전 연도 값은 공시 원자료에서 채움' : ''}</div><table class="rt-gstab"><tr><th>연도</th><th>공시가</th><th>전년 대비</th><th title="같은 구 빌라(연립·다세대) 같은 호의 전년 대비 중앙값 · 재개발 구역 안 지번 제외">${esc(SGN || '구')} 빌라</th></tr>${rowsY}</table>` : ''}${restH}`
       + `<h4 class="rt-gsh4">이 지번 거래 ${HH.length}건</h4><div class="rt-gsnote">감정·P(프리미엄)·투자는 부의레시피 자체 추정이에요. 값이 없으면 - 로 보여요.</div><div class="rt-gsscr"><table class="rt-gstab"><tr><th>계약일</th><th>지번</th><th>매매가</th><th>투자금 (P)</th></tr>${hs}</table></div>${hsA.length > 20 ? `<button type="button" class="rt-txmore" data-rt-gsmore>더 보기 (${hsA.length - 20}건 남음)</button>` : ''}`
       + `<h4 class="rt-gsh4">분기별 추정 프리미엄</h4>${gsChart(JH, ql, nm, r)}`;
   }
