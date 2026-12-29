@@ -870,7 +870,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1229b';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=1229c';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -4189,7 +4189,7 @@
     NV = naver.maps;
     map = new NV.Map(mapEl, { center: new NV.LatLng(37.5665, 126.978), zoom: 13, minZoom: 8, maxZoom: 19, zoomControl: true,
       zoomControlOptions: { position: (l118() && window.innerWidth < 768) ? NV.Position.RIGHT_BOTTOM : l89() ? NV.Position.RIGHT_CENTER : NV.Position.LEFT_CENTER, style: NV.ZoomControlStyle.SMALL }, scaleControl: false, mapDataControl: false });   // 묶음 L89: 확대·축소 버튼은 재개발 지도처럼 오른쪽 가운데
-    window.MAP_L140 = map; if (window.MyLoc) MyLoc.attach(map, mapEl);   /* 내 위치(12-24) */   /* 구현39 ⑤ 일자리 층 */ NV.Event.addListener(map, 'idle', () => { clearTimeout(lt); lt = setTimeout(drawAll, 60); if (l98b()) hint98b(); });
+    window.MAP_L140 = map; if (window.MyLoc){ mapEl.__mylocOpt = {}; MyLoc.attach(map, mapEl, mapEl.__mylocOpt); }   /* 내 위치(12-24) · 7차: 흐름 보기 띠가 오른쪽 아래를 덮으면 flow_l1228이 bottom을 올림 */   /* 구현39 ⑤ 일자리 층 */ NV.Event.addListener(map, 'idle', () => { clearTimeout(lt); lt = setTimeout(drawAll, 60); if (l98b()) hint98b(); });
     if (l98b()) NV.Event.addListener(map, 'click', (e) => { if (msTake98b(e)) return; if (SV98.on && e && e.coord) svAt98b(e.coord); });   // 묶음 L98B: 거리뷰 길 위를 누르면 그 자리 거리뷰
     if (l99b()) mapWire99b();   // 묶음 L99B: 개발 호재 그리기·누르기, 경사도 깔기·툴팁
     if (l99a()) mapWire99a();   // 묶음 L99A: 경계 이름 말풍선

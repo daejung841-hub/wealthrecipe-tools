@@ -514,10 +514,20 @@
     b.querySelector('#fxNt').textContent = (emd ? '법정동 = 200세대 이상 단지 중앙값(3곳 이상인 동만, 행정동 경계 자료가 없어 법정동). ' : '구·시 = 그 지역 대장 바구니(지역분석 회복률과 같은 단지) 중앙값. ')
       + (F.mode === 'rec' ? (emd ? '' : '빨간 화살표 = 이번 분기 새로 넘은 곳으로(먼저 넘은 이웃에서, 시간 순서일 뿐 원인이 아님), 옅은 화살표 = 그 전. 원 % = 전고점 대비 지금. 분기 값 = 분기 마지막 달. ') + '회복률 = 최근 3개월 실거래 중앙값 ÷ 2021~22 전고점.'
         : '하락률 = 단지마다 전고점을 넘은 뒤 가장 높았던 3개월 중앙값 대비 지금, 그 중앙값(회복한 단지 3곳 미만이면 회색).');
+    mylocLift();
+  }
+  // 7차 ㉡: 폰에서 [내 위치] 단추(오른쪽 아래 고정)가 흐름 띠의 분기 글자를 덮던 것 — 띠가 단추 자리와 겹치면 단추를 띠 위로 올림(공용 myloc.js는 그대로, attach 때 넘긴 opt.bottom만 바꿈)
+  function mylocLift(){
+    const o = A.mapEl.__mylocOpt; if (!o) return; const b = A.mapEl.querySelector('#fxBar');
+    if (!F.on || !b || b.hidden){ if (o.bottom){ delete o.bottom; const m = A.mapEl.__myloc; if (m && m.place) m.place(); } const vb = root && root.querySelector('.cm84-vbtns'); if (vb) vb.style.maxHeight = ''; return; }
+    const r = A.mapEl.getBoundingClientRect(), br = b.getBoundingClientRect(), x = Math.min(r.right, innerWidth) - 56;
+    const v = br.right > x - 4 ? Math.round(Math.min(r.bottom, innerHeight) - br.top + 8) : 0;
+    if ((o.bottom || 0) !== v){ if (v) o.bottom = v; else delete o.bottom; const m = A.mapEl.__myloc; if (m && m.place) m.place(); }
+    const vb = root && root.querySelector('.cm84-vbtns'); if (vb && innerWidth < 768) vb.style.maxHeight = v ? Math.max(80, Math.round(br.top - 8 - 44 - 8 - vb.getBoundingClientRect().top)) + 'px' : '';   // 올린 단추와 오른쪽 단추 묶음이 겹치지 않게
   }
   function setFlow(on){
     F.on = on; const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
-    if (!on){ stopPlay(); const p = A.mapEl.querySelector('#fxPop'); if (p) p.hidden = true; }
+    if (!on){ stopPlay(); const p = A.mapEl.querySelector('#fxPop'); if (p) p.hidden = true; mylocLift(); }
     A.relabel();
     if (on) load().then(() => { const Q = quarters(); F.mi = Q[Q.length - 1]; A.redraw(); }, () => { F.on = false; if (btn) btn.setAttribute('aria-pressed', 'false'); A.toast('흐름 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); A.redraw(); });
     else A.redraw();
