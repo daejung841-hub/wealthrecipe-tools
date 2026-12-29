@@ -55,7 +55,7 @@
   const st = { lab: 'A', rule: MEDAL.rule, under: false, rk: null, rkN: -1, pins: [], key: new Set(), bm: 'under', pm: 'kb', sr: new Map(), rec: null, rg: {}, pyN: new Set(), pyMiss: new Set(), py: new Map() };
   // 7차 5: 생활권 장면(대표님 12-29) — 영상(재생) 없이 분기 손잡이만. 멀리 = 큰 생활권 45곳, 확대 13부터 = 생활권·법정동 445곳
   const LC_ON = !/[?&]흐름=구/.test(location.search) && !/[?&]flow=sgg/.test(location.search);
-  const LC_URL = DIR + 'flow_lc_l1229b.json?v=1229d', LC_Z = 13, DN_URL = DIR + 'flow_down22_l1229.json?v=1229a';
+  const LC_URL = DIR + 'flow_lc_l1229b.json?v=1229d', LC_Z = 13, DN_URL = DIR + 'flow_down22_l1229.json?v=1229a', UP_URL = DIR + 'flow_rise19_l1229.json?v=1229b';
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);
@@ -96,8 +96,13 @@
   .fx-bun i{font-style:normal;font-weight:800;font-size:10px;line-height:16px;color:#fff;background:#0B7A5A;border:1.5px solid #fff;border-radius:5px;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
   .fx-bun span{font-size:11px;font-weight:800;color:#06543E;background:rgba(255,255,255,.94);border:1px solid #9AD4BF;border-radius:5px;padding:0 4px}
   .fx-card .tag{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#0B7A5A;border-radius:5px;padding:1px 5px;margin-bottom:2px}.fx-card small.ap{color:#6B7280;font-weight:600}.fx-card td small{display:inline;color:#6B7280;font-weight:600}
-  .cm84-fxc>button{font:700 11.5px inherit;color:#0B7A5A;border:1px solid #0B7A5A;border-radius:8px;padding:6px 8px;background:#fff;width:max-content;cursor:pointer}
-  .cm84-fxc>button[aria-pressed="true"]{background:#0B7A5A;color:#fff}
+  .cm84-fxt{position:absolute;left:calc(min(420px,100% - 92px) + 16px);top:10px;z-index:255;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - min(420px,100% - 92px) - 106px);font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
+  .cm84-fxt[hidden]{display:none}
+  .cm84-fxt button{flex:none;min-height:40px;font:700 12.5px inherit;color:#0B7A5A;border:1.5px solid #0B7A5A;border-radius:10px;padding:0 11px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
+  .cm84-fxt button[aria-pressed="true"]{background:#0B7A5A;color:#fff}
+  .left84.pon .cm84-fxt{left:calc(var(--pw,560px) - 4px);max-width:calc(100% - var(--pw,560px) - 86px)}
+  @media (max-width:767px){ .cm84-fxt,.left84.pon .cm84-fxt{left:10px;top:94px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 94px);padding-bottom:3px} .cm84-fxt button{min-height:30px;font-size:12px;border-radius:999px;padding:0 10px} html.l118 .cm84 .cm84-hjlg99,html.l118 .cm84 .cm84-scc.cm84-hjc99{top:132px} }
+  
   .fx-pin{position:absolute;left:0;top:0;transform:translate(-11px,-26px);display:flex;align-items:flex-start;gap:2px;cursor:pointer;white-space:nowrap}
   .fx-pin svg{flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
   .fx-pin b em{font-style:normal;font-weight:900;margin-left:2px}.fx-pin.sm b{font-size:10px;margin-top:1px}
@@ -429,10 +434,10 @@
   }
 
   // ---------- 분양 단지: bunyang_l1229.js(작업162) ----------
-  const BUN_JS = '../preview/benchmark-calculator/bunyang_l1229.js?v=1229b'; let BUN = null;
+  const BUN_JS = '../preview/benchmark-calculator/bunyang_l1229.js?v=1229c'; let BUN = null;
   function drawBun(){ if (BUN) BUN.draw(); }
-  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=1229b'; let LA = null;   // [생활권 보기]
-  function loadLa(){ const go = () => { LA = window.LIFEAREA_L1229.init(A, { medals: () => (st.d7 && st.d7.m) || {}, hideCard: () => hideCard(true), entered: () => { if (F.on) setFlow(false); if (BUN) BUN.close(); } }); window.CALC_MAP_L84.life = LA; };
+  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=1229c'; let LA = null;   // [생활권 보기]
+  function loadLa(){ const go = () => { LA = window.LIFEAREA_L1229.init(A, { medals: () => (st.d7 && st.d7.m) || {}, medal: (n) => medalSvg(n, true), hideCard: () => hideCard(true), entered: () => { if (F.on) setFlow(false); if (BUN) BUN.close(); } }); window.CALC_MAP_L84.life = LA; };
     if (window.LIFEAREA_L1229) return go(); const el = document.createElement('script'); el.src = LA_JS; el.onload = go; document.head.appendChild(el); }
   const laOn = () => !!(LA && LA.on);
   function loadBun(){ const go = () => { BUN = window.BUNYANG_L1229.init(A, { flowOn: () => F.on || laOn(), boss: () => st.boss, hideCard: () => hideCard(true) }); window.CALC_MAP_L84.bun = BUN; BUN.draw(); };
@@ -485,7 +490,7 @@
     return [l1, l2];
   }
   function load(){
-    if (LC_ON && !F.lcl) F.lcl = Promise.all([fetch(LC_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch(DN_URL).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, dn]) => { F.dn = dn; F.lc = d; F.qk = lcQs()[lcQs().length - 1]; return d; }, e => { F.lcl = null; throw e; });
+    if (LC_ON && !F.lcl) F.lcl = Promise.all([fetch(LC_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch(DN_URL).then(r => r.ok ? r.json() : null).catch(() => null), fetch(UP_URL).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, dn, up]) => { F.dn = dn; F.up = up; F.lc = d; F.qk = lcQs()[lcQs().length - 1]; return d; }, e => { F.lcl = null; throw e; });
     if (LC_ON) return Promise.all([F.lcl, F.ld || (F.ld = fetch(FLOW_URL).then(r => r.json()).then(d => { F.d = d; F.mi = d.months.length - 1; return d; }))]).then(() => F.d);
     if (!F.ld) F.ld = fetch(FLOW_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { F.d = d; F.mi = d.months.length - 1; return d; }, e => { F.ld = null; throw e; });
     return F.ld;
@@ -576,11 +581,60 @@
   const km2 = (a, b) => Math.hypot((a.lat - b.lat) * 111.32, (a.lng - b.lng) * 88.2);
   // 9차: 2022~23 전국 하락(2021~22 고점 대비) — 그 분기에는 a.F를 그 값으로 바꿔 같은 원·화살표·글을 씀(그 밖의 분기는 8차의 2024년 뒤 하락)
   const is22 = (q) => +q >= 20214 && +q <= 20234;
-  function apply22(){ if (!F.dn || F.q22 === F.qk) return; F.q22 = F.qk;
-    for (const [L, D] of [[F.lc.hubs, F.dn.hubs], [F.lc.areas, F.dn.areas]]) L.forEach(a => { if (!('F0' in a)) a.F0 = a.F; const d = D[a.id];
-      a.F = !is22(F.qk) ? a.F0 : d && d.q[F.qk] != null ? { from: d.from, drop: d.q[F.qk], thin: d.thin, pk: d.pk, d22: d } : null; }); }
-  function lcSet(){ apply22(); const hub = A.map().getZoom() < LC_Z; if (hub) return { hub, L: F.lc.hubs, sc: F.lc.hscenes[F.qk] || { o: [], n: [], ar: [] }, scP: F.lc.hscenes };
-    return { hub, L: F.lc.areas, sc: lcView(F.qk), scP: { [lcQs()[lcQs().indexOf(F.qk) - 1]]: lcView(lcQs()[lcQs().indexOf(F.qk) - 1]) } }; }
+  // 10차: 2019~2022 = '새 신고가' 기준(전고점 회복 아님, build_rise19_l1229.py). 2018 4분기~2019 3분기는 그때의 짧은 하락도 같은 파란 원으로
+  const is19 = (q) => !!F.up && +q >= 20191 && +q <= 20224;
+  const is19d = (q) => !!F.up && +q >= 20184 && +q <= 20193;
+  function apply22(){ if ((!F.dn && !F.up) || F.q22 === F.qk) return; F.q22 = F.qk;
+    for (const [L, D, U] of [[F.lc.hubs, F.dn && F.dn.hubs, F.up && F.up.hubs], [F.lc.areas, F.dn && F.dn.areas, F.up && F.up.areas]]) L.forEach(a => { if (!('F0' in a)) a.F0 = a.F;
+      const d = D && D[a.id], u = U && U[a.id], w = u && u.dn;
+      a.F = is22(F.qk) && F.dn ? (d && d.q[F.qk] != null ? { from: d.from, drop: d.q[F.qk], thin: d.thin, pk: d.pk, d22: d } : null)
+        : is19d(F.qk) && w && w.q[F.qk] != null ? { from: w.from, drop: w.q[F.qk], thin: w.thin, pk: w.pk, d19: w }
+        : is19(F.qk) || +F.qk < 20214 ? null : a.F0; }); }
+  // 2019~2022 장면: 빨간 원 = 이번 분기 오름이 붙기 시작(6개월 +6% 이상 + 신고가), 테두리 원 = 신고가를 새로 쓴 곳(1년 상승 큰 순)
+  const upOf = (a, hub) => a.u || F.up[hub ? 'hubs' : 'areas'][a.id];
+  const guSh = (k) => k.replace('서울특별시 ', '').replace('인천광역시 ', '인천 ').replace('경기도 ', '');
+  const useGu = (q) => !!F.up && A.map().getZoom() <= 11 && +q >= 20193 && +q <= 20213;
+  const guL = () => F.guL || (F.guL = Object.entries(F.up.gu).filter(([k, d]) => !k.endsWith('전체') && d.lat).map(([k, d]) => ({ id: 'G:' + k, n: guSh(k), gu: k, lat: d.lat, lng: d.lng, ln: [], lead: [], dongs: [], k: d.k, F: null, u: d })));
+  const stIn = (u, q) => u && u.st.find(x => lcQof(x[0]) === q);
+  const qBack = (q, m) => { const k = lcQof(m); return (Math.floor(q / 10) - Math.floor(k / 10)) * 4 + (q % 10 - k % 10); };
+  function riseScene(qk, hub){
+    const gu = useGu(qk), q = +qk, all = gu ? guL() : hub ? F.lc.hubs : F.lc.areas, v = A.view(), inV = (a) => (hub && !gu) || (a.lat > v.sw.lat() && a.lat < v.ne.lat() && a.lng > v.sw.lng() && a.lng < v.ne.lng());
+    const L = all.filter(a => upOf(a, hub) && inV(a)), y1 = (a) => { const x = upOf(a, hub).q[qk]; return x ? x[0] : null; };
+    const st = L.filter(a => stIn(upOf(a, hub), q) && !stIn(upOf(a, hub), q)[2]).sort((a, b) => stIn(upOf(b, hub), q)[1] - stIn(upOf(a, hub), q)[1]);
+    const hi = L.filter(a => upOf(a, hub).q[qk]).sort((a, b) => y1(b) - y1(a));
+    const n = st.slice(0, hub ? 12 : 12), o = hi.filter(a => !n.includes(a) && !upOf(a, hub).q[qk][2]).slice(0, hub ? 10 : 8);
+    const KM = gu ? 25 : hub ? 15 : 4, LKM = 12, plain = [], line = [];
+    n.forEach(d => { const src = all.filter(a => a !== d && upOf(a, hub) && upOf(a, hub).st.some(x => !x[2] && qBack(q, x[0]) >= 1 && qBack(q, x[0]) <= 4)).map(a => [km2(a, d), a]).sort((x, y) => x[0] - y[0]), got = new Map();
+      if (src[0] && src[0][0] <= KM) got.set(src[0][1].id, [src[0][1].id, d.id, src[0][0], '']);
+      (d.ln || []).forEach(l => { const c = src.find(x => (x[1].ln || []).includes(l) && x[0] <= LKM); if (!c) return; const e = got.get(c[1].id) || [c[1].id, d.id, c[0], '']; e[3] = e[3] ? e[3] + '·' + l : l; got.set(e[0], e); });
+      got.forEach(e => (e[3] ? line : plain).push(e)); });
+    const AR = plain.sort((a, b) => a[2] - b[2]).slice(0, 8).concat(line.sort((a, b) => a[2] - b[2]).slice(0, 8));
+    const ys = hi.map(y1).sort((a, b) => a - b), med = ys.length ? ys[ys.length >> 1] : null;
+    const tx = lcQt(qk) + (gu ? ' · 수도권 구·시 ' : hub ? ' · 큰 생활권 ' : ' · 이 화면 ') + L.length + '곳 중 신고가 ' + hi.length + '곳' + (med != null ? ' (1년 전보다 가운데 ' + sg(med) + ')' : '') + (st.length ? ' · 오름이 붙기 시작: ' + st.slice(0, 4).map(a => a.n).join(', ') + (st.length > 4 ? ' 외 ' + (st.length - 4) : '') : '');
+    return { o: o.map(a => a.id), n: n.map(a => a.id), ar: AR, tx, rise: 1, nHi: hi.length, nSt: st.length };
+  }
+  const sg = (x) => (x >= 0 ? '+' : '') + Math.round(x * 100) + '%';
+  // 구·시 단위 해석 줄: 1년 상승 큰 곳·작은 곳. 원인은 자료가 아니므로 '대표님 해석'으로만
+  function guLine(qk){
+    const G = F.up && F.up.gu; if (!G) return '';
+    const L = Object.entries(G).filter(([k, d]) => !k.endsWith('전체') && d.q[qk] && !d.q[qk][2]).map(([k, d]) => [k.replace('서울특별시 ', '').replace('인천광역시 ', '인천 ').replace('경기도 ', ''), d.q[qk][0]]).sort((a, b) => b[1] - a[1]);
+    const S = G['서울 전체'], seoul = S && S.q[qk];
+    let t = L.length >= 5 ? '1년 상승 큰 곳: ' + L.slice(0, 4).map(x => x[0] + ' ' + sg(x[1])).join(', ') + (seoul ? ' (서울 전체 ' + sg(seoul[0]) + ')' : '') : '';
+    if (+qk >= 20184 && +qk <= 20192 && S && S.dn) t = '서울 전체 ' + ymTxt(S.dn.pk) + ' 고점 → ' + ymTxt(S.dn.tm) + ' ' + sg(S.dn.drop) + ' · 송파구 ' + (G['서울특별시 송파구'] && G['서울특별시 송파구'].dn ? sg(G['서울특별시 송파구'].dn.drop) : '—') + ' · 대표님 해석(원인은 자료 아님): 헬리오시티 입주발 하락';
+    return t;
+  }
+  // 2014~2018 에서 전고점을 새로 넘은 곳이 하나도 없는 분기: 1년 상승이 큰 곳(+3% 이상)을 테두리 원으로
+  function early(qk, hub, sc){
+    if (!F.up || +qk >= 20191 || sc.o.length || sc.n.length) return sc;
+    const v = A.view(), y = (a) => { const u = upOf(a, hub); return u && u.early ? u.early[qk] : null; };
+    const L = (hub ? F.lc.hubs : F.lc.areas).filter(a => (hub || (a.lat > v.sw.lat() && a.lat < v.ne.lat() && a.lng > v.sw.lng() && a.lng < v.ne.lng())) && y(a) != null).sort((a, b) => y(b) - y(a));
+    const o = L.filter(a => y(a) >= .03).slice(0, 8);
+    if (!o.length) return sc;
+    return { o: o.map(a => a.id), n: [], ar: [], early: qk, tx: lcQt(qk) + ' · 전고점을 새로 넘은 곳 없음 · 1년 상승 큰 곳: ' + o.slice(0, 4).map(a => a.n + ' ' + sg(y(a))).join(', ') };
+  }
+  function lcSet(){ apply22(); const hub = A.map().getZoom() < LC_Z, Q = lcQs(), pq = Q[Q.indexOf(F.qk) - 1];
+    const one = (q) => !q ? { o: [], n: [], ar: [] } : is19(q) ? riseScene(q, hub) : early(q, hub, hub ? F.lc.hscenes[q] || { o: [], n: [], ar: [] } : lcView(q));
+    return { hub, L: useGu(F.qk) ? guL() : hub ? F.lc.hubs : F.lc.areas, sc: one(F.qk), scP: { [pq]: one(pq) } }; }
   // 확대(생활권·법정동): 화면 안에서 그 분기에 처음 오른 곳 + 화살표. 출발 = 1~4분기 앞서 오른 곳 중 ① 가장 가까운 곳(4km) ② 같은 노선(1·7호선)의 가장 가까운 곳(12km) — build_flow7_l1229.py와 같은 규칙
   function lcView(qk){
     if (!qk) return { o: [], n: [], ar: [] }; const v = A.view(), q = +qk, L = F.lc.areas, KM = 4, LKM = 12, [kL, kA] = lcKeys(q);
@@ -599,7 +653,7 @@
     return { o, n, ar: AR, tx };
   }
   // 8차 하락 흐름(2024년 뒤 최근 고점보다 3% 넘게 낮은 상태가 이어지기 시작한 달). thin = 거래가 적고 KB로도 확인 안 됨(화살표에서 뺌)
-  const fallQ = (a, q) => a.F && +q >= 20214 && lcQof(a.F.from) <= +q ? lcQof(a.F.from) : null;
+  const fallQ = (a, q) => a.F && (+q >= 20214 || a.F.d19) && lcQof(a.F.from) <= +q ? lcQof(a.F.from) : null;
   // 하락 화살표 = 먼저 내리기 시작한 가장 가까운 곳 → 이번 곳(지금까지 시작한 곳 모두, 이번 분기 것은 굵게). 거래 적은 곳이 끼면 점선
   function fallArrows(L, q, hub){
     const KM = hub ? 8 : 4, out = [];
@@ -619,16 +673,17 @@
     const cc = [];
     L.forEach(a => { if (!inV(a)) return; const pos = new NV.LatLng(a.lat, a.lng), o = pr.fromCoordToOffset(pos), fq = fallQ(a, q), dr = fq ? a.F.drop : null;
       let cls = '', D = 0, t2 = '';
-      if (nS.has(a.id)){ cls = 'n'; D = 58; t2 = '동네 전체로'; }
-      else if (oS.has(a.id)){ cls = 'o'; D = 54; t2 = '대장만 넘음'; }
+      const u = sc.rise ? upOf(a, hub) : null, uq = u && u.q[F.qk], fall = fq === q && a.F.d19;
+      if (nS.has(a.id) && !fall){ cls = 'n'; D = 58; t2 = u ? (uq ? '급등 ' + sg(uq[0]) : '급등 시작') : '동네 전체로'; }
+      else if (oS.has(a.id) && !fall){ cls = 'o'; D = 54; t2 = u ? '신고가 ' + sg(uq[0]) : sc.early ? '1년 ' + sg(upOf(a, hub).early[sc.early]) : '대장만 넘음'; }
       else if (fq === q){ cls = a.F.thin ? 'd th' : 'd'; D = 52; t2 = '▼ 하락 ' + pct(a.F.drop) + '%'; }
-      else if (srcS.has(a.id)){ cls = 's'; D = 44; t2 = '먼저 ' + ymTxt(qd(a[kA]) ? a[kA] : a[kL]); }
+      else if (srcS.has(a.id)){ cls = 's'; D = 44; const ps = u && u.st.filter(x => !x[2] && qBack(q, x[0]) >= 1).pop(); t2 = '먼저 ' + ymTxt(ps ? ps[0] : qd(a[kA]) ? a[kA] : a[kL]); }
       else if (fq){ cls = a.F.thin ? 'd2 th' : 'd2'; D = 40; t2 = '▼' + pct(a.F.drop) + '%'; }
       if (cls){ D = Math.round(D * big); const fs = D < 56 ? ' style="font-size:11px"' : '', nm = esc(a.n).replace(/\(/, '<br>(').replace(/^([^<]{3,}?)·(?=.{3,})/, '$1·<br>');
         cc.push({ a, pos, Dm: D, x0: o.x, y0: o.y, x: o.x, y: o.y, w: cls === 'n' ? .5 : cls === 'o' ? .6 : 1, z: cls === 'n' ? 48 : cls === 'o' ? 47 : cls[0] === 'd' ? 46 : 44,
           html: `<div class="fx-lc ${cls}" style="width:${D}px;height:${D}px" title="${esc(a.n + ' · ' + t2 + ' · 대장 ' + a.lead.join(', ') + (fq ? ' · ' + fallTxt(a) : ''))}"><b${fs}>${nm}</b><span>${esc(t2)}</span>${dr != null && cls[0] !== 'd' ? `<i class="dn" title="${esc(fallTxt(a))}">▼${pct(dr)}%</i>` : ''}</div>` });
         return; }
-      const k = qd(a[kA]) ? 'p' : qd(a[kL]) ? 'h' : 'w', tt = a.n + ' · ' + (k === 'p' ? ymTxt(a[kA]) + ' 동네 전체로 번짐(지난 일)' : k === 'h' ? ymTxt(a[kL]) + ' 대장 전고점 넘음(지난 일), 동네 전체는 아직' : '아직 전고점 전');
+      const k = sc.rise ? (uq ? 'p' : u && u.st.some(x => x[0] && lcQof(x[0]) <= q) ? 'h' : 'w') : qd(a[kA]) ? 'p' : qd(a[kL]) ? 'h' : 'w', tt = a.n + ' · ' + (sc.rise ? (uq ? '이번 분기 신고가 · 1년 전보다 ' + sg(uq[0]) : k === 'h' ? '앞서 급등, 이번 분기 신고가 없음' : u ? '이번 분기 신고가 없음' : '거래가 적어 값 없음') : k === 'p' ? ymTxt(a[kA]) + ' 동네 전체로 번짐(지난 일)' : k === 'h' ? ymTxt(a[kL]) + ' 대장 전고점 넘음(지난 일), 동네 전체는 아직' : '아직 전고점 전');
       const m = new NV.Marker({ map, position: pos, zIndex: k === 'w' ? 30 : 31, icon: { anchor: new NV.Point(5, 5), content: `<div class="fx-dot ${k}" title="${esc(tt)}"></div>` } });
       NV.Event.addListener(m, 'click', () => popLC(a, hub)); F.labs.push(m);
     });
@@ -666,6 +721,12 @@
   }
   function popLC(a, hub){
     const el = A.mapEl.querySelector('#fxPop'); if (!el) return; const M = F.lc.meta.months;
+    if (a.u){ const u = a.u;   // 구·시 단위(2019~2021)
+      el.innerHTML = `<div class="h"><div><b>${esc(a.n)}</b><small>구·시 전체 · 단지 ${a.k}곳 · 같은 단지끼리 견준 실거래 가격 지수</small></div><button type="button" aria-label="닫기">✕</button></div>
+        <div class="nt">연간 상승: ${['2019', '2020', '2021'].map(y => y + '년 ' + (u.yr[y] != null ? sg(u.yr[y]) : '—')).join(' · ')}</div>
+        <div class="nt">급등 시작(6개월 6% 이상 + 신고가): ${u.st.length ? u.st.map(x => ymTxt(x[0])).join(', ') : '없음'}${u.top ? ' · 2021~22 가장 높은 달 ' + ymTxt(u.top) : ''}</div>
+        <div class="nt">확대하면 생활권·법정동 단위로 보입니다.</div>`;
+      el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; }; return; }
     const W = 280, H = 120, P = 26, ser = (k, f, t) => M.map((m, i) => [m, a[k][i]]).filter(x => x[1] != null && x[0] >= f && x[0] <= t);
     const all = ser('s', 0, 999999).concat(ser('ls', 0, 999999)); if (all.length < 3){ el.hidden = true; return; }
     const ym = (m) => Math.floor(m / 100) * 12 + (m % 100 - 1), x0 = ym(M[0]), x1 = ym(M[M.length - 1]), vs = all.map(x => x[1]).concat([1]), lo = Math.min(...vs) - .03, hi = Math.max(...vs) + .03;
@@ -683,17 +744,19 @@
     </svg>`;
     const { sc } = lcSet(), [kL, kA] = lcKeys(F.qk), inA = sc.ar.filter(x => x[1] === a.id).map(x => [(hub ? F.lc.hubs : F.lc.areas).find(b => b.id === x[0]), x[3]]).filter(x => x[0]);
     const sub = `${a.gu.replace('특별시', '').replace('광역시', '')} · ${hub ? '큰 생활권' : a.id[0] === 'D' ? '법정동' : '생활권'} · 200세대 이상 ${a.k}곳${a.ln && a.ln.length ? ' · ' + a.ln.join('·') : ''}`;
+    const u = F.up && upOf(a, hub), upTx = u ? '2019~2021 연간 ' + ['2019', '2020', '2021'].map(y => y.slice(2) + '년 ' + (u.yr[y] != null ? sg(u.yr[y]) : '—')).join(' · ') + (u.st.length ? ' · 급등 시작 ' + u.st.map(x => ymTxt(x[0])).join(', ') : '') + (u.top ? ' · 2021~22 가장 높은 달 ' + ymTxt(u.top) : '') : '';
     const own = (F.lc.owner || []).filter(o => (o.to === a.id || o.from === a.id) && +o.q <= +F.qk);
     el.innerHTML = `<div class="h"><div><b>${esc(a.n)}</b><small>${esc(sub)}</small></div><button type="button" aria-label="닫기">✕</button></div>${svg}
       <div class="nt"><b style="color:#E8590C">주황 선</b> = 대장 ${a.lead.length}곳(${esc(a.lead.join(', '))}) · <b style="color:#1E3A8A">남색 선</b> = 동네 전체(중앙값). 2022까지는 2006~10 전고점, 2023부터는 2021~22 전고점 대비(실거래). 오른쪽 회색 = 신고 중인 달(11·12월).</div>
       <div class="nt">대장 넘음 ${a[kL] ? ymTxt(a[kL]) : '—'} · 동네 전체 ${a[kA] ? ymTxt(a[kA]) : '—'}${a.hasA ? '' : ' · 2014년 무렵은 자료가 없는 곳(새 아파트 등)'}</div>
-      ${a.F && +F.qk >= 20214 ? `<div class="nt" style="color:#1864AB"><b>${esc(fallTxt(a))}</b></div>` : ''}
+      ${upTx ? `<div class="nt" style="color:#9A3412">${esc(upTx)}</div>` : ''}
+      ${a.F && (+F.qk >= 20214 || a.F.d19) ? `<div class="nt" style="color:#1864AB"><b>${esc(fallTxt(a))}</b></div>` : ''}
       ${inA.length ? `<div class="nt">이번 분기 화살표: ${inA.map(([b, l]) => esc(b.n) + (l ? '(' + esc(l) + ')' : '')).join(', ')} → ${esc(a.n)}. 먼저 오른 곳일 뿐, 원인이라는 뜻은 아님.</div>` : ''}
       ${own.map(o => `<div class="nt" style="color:#7B2CBF"><b>대표님 해석(자료 아님)</b> ${esc(o.from.slice(2))} → ${esc(o.to.slice(2))}${o.line ? ' · ' + esc(o.line) : ''}: ${esc(o.why)}</div>`).join('')}
       <div class="nt">법정동: ${esc(a.dongs.join(' '))}</div>`;
     el.hidden = false; el.querySelector('button').onclick = () => { el.hidden = true; };
   }
-  const fallTxt = (a) => a.F && a.F.d22 ? '하락: ' + ymTxt(a.F.pk) + ' 고점 → ' + ymTxt(a.F.d22.tm) + ' 바닥 -' + pct(a.F.d22.drop) + '% (' + a.F.d22.months + '개월, 실거래' + (a.F.thin ? ' · 거래 적어 확실치 않음' : '') + ')' : a.F ? '하락: ' + ymTxt(a.F.pk) + ' 고점 → ' + ymTxt(a.F.from) + '부터 · ' + ymTxt(a.F.last) + ' 기준 -' + pct(a.F.drop) + '% (실거래, 최근 3개월 ' + a.F.nt + '건' + (a.F.kb != null ? ' · KB ' + (a.F.kb < -0.001 ? '-' + (Math.round(-a.F.kb * 1000) / 10) + '%' : '아직 안 내림') : '') + (a.F.thin ? ' · 거래 적어 확실치 않음' : '') + ')' : '';
+  const fallTxt = (a) => a.F && a.F.d19 ? '하락: ' + ymTxt(a.F.pk) + ' 고점 → ' + ymTxt(a.F.d19.tm) + ' 바닥 -' + pct(a.F.d19.drop) + '% (실거래' + (a.F.thin ? ' · 거래 적어 확실치 않음' : '') + ')' : a.F && a.F.d22 ? '하락: ' + ymTxt(a.F.pk) + ' 고점 → ' + ymTxt(a.F.d22.tm) + ' 바닥 -' + pct(a.F.d22.drop) + '% (' + a.F.d22.months + '개월, 실거래' + (a.F.thin ? ' · 거래 적어 확실치 않음' : '') + ')' : a.F ? '하락: ' + ymTxt(a.F.pk) + ' 고점 → ' + ymTxt(a.F.from) + '부터 · ' + ymTxt(a.F.last) + ' 기준 -' + pct(a.F.drop) + '% (실거래, 최근 3개월 ' + a.F.nt + '건' + (a.F.kb != null ? ' · KB ' + (a.F.kb < -0.001 ? '-' + (Math.round(-a.F.kb * 1000) / 10) + '%' : '아직 안 내림') : '') + (a.F.thin ? ' · 거래 적어 확실치 않음' : '') + ')' : '';
   function syncBarLC(b){
     const Q = lcQs(), j = Math.max(0, Q.indexOf(F.qk)), rg = b.querySelector('input'); rg.max = Q.length - 1; rg.value = j;
     const live = +F.qk >= lcQof(+F.lc.meta.asof);
@@ -708,6 +771,7 @@
     const gl = [...grp].slice(0, 4).map(([m, ns]) => ymTxt(m) + ' ' + ns.slice(0, 4).join('·') + (ns.length > 4 ? ' 외 ' + (ns.length - 4) : ''));
     const ft = seq.length ? '<br><span style="color:#1864AB;font-weight:700">▼ 내리기 시작' + (hub ? '' : '(이 화면)') + ': ' + esc(gl.join(' → ')) + (grp.size > 4 ? ' → …' : '') + (nf.length ? ' · 이번 분기 새로 ' + nf.length + '곳' : '') + '</span>' : (+F.qk >= 20214 ? '<br><span style="color:#1864AB">▼ 고점보다 내리기 시작한 곳 없음</span>' : '');
     let head = sc.tx || lcQt(F.qk), ft22 = ft;
+    if (sc.rise || is19d(F.qk)){ const gt = guLine(F.qk); ft22 = (gt ? '<br><span style="color:#9A3412;font-weight:700">' + esc(gt) + '</span>' : '') + (is19d(F.qk) || is22(F.qk) ? ft : ''); }
     if (F.dn && is22(F.qk)){   // 9차: 전체 하락 한 줄(큰 생활권 기준)
       const H = F.lc.hubs, D = H.map(a => F.dn.hubs[a.id]).filter(Boolean), v = D.map(d => d.q[F.qk]).filter(x => x != null), n = (t) => v.filter(x => x <= -t).length;
       if (v.length >= D.length * .2){ const med = D.map(d => d.months).sort((a, b) => a - b)[D.length >> 1];
@@ -715,10 +779,10 @@
         if (hub) ft22 = ft.replace(/^<br>/, '<br>'); } }
     b.querySelector('#fxTx').innerHTML = '<b>' + esc(head) + '</b>' + ft22 + '<br><span class="cau">화살표 = 오른(내린) 순서이며 원인이라는 뜻은 아님' + (live ? ' · 11·12월은 신고 중(하락 판단에서 뺌)' : '') + '</span>';
     const ic = (c, w) => `<i class="fx-lc ${c}" style="width:14px;height:14px;border-width:${w}px;box-shadow:none"></i>`, ln = (c, dash) => `<i style="width:18px;height:0;border-top:3px ${dash ? 'dashed' : 'solid'} ${c};border-radius:0"></i>`;
-    b.querySelector('#fxLg').innerHTML = `<span>${ic('o', 3)}대장만 넘음</span><span>${ic('n', 2)}동네 전체</span><span>${ic('d', 2)}하락 시작</span><span>${ln('#C92A2A')}오름 순서</span><span>${ln('#1864AB')}▼하락 순서</span><span>${ln('#7B2CBF', 1)}대표님 해석</span><span>${ic('s', 2)}먼저 오른 곳</span><span><i class="fx-dot p"></i>지난 분기</span><span><i class="fx-dot h"></i>대장만 지남</span><span><i class="fx-dot w"></i>아직</span>`;
+    b.querySelector('#fxLg').innerHTML = `<span>${ic('o', 3)}${sc.rise ? '신고가(1년 상승률)' : sc.early ? '1년 상승' : '대장만 넘음'}</span><span>${ic('n', 2)}${sc.rise ? '급등 시작' : '동네 전체'}</span><span>${ic('d', 2)}하락 시작</span><span>${ln('#C92A2A')}오름 순서</span><span>${ln('#1864AB')}▼하락 순서</span><span>${ln('#7B2CBF', 1)}대표님 해석</span><span>${ic('s', 2)}먼저 오른 곳</span><span><i class="fx-dot p"></i>${sc.rise ? '신고가' : '지난 분기'}</span><span><i class="fx-dot h"></i>${sc.rise ? '앞서 급등' : '대장만 지남'}</span><span><i class="fx-dot w"></i>${sc.rise ? '신고가 없음' : '아직'}</span>`;
     const nt = b.querySelector('#fxNt'), open = !!nt.querySelector('details[open]');
     nt.innerHTML = '<details' + (open ? ' open' : '') + '><summary>ⓘ 기준</summary>' + esc((hub ? '멀리 = 큰 생활권 ' + F.lc.hubs.length + '곳, 확대하면 생활권·법정동 ' + F.lc.areas.length + '곳. ' : '생활권·법정동 = 200세대 이상 단지 3곳 이상. ')
-      + '실거래 기준(3개월 중앙값, 거래 4건 미만인 달은 비움). 2014~2022 = 2006~10 전고점, 2023~ = 2021~22 전고점. 화살표 = 1~4분기 앞서 오른 가장 가까운 곳 + 같은 1·7호선의 가장 가까운 곳. 하락 = 2022~23은 2021~22 고점(3개월 중앙값, 거래 10건 이상인 달) 대비, 2024년부터는 2024년 뒤 고점보다 3% 넘게 낮은 상태가 10월까지 이어짐. * 또는 점선 = 거래가 적고 KB로도 확인 안 됨.') + '</details>';
+      + '실거래 기준(3개월 중앙값, 거래 4건 미만인 달은 비움). 2014~2018 = 2006~10 전고점, 2023~ = 2021~22 전고점. 2019~2022 = 새 신고가(2006년부터 가장 높은 값, 같은 단지끼리 견준 가격 지수, 3개월 거래 6건 이상): 급등 시작 = 6개월 6% 이상 오르며 신고가, 원의 % = 1년 전보다. 화살표 = 1~4분기 앞서 오른 가장 가까운 곳 + 같은 1·7호선의 가장 가까운 곳. 하락 = 2022~23은 2021~22 고점(3개월 중앙값, 거래 10건 이상인 달) 대비, 2024년부터는 2024년 뒤 고점보다 3% 넘게 낮은 상태가 10월까지 이어짐. * 또는 점선 = 거래가 적고 KB로도 확인 안 됨.') + '</details>';
     mylocLift();
   }
   function pop(code, kind, f){
@@ -810,7 +874,7 @@
   }
   function setFlow(on){
     if (on && laOn()) LA.set(false);
-    F.on = on; const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
+    F.on = on; const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const tp = document.getElementById('fxTop'); if (tp) tp.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
     if (!on){ stopPlay(); const p = A.mapEl.querySelector('#fxPop'); if (p) p.hidden = true; mylocLift(); }
     A.relabel();
     if (on) load().then(() => { const Q = quarters(); F.mi = Q[Q.length - 1]; if (F.lc && !F.qk) F.qk = lcQs()[lcQs().length - 1]; A.redraw(); }, () => { F.on = false; if (btn) btn.setAttribute('aria-pressed', 'false'); A.toast('흐름 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); A.redraw(); });
@@ -881,8 +945,10 @@
   function toggleUnder(v){ st.under = v == null ? !st.under : !!v; A.groupsClear(); A.redraw(); }
   function ctlHtml(){
     return `<div class="cm84-fxc" id="fxCtl"><span class="seg" role="group" aria-label="가격 표시"><button type="button" data-pm="kb" aria-pressed="true">시세</button><button type="button" data-pm="py" aria-pressed="false">평당가</button></span>`
-      + `<select id="fxBadge" aria-label="말풍선 꼬리표">${BADGES.map(([k, t]) => `<option value="${k}">꼬리표: ${t}</option>`).join('')}</select><button type="button" id="fxBun" aria-pressed="true" title="청약홈 분양 단지 지도 표시 켜고 끄기(가격 순위·판정과 별개)">분양 단지</button><button type="button" id="fxBunL" title="청약홈 분양 단지 목록(정렬·지역·찾기)">분양 목록</button><button type="button" id="fxLa" aria-pressed="false" title="생활권(동네) 범위·이름, 누르면 단지와 동네 대장">생활권 보기</button></div>`;
+      + `<select id="fxBadge" aria-label="말풍선 꼬리표">${BADGES.map(([k, t]) => `<option value="${k}">꼬리표: ${t}</option>`).join('')}</select></div>`;
   }
+  // 10차: [분양 단지·분양 목록·생활권 보기] = 지도 위쪽, 즐겨찾기 옆(폰은 필터 줄 아래 한 줄)
+  const topHtml = () => `<div class="cm84-fxt" id="fxTop" role="group" aria-label="분양·생활권"><button type="button" id="fxBun" aria-pressed="true" title="청약홈 분양 단지 지도 표시 켜고 끄기(가격 순위·판정과 별개)">분양 단지</button><button type="button" id="fxBunL" title="청약홈 분양 단지 목록(정렬·지역·찾기)">분양 목록</button><button type="button" id="fxLa" aria-pressed="false" title="생활권(동네) 범위·이름, 누르면 단지와 동네 대장">생활권 보기</button></div>`;
   function setBadge(k){
     st.bm = k; try { localStorage.setItem('fxBadge1228', k); } catch (e) {}
     const s = A.mapEl.querySelector('#fxBadge'); if (s) s.value = k;
@@ -932,10 +998,10 @@
       document.getElementById('fxFlow').addEventListener('click', () => { const mt = tabs.querySelector('[data-l85-mode="map"]'); if (mt && !mt.classList.contains('active')) mt.click(); setFlow(!F.on); });
       document.head.insertAdjacentHTML('beforeend', '<style id="fxFlowCss">.map-head-l85 .mh-tabs button.fxflow{border-color:#C92A2A;color:#C92A2A}.map-head-l85 .mh-tabs button.fxflow[aria-pressed="true"]{background:#C92A2A;color:#fff}</style>');
     } else if (vb){ vb.insertAdjacentHTML('afterbegin', '<button type="button" id="fxFlow" aria-pressed="false">흐름 보기</button>'); vb.querySelector('#fxFlow').addEventListener('click', () => setFlow(!F.on)); if (A.VB98) A.VB98.unshift(['#fxFlow', '흐름 보기', '흐름 보기(전고점 회복률·신고가 대비 하락률)']); }
-    A.mapEl.insertAdjacentHTML('beforeend', bar() + ctlHtml()); wireBar(); if (A.frow) A.frow();
+    A.mapEl.insertAdjacentHTML('beforeend', bar() + ctlHtml()); A.mapEl.parentElement.insertAdjacentHTML('beforeend', topHtml()); wireBar(); if (A.frow) A.frow();
     A.mapEl.querySelectorAll('#fxCtl [data-pm]').forEach(b => b.addEventListener('click', () => setPm(b.dataset.pm)));
     A.mapEl.querySelector('#fxBadge').addEventListener('change', (e) => setBadge(e.target.value));
-    A.mapEl.querySelector('#fxBun').addEventListener('click', () => BUN && BUN.toggle()); A.mapEl.querySelector('#fxBunL').addEventListener('click', () => BUN && BUN.openList()); loadBun(); loadLa(); A.mapEl.querySelector('#fxLa').addEventListener('click', () => LA && LA.set(!LA.on));
+    document.getElementById('fxBun').addEventListener('click', () => BUN && BUN.toggle()); document.getElementById('fxBunL').addEventListener('click', () => BUN && BUN.openList()); loadBun(); loadLa(); document.getElementById('fxLa').addEventListener('click', () => LA && LA.set(!LA.on));
     try { const b = localStorage.getItem('fxBadge1228'); if (BADGES.some(x => x[0] === b)) setBadge(b); const p = localStorage.getItem('fxPm1228'); if (p === 'py' || p === 'kb') setPm(p); } catch (e) {}
     // 범례: 메달·별
     const lg = root.querySelector('#cm84Legend');

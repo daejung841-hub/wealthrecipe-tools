@@ -4,6 +4,13 @@
   const DIR = '../preview/benchmark-calculator/지도자료_202612/';
   const URL_ = DIR + 'bunyang_map_l1229b.json?v=1229b', ZONE_PAGE = '../preview/redevelopment-list/재개발_목록표.html';
   const Z_MIN = 12, PAGE = 60;
+  // 10차: 1순위 청약 경쟁률(build_cmpet163.py). 접수 < 일반공급 = 미달, 자료 없으면 지도·목록은 비움
+  const CMP_URL = DIR + 'bunyang_cmpet_l1229.json?v=1229a'; let C = { d: {} };
+  const pb = (o) => (/pblancNo=(\d+)/.exec(o.url || '') || [])[1];
+  const cmp = (o) => C.d[pb(o)] || null;
+  const rt = (v) => (v >= 100 ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(1)) + ':1';
+  const tagTx = (o) => { const c = cmp(o); return !c ? '' : c.q < c.s ? '미달' : rt(c.q / c.s); };
+  const n0 = (v) => Number(v).toLocaleString('ko-KR');
   const B = { on: true, d: null, m: [], wait: null, sort: 'new', area: '', q: '', n: PAGE, only: null, shown: 0, groups: 0 };
   try { if (localStorage.getItem('fxBun1229') === '0') B.on = false; } catch (e) {}
   let A = null, host = {};
@@ -36,7 +43,9 @@
   .fx-bp .it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #EEF2F7;background:none;padding:8px 0;cursor:pointer;font:inherit}
   .fx-bp .it b{display:block;font-size:13px;color:#0B1F4D}.fx-bp .it small{display:block;font-size:11.5px;color:#4B5563;line-height:1.45}
   .fx-bp .tg{display:inline-block;font-size:10px;font-weight:800;color:#06543E;background:#E6F6EF;border-radius:5px;padding:0 5px;margin-right:4px}
-  .fx-bp .tg.z{color:#1E3A8A;background:#E8EEFF}
+  .fx-bp .tg.z{color:#1E3A8A;background:#E8EEFF}.fx-bp .tg.c{color:#9A3412;background:#FFEDD5}.fx-bp .tg.u{color:#4B5563;background:#E5E7EB}
+  .fx-bp h4{margin:12px 0 0;font-size:12.5px;color:#06543E}
+  .fx-bun i u{text-decoration:none;margin-left:3px;color:#FFE08A}
   .fx-bp .more{width:100%;margin-top:8px;border:1px solid #0B7A5A;background:#fff;color:#0B7A5A;border-radius:8px;font:700 12px inherit;padding:8px;cursor:pointer}
   .fx-bp dl{display:grid;grid-template-columns:84px 1fr;gap:4px 8px;margin:10px 0 0;font-size:12px}.fx-bp dt{color:#6B7280}.fx-bp dd{margin:0;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}.fx-bp dd small{display:block;font-weight:500;color:#6B7280}
   .fx-bp table{width:100%;min-width:0!important;border-collapse:collapse;margin-top:10px;font-size:11.5px}.fx-bp th,.fx-bp td{padding:3px 4px;border:0;border-bottom:1px solid #EEF2F7;text-align:right;white-space:nowrap}.fx-bp th:first-child,.fx-bp td:first-child{text-align:left}.fx-bp th{color:#6B7280;font-weight:700}
@@ -46,7 +55,7 @@
   @media (max-width:767px){ .fx-bp{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;height:66%;border-radius:14px 14px 0 0} }`;
   function load() {
     if (B.d) return Promise.resolve(B.d);
-    if (!B.wait) B.wait = fetch(URL_).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { d.list.forEach((o, i) => { o.i = i; }); B.d = d; return d; }, e => { B.wait = null; throw e; });
+    if (!B.wait) B.wait = Promise.all([fetch(URL_).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch(CMP_URL).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, c]) => { if (c) C = c; B.cmpOk = !!c; d.list.forEach((o, i) => { o.i = i; }); B.d = d; return d; }, e => { B.wait = null; throw e; });
     return B.wait;
   }
   const hidden = () => !B.on || host.flowOn() || A.cxHidden() || host.boss();
@@ -55,7 +64,7 @@
     if (!A) return;
     B.m.forEach(m => m.setMap(null)); B.m = [];
     const map = A.map(); if (!map) return;
-    const NV = A.NV(), zm = map.getZoom(), chip = A.mapEl.querySelector('#fxBun'); if (chip) chip.setAttribute('aria-pressed', String(B.on));
+    const NV = A.NV(), zm = map.getZoom(), chip = document.getElementById('fxBun'); if (chip) chip.setAttribute('aria-pressed', String(B.on));
     if (hidden() || zm < Z_MIN) return;
     if (!B.d) { load().then(draw).catch(() => {}); return; }
     const v = A.view(), placed = [], boxes = [];
@@ -63,19 +72,19 @@
     B.d.list.forEach(o => {   // 자료는 모집공고 최신순
       if (o.lat == null || o.lat < v.sw.lat() || o.lat > v.ne.lat() || o.lng < v.sw.lng() || o.lng > v.ne.lng()) return;
       const p = v.proj.fromCoordToOffset(new NV.LatLng(o.lat, o.lng)), x = p.x, y = p.y;
-      const near = placed.find(g => Math.abs(g.x - x) < 40 && Math.abs(g.y - y) < 22);
+      const hw = tagTx(o) ? 34 : 18, near = placed.find(g => Math.abs(g.x - x) < g.hw + hw + 4 && Math.abs(g.y - y) < 22);
       if (near) { near.list.push(o); return; }
-      const g = { x, y, o, list: [o] }; placed.push(g); boxes.push({ l: x - 18, r: x + 18, t: y - 11, b: y + 11 });
+      const g = { x, y, o, hw, list: [o] }; placed.push(g); boxes.push({ l: x - 18, r: x - 18 + hw * 2, t: y - 11, b: y + 11 });
     });
     B.shown = 0; B.groups = 0;
     placed.forEach(g => {
       let nm = '';
       if (g.list.length === 1 && zm >= 14) {
-        const t = g.o.n.length > 14 ? g.o.n.slice(0, 13) + '…' : g.o.n, box = { l: g.x + 19, r: g.x + 19 + t.length * 11 + 10, t: g.y - 9, b: g.y + 9 };
+        const t = g.o.n.length > 14 ? g.o.n.slice(0, 13) + '…' : g.o.n, box = { l: g.x - 15 + g.hw * 2, r: g.x - 15 + g.hw * 2 + t.length * 11 + 10, t: g.y - 9, b: g.y + 9 };
         if (!hit(box)) { boxes.push(box); nm = '<span>' + esc(t) + '</span>'; }
       }
       const many = g.list.length > 1; many ? B.groups++ : B.shown++;
-      const mk = new NV.Marker({ map, position: new NV.LatLng(g.o.lat, g.o.lng), zIndex: 90, title: many ? g.list.map(o => o.n).join(', ') : g.o.n, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-bun" data-bun="${g.o.i}"><i>${many ? '분양 ' + g.list.length : '분양'}</i>${nm}</div>` } });
+      const mk = new NV.Marker({ map, position: new NV.LatLng(g.o.lat, g.o.lng), zIndex: 90, title: many ? g.list.map(o => o.n).join(', ') : g.o.n, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-bun" data-bun="${g.o.i}"><i>${many ? '분양 ' + g.list.length : '분양' + (tagTx(g.o) ? '<u>' + tagTx(g.o) + '</u>' : '')}</i>${nm}</div>` } });
       NV.Event.addListener(mk, 'click', () => many ? openList(g.list) : openOne(g.o));
       B.m.push(mk);
     });
@@ -102,7 +111,7 @@
     return `<div class="nt">${L.length.toLocaleString('ko-KR')}곳 · ${SORTS[B.sort][0]}</div>` + L.slice(0, B.n).map(o => {
       const head = B.sort === 'new' ? o.d.slice(0, 4) + '년 ' + (+o.d.slice(5, 7)) + '월 공고' : B.sort === 'move' ? (o.mv ? o.mv.slice(0, 4) + '년 입주 예정' : '입주 시기 없음') : o.r;
       const h = head !== last ? `<div class="nt"><b>${esc(head)}</b></div>` : ''; last = head;
-      return h + `<button type="button" class="it" data-i="${o.i}"><b>${esc(o.n)}</b><small>${esc(o.r + ' ' + place(o))} · ${o.hh.toLocaleString('ko-KR')}세대 · ${range(o) || '분양가 없음'}</small><small>공고 ${ym(o.d)} · 입주 ${o.mv ? esc(o.mv.slice(2)) : '—'}${o.lat == null ? ' · 지도 위치 없음' : ''}</small>${o.biz ? '<span class="tg">' + esc(o.biz) + '</span>' : ''}${o.z ? '<span class="tg z">재개발 목록표</span>' : ''}</button>`;
+      return h + `<button type="button" class="it" data-i="${o.i}"><b>${esc(o.n)}</b><small>${esc(o.r + ' ' + place(o))} · ${o.hh.toLocaleString('ko-KR')}세대 · ${range(o) || '분양가 없음'}</small><small>공고 ${ym(o.d)} · 입주 ${o.mv ? esc(o.mv.slice(2)) : '—'}${o.lat == null ? ' · 지도 위치 없음' : ''}</small>${tagTx(o) ? '<span class="tg ' + (tagTx(o) === '미달' ? 'u">1순위 미달' : 'c">경쟁률 ' + tagTx(o)) + '</span>' : ''}${o.biz ? '<span class="tg">' + esc(o.biz) + '</span>' : ''}${o.z ? '<span class="tg z">재개발 목록표</span>' : ''}</button>`;
     }).join('') + (L.length > B.n ? `<button type="button" class="more" data-more="1">더 보기 (${(L.length - B.n).toLocaleString('ko-KR')}곳 남음)</button>` : '');
   }
   function openList(only) {
@@ -116,6 +125,15 @@
         <div class="bd">${rowsHtml()}</div>`;
       p.hidden = false; p.dataset.view = 'list'; host.hideCard();
     }).catch(() => A.toast('분양 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'));
+  }
+  // 정보 창의 경쟁률: 전체 평균 + 주택형별(해당지역·기타지역·기타경기는 청약홈이 낸 값 그대로)
+  function cmpHtml(o) {
+    const c = cmp(o);
+    if (!c) return `<h4>1순위 청약 경쟁률</h4><div class="nt">${!B.cmpOk ? '경쟁률 자료를 받지 못함' : o.rc && o.rc[1] && o.rc[1] >= B.d.meta.got ? '자료 없음(청약 접수 전이거나 집계 전)' : '자료 없음'}</div>`;
+    const gg = c.t.some(x => x && x[4] !== ''), one = (v) => v === '' ? '—' : v === '미달' ? '미달' : rt(v);
+    return `<h4>1순위 청약 경쟁률 — ${c.q < c.s ? '전체 미달' : '평균 ' + rt(c.q / c.s)}</h4><div class="nt">접수 ${n0(c.q)}건 ÷ 일반공급 ${n0(c.s)}세대</div>
+      <table><thead><tr><th>주택형</th><th>일반</th><th>접수</th><th>경쟁률</th><th>해당</th><th>기타</th>${gg ? '<th>경기</th>' : ''}</tr></thead><tbody>${o.types.map((t, i) => { const x = c.t[i]; return x ? `<tr><td>${esc(t[0])}</td><td>${n0(x[0])}</td><td>${n0(x[1])}</td><td><b>${x[1] < x[0] ? '미달' : x[0] ? rt(x[1] / x[0]) : '—'}</b></td><td>${one(x[2])}</td><td>${one(x[3])}</td>${gg ? '<td>' + one(x[4]) + '</td>' : ''}</tr>` : `<tr><td>${esc(t[0])}</td><td colspan="${gg ? 6 : 5}">자료 없음</td></tr>`; }).join('')}</tbody></table>
+      <div class="nt">경쟁률 = 1순위 접수(모든 지역) ÷ 일반공급. 접수가 세대 수보다 적으면 '미달'. 특별공급·2순위는 뺌. '해당·기타' 칸은 청약홈이 낸 지역별 값(—는 값 없음).</div>`;
   }
   function openOne(o, fromList) {
     const p = panel(), prev = fromList ? p.querySelector('.bd') : null; if (prev) B.top = prev.scrollTop;
@@ -137,6 +155,7 @@
       ${row('시공', esc(o.bd))}
       </dl>
       ${o.types.length ? `<table><thead><tr><th>주택형(전용)</th><th>공급㎡</th><th>세대</th><th>분양가(최고)</th></tr></thead><tbody>${o.types.map(t => `<tr><td>${esc(t[0])}</td><td>${t[1] || '—'}</td><td>${t[3] || '—'}</td><td>${t[2] ? eok(t[2]) : '—'}</td></tr>`).join('')}</tbody></table>` : '<div class="nt">주택형·분양가 자료가 없음</div>'}
+      ${cmpHtml(o)}
       ${o.z ? `<a class="lk" href="${ZONE_PAGE}#zone=${encodeURIComponent(o.z)}" target="_blank" rel="noopener">재개발 목록표에서 '${esc(o.zn)}' 구역 보기${o.zl === '확실' ? '' : ' (추정 연결)'}</a>` : ''}
       ${o.url ? `<a class="lk sub" href="${esc(o.url)}" target="_blank" rel="noopener">청약홈 공고 보기</a>` : ''}
       <div class="nt">청약홈(한국부동산원) 분양정보 공개자료, ${esc(B.d.meta.got)} 받음. 분양가는 주택형별 모집공고 최고가.</div></div>`;

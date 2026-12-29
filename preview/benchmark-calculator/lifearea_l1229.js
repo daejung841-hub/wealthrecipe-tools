@@ -21,9 +21,12 @@
   .fx-mb em{font-style:normal;font-size:10px;line-height:15px;min-width:15px;text-align:center;border-radius:8px;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);padding:0 2px}
   .fx-mb b{color:#0B1F4D;background:rgba(255,255,255,.94);border:1px solid #C7D2FE;border-radius:5px;padding:0 4px}
   .fx-lp .it{display:flex;align-items:baseline;gap:6px}.fx-lp .it b{flex:1;min-width:0}.fx-lp .it span{flex:none;font-size:12px;font-weight:800;color:#1E3A8A}
-  .fx-lp .md{display:inline-block;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:4px}
-  @media (max-width:767px){ .fx-lg2{bottom:auto;top:106px;left:10px;transform:none;max-width:calc(100% - 90px);justify-content:flex-start;font-size:11px;gap:2px 8px;padding:5px 8px} }`;
-  const STAR = { 1: ['#FFC928', '#5C3D00', '금'], 2: ['#D9E1EA', '#1F2A36', '은'], 3: ['#E08A45', '#fff', '동'] };
+  .fx-lp .md{display:inline-flex;align-items:center;gap:1px;font-size:10px;font-weight:800;color:#4B5563;margin-right:5px;vertical-align:middle;white-space:nowrap}.fx-lp .md svg{display:block}
+  .fx-la small svg{vertical-align:-3px;margin-right:2px}.fx-mb svg{display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}.fx-mb em{background:#fff;color:#374151}
+  @media (max-width:767px){ .fx-lg2{bottom:auto;top:134px;left:10px;transform:none;max-width:calc(100% - 90px);justify-content:flex-start;font-size:11px;gap:2px 8px;padding:5px 8px} }`;
+  // 10차: 순위는 글자(금·은·동) 대신 지도와 같은 메달 모양. 메달은 1~3위만, 4위부터는 숫자 글만
+  const medal = (n, w) => host.medal(n).replace('class="fxm"', `class="fxla-m" width="${w}" height="${Math.round(w * 26 / 22)}" role="img" aria-label="${n}위"`);
+  const tag = (kind, n) => `<span class="md">${kind}${n <= 3 ? medal(n, 17) : ' ' + n + '위'}</span>`;
   function load() {
     if (V.d) return Promise.resolve(V.d);
     if (!V.wait) V.wait = fetch(URL_).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { V.d = d; return d; }, e => { V.wait = null; throw e; });
@@ -74,16 +77,17 @@
       const poly = new NV.Polygon({ map, paths: [hull(g).map(p => new NV.LatLng(p[1], p[0]))], fillColor: g.col, fillOpacity: sel ? .28 : g.zone ? .17 : .05, strokeColor: sel ? '#0B1F4D' : g.col, strokeWeight: sel ? 3 : g.zone ? 2 : 1.2, strokeStyle: g.zone ? 'solid' : 'shortdash', strokeOpacity: g.zone ? .95 : .75, clickable: true, zIndex: sel ? 22 : g.zone ? 20 : 15 });
       NV.Event.addListener(poly, 'click', () => open(g)); V.layers.push(poly);
       if (zm < NAMED_Z && !g.zone) return;
-      const o = v.proj.fromCoordToOffset(new NV.LatLng(g.lat, g.lng)), one = zm >= NAME1_Z && g.top[0] ? '금 ' + g.top[0].it.name : '';
-      const w = Math.max(g.label.length * 13 + 22, one.length * 10.5), h = one ? 38 : 22, b = { l: o.x - w / 2, r: o.x + w / 2, t: o.y - h / 2, b: o.y + h / 2 };
+      const o = v.proj.fromCoordToOffset(new NV.LatLng(g.lat, g.lng)), t0 = zm >= NAME1_Z ? g.top[0] : null, one = t0 ? t0.it.name : '', r0 = t0 ? (t0.m.r || t0.m.s) : 0;
+      const w = Math.max(g.label.length * 13 + 22, one ? one.length * 10.5 + 16 : 0), h = one ? 38 : 22, b = { l: o.x - w / 2, r: o.x + w / 2, t: o.y - h / 2, b: o.y + h / 2 };
       if (hit(b)) return; boxes.push(b); labels++;
-      const m = new NV.Marker({ map, position: new NV.LatLng(g.lat, g.lng), zIndex: g.zone ? 70 : 50, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-la${g.zone ? '' : ' d'}" style="--c:${g.col}" data-la="${esc(g.k)}"><b>${esc(g.label)}</b>${one ? '<small>' + esc(one) + '</small>' : ''}</div>` } });
+      const m = new NV.Marker({ map, position: new NV.LatLng(g.lat, g.lng), zIndex: g.zone ? 70 : 50, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-la${g.zone ? '' : ' d'}" style="--c:${g.col}" data-la="${esc(g.k)}"><b>${esc(g.label)}</b>${one ? '<small>' + (r0 <= 3 ? medal(r0, 13) : '') + esc(one) + '</small>' : ''}</div>` } });
       NV.Event.addListener(m, 'click', () => open(g)); V.layers.push(m);
     });
     const g = V.sel && G.find(x => x.k === V.sel);
     if (g && zm >= NAMED_Z) g.mem.forEach(x => {   // 고른 생활권의 구성원: 대장은 별·순위, 나머지는 점
       const s = x.m && x.m.z === g.name && x.m.s, gm = x.m && x.m.g, top = s || gm;
-      const html = `<div class="fx-mb" style="--c:${g.col}" title="${esc(x.it.name)}">${gm ? '<em style="background:#1E3A8A;color:#fff">구' + gm + '</em>' : ''}${s ? '<em style="background:' + STAR[s][0] + ';color:' + STAR[s][1] + '">★' + (x.m.r || s) + '</em>' : ''}${top ? (zm >= 14 ? '<b>' + esc(x.it.name) + '</b>' : '') : '<i></i>'}</div>`;
+      const mk1 = (n, gu) => (gu ? '<em>구' + (n <= 3 ? '' : ' ' + n) + '</em>' : '') + (n <= 3 ? medal(n, gu ? 17 : 19) : gu ? '' : '<em>' + n + '</em>');
+      const html = `<div class="fx-mb" style="--c:${g.col}" title="${esc(x.it.name)}">${gm ? mk1(gm, true) : ''}${s ? mk1(x.m.r || s, false) : ''}${top ? (zm >= 14 ? '<b>' + esc(x.it.name) + '</b>' : '') : '<i></i>'}</div>`;
       const m = new NV.Marker({ map, position: new NV.LatLng(x.it.lat, x.it.lng), zIndex: top ? 90 - (x.m.r || x.m.s || x.m.g) : 40, icon: { anchor: new NV.Point(0, 0), content: html } });
       NV.Event.addListener(m, 'click', () => A.open(x.it)); V.layers.push(m);
     });
@@ -108,7 +112,7 @@
     const row = (x) => {
       const s = x.m && x.m.z === g.name && x.m.s, rk = s ? (x.m.r || s) : 0, gm = x.m && x.m.g;
       let cur = ''; try { const f = A.info(x.it); if (f && f.cur != null) cur = eok(f.cur) + (f.p === 25 ? ' (25평)' : ''); } catch (e) {}
-      return `<button type="button" class="it" data-id="${esc(x.it.id)}"><b>${s ? '<span class="md" style="background:' + STAR[s][0] + ';color:' + STAR[s][1] + '">' + (rk <= 3 ? STAR[s][2] : rk + '위') + '</span>' : ''}${gm ? '<span class="md" style="background:#1E3A8A;color:#fff">구 대장 ' + gm + '</span>' : ''}${esc(x.it.name)}<small>${x.it.units ? Number(x.it.units).toLocaleString('ko-KR') + '세대' : ''}${x.it.built ? ' · ' + x.it.built + '년' : ''}</small></b><span>${cur}</span></button>`;
+      return `<button type="button" class="it" data-id="${esc(x.it.id)}"><b>${s ? tag('동네', rk) : ''}${gm ? tag('구', gm) : ''}${esc(x.it.name)}<small>${x.it.units ? Number(x.it.units).toLocaleString('ko-KR') + '세대' : ''}${x.it.built ? ' · ' + x.it.built + '년' : ''}</small></b><span>${cur}</span></button>`;
     };
     const rest = g.mem.filter(x => !g.top.includes(x));
     p.innerHTML = `<header><b>${esc(g.label)} <small>${esc(g.zone ? '손으로 정한 생활권' : '법정동 ' + g.where)}</small></b><button type="button" data-x="1" aria-label="닫기">✕</button></header>
@@ -118,7 +122,7 @@
   }
   function set(on) {
     V.on = on; if (!on) { V.sel = null; const p = A.mapEl.querySelector('#fxLp'); if (p) p.hidden = true; }
-    const b = A.mapEl.querySelector('#fxLa'); if (b) b.setAttribute('aria-pressed', String(on));
+    const b = document.getElementById('fxLa'); if (b) b.setAttribute('aria-pressed', String(on));
     if (on) host.entered();
     A.redraw();
     if (on && A.map().getZoom() < 11) A.toast('생활권은 지도를 조금 더 확대하면 보여요.');
