@@ -4,15 +4,16 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
 <base href="../../redevelopment-list/"><!-- 시험 주소: 바뀌지 않은 자료는 원래 폴더에서 -->
-<script>/* 시험 주소(미리보기) 표시 — preview 폴더 전용 */document.addEventListener("DOMContentLoaded",function(){if(window.top!==window)return;var d=document.createElement("div");d.id="previewBannerTest";d.textContent="시험 주소(미리보기) — 실제 사이트 아님";d.setAttribute("style","position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483646;background:#b91c1c;color:#fff;font:600 12px/1.5 sans-serif;padding:2px 12px;border-radius:0 0 8px 8px;pointer-events:none;opacity:.92;white-space:nowrap");document.body.appendChild(d);});</script>
+<script>/* 작업146(12-29): 시험판 표시 — 주소에 /preview/ 가 있을 때만 켜짐(실제 사이트로 복사돼도 안 보임) */(function(){if(location.pathname.indexOf("/preview/")<0)return;var P="[시험판] ",fix=function(){if(document.title.indexOf(P)!==0)document.title=P+document.title;};document.addEventListener("DOMContentLoaded",function(){fix();var t=document.querySelector("title");if(t&&window.MutationObserver)new MutationObserver(fix).observe(t,{childList:true,characterData:true,subtree:true});if(window.top!==window||document.getElementById("previewBannerTest"))return;var d=document.createElement("div");d.id="previewBannerTest";d.textContent="시험판 · 실제 사이트와 다를 수 있어요";d.setAttribute("style","position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483646;background:#c2410c;color:#fff;font:700 11px/16px sans-serif;letter-spacing:-.2px;padding:1px 10px 2px;border-radius:0 0 7px 7px;pointer-events:none;opacity:.93;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)");document.body.appendChild(d);});})();</script>
 <script>(function(){try{
+  window.RT_MAP_DIR=location.pathname.indexOf('/preview/')>=0?location.pathname.replace(/[^\/]*\/[^\/]*$/,'redevelopment-map/'):'../redevelopment-map/';   // 작업146: 시험 주소에서는 지도도 시험판으로(<base>가 원래 폴더라 그대로 두면 실제 지도로 감)
   var d=document.documentElement,q=new URLSearchParams(location.search),H=location.hash,top=window.top===window.self;
   if(q.get('모드')==='팝업'&&q.get('열기')) window.__rtPop=true;   // 팝업 모드: 본문 표 그리기 등을 건너뜀
   var wantList=q.get('보기')==='목록'||q.has('열기'),explicit=/^#(zone|id)=/.test(H),authed=false;
   try{authed=sessionStorage.getItem(typeof SITE_AUTH_KEY==='string'?SITE_AUTH_KEY:'siteAuthed_v2')==='1';}catch(e){}
   if(top&&authed&&location.protocol!=='file:'&&!wantList&&!explicit){   // 기본 = 지도: 정해지기 전에는 목록·지도 둘 다 안 보이게(머리줄과 바탕만)
     d.classList.add('rt-view-hold');
-    var MAP='../redevelopment-map/'+encodeURIComponent('재개발_지도.html'),done=false;
+    var MAP=window.RT_MAP_DIR+encodeURIComponent('재개발_지도.html'),done=false;
     var rel=function(){if(done)return;done=true;d.classList.remove('rt-view-hold');};
     var t=setTimeout(rel,1500);
     fetch(MAP,{method:'HEAD',cache:'no-store'}).then(function(r){if(!r.ok)throw 0;if(done)return;clearTimeout(t);done=true;location.replace(MAP);}).catch(function(){clearTimeout(t);rel();});
@@ -3945,12 +3946,19 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   const txScope = (r) => { const o = rtOf(r); if (!o) return null; const N = (window.RT_TXN || {})[o.b.b]; if (!N) return null;
     const S = N[5] || {}, sub = o.self && o.mine && S[o.self] ? o.self : null; return { b: o.b.b, sub, n: sub ? S[sub][0] : N[0], low: sub ? S[sub][1] : N[1], all: N[2], mig: N[4], moa: r.sheet === '모아타운' && !!(o.b.town) }; };
   const GS_LOAD = {};   // 96차: 지번 상세 공시가 자료(구역별, 팝업 열 때만)
-  const gsFile = (b) => '공시가/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js';
+  const GS_V = '?v=20261229b';   // 작업146: 예전 파일이 캐시에 남지 않게 버전 꼬리
+  const gsFile = (b) => '공시가/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
   // 작업143(12-29 시험): 공시가 이력 보충 — 화면 파일에 2026 한 해 값만 있는 호는 PC에 받아 둔 국토교통부 공동주택가격 원자료(2005~2025)에서 이전 연도를 채운 보조 파일을 함께 읽음.
   //   기존 값은 바꾸지 않고, 한 해 값만 있는 호에만 앞쪽 연도를 붙임(원자료 2026 값이 화면 값과 같은 호만). 보조 파일이 없거나 못 읽어도 화면은 그대로
   const GSH_LOAD = {};
-  const gshFile = (b) => '../preview/redevelopment-list/공시가이력/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js';
-  const loadGsh = (b) => GSH_LOAD[b] || (GSH_LOAD[b] = new Promise((ok) => { if ((window.RT_GSH || {})[b]) return ok(); loadScript(gshFile(b), () => ok(), () => ok()); }));
+  const gshFile = (b) => '../preview/redevelopment-list/공시가이력/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
+  //   작업146: 못 읽으면 — 파일이 원래 없는 구역(404)은 조용히 넘어가고, 그 밖(끊김·막힘)은 1.5초 뒤 한 번 더. 그래도 못 읽으면 GSH_FAIL 표시 + 저장 안 함(다시 열면 재시도)
+  const GSH_FAIL = {};
+  const loadGsh = (b) => GSH_LOAD[b] || (GSH_LOAD[b] = new Promise((ok) => { if ((window.RT_GSH || {})[b]) return ok();
+    const good = () => { delete GSH_FAIL[b]; ok(); };
+    const gone = () => fetch(gshFile(b), { method: 'HEAD', cache: 'no-store' }).then((r) => r.status === 404, () => false);
+    const bad = () => { GSH_FAIL[b] = 1; delete GSH_LOAD[b]; delete GS_LOAD[b]; ok(); };
+    loadScript(gshFile(b), good, () => gone().then((g) => (g ? ok() : setTimeout(() => loadScript(gshFile(b) + '&r=2', good, () => gone().then((g2) => (g2 ? ok() : bad()))), 1500)))); }));
   const gshMerge = (b) => { const D = (window.RT_GS || {})[b], H = (window.RT_GSH || {})[b]; if (!D || !H || D.__gsh) return; D.__gsh = 1;
     Object.keys(H).forEach((k) => { const J = D.j && D.j[k]; if (!J) return; J.u.forEach((u) => { const f = H[k][u[2]]; if (f && u[3] === 2026 && u[4].length === 1) { u[3] = f[0]; u[4] = f[1].concat(u[4]); u[5] = 1; } }); }); };
   const loadGs = (b) => GS_LOAD[b] || (GS_LOAD[b] = Promise.all([new Promise((ok, no) => { if ((window.RT_GS || {})[b]) return ok(); loadScript(gsFile(b), () => ok(), () => { delete GS_LOAD[b]; no(); }); }), loadGsh(b)]).then(() => gshMerge(b)));
@@ -4077,7 +4085,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     sec.insertAdjacentHTML('beforeend', `<div class="rt-tx" data-rt-tx="${esc(sc.b)}"><h4 class="rt-txh">거래 내역</h4><div class="rt-txbody" data-rt-txbody><div class="rt-sub">거래 내역을 불러오는 중…</div></div></div>`);
     const body = sec.querySelector('[data-rt-txbody]');
     try { gsqAdd(sec, sc.b); } catch (e) { /* A 74: 공시가 지번 입력칸은 없어도 됨 */ }
-    Promise.all([loadTx(sc.b), loadGs(sc.b).catch(() => null)]).then(() => txRender(body, r), () => { body.innerHTML = '<div class="rt-sub">거래 내역을 불러오지 못했어요.</div>'; });   // 작업143: 공시가(이력)도 함께
+    Promise.all([loadTx(sc.b), loadGs(sc.b).catch(() => null)]).then(() => { txRender(body, r); if (GSH_FAIL[sc.b]) body.insertAdjacentHTML('afterbegin', '<div class="rt-sub" data-rt-gshfail style="color:#9CA3AF;font-size:12px;margin:0 0 4px">과거 공시가를 못 불러왔어요 · 새로고침해 주세요</div>'); }, () => { body.innerHTML = '<div class="rt-sub">거래 내역을 불러오지 못했어요.</div>'; });   // 작업143: 공시가(이력)도 함께
   }
   const txUsed = (x, sc) => (sc.sub ? !!x[16] : x[14] === 0);
   const txTag = (x, sc) => { if (txUsed(x, sc)) return ''; const w = String(x[17] || '');
@@ -4326,7 +4334,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     document.head.appendChild(st); })();
   // ── 97차 ①: 지도 보기 버튼 ──
   const MAP_BTN_SHOW = false;   // 98차: 지도 폴더가 아직 안 올라가므로 지도 버튼은 숨김
-  const MAP_PAGE = '../redevelopment-map/' + encodeURIComponent('재개발_지도.html');
+  const MAP_PAGE = (window.RT_MAP_DIR || '../redevelopment-map/') + encodeURIComponent('재개발_지도.html');
   function addMapGo(r){
     if (!SP_TOP) return; const hd = document.querySelector('#modalBox .modal-header'); if (!hd || hd.querySelector('[data-rt-mapgo]')) return;
     const cl = hd.querySelector('#modalCloseBtn'); let lk = `<a class="btn small rt-mapgo" data-rt-mapgo href="${MAP_PAGE}#zone=${encodeURIComponent(uid(r))}${r.id != null ? '&id=' + r.id : ''}">🗺 지도에서 보기</a>`;
@@ -4792,7 +4800,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
 (function hj80(){
   const SRC = '../map-shared/' + encodeURIComponent('개발호재_v5_geo.js');
   const R_M = 1000, WALK = 67;   // 직선 1km · 도보 분당 67m(목록표 '역까지 도보'와 같은 속도)
-  const MAP = '../redevelopment-map/' + encodeURIComponent('재개발_지도.html');
+  const MAP = (window.RT_MAP_DIR || '../redevelopment-map/') + encodeURIComponent('재개발_지도.html');
   let P = null, IDX = null;
   const load = () => P || (P = new Promise((ok) => { if (window.MAP_HOJAE) return ok(true); const s = document.createElement('script'); s.src = SRC; s.onload = () => ok(!!window.MAP_HOJAE); s.onerror = () => { P = null; ok(false); }; document.head.appendChild(s); }));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
