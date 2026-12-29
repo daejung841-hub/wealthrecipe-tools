@@ -341,6 +341,15 @@
   .cm84-frow .fz:disabled{color:#9CA3AF;cursor:default;box-shadow:none}
   .cm84-fd{position:absolute;z-index:275;min-width:200px;max-width:min(260px,calc(100% - 12px));background:#fff;border:1px solid var(--cm-line);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
   .cm84-fd[hidden]{display:none}
+  .cm84-fd.f1{max-width:min(330px,calc(100% - 12px));width:330px;overflow-y:auto;gap:0}
+  .cm84-fd.f1 .f1s{border-bottom:1px solid var(--cm-line);padding:4px 0 6px}
+  .cm84-fd.f1 .f1h{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 0;font-size:12.5px;color:var(--cm-ink)}
+  .cm84-fd.f1 .f1h .f1x{font-size:11px;padding:3px 7px;color:#C92A2A;background:#FFF5F5;border-radius:6px}
+  .cm84-fd.f1 .fx-rgi{border-bottom:0;margin-bottom:0;padding-bottom:0;min-width:0}.cm84-fd.f1 .fx-rgi .t{font-size:11px}
+  .cm84-fd.f1 .f1o{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px}
+  .cm84-fd.f1 .f1o button{font-size:11.5px;padding:4px 8px;border:1px solid var(--cm-line);border-radius:999px;background:#fff}
+  .cm84-fd.f1 .f1o button[aria-pressed="true"]{background:var(--cm-navy);border-color:var(--cm-navy);color:#fff}.cm84-fd.f1 .f1o button[aria-pressed="true"]::before{content:""}
+  .cm84-frow .fb.f1 .f1n{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#E03131;color:#fff;font-size:10.5px;font-weight:800;text-align:center;margin-left:4px;padding:0 3px}
   .cm84-fd button{text-align:left;border:0;background:transparent;font:inherit;font-size:13.5px;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--cm-ink)}
   .cm84-fd button:hover{background:var(--cm-navy-soft)}
   .cm84-fd button[aria-pressed="true"]{color:var(--cm-navy);font-weight:800;background:var(--cm-navy-soft)}
@@ -1186,6 +1195,7 @@
   }
   // ---------- 묶음 L89: 늘 보이는 필터 줄 [연식▾][세대수▾][가격▾][평형▾][초기화] — 누르면 그 자리에서 작게 펼침, 고른 값이 버튼에 ----------
   let frowOpen = '';
+  const F1 = !/[?&]필터=따로/.test(location.search);   // 작업128 7차 3: 필터 한 단추(frowOpen === '*' = 네 줄 한꺼번에)
   function frowLabel(k){
     const fxl = FX && FX.rgLabel ? FX.rgLabel(k) : null; if (fxl) return fxl;   // 작업128 6차: 손잡이로 고른 범위('23억~')
     if (k === 'age') return FLT.age.length ? AGE_OPTS.find(x => x[0] === FLT.age[0])[1] + (FLT.age.length > 1 ? ' 외 ' + (FLT.age.length - 1) : '') : '연식';
@@ -1201,7 +1211,9 @@
   const frowOn0 = (k) => k === 'age' ? FLT.age.length > 0 : k === 'units' ? !!FLT.units : k === 'price' ? !!FLT.price : k === 'ac' ? !!FLT.ac : !!FLT.py;
   function renderFrow(){
     const el = root && root.querySelector('#cm84Frow'); if (!el) return;
-    el.innerHTML = frowKeys().map(([k, t]) => `<button type="button" class="fb" data-fk="${k}" aria-haspopup="listbox" aria-expanded="${frowOpen === k}" aria-pressed="${frowOn(k)}" title="${esc(t)}">${esc(frowLabel(k))}<i>▾</i></button>`).join('')
+    const nOn = frowKeys().filter(([k]) => frowOn(k)).length;
+    el.innerHTML = F1 ? `<button type="button" class="fb f1" data-fk="*" aria-haspopup="listbox" aria-expanded="${frowOpen === '*'}" aria-pressed="${nOn > 0}" title="연식·세대수·가격·평형 한 번에">필터${nOn ? `<b class="f1n">${nOn}</b>` : ''}<i>▾</i></button>`
+      + `<button type="button" class="fz" data-fz="1"${fltCount() || (FX && FX.rgOn && FX.rgOn()) || (FX && FX.st && FX.st.under) ? '' : ' disabled'}>초기화</button>` + (FX && FX.frowTail ? FX.frowTail() : '') : frowKeys().map(([k, t]) => `<button type="button" class="fb" data-fk="${k}" aria-haspopup="listbox" aria-expanded="${frowOpen === k}" aria-pressed="${frowOn(k)}" title="${esc(t)}">${esc(frowLabel(k))}<i>▾</i></button>`).join('')
       + `<button type="button" class="fz" data-fz="1"${fltCount() || (FX && FX.rgOn && FX.rgOn()) || (FX && FX.st && FX.st.under) ? '' : ' disabled'}>초기화</button>` + (FX && FX.frowTail ? FX.frowTail() : '');   // 작업128 6차: [저평가만]은 [초기화] 옆
     renderFdrop();
   }
@@ -1209,6 +1221,7 @@
     const d = root.querySelector('#cm84Fd'), el = root.querySelector('#cm84Frow'); if (!d || !el) return;
     if (!frowOpen){ d.hidden = true; return; }
     const opt = (attr, v, t, on) => `<button type="button" role="option" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+    if (frowOpen === '*'){ renderF1(d, el, opt); return; }
     let h = '';
     if (frowOpen === 'age') h = `<div class="fdh">여러 개 고를 수 있어요 · ${baseYear()}년 기준</div>` + AGE_OPTS.map(([k, t]) => opt('data-fa', k, t, FLT.age.includes(k))).join('');
     else if (frowOpen === 'units') h = L88CFG.units.map(u => opt('data-fu', u, u ? u.toLocaleString('ko-KR') + '세대 이상' : '전체', FLT.units === u)).join('');
@@ -1223,8 +1236,31 @@
     d.innerHTML = (FX && FX.fdrop ? FX.fdrop(frowOpen) : '') + h + `<div class="fdn">지도에 보일 단지 ${hit.toLocaleString('ko-KR')}곳</div>`;   // 작업128 6차: 펼침 맨 위 두 손잡이
     d.classList.toggle('fxrg', !!(FX && FX.fdrop && FX.fdrop(frowOpen))); if (FX && FX.wireFdrop) FX.wireFdrop(d, frowOpen);
     const b = el.querySelector(`[data-fk="${frowOpen}"]`), mr = mainEl.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : mr;
-    d.style.left = Math.max(6, Math.min(br.left - mr.left, mainEl.clientWidth - 236)) + 'px'; d.style.top = (br.bottom - mr.top + 4) + 'px';
+    const zf = mr.width / (mainEl.offsetWidth || mr.width) || 1;   // 작업128 7차 ②: 왼쪽 패널 75%(zoom) 안에서는 화면 px ÷ 배율
+    d.style.left = Math.max(6, Math.min((br.left - mr.left) / zf, mainEl.clientWidth - 236)) + 'px'; d.style.top = ((br.bottom - mr.top) / zf + 4) + 'px';
     d.hidden = false;
+  }
+  // 작업128 7차 3: 네 줄 한꺼번에 — 줄마다 [이름 · 고른 값] + 손잡이(작업128 6차) + 작은 범례 단추(여러 칸 한 번에 바꿔도 창은 열린 채)
+  const F1SH = { age: AGE_OPTS.map(([k, t]) => [k, t]), units: null, price: null, py: null };
+  function A_fltClear(k){ const cur = { age: FLT.age, units: FLT.units, py: FLT.py, price: FLT.price, ac: FLT.ac }; if (k === 'age') cur.age = []; else if (k === 'units') cur.units = 0; else if (k === 'price') cur.price = ''; else if (k === 'ac') cur.ac = ''; else return false; setFilter(cur); return true; }
+  function renderF1(d, el, opt){
+    const st0 = d.scrollTop, sec = (k, t) => {
+      let o = '';
+      if (k === 'age') o = AGE_OPTS.map(([v, tt]) => opt('data-fa', v, tt, FLT.age.includes(v))).join('');
+      else if (k === 'units') o = L88CFG.units.filter(u => u).map(u => opt('data-fu', u, u.toLocaleString('ko-KR') + '↑', FLT.units === u)).join('');
+      else if (k === 'price') o = L89CFG.prices.map(([v, tt]) => opt('data-fp', v, tt, FLT.price === v)).join('');
+      else if (k === 'ac') o = ACAD_OPTS.map(([v, tt]) => opt('data-fc', v, tt, FLT.ac === v)).join('');
+      else o = L89CFG.pyeongs.map(([v, tt]) => opt('data-fy', v, tt, FLT.py === v)).join('');
+      return `<div class="f1s" data-sec="${k}"><div class="f1h"><b>${esc(t)}</b>${frowOn(k) ? `<button type="button" class="f1x" data-f1x="${k}">이 줄 풀기</button>` : ''}</div>${FX && FX.fdrop ? FX.fdrop(k) : ''}<div class="f1o">${o}</div></div>`; };
+    const hit = items.filter(it => passFilter(it)).length;
+    d.innerHTML = frowKeys().map(([k, t]) => sec(k, t)).join('') + `<div class="fdn">지도에 보일 단지 ${hit.toLocaleString('ko-KR')}곳 · 손잡이로 범위, 작은 단추로 바로 고르기</div>`;
+    d.classList.add('f1'); d.classList.toggle('fxrg', !!(FX && FX.fdrop));
+    if (FX && FX.wireFdrop) d.querySelectorAll('.f1s').forEach(x => FX.wireFdrop(x, x.dataset.sec));
+    const b = el.querySelector('[data-fk="*"]'), mr = mainEl.getBoundingClientRect(), br = b ? b.getBoundingClientRect() : mr;
+    const zf = mr.width / (mainEl.offsetWidth || mr.width) || 1;
+    d.style.left = Math.max(6, Math.min((br.left - mr.left) / zf, mainEl.clientWidth - 336)) + 'px'; d.style.top = ((br.bottom - mr.top) / zf + 4) + 'px';
+    d.style.maxHeight = Math.max(220, (mr.bottom - br.bottom) / zf - 16) + 'px';
+    d.hidden = false; d.scrollTop = st0;
   }
   function wireFrow(){
     const el = root.querySelector('#cm84Frow'), d = root.querySelector('#cm84Fd'); if (!el || !d) return;
@@ -1237,10 +1273,12 @@
     el.addEventListener('scroll', () => { if (frowOpen) renderFdrop(); });
     d.addEventListener('click', (ev) => {
       ev.stopPropagation();
+      const fx = ev.target.closest('[data-f1x]'); if (fx){ const k = fx.dataset.f1x; if (FX && FX.rgClear) FX.rgClear(k, true); if (k === 'py') setFilter({ age: FLT.age, units: FLT.units, py: 0, price: FLT.price, ac: FLT.ac }); else A_fltClear(k); return; }
       const a = ev.target.closest('[data-fa]'), u = ev.target.closest('[data-fu]'), p = ev.target.closest('[data-fp]'), y = ev.target.closest('[data-fy]'), c = ev.target.closest('[data-fc]');
       const cur = { age: FLT.age, units: FLT.units, py: FLT.py, price: FLT.price, ac: FLT.ac };
       if (a){ const k = a.dataset.fa; cur.age = FLT.age.includes(k) ? FLT.age.filter(x => x !== k) : FLT.age.concat(k); setFilter(cur); return; }   // 연식은 여러 개 — 펼친 채로
       if (FX && FX.rgClear){ if (a) FX.rgClear('age', true); if (u) FX.rgClear('units', true); if (p) FX.rgClear('price', true); }   // 작업128 6차: 옛 단추를 고르면 같은 칸 손잡이는 풀림
+      if (F1 && frowOpen === '*'){ if (u) cur.units = FLT.units === +u.dataset.fu ? 0 : +u.dataset.fu; else if (p) cur.price = FLT.price === p.dataset.fp ? '' : p.dataset.fp; else if (y) cur.py = FLT.py === +y.dataset.fy ? 0 : +y.dataset.fy; else if (c) cur.ac = FLT.ac === c.dataset.fc ? '' : c.dataset.fc; else return; setFilter(cur); return; }   // 한 번 더 누르면 풂, 창은 열린 채
       if (u) cur.units = +u.dataset.fu; else if (p) cur.price = p.dataset.fp; else if (y) cur.py = +y.dataset.fy; else if (c) cur.ac = c.dataset.fc; else return;
       frowOpen = ''; setFilter(cur);
     });
@@ -3233,7 +3271,7 @@
   const l112 = () => { try { return !!BUNDLES.L112; } catch (e) { return false; } };
   const ORDER112 = ['#cm84Zone', '#cm84ScE', '#cm84ScM', '#cm84Az', '#cm84Sh', '#cm84Av', '#cm84Pf', '#cm84Bd', '#cm84Hj', '#cm84Hide', '#cm84Slope', '#cm84Cad', '#cm84Sv', '#cm84Ms'];   // 묶음 L112(구현4): 통일안 순서. 개발 호재는 hjShow:false라 없음(켜면 행정 경계 다음)
   function order112(){
-    const vb = root && root.querySelector('.cm84-vbtns'); if (!vb) return;
+    const vb = root && root.querySelector('.cm84-vbtns'); if (!vb || vb.dataset.fxg) return;   // 작업128 7차 4: 단추를 작은 창으로 묶은 뒤에는 순서 맞추기 안 함
     const bs = ORDER112.map(q => vb.querySelector(q)).filter(Boolean); if (!bs.length) return;
     const anchor = bs[0].previousSibling;   // 목록에 없는 단추(준비 중 등)는 제자리에 둠
     let at = anchor ? anchor.nextSibling : vb.firstChild; bs.forEach(b => { if (b !== at) vb.insertBefore(b, at); at = b.nextSibling; });

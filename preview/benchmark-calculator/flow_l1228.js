@@ -129,6 +129,12 @@
   .fx-dot.p{background:#FFA8A8;border:1.5px solid #fff}.fx-dot.h{background:#fff;border:2px solid #FF8787}.fx-dot.w{background:#CED4DA;border:1.5px solid #fff;width:8px;height:8px}
   .fx-bar .cau{font-size:10.5px;color:#9C3D00;font-weight:700}
   .fx-bar.lc .seg,.fx-bar.lc .pl{display:none}.fx-bar.lc .lg i.fx-lc{display:inline-block;border-radius:50%}.fx-bar.lc .lg .fx-dot{display:inline-block;border-radius:50%}
+  .cm84-vbtns.fxg{gap:6px;overflow:visible!important;max-height:none!important;-webkit-mask-image:none!important;mask-image:none!important}.fx-g{position:relative;display:flex;justify-content:flex-end}.fx-g[hidden]{display:none}
+  .cm84-vbtns .fx-gb{position:relative;display:inline-flex;align-items:center;gap:3px}.fx-gb .ic{font-size:13px;line-height:1}
+  .fx-gb .gn{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#E03131;color:#fff;font-size:10px;font-weight:800;text-align:center;padding:0 3px;border:1.5px solid #fff}
+  .fx-gp{position:absolute;right:calc(100% + 6px);top:0;z-index:5;background:#fff;border:1px solid #D1D5DB;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:6px;display:flex;flex-wrap:wrap;gap:5px;width:max-content;max-width:196px}
+  .fx-gp[hidden]{display:none}.fx-gp .gh{flex-basis:100%;font-size:11.5px;font-weight:800;color:#1F2937;padding:0 2px 2px}.fx-gp .gh small{font-weight:600;color:#9CA3AF;font-size:10px}
+  .cm84-vbtns .fx-gp button{box-shadow:none}
   .fx-bar .x{margin-left:auto;border:0;background:none;font-size:16px;color:#6B7280;cursor:pointer}
   .fx-rl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;pointer-events:auto;cursor:pointer;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
   .fx-rl b{display:block;font-size:12px;font-weight:800;color:#0B1F4D;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
@@ -762,6 +768,29 @@
   }
   function setPm(k){ st.pm = k; try { localStorage.setItem('fxPm1228', k); } catch (e) {} A.mapEl.querySelectorAll('#fxCtl [data-pm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pm === k))); A.redraw(); }
 
+  // ---- 7차 4: 오른쪽 단추 묶기 ----
+  const VB_ON = !/[?&]단추=따로/.test(location.search);
+  const VBG = [['학군', '🎓', ['cm84ScE', 'cm84ScM', 'cm84Az']], ['분석', '📊', ['s140JobBtn', 'cm84Sh', 'cm84Pf', 'cm84Av', 'cm84Hj']], ['지도 도구', '🗺️', ['cm84Cad', 'cm84Sv', 'cm84Slope', 'cm84Ms', 'cm84Bd']]];
+  function vbGroup(tries){
+    const vb = root && root.querySelector('.cm84-vbtns'); if (!vb || !VB_ON) return;
+    const need = VBG.flatMap(g => g[2]), have = need.filter(id => vb.querySelector('#' + id));
+    if (have.length < need.length && (tries || 0) < 40){ setTimeout(() => vbGroup((tries || 0) + 1), 500); return; }   // 일자리 단추 등이 늦게 붙음 — 20초까지 기다림
+    if (vb.dataset.fxg) return; vb.dataset.fxg = '1'; vb.classList.add('fxg');
+    const hide = vb.querySelector('#cm84Hide');
+    VBG.forEach(([nm, ic, ids], gi) => {
+      const bs = ids.map(id => vb.querySelector('#' + id)).filter(Boolean); if (!bs.length) return;
+      const w = document.createElement('div'); w.className = 'fx-g'; w.innerHTML = `<button type="button" class="fx-gb" aria-expanded="false" aria-pressed="false" title="${esc(nm)}: ${esc(bs.map(b => b.textContent.trim()).join('·'))}"><span class="ic" aria-hidden="true">${ic}</span>${gi === 2 ? '도구' : esc(nm)}<b class="gn" hidden></b></button><div class="fx-gp" role="group" aria-label="${esc(nm)}" hidden><div class="gh">${esc(nm)} <small>여러 개 켤 수 있어요</small></div></div>`;
+      const pop = w.querySelector('.fx-gp'), gb = w.querySelector('.fx-gb');
+      if (hide) vb.insertBefore(w, hide); else vb.appendChild(w);
+      bs.forEach(b => pop.appendChild(b));
+      const sync = () => { const n = bs.filter(b => b.getAttribute('aria-pressed') === 'true').length, g = gb.querySelector('.gn'); g.hidden = !n; g.textContent = n; gb.setAttribute('aria-pressed', String(n > 0)); w.hidden = bs.every(b => b.hidden); };
+      new MutationObserver(sync).observe(pop, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'hidden'] }); sync();
+      gb.addEventListener('click', (e) => { e.stopPropagation(); const op = pop.hidden; vb.querySelectorAll('.fx-gp').forEach(x => { x.hidden = true; x.previousElementSibling.setAttribute('aria-expanded', 'false'); }); pop.hidden = !op; gb.setAttribute('aria-expanded', String(op)); });
+      pop.addEventListener('click', (e) => e.stopPropagation());
+    });
+    document.addEventListener('click', () => vb.querySelectorAll('.fx-gp').forEach(x => { if (!x.hidden){ x.hidden = true; x.previousElementSibling.setAttribute('aria-expanded', 'false'); } }));
+    window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { vbg: vb.querySelectorAll(':scope > button:not([hidden]), :scope > .fx-g:not([hidden])').length });
+  }
   // ---------- 붙이기 ----------
   function init(api){
     if (!ON) return null;
@@ -769,6 +798,7 @@
     try { const u = new URLSearchParams(location.search), q = u.get('꼬리표') || u.get('라벨'); if (q === 'A' || q === 'B') st.lab = q; const r = u.get('대장'); if (RULES[r]) st.rule = r; } catch (e) {}
     if (!document.getElementById('fxCss1228')) document.head.insertAdjacentHTML('beforeend', '<style id="fxCss1228">' + CSS + '</style>');
     defs();
+    setTimeout(() => vbGroup(0), 300);
     const sb = root.querySelector('#cm84Search'), after = sb && (sb.querySelector('#cm84Flt') || sb.querySelector('.qbox'));
     // 6차: [저평가만]·[범위]는 검색 줄에서 뺌 → [저평가만]은 필터 줄 [초기화] 옆(calc_map renderFrow가 frowTail을 붙임), 범위는 칩 펼침 안 손잡이
     const vb = root.querySelector('.cm84-vbtns');
