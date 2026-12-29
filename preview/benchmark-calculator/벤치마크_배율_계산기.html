@@ -6,7 +6,7 @@
 <title>저평가 단지 계산기</title>
 <script src="../preview/map-shared/myloc.js?v=1224a"></script><!-- 내 위치(12-24): 지도 위 표시만, 저장·전송 없음 -->
 <script src="jobs_l145_data.js"></script><script src="jobs_l145.js"></script><!-- 구현43 ② 일자리(1128)·통학권 고교(실적 있는 학교만 등급) -->
-<script src="../preview/benchmark-calculator/k742_data.js?v=c79c6d8b"></script><!-- 시험 k742(12-26): 계산기에 없던 KB·실거래 단지 추가 덮어쓰기(k65는 12-25 라이브 반영 끝) --><script src="nopy34_l146.js"></script><script src="jeonse_l148.js"></script><!-- 구현42 ② 묶음 L148: 상급지 전세가율 시안 --><!-- 구현41 ⑤ 묶음 L146: 34평형 없는 단지의 34평 칸 -->
+<script src="../preview/benchmark-calculator/k742_data.js?v=c79c6d8b"></script><!-- 시험 k742(12-26): 계산기에 없던 KB·실거래 단지 추가 덮어쓰기(k65는 12-25 라이브 반영 끝) --><script src="../preview/benchmark-calculator/k168_data.js?v=000a298d"></script><script src="../preview/benchmark-calculator/k168_types.js?v=a95ca6fd"></script><!-- 시험 작업168 --><script src="nopy34_l146.js"></script><script src="jeonse_l148.js"></script><!-- 구현42 ② 묶음 L148: 상급지 전세가율 시안 --><!-- 구현41 ⑤ 묶음 L146: 34평형 없는 단지의 34평 칸 -->
 <script src="../config.js"></script>
 <script src="../gate.js"></script>
 <script src="../preview/resume.js?v=1228b"></script><!-- 작업122(12-28 시험): 마지막 보던 자리에서 다시 열기 -->
@@ -8939,17 +8939,17 @@ function typePriceK30(id, t){
 // 단일 진단 그래프(시세 추이·통합 비교 등)를 본다. 판정은 하지 않는다(결론·진단 카드 대신 '시세만' 안내). 이름 = 단지 이름 + '(N평)'(25·34 아님).
 // 라이브러리에 직접 넣은 데이터처럼 state.library에 { id:'tp30:<cid>_<aid>', name, text }로 넣어 그래프·[비교 단지 추가]가 그대로 동작한다.
 function tpInfoByNameK30(name){
-  const m = /^(.*)\((\d+)평\)$/.exec(String(name || '')); if (!m || m[2] === '25' || m[2] === '34') return null;
+  const m = /^(.*)\((\d+)평\)$/.exec(String(name || '')); if (!m) return null;
   const T = window.TYPE_PRICE_K30; if (!T || !T.idx) return null;
   seedIndexes(); const ids = _seedIdsByName.get(m[1]) || [];
-  for (const id of ids){ const x = (T.idx[id] || []).find(z => String(z[0]) === m[2] && z[9]); if (x) return { id, plain: m[1], x }; }
+  for (const id of ids){ if ((m[2] === '25' || m[2] === '34') && !(window.K742_PY && window.K742_PY[id])) continue; const L = T.idx[id] || []; const x = L.find(z => String(z[4]) === _tpPickK30[name] && z[9]) || L.find(z => String(z[0]) === m[2] && z[9]); if (x) return { id, plain: m[1], x }; }   // 작업168: 같은 평형 이름이 둘이면 누른 타입
   return null;
 }
 function tpNameK30(id, x){ const e = seedEntryById(id); return (e ? e.name : id) + '(' + x[0] + '평)'; }
-const _tpLoadK30 = {};
+const _tpLoadK30 = {}; const _tpPickK30 = {};
 function tpEnsureK30(id, x){   // 월별 시세를 라이브러리에 넣는다(이미 있으면 그대로). Promise<boolean>
   const name = tpNameK30(id, x);
-  if (state.library.some(z => z.name === name && z.text)) return Promise.resolve(true);
+  if (state.library.some(z => z.name === name && z.text && (!String(z.id).startsWith('tp30:') || z.id === 'tp30:' + x[3] + '_' + x[4]))) return Promise.resolve(true);
   const k = x[3] + '_' + x[4];
   if (!_tpLoadK30[k]) _tpLoadK30[k] = fetch('../preview/benchmark-calculator/typeprice_k30/' + encodeURIComponent(x[9])).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j => { if (!j.text) return false; state.library = state.library.filter(z => z.name !== name); state.library.push({ id: 'tp30:' + k, name, text: j.text, savedAt: new Date().toISOString() }); return true; })
@@ -8958,7 +8958,7 @@ function tpEnsureK30(id, x){   // 월별 시세를 라이브러리에 넣는다(
 }
 function openTypePriceK30(id, aid){
   const x = ((window.TYPE_PRICE_K30 || {}).idx || {})[id], t = x && x.find(z => String(z[4]) === String(aid)); if (!t) return;
-  const name = tpNameK30(id, t);
+  const name = tpNameK30(id, t); _tpPickK30[name] = String(t[4]);
   tpEnsureK30(id, t).then(ok => { if (!ok) return; state.singleTargetName = name; state.singleTargetId = ''; saveState(); renderSingleDiag(name); });
 }
 document.addEventListener('click', (e) => {
