@@ -3949,8 +3949,9 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const gone = () => fetch(gshFile(b), { method: 'HEAD', cache: 'no-store' }).then((r) => r.status === 404, () => false);
     const bad = () => { GSH_FAIL[b] = 1; delete GSH_LOAD[b]; delete GS_LOAD[b]; ok(); };
     loadScript(gshFile(b), good, () => gone().then((g) => (g ? ok() : setTimeout(() => loadScript(gshFile(b) + '&r=2', good, () => gone().then((g2) => (g2 ? ok() : bad()))), 1500)))); }));
+  // 작업145(12-29): 지번 항목의 __x(호 이름|전용) 목록에 있는 호는 이력을 붙이지 않음(다른 동 값이 붙던 호)
   const gshMerge = (b) => { const D = (window.RT_GS || {})[b], H = (window.RT_GSH || {})[b]; if (!D || !H || D.__gsh) return; D.__gsh = 1;
-    Object.keys(H).forEach((k) => { const J = D.j && D.j[k]; if (!J) return; J.u.forEach((u) => { const f = H[k][u[2]]; if (f && u[3] === 2026 && u[4].length === 1) { u[3] = f[0]; u[4] = f[1].concat(u[4]); u[5] = 1; } }); }); };
+    Object.keys(H).forEach((k) => { const J = D.j && D.j[k]; if (!J) return; J.u.forEach((u) => { const f = H[k][u[2]], x = H[k].__x; if (f && !(x && x.indexOf(u[2] + '|' + u[1]) >= 0) && u[3] === 2026 && u[4].length === 1) { u[3] = f[0]; u[4] = f[1].concat(u[4]); u[5] = 1; } }); }); };
   const loadGs = (b) => GS_LOAD[b] || (GS_LOAD[b] = Promise.all([new Promise((ok, no) => { if ((window.RT_GS || {})[b]) return ok(); loadScript(gsFile(b), () => ok(), () => { delete GS_LOAD[b]; no(); }); }), loadGsh(b)]).then(() => gshMerge(b)));
   // 작업143: 거래 한 줄의 공시가 — 계약일 기준 그 해 공시가(4/30부터 새 공시), 올해(26년)·작년(25년) 값, 연도별 값. 같은 층·전용 호(없으면 같은 전용) 평균
   const TX_NOW = 2026;
