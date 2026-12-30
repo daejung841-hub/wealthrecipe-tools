@@ -1361,7 +1361,7 @@ const CARD_STATIC = new Map();
 // ─── 작업141(12-29) 2부 ②: 메달·별 — 지도와 같은 결과 파일(daejang_l1229.json)을 읽기만(따로 계산하지 않음). 모양·색도 지도(flow_l1228.js 7차 medalSvg/starSvg)와 같음 ───
 // 메달 = 구 대장 1~5위(1~3 반짝이는 금·은·동, 4·5 남색), 별 = 동네(이름 있는 생활권, 없으면 법정동) 대장 금·은·동. 급지표는 확대 단계가 없어 모두 보임.
 // 결과 파일은 첫 화면이 뜬 뒤 받아서 다시 그림(첫 화면 무게 그대로).
-const MEDAL_URL_L1229 = '../preview/benchmark-calculator/daejang_l1229.json?v=1230d';
+const MEDAL_URL_L1229 = '../preview/benchmark-calculator/daejang_l1229.json?v=1230e';
 const MEDAL_COL_L1229 = { 1: ['#E0A100', '#5C4300', '금'], 2: ['#A7B1BC', '#2F3A46', '은'], 3: ['#B8692E', '#fff', '동'], 4: ['#1E3A8A', '#fff', '4위'], 5: ['#1E3A8A', '#fff', '5위'] };
 const SHINE_L1229 = { 1: ['#FFF4B0', '#FFC928', '#C88A00', '#5C3D00'], 2: ['#FFFFFF', '#D9E1EA', '#8E9BAA', '#1F2A36'], 3: ['#FFD7B0', '#E08A45', '#9A4B17', '#fff'] };
 let MEDAL_MAP_L1229 = null, medalStateL1229 = 'idle';
@@ -1392,7 +1392,7 @@ function loadMedalsL1229(){
 // 생활권 이름: 지도 생활권표(생활권표_1229.csv: 생활권·구·법정동들·종류). 이름 있는 생활권 > 손 묶음 > 큰 생활권 순으로 고름('법정동' 종류는 동 이름과 같아 안 씀)
 const LIFE_CSV_L1229 = '../preview/benchmark-calculator/지도자료_202612/생활권표_1229.csv?v=1229f';
 // 작업166: 이름 있는 생활권은 지도 [생활권 보기]와 같은 구성원 파일로 단지마다 정함(법정동 전체에 이름이 번지지 않게)
-const LIFE_MEM_L1229 = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1230d';
+const LIFE_MEM_L1229 = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1230e';
 let lifeIdL1229 = null;
 const LIFE_PRI_L1229 = { '이름 있는 생활권': 1, '손 묶음': 2, '큰 생활권(멀리 볼 때)': 3 };
 function csvRowsL1229(t){

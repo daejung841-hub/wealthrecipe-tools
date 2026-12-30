@@ -60,7 +60,7 @@ for z in Z:
         near = min((ST[x['id']] for x in M if x['id'] in ST), key=lambda v: v[2], default=None)
         if near: core.append(f"가장 가까운 역 {near[0]} 걸어서 약 {near[2]}분부터(직선거리 환산)")
     kind = z['kind']
-    base = {'뉴타운': '뉴타운 재개발', '재정비촉진지구': '재정비촉진지구 재개발', '재개발 단지 묶음': '재개발 단지', '재건축 단지 묶음': '재건축 단지', '재건축': '재건축 단지'}.get(kind, kind)
+    base = {'뉴타운': '뉴타운 재개발', '광역 생활권': '광역 생활권', '업무지구 생활권': '업무지구 옆 생활권', '생활권': '생활권', '재정비촉진지구': '재정비촉진지구 재개발', '재개발 단지 묶음': '재개발 단지', '재건축 단지 묶음': '재건축 단지', '재건축': '재건축 단지'}.get(kind, kind)
     age = (f"{q1}년 준공" if q1 == q3 else f"{q1}~{q3}년 준공") + ' 중심'
     l2 = f"{base} · {age} · 아파트 {len(M)}곳 {hh:,}세대" + (f" · 중학교 {mid}" if mid else '')
     src = ['단지 준공·세대(사이트 단지 자료)', '역(OpenStreetMap, 직선거리 환산)']
@@ -71,11 +71,13 @@ for z in Z:
     head = [W['f']] if W.get('f') else []
     if W.get('l'): head.append('랜드마크 · ' + ' · '.join(W['l']))
     if W.get('e'): head.append('교육 · ' + W['e'])
+    head += ['개발·입주 · ' + x for x in W.get('p', [])]
     if nm == '목동학군':   # 배정 초등학교(초등 통학구역, 학구도안내서비스) — 단지 수 많은 순
         ec = collections.Counter(EL[x['id']][0].removeprefix('서울').removesuffix('등학교') for x in M if EL.get(x['id']) and EL[x['id']][0])
         head.append('초등 통학구역 · ' + '·'.join(k for k, _ in ec.most_common()))
         src.append('중학교 학교군·초등 통학구역 경계(학구도안내서비스 2026-09-20판, 실제 배정은 교육지원청 고시)')
     if W.get('l'): src.append('랜드마크(공공 시설 자료·공식 안내 확인, 2026-12-30)')
+    if W.get('p'): src.append('개발·입주 일정(2026-12 기준 보도·공고. 예정은 바뀔 수 있음)')
     if nm.startswith('송도 '): src = ['인천경제자유구역청 송도국제도시 개발개요', '브이월드 지구단위계획구역', '학교(학구도안내서비스·연수구 교육시설 현황·학교 공개 자료)', '랜드마크(공공 시설 자료·공식 안내 확인, 2026-12-30)']
     out[nm] = {'t': [OVR[nm]] if nm in OVR else head + [x for x in (' / '.join(core), l2) if x], 's': ' · '.join(src)}
 json.dump(out, open(os.path.join(HERE, 'zone_desc_l1229.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, separators=(',', ':'))

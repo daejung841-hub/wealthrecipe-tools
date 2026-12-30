@@ -1,13 +1,13 @@
 // 작업162(12-29 시험): 지도 [생활권 보기] — 생활권마다 범위(색 영역)와 이름, 누르면 구성원 단지와 동네 대장 금·은·동(구 대장 포함).
 // 묶음·순위는 급지표·지도 별과 같은 자료만 씀: daejang_l1229.json(m[id].s·r·g·z·zk) + 지도자료_202612/lifearea_l1229.json(구성원, build_daejang_l1229.js가 함께 만듦). 따로 계산하지 않음.
 (function () {
-  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1230d';
+  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1230e';
   // 작업211: 생활권 범위 도형(지상철·하천·폭 35m 이상 도로를 따라 자름, 송도는 공구 구역). 못 읽으면 예전 볼록 다각형
-  const GEO_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_geo_l1230.json?v=1230d';
+  const GEO_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_geo_l1230.json?v=1230e';
   // 작업166 후속: 생활권 설명(zone_desc) — 못 읽어도 생활권 보기는 그대로
   const DIR_ = '../preview/benchmark-calculator/지도자료_202612/';
   let DESC = null, GEO = null;
-  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=1230d', GEO_].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g]) => { DESC = d; GEO = g; }, () => {});
+  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=1230e', GEO_].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g]) => { DESC = d; GEO = g; }, () => {});
   const NAMED_Z = 12, DONG_Z = 13, NAME1_Z = 14;
   const COL = ['#D9480F', '#5F3DC4', '#0B7285', '#C2255C', '#2B8A3E', '#1864AB', '#8F5B00', '#862E9C'];
   const V = { on: false, d: null, wait: null, layers: [], sel: null };
@@ -82,7 +82,7 @@
     let labels = 0;
     show.forEach(g => {
       const sel = V.sel === g.k;
-      ((GEO && GEO[g.k]) || [hull(g)]).forEach(ring => { const poly = new NV.Polygon({ map, paths: [ring.map(p => new NV.LatLng(p[1], p[0]))], fillColor: g.col, fillOpacity: sel ? .28 : g.zone ? .17 : .05, strokeColor: sel ? '#0B1F4D' : g.col, strokeWeight: sel ? 3 : g.zone ? 2 : 1.2, strokeStyle: g.zone ? 'solid' : 'shortdash', strokeOpacity: g.zone ? .95 : .75, clickable: true, zIndex: sel ? 22 : g.zone ? 20 : 15 });
+      ((GEO && GEO[g.k]) || [hull(g)]).forEach(sh => { const poly = new NV.Polygon({ map, paths: (typeof sh[0][0] === 'number' ? [sh] : sh).map(r => r.map(p => new NV.LatLng(p[1], p[0]))), fillColor: g.col, fillOpacity: sel ? .28 : g.zone ? .17 : .05, strokeColor: sel ? '#0B1F4D' : g.col, strokeWeight: sel ? 3 : g.zone ? 2 : 1.2, strokeStyle: g.zone ? 'solid' : 'shortdash', strokeOpacity: g.zone ? .95 : .75, clickable: true, zIndex: sel ? 22 : g.zone ? 20 : 15 });
       NV.Event.addListener(poly, 'click', () => open(g)); V.layers.push(poly); });
       if (zm < NAMED_Z && !g.zone) return;
       const o = v.proj.fromCoordToOffset(new NV.LatLng(g.lat, g.lng)), t0 = zm >= NAME1_Z ? g.top[0] : null, one = t0 ? t0.it.name : '', r0 = t0 ? (t0.m.r || t0.m.s) : 0;
@@ -114,7 +114,7 @@
     }
     return p;
   }
-  function byTxt(g) { const t = g.top.find(x => x.m && x.m.zb); return t ? '25년 넘은 단지 포함, 전용 ' + t.m.zb + '㎡대 평당가' : '국평 환산가'; }
+  function byTxt(g) { const t = g.top.find(x => x.m && x.m.zb); return t ? (g.top.some(x => x.it.built && x.it.built < 2001) ? '25년 넘은 단지 포함, ' : '') + '전용 ' + t.m.zb + '㎡대 평당가' : '국평 환산가'; }
   function about(g) {
     const d = g.zone && DESC && DESC[g.name];
     let h = d ? '<div class="nt ds">' + d.t.map(t => '<p>' + esc(t) + '</p>').join('') + '<small>근거: ' + esc(d.s) + '</small></div>' : '';
@@ -130,7 +130,7 @@
     };
     const rest = g.mem.filter(x => !g.top.includes(x));
     p.innerHTML = `<header><b>${esc(g.label)} <small>${esc(g.zone ? '손으로 정한 생활권' : '법정동 ' + g.where)}</small></b><button type="button" data-x="1" aria-label="닫기">✕</button></header>
-      <div class="bd">${about(g)}<div class="nt"><b>동네 대장 ${g.top.length}곳</b> — 급지표·지도 별과 같은 순위(${byTxt(g)}). 구 대장은 늘 포함</div>${g.top.map(row).join('') || '<div class="nt">대장 후보(300세대 이상·25년 안)가 없는 곳</div>'}
+      <div class="bd">${about(g)}<div class="nt"><b>동네 대장 ${g.top.length}곳</b> — 급지표·지도 별과 같은 순위(${byTxt(g)})${g.zone ? '' : '. 구 대장은 늘 포함'}</div>${g.top.map(row).join('') || '<div class="nt">대장 후보(300세대 이상·25년 안)가 없는 곳</div>'}
       <div class="nt"><b>그 밖의 단지 ${rest.length}곳</b> (국평 환산가 높은 순)</div>${rest.map(row).join('')}</div>`;
     p.hidden = false; host.hideCard(); draw();
   }

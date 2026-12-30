@@ -52,6 +52,7 @@ const schoolRings = ([sido, name]) => { const at = JSON.parse(fs.readFileSync(pa
 const inRings = (R_, x) => R_.reduce((c, r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++){ const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > x.lat) !== (yj > x.lat) && x.lng < (xj - xi) * (x.lat - yi) / (yj - yi) + xi) c = !c; } return c; }, false);
 const byGu = new Map(); A.forEach(x => byGu.set(x.gu + '|' + x.name, x));
 for (const z of Z){ const an = (z.a || []).map(n => byGu.get(z.gu + '|' + n)).filter(Boolean), ex = new Set(z['빼기'] || []); zoneInfo[z.name] = { gu: z.gu, kind: z.kind || '', r: z.r || 0, anc: an.map(x => x.name) };
+  if (z.m) continue;   // 작업211c: 단지를 직접 적은 생활권은 아래에서 따로 넣음
   if (z.school){ const RG = schoolRings(z.school); if (!RG.length) throw new Error('학교군 없음 ' + z.school);
     A.forEach(x => { if (x.gu === z.gu && !ex.has(x.name) && !ex.has(x.id) && inRings(RG, x)) zoneOf.set(x.id, { z: z.name, m: 0, tier: 0 }); }); continue; }
   const tier = !z.add ? 1 : z.d ? 3 : 2, mids = z.mid ? new Set(an.map(x => midOf(x.id)).filter(Boolean)) : null;
@@ -65,6 +66,7 @@ const FIXP = path.join(__dirname, 'lifefix_l1230.json');
 if (!process.env.NOFIX && fs.existsSync(FIXP)){ const F = JSON.parse(fs.readFileSync(FIXP, 'utf8'));
   for (const [id, v] of Object.entries(F.move)){ const cur = zoneOf.get(id); if (!cur || cur.z !== v.from) continue; if (v.to) zoneOf.set(id, { z: v.to, m: 0, tier: 2 }); else zoneOf.delete(id); }
   for (const [name, ids] of Object.entries(F.songdo)) ids.forEach(id => zoneOf.set(id, { z: name, m: 0, tier: 1 })); }
+for (const z of Z) if (z.m) for (const id of z.m) zoneOf.set(id, { z: z.name, m: 0, tier: 0 });   // 작업211c(12-30 대표님): 공식 구역선·큰길로 정한 구성원이 가장 먼저
 const BAND = JSON.parse(fs.readFileSync(path.join(__dirname, 'daejang_band_l1229.json'), 'utf8'));
 const OLDLEAD = new Set(Z.filter(z => z.old_lead).map(z => 'Z:' + z.name)), BIG = 1000, REBUILD_AGE = 30, MARGIN = 1.05, ORDER = ['84', '74', '101', '59', '114', '135'];
 const up = (x, b) => (BAND[x.id] || {})[b];
@@ -87,7 +89,14 @@ dong.forEach((a, k) => {
   }
   let got, rest = null;
   const prev = take(young.slice().sort(by), R.starTop, medals.slice()).sort(by);   // 예전 규칙 결과(비교용)
-  if (!mode) got = prev;
+  if (k[0] === 'Z'){
+    // 작업211c(12-30 대표님): 생활권 안 별은 구 대장을 먼저 넣지 않고, 같은 면적대 평당가 순 그대로
+    const cand = mode ? a : young; bd = pickBand(cand);
+    const byU = (p, q) => (up(q, bd) || 0) - (up(p, bd) || 0) || by(p, q);
+    got = take(cand.filter(x => up(x, bd)).sort(byU), R.starTop, []);
+    if (!got.length){ bd = ''; got = take(cand.slice().sort(by), R.starTop, []); }
+  }
+  else if (!mode) got = prev;
   else {
     bd = pickBand(a);
     const byU = (p, q) => (up(q, bd) || 0) - (up(p, bd) || 0) || by(p, q);
