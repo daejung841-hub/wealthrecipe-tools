@@ -11,24 +11,25 @@
     {key:'종합', name:'종합', short:'종합'},
     {key:'진단', name:'지역 진단', short:'지역 진단'},   // 12/26 16:36 대표님: 흐름 진단·신호등은 따로
     {key:'가격', name:'가격 동향', short:'가격 동향'},
+    {key:'사이클', name:'사이클 위치', short:'사이클'},   // 작업208(시험)
     {key:'수급', name:'수요와 공급', short:'수요·공급'},
-    {key:'저평가', name:'저평가 단지', short:'저평가 단지'},
+    {key:'아파트', name:'아파트', short:'아파트'},   // 작업208(시험): 저평가 단지 탭과 '이 지역 아파트' 칸을 합침
   ];
   // ---- TOP 30 공개 스위치 ----
   // 실제 사이트에선 기본 꺼짐(회원에게 TOP 30 공개는 따로 승인). 시험 주소(/preview/)에선 켜짐.
   // 켜려면 config.js 에 한 줄: window.TOP30_PUBLIC = true;  (끄려면 false). 확인용(시험 주소만): 주소 끝 ?top30=0 / ?top30=1
   const PV70 = /\/preview\//.test(location.pathname), T30Q = PV70 ? (location.search.match(/[?&]top30=([01])/) || [])[1] : null;   // 주소로 켜고 끄기는 시험 주소에서만
   const TOP30_ON = T30Q != null ? T30Q === '1' : typeof window.TOP30_PUBLIC === 'boolean' ? window.TOP30_PUBLIC : PV70;
-  if (!TOP30_ON){ TABS.splice(TABS.findIndex(t => t.key === '저평가'), 1); }
+  // 작업208: 아파트 탭은 늘 있고, TOP 30 칸만 스위치를 따름
   // 옛 탭 주소(12/26 1차 6탭) → 새 탭
-  const OLDTAB = {'한눈에':'종합', '물들어왔나':'가격', '공급':'수급', '전세힘':'가격', '돈과신호':'진단', '시장신호':'진단', ...(TOP30_ON ? {} : {'저평가':'종합', 's-top':'종합', 'TOP30':'종합'})};
+  const OLDTAB = {'한눈에':'종합', '물들어왔나':'가격', '공급':'수급', '전세힘':'가격', '돈과신호':'진단', '시장신호':'진단', '저평가':'아파트', ...(TOP30_ON ? {} : {'s-top':'종합', 'TOP30':'종합'})};
   // ---- 칸 → 탭(빠뜨림 검사 표와 같은 순서). 없는 칸은 건너뜀(다른 창 작업 전·후 모두 동작) ----
   const PLACE = [
     ['#sum70-종합', '종합'], ['#s-multi', '종합'], ['#s-rec', '종합'], ['#mac70', '종합'],
     ['#sum70-진단', '진단'], ['#s-sig', '진단'], ['#s-ld', '진단'], ['#s-eng', '진단'],
     ['#sum70-가격', '가격'], ['#pr70', '가격'], ['#s-rec70d', '가격'], ['#s-jr', '가격'], ['#s-lead', '가격'], ['#s-grp', '가격'], ['#s-kbw', '가격'],
     ['#sum70-수급', '수급'], ['#sd70', '수급'], ['#pp70', '수급'], ['#vl70', '수급'],
-    ['#sum70-저평가', '저평가'], ['#s-top', '저평가'],
+    ['#sum70-아파트', '아파트'], ...(TOP30_ON ? [['#s-top', '아파트']] : []),
   ];
   const pick = s => { if (s[0] !== '@') return document.querySelector(s); const e = document.getElementById(s.slice(1)); return e ? e.closest('.subp') : null; };
   const main = $('main'), mtabs = $('.mtabs');
@@ -243,7 +244,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
       if (o){ const t = lastOf(o), all = Object.values(o).map(x => x[0]).filter(x => x != null), avg = all.reduce((p, q) => p + q, 0) / all.length; if (t) un = `미분양 <b>${fmtHo(o[t][0])}호</b>(평균 ${fmtHo(avg)}호, ${u.lab})`; }
       const J = jsuS(c).v, ji = J.map((x, i) => x != null ? i : -1).filter(i => i >= 0).pop();
       $('#sx70-수급').innerHTML = [un, ji != null && `전세 수급 <b>${J[ji].toFixed(1)}</b>(100 위 = 전세 부족, 시도)`].filter(Boolean).join(' · ');
-      if ($('#sx70-저평가')) $('#sx70-저평가').innerHTML = '계산기 판정(적정가)과 지금 시세의 차이로 줄 세운 <b>후보 명단</b>이에요. 단지 옆 단추로 네이버 매물·계산기를 바로 열어요.';
+      if ($('#sx70-아파트')) $('#sx70-아파트').innerHTML = '이 지역의 <b>저평가 단지</b>(계산기 판정)와 200세대 이상 아파트 목록이에요. 단지 이름을 누르면 계산기가 열려요.';
     } catch (e){ console.warn('탭70 첫 줄', e); }
   }
   // 지역 진단 첫 줄 + 종합 칩: 신호등·흐름 진단·선행지표 판정 글(본문 setChk가 쓴 글) 그대로 모음. 새 점수·기준 없음.
@@ -289,7 +290,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
   let cur = null;
   const RERENDER = {
     '종합': ['renderMulti', 'renderRec'], '진단': ['renderSig', 'renderLd', 'renderEng'], '가격': ['renderMulti', 'renderRec', 'renderJr', 'renderLead', 'renderGrp', 'renderKbw83'],
-    '수급': ['renderMulti'], '저평가': [],
+    '수급': ['renderMulti'], '사이클': [], '아파트': [],
   };
   const wAt = {};
   const call = n => { try { if (typeof window[n] === 'function') window[n](); } catch (e){ console.error('탭70', n, e); } };
@@ -303,13 +304,13 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
     const w = panes[key].clientWidth;
     if (wAt[key] != null && Math.abs(wAt[key] - w) > 1) (RERENDER[key] || []).forEach(call);
     TABS.forEach(t => { wAt[t.key] = panes[t.key].clientWidth; });
-    if (key === '저평가') topNow();
+    if (key === '아파트') topNow();
   }
   // TOP 30은 원래 MODE 't'에서만 그려서, 탭에서 열 때·자료가 늦게 왔을 때·지역을 바꿨을 때 여기서 부름
   let topWait = 0;
   function topNow(){ if (typeof renderTop !== 'function' || !$('#s-top')) return; call('renderTop');
     clearInterval(topWait); let n = 0; topWait = setInterval(() => { let st; try { st = TOP; } catch (e){ st = false; } if (st !== null || ++n > 60){ clearInterval(topWait); if (st) call('renderTop'); } }, 250); }
-  if (typeof window.renderAll === 'function'){ const _ra = window.renderAll; window.renderAll = function(){ const r = _ra.apply(this, arguments); if (cur === '저평가') topNow(); return r; }; }
+  if (typeof window.renderAll === 'function'){ const _ra = window.renderAll; window.renderAll = function(){ const r = _ra.apply(this, arguments); if (cur === '아파트') topNow(); return r; }; }
   const urlFor = key => location.pathname + location.search + '#' + encodeURIComponent(key);
   const go = (k, push) => { if (k === cur) return; if (push !== false) history.pushState({tab70:k}, '', urlFor(k)); show(k); };
   bar.addEventListener('click', e => { const b = e.target.closest('button[role=tab]'); if (!b) return; go(b.dataset.t);
