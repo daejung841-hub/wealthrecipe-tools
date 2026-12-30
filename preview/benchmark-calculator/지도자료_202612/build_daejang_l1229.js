@@ -3,7 +3,7 @@
 // 규칙(대표님 12-29, 바꾸려면 R만):
 //  · 후보 = 300세대 이상, 국평(84㎡) 환산가 있음, 주상복합 이름 뺌, 소형 위주(70% 이상)인데 84㎡ 세대가 없는 단지 뺌
 //  · 순위 = 국평 환산가 높은 순(같으면 세대수 많은 순). 예전 '3% 안이면 세대수 먼저' 규칙 없앰
-//  · 구 메달 1~5 = 준공 25년 이하(2001년 준공 포함)에서 비싼 순. 25년 이하가 5곳 못 되면 나머지는 재건축 단지까지 넣어 비싼 순으로 채움. 같은 이름 1·2단지(600m 안)는 한 곳만
+//  · 구 메달 1~5 = 준공 25년 이하(2001년 준공 포함)에서 비싼 순. 25년 이하가 5곳 못 되면 나머지는 재건축 단지까지 넣어 비싼 순으로 채움. N차·N단지는 저마다 따로(작업210b)
 //  · 동네 별 금·은·동 = 동네마다 25년 이하 300세대 이상에서 비싼 순 1~3. 동네 = 이름 있는 생활권(named_zone_l1229.json — 신정뉴타운·목동학군·우장산 등, 대표 단지 둘레 r미터)이 먼저, 그 밖은 법정동. 한 단지는 한 동네에만(가장 가까운 대표 단지 동네)
 //  · 9차(12-29): 구 대장 단지는 반드시 그 동네 대장(별) — 25년 넘은 재건축 채움 단지도 넣음
 //  · 메달과 별은 같이 붙을 수 있음(구 1위이면서 동네 1위)
@@ -11,7 +11,7 @@
 //    ② 재건축 대단지(같은 이름 합쳐 1,000세대 이상·준공 30년 이상)의 같은 면적대 평당가가 25년 안 단지보다 5% 이상 높은 동네(또는 named_zone의 old_lead)는 재건축 단지도 후보
 //    ①② 동네는 같은 전용면적대(84㎡대 먼저, 70%가 안 가지면 가장 많이 가진 면적대)의 ㎡당 KB 시세 순. 자료 = daejang_band_l1229.json
 const fs = require('fs'), path = require('path');
-const R = { min: 300, oldMax: 25, year: 2026, guTop: 5, starTop: 3, grpM: 600, smallMax: 70, repM: 1.05 };
+const R = { min: 300, oldMax: 25, year: 2026, guTop: 5, starTop: 3, grpM: 600, smallMax: 70 };
 const [inp, outArg] = process.argv.slice(2);
 const OUT = outArg || path.join(__dirname, '..', 'daejang_l1229.json');
 const A = JSON.parse(fs.readFileSync(inp, 'utf8'));
@@ -27,12 +27,14 @@ const byName = new Map(); A.forEach(x => byName.set(x.name, x));
 // 구 메달
 const gu = new Map(); P.forEach(x => (gu.get(x.gu) || gu.set(x.gu, []).get(x.gu)).push(x));
 const M = {}, guOut = {};
-// 작업210(12-30): 같은 이름 1·2·3차 묶음의 대표 = 값이 가장 높은 곳과 5% 안이면 세대수가 가장 많은 단지(예: 금천 골드파크 1차 1,743세대 — 예전엔 3.4% 비싼 3차가 대표였음)
-const rep = (x, arr, val) => arr.filter(q => q !== x && q.units > x.units && same(q, x) && val(q) * R.repM >= val(x)).sort((a, b) => b.units - a.units)[0] || x;
-const take = (arr, n, got, val = (q) => q.p84) => { for (const x of arr){ if (got.length >= n) break; if (got.some(q => q.id === x.id || same(q, x))) continue; got.push(rep(x, arr, val)); } return got; };
+// 작업210b(12-30 대표님): N차·N단지는 저마다 다른 단지 — 따로 겨룸. 한 곳으로 치는 것은 '한 단지가 두 줄로 나뉜 것'만:
+//  이름에서 동 범위 꼬리'(343~348동)'와 '-과거시세'를 빼면 똑같고 600m 안. (같은 이름 합산 same()은 재건축 대단지 1,000세대 셈에만 남김)
+const whole = (n) => String(n || '').replace(/\s+/g, '').replace(/\([0-9~,.\-]+동\)$/, '').replace(/-과거시세$/, '');
+const dup = (a, b) => whole(a.name) === whole(b.name) && a.built === b.built && dist(a, b) <= R.grpM;   // 준공 연도가 다르면 다른 단지
+const take = (arr, n, got) => { for (const x of arr){ if (got.length >= n) break; if (got.some(q => q.id === x.id || dup(q, x))) continue; got.push(x); } return got; };
 gu.forEach((a, g) => {
   const y = a.filter(x => age(x) <= R.oldMax).sort(by), o = a.filter(x => age(x) > R.oldMax).sort(by);
-  const got = take(y, R.guTop, []).sort(by); const nY = got.length; take(o, R.guTop, got); got.splice(nY, got.length - nY, ...got.slice(nY).sort(by));
+  const got = take(y, R.guTop, []); const nY = got.length; take(o, R.guTop, got);
   got.forEach((x, i) => { M[x.id] = { g: i + 1 }; });
   guOut[g] = got.map((x, i) => [x.id, x.name, x.built, x.units, x.p84, i >= nY ? '재건축 채움' : '']);
 });
@@ -76,7 +78,7 @@ dong.forEach((a, k) => {
   else {
     bd = pickBand(a);
     const byU = (p, q) => (up(q, bd) || 0) - (up(p, bd) || 0) || by(p, q);
-    got = take(a.filter(x => up(x, bd)).sort(byU), R.starTop, medals.slice(), (q) => up(q, bd) || 0).sort(byU);
+    got = take(a.filter(x => up(x, bd)).sort(byU), R.starTop, medals.slice()).sort(byU);
   }
   const nm = k.slice(2), kind = k[0] === 'Z' ? 'zone' : 'dong';
   if (mode) rule166.push({ k, gu: a[0].gu, mode, band: bd, why, noBand: a.filter(x => !up(x, bd)).map(x => x.name),
@@ -85,7 +87,7 @@ dong.forEach((a, k) => {
   dongOut[k] = { name: nm, kind, n: a.length, top: got.map(x => [x.id, x.name, x.built, x.units, x.p84]) };
   if (bd) dongOut[k].by = '전용 ' + bd + '㎡대 평당가';
 });
-const out = { meta: { made: new Date().toISOString().slice(0, 10), rule: '구 메달 1~5: 준공 25년 이하(2001년 포함) 국평 환산가 높은 순, 모자라면 재건축 단지로 채움 · 동네 별 금은동: 이름 있는 생활권(없으면 법정동) 25년 이하 300세대 이상 국평 환산가 높은 순 · 같은 이름 1·2단지(600m 안) 한 곳(값 5% 안이면 세대수 큰 단지가 대표) · 동네 별의 법정동은 ○가를 합침', R, src: '국평 환산가 = 지도 말풍선 KB 현재가 × 84 ÷ 그 시세 타입 전용㎡', items: A.length, cand: P.length },
+const out = { meta: { made: new Date().toISOString().slice(0, 10), rule: '구 메달 1~5: 준공 25년 이하(2001년 포함) 국평 환산가 높은 순, 모자라면 재건축 단지로 채움 · 동네 별 금은동: 이름 있는 생활권(없으면 법정동) 25년 이하 300세대 이상 국평 환산가 높은 순 · N차·N단지는 따로(한 단지가 두 줄로 나뉜 것만 한 곳) · 동네 별의 법정동은 ○가를 합침', R, src: '국평 환산가 = 지도 말풍선 KB 현재가 × 84 ÷ 그 시세 타입 전용㎡', items: A.length, cand: P.length },
   m: M, gu: guOut, dong: dongOut, zones: zoneInfo };
 fs.writeFileSync(OUT, JSON.stringify(out));
 if (process.env.RULE166) fs.writeFileSync(process.env.RULE166, JSON.stringify({ rule: rule166, near: near166 }));
