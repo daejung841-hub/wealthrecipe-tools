@@ -117,15 +117,18 @@
       const c = g('code'); if (!c || !tree().length) return;
       if (!CARD){
         CARD = document.createElement('details'); CARD.className = 'card x127 anaOnly'; CARD.id = 'apt185'; CARD.open = true;
-        CARD.innerHTML = '<summary>이 지역 아파트 <small></small><span class="nw127"></span></summary><div class="bd127"></div>';
-        const after = document.getElementById('s-rec');
+        CARD.innerHTML = '<summary>대장 단지 · 급지 · 학교 · 학원가 <small></small><span class="nw127"></span></summary><div class="bd127"></div>';
+        const pane = document.getElementById('pane70-아파트'), after = document.getElementById(pane ? 'apt208' : 's-rec');   // 작업208: '아파트' 탭으로 옮김
         if (after) after.after(CARD); else (document.getElementById('pane70-종합') || document.querySelector('main') || document.body).appendChild(CARD);
       }
-      if (DATA === undefined){ DATA = null; fetch('./data/' + encodeURIComponent('지역') + '/' + encodeURIComponent('아파트_지역185.json')).then(r => r.ok ? r.json() : false).catch(() => false).then(j => { DATA = j || false; if (SHOWN) paint(SHOWN); }); }
+      if (DATA === undefined){ DATA = null; fetch('./data/' + encodeURIComponent('지역') + '/' + encodeURIComponent('아파트_지역185.json')).then(r => r.ok ? r.json() : false).catch(() => false).then(j => { DATA = j || false; if (SHOWN) paint(SHOWN); if (window.APT208) window.APT208.redraw(); }); }
       if (c !== SHOWN) paint(c);
     } catch (e){ console.error('apt185', e); }
   }
   if (typeof window.renderAll === 'function'){ const _ra = window.renderAll; window.renderAll = function(){ const r = _ra.apply(this, arguments); all(); return r; }; }
   if (document.readyState !== 'loading') setTimeout(all, 0); else document.addEventListener('DOMContentLoaded', () => setTimeout(all, 0));
-  window.APT185 = {redraw:() => { SHOWN = null; all(); }};
+  // 작업208: 아파트 탭 목록이 같은 급지 나눔(34평 평당가 3등분)을 쓰도록 내줌
+  const tierMap = c => { const m = new Map(); if (!DATA || local(c)) return m; const list = DATA.apt.filter(a => under(c, a[2]) && a[7]).map(a => ({id:a[0], py:a[6] / a[7]})).sort((x, y) => y.py - x.py), n = list.length;
+    if (n >= 3){ const k1 = Math.round(n / 3), k2 = Math.round(n * 2 / 3); list.forEach((x, i) => m.set(x.id, i < k1 ? 1 : i < k2 ? 2 : 3)); } return m; };
+  window.APT185 = {tierMap, redraw:() => { SHOWN = null; all(); }};
 })();
