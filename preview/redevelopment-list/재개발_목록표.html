@@ -3931,8 +3931,8 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   // ── 66차 2부: 거래 내역 보기 — 실거래 칸 아래 버튼, 누르면 그 구역 파일(거래내역/<경계>.js)만 읽음. 건수는 팝업 열 때 작은 목록(거래내역/건수.js)으로 ──
   let txnLoad = null; const txLoad = {};
   const loadScript = (src, ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); };
-  const loadTxN = () => txnLoad || (txnLoad = new Promise((ok, no) => { if (window.RT_TXN) return ok(); loadScript((window.DATA_BASE ? window.DATA_BASE + 'list/' : RT_AP_DIR) + '거래내역/건수.js', () => ok(), () => { txnLoad = null; no(); }); }));
-  const txFile = (b) => (window.DATA_BASE ? window.DATA_BASE + 'list/' : RT_AP_DIR) + '거래내역/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js';
+  const loadTxN = () => txnLoad || (txnLoad = new Promise((ok, no) => { if (window.RT_TXN) return ok(); loadScript(RT_AP_DIR + '거래내역/건수.js', () => ok(), () => { txnLoad = null; no(); }); }));
+  const txFile = (b) => RT_AP_DIR + '거래내역/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js';
   // 작업125(12-28 시험): 거래내역 파일(라이브 그대로)을 읽은 뒤 이 화면에서만 추정 전세 = 공시가×126%(공시가 없으면 비움), 초기 투자금 = 매매가 − 그 값으로 바꿈. 이주비 반영(x[12])·프리미엄은 그대로
   const J126 = 1.26, j126r = (v) => Math.round(v * 1000) / 1000;
   const j126Tx = (b) => { const d = (window.RT_TX || {})[b]; if (!d || d.__j126) return; d.__j126 = 1; (d.r || []).forEach((x) => { if (x[10] == null) return; const j = x[19] && x[19][0] > 0 ? j126r(x[19][0] * J126) : null; x[8] = x[9] = x[22] = j; x[11] = j == null ? null : j126r(x[7] - j); }); };
@@ -3950,7 +3950,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const S = N[5] || {}, sub = o.self && o.mine && S[o.self] ? o.self : null; return { b: o.b.b, sub, n: sub ? S[sub][0] : N[0], low: sub ? S[sub][1] : N[1], all: N[2], mig: N[4], moa: r.sheet === '모아타운' && !!(o.b.town) }; };
   const GS_LOAD = {};   // 96차: 지번 상세 공시가 자료(구역별, 팝업 열 때만)
   const GS_V = '?v=20261229i';   // 작업146: 예전 파일이 캐시에 남지 않게 버전 꼬리
-  const gsFile = (b) => (window.DATA_BASE ? window.DATA_BASE + 'list/' : RT_AP_DIR) + '공시가/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
+  const gsFile = (b) => RT_AP_DIR + '공시가/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
   // 작업143(12-29 시험): 공시가 이력 보충 — 화면 파일에 2026 한 해 값만 있는 호는 PC에 받아 둔 국토교통부 공동주택가격 원자료(2005~2025)에서 이전 연도를 채운 보조 파일을 함께 읽음.
   //   기존 값은 바꾸지 않고, 한 해 값만 있는 호에만 앞쪽 연도를 붙임(원자료 2026 값이 화면 값과 같은 호만). 보조 파일이 없거나 못 읽어도 화면은 그대로
   const GSH_LOAD = {};
