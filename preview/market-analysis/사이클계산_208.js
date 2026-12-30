@@ -1,26 +1,28 @@
 // 작업208: 사이클 단계 계산(화면과 검증이 같은 코드). 규칙은 작업208 결과 파일에 계산 전에 적어 둠.
 (function(root){
-  const TH = 2, HOLD = 3;   // 1년 변화 ±2% · 3달 연속
+  const HOLD = 3, VAR = {12:2, 6:1};   // 비교 기간(달):문턱(%) · 3달 연속
   const NAMES = {rise:'활황', top:'고점권', rec:'회복', fall:'침체'};
   const ymAdd = (s, i) => { const n = +s.slice(0, 4) * 12 + +s.slice(4) - 1 + i; return String(Math.floor(n / 12)) + String(n % 12 + 1).padStart(2, '0'); };
   const val = (o, t) => o && o[t] ? (Array.isArray(o[t]) ? o[t][0] : o[t]) || null : null;
-  const state = v => v > TH ? 1 : v < -TH ? -1 : 0;
+  const state = (v, th) => v > th ? 1 : v < -th ? -1 : 0;
   const raw = (m, j) => m === 1 ? (j === 1 ? 'rise' : 'top') : j === 1 ? 'rec' : (m === -1 || j === -1) ? 'fall' : null;
   // K = {매매지수:{달:값|[값,..]}, 전세지수:{..}}
-  function calc(K){
+  function calc(K, W){
+    W = VAR[W] ? W : 12; const TH = VAR[W];
     if (!K) return null;
     const S = K['매매지수'], J = K['전세지수'];
     const ms = Object.keys(S || {}).filter(t => val(S, t) && val(J, t)).sort();
     if (ms.length < 25) return null;
     const rows = []; let cur = null, pend = null, n = 0;
     for (const t of ms){
-      const p = ymAdd(t, -12), s0 = val(S, p), j0 = val(J, p); if (!s0 || !j0) continue;
+      const p = ymAdd(t, -W), s0 = val(S, p), j0 = val(J, p); if (!s0 || !j0) continue;
+      const y = ymAdd(t, -12), sy = val(S, y), jy = val(J, y);
       const s = val(S, t), j = val(J, t), a = (s / s0 - 1) * 100, b = (j / j0 - 1) * 100;
-      const r = raw(state(a), state(b)) || cur;
+      const r = raw(state(a, TH), state(b, TH)) || cur;
       if (cur == null) cur = r;
       else if (r !== cur){ if (r === pend) n++; else { pend = r; n = 1; } if (n >= HOLD){ cur = r; pend = null; n = 0; } }
       else { pend = null; n = 0; }
-      rows.push({t, s, j, a, b, ph:cur});
+      rows.push({t, s, j, a, b, ph:cur, a12:sy ? (s / sy - 1) * 100 : null, b12:jy ? (j / jy - 1) * 100 : null, raw:raw(state(a, TH), state(b, TH))});
     }
     const runs = [];
     rows.forEach((r, i) => { if (!r.ph) return; const L = runs[runs.length - 1]; if (L && L.ph === r.ph) L.i1 = i; else runs.push({ph:r.ph, i0:i, i1:i}); });
@@ -38,6 +40,6 @@
     }
     return out;
   }
-  const api = {calc, turns, NAMES, TH, HOLD, ymAdd, val};
+  const api = {calc, turns, NAMES, VAR, HOLD, ymAdd, val};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CYCLE208 = api;
 })(this);
