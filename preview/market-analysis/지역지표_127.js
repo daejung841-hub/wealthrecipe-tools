@@ -37,6 +37,9 @@ details.x127 .bd127{padding:0 16px 14px}
 .x127 .lgd i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin:0 4px 0 10px}
 .x127 .lgd i.b{height:10px;width:10px;border-radius:2px}
 @media (max-width:560px){details.x127>summary{font-size:14px;padding:12px 12px 6px;flex-wrap:nowrap}details.x127>summary small{display:none}details.x127 .bd127{padding:0 12px 12px}.x127 .qw .qc{max-width:none;flex-basis:100%}.x127 .now{font-size:13.5px}}
+.x127 .lc,.x127 .hbw{position:relative}
+.hb185{position:absolute;z-index:20;pointer-events:none;background:#fff;color:#1c2630;border:1px solid #c9d3db;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:6px 9px;font-size:12px;line-height:1.55;max-width:min(280px,90%);width:max-content}
+.hb185 i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.hb185 .mi{color:#55616d;border-top:1px dashed #d9dee3;margin-top:3px;padding-top:3px}
 .x127 .empty{padding:12px 0;color:var(--ink-subtle,#8a96a3);font-size:13px}`;
   document.head.appendChild(ST);
   const cur = () => { try { return code; } catch (e){ return null; } };
@@ -88,8 +91,17 @@ details.x127 .bd127{padding:0 16px 14px}
       const mk = MK.find(m => Math.abs(m.i - i) <= 1);
       rd.innerHTML = fYM(t) + ' · ' + series.map(s => { const v = val(s, i); return `<span style="color:${s.col}">${s.name} <b>${v == null ? '—' : fm(v) + (s.unit || o.unit || '')}</b></span>`; }).join(' · ') + (mk && mk.info ? ` · <b style="color:${mk.col}">${mk.info}</b>` : o.pick ? (o.pick(t) || '') : ''); };
     const at = e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width; return Math.max(0, Math.min(N - 1, Math.round((px - ml) / iw * (N - 1)))); };
-    let pinned = null;
-    svg.onpointermove = e => { if (pinned == null) show(at(e)); }; svg.onpointerdown = e => { pinned = at(e); show(pinned); }; svg.onpointerleave = () => { if (pinned != null) return; vl.setAttribute('visibility', 'hidden'); show(N - 1); }; show(o.startAt != null ? Math.max(0, Math.min(N - 1, ymDiff(s0, o.startAt))) : N - 1);
+    // 작업185: 값이 위 한 줄에만 작게 바뀌어 안 보였고, 한 번 누르면 그 달에 고정돼 마우스를 올려도 안 바뀌었음 → 마우스 옆 값 상자 + 선 위 점, 항상 따라 움직임
+    const hb = document.createElement('div'); hb.className = 'hb185'; hb.hidden = true; el.appendChild(hb);
+    const NS = 'http://www.w3.org/2000/svg', dg = document.createElementNS(NS, 'g'); svg.appendChild(dg);
+    const tipAt = (i, e) => { show(i); const t = ymAdd(s0, i), mk = MK.find(m => Math.abs(m.i - i) <= 1);
+      dg.innerHTML = series.map(s => { const v = val(s, i); return v == null ? '' : `<circle cx="${x(i).toFixed(1)}" cy="${(s.ax === 'R' ? yR : yL)(v).toFixed(1)}" r="4" fill="${s.col}" stroke="#fff" stroke-width="1.5"/>`; }).join('');
+      hb.innerHTML = `<b>${fYM(t)}</b>` + series.map(s => { const v = val(s, i); return `<div><i style="background:${s.col}"></i>${s.name} <b>${v == null ? '—' : fm(v) + (s.unit || o.unit || '')}</b></div>`; }).join('') + (mk && mk.info ? `<div class="mi">${mk.info}</div>` : o.pick && o.pick(t) ? `<div class="mi">${o.pick(t).replace(/^ · /, '')}</div>` : '');
+      hb.hidden = false; const eb = el.getBoundingClientRect(), sb = svg.getBoundingClientRect(), px = e.clientX - eb.left, w = hb.offsetWidth;
+      hb.style.left = Math.max(0, Math.min(eb.width - w, px + 14 + w > eb.width ? px - w - 14 : px + 14)) + 'px'; hb.style.top = (sb.top - eb.top + 6) + 'px'; };
+    const hide = () => { hb.hidden = true; dg.innerHTML = ''; vl.setAttribute('visibility', 'hidden'); show(N - 1); };
+    svg.onpointermove = e => tipAt(at(e), e); svg.onpointerdown = e => tipAt(at(e), e); svg.onpointerleave = e => { if (e.pointerType === 'mouse') hide(); };
+    el.hide185 = hide; show(o.startAt != null ? Math.max(0, Math.min(N - 1, ymDiff(s0, o.startAt))) : N - 1);
   }
   // ---- 칸 만들기(기본 열림) ----
   const CARDS = [];
@@ -103,51 +115,8 @@ details.x127 .bd127{padding:0 16px 14px}
     return c;
   }
   const run = c => { const bd = c.el.querySelector('.bd127'), nw = c.el.querySelector('.nw127'); Promise.resolve(c.draw(bd, nw, c.el.open)).catch(e => console.error(c.id, e)); };
-  // ① 매매·전세 4분면 + 조그
-  let Q_DOM = 120, Q_POS = null, Q_PLAY = 0;
-  const kbYoY = (c, key) => { let K; try { K = KB[c]; } catch (e){ return null; } const o = K && K[key]; if (!o) return null; const out = {};
-    Object.keys(o).filter(k => o[k] && o[k][0] != null).forEach(k => { const p = o[ymAdd(k, -12)]; if (p && p[0]) out[k] = (o[k][0] / p[0] - 1) * 100; }); return out; };
-  const QN = (a, b) => a >= 0 && b >= 0 ? ['①', '매매·전세 함께 오름'] : a >= 0 ? ['②', '매매만 오름(전세 내림)'] : b < 0 ? ['③', '매매·전세 함께 내림'] : ['④', '전세만 오름(매매 내림)'];
-  const QSAY = {'①':'집값과 전셋값이 함께 오르는 칸', '②':'집값은 오르는데 전셋값은 내리는 칸', '③':'집값과 전셋값이 함께 내리는 칸', '④':'전셋값은 오르는데 집값은 내리는 칸'};
-  function drawQ(bd, nw, open){
-    const c = cur(), A = kbYoY(c, '매매지수'), B = kbYoY(c, '전세지수');
-    if (!A || !B){ nw.textContent = ''; bd.innerHTML = '<div class="empty">이 지역은 KB 매매·전세지수가 없어 4분면을 못 그려요</div>'; return; }
-    const all = Object.keys(A).filter(k => B[k] != null).sort(); if (!all.length) return; const L = all[all.length - 1], q = QN(A[L], B[L]);
-    nw.textContent = `${q[0]} 매매 ${sgn(A[L])}% · 전세 ${sgn(B[L])}%`;
-    if (!open) return;
-    const ks = Q_DOM ? all.slice(-Q_DOM) : all; if (Q_POS == null || Q_POS >= ks.length) Q_POS = ks.length - 1;
-    const a12 = all.length > 12 ? all[all.length - 13] : null, mv = a12 ? (A[L] - A[a12] > 0.5 ? '매매 쪽으로 오른쪽' : A[L] - A[a12] < -0.5 ? '매매 쪽으로 왼쪽' : '') : '';
-    bd.innerHTML = `<div class="now">지금 ${nameOf(c)}은(는) <b>${QSAY[q[0]]}(${q[0]})</b>에 있어요 — 1년 전보다 집값 ${sgn(A[L])}%, 전셋값 ${sgn(B[L])}%.</div>
-<div class="seg" role="group" aria-label="기간">${[[120, '최근 10년'], [0, '전체']].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === Q_DOM}">${t}</button>`).join('')}</div>
-<div class="qw"><div class="qc"></div><div class="qs"><div class="rd"></div><b>읽는 법</b><ul><li>가로 = 집값(매매) 1년 변화, 세로 = 전셋값 1년 변화</li><li>오른쪽 위 ① = 둘 다 오름 · 오른쪽 아래 ② = 집값만 오름</li><li>왼쪽 아래 ③ = 둘 다 내림 · 왼쪽 위 ④ = 전셋값만 오름</li><li>진한 선 = 고른 달 앞 2년, 옅은 선 = 그 전</li><li>아래 조그를 끌거나 ▶를 누르면 지금까지 움직임을 볼 수 있어요</li></ul></div></div>
-<div class="jog"><button type="button" class="pl" aria-label="재생">▶</button><input type="range" min="0" max="${ks.length - 1}" value="${Q_POS}" aria-label="달 고르기"><span class="jm"></span></div>
-<div class="src">KB 월간 아파트 매매·전세가격지수(이 화면의 KB 지수와 같은 자료), 1년 전 같은 달 대비 %. ${nameOf(c)} 값.</div>`;
-    bd.querySelectorAll('.seg button').forEach(b => b.onclick = () => { Q_DOM = +b.dataset.v; Q_POS = null; drawQ(bd, nw, true); });
-    const el = bd.querySelector('.qc'), W = Math.max(260, Math.min(460, el.clientWidth || 440)), H = W, m = 30, iw = W - 2 * m, ih = H - 2 * m;
-    const pts = ks.map(k => ({k, a:A[k], b:B[k]}));
-    const ax = Math.max(3, ...pts.map(p => Math.abs(p.a))) * 1.08, ay = Math.max(3, ...pts.map(p => Math.abs(p.b))) * 1.08;
-    const X = v => m + (v + ax) / (2 * ax) * iw, Y = v => m + ih - (v + ay) / (2 * ay) * ih;
-    let bg = `<rect x="${X(0)}" y="${m}" width="${iw / 2}" height="${ih / 2}" fill="#e85d4a" fill-opacity=".06"/><rect x="${m}" y="${Y(0)}" width="${iw / 2}" height="${ih / 2}" fill="#3b82f6" fill-opacity=".06"/>`;
-    bg += `<line x1="${m}" x2="${W - m}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".4"/><line x1="${X(0)}" x2="${X(0)}" y1="${m}" y2="${H - m}" stroke="currentColor" stroke-opacity=".4"/>`;
-    bg += `<text x="${W - m - 3}" y="${m + 12}" text-anchor="end">① 함께 오름</text><text x="${W - m - 3}" y="${H - m - 5}" text-anchor="end">② 매매만 오름</text><text x="${m + 3}" y="${H - m - 5}">③ 함께 내림</text><text x="${m + 3}" y="${m + 12}">④ 전세만 오름</text>`;
-    bg += `<text x="${W - m}" y="${Y(0) - 4}" text-anchor="end">매매 ${sgn(ax, 0)}%</text><text x="${m}" y="${Y(0) - 4}">${sgn(-ax, 0)}%</text><text x="${X(0) + 4}" y="${m - 6}">전세 ${sgn(ay, 0)}%</text><text x="${X(0) + 4}" y="${H - m + 14}">${sgn(-ay, 0)}%</text>`;
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="매매·전세 4분면">${bg}<g class="tr"></g></svg>`;
-    el.appendChild(bd.querySelector('.jog')); // 조그는 그림 바로 아래(휴대폰에서도 그림과 붙어 있게)
-    const svg = el.querySelector('svg'), trg = svg.querySelector('.tr'), rd = bd.querySelector('.rd'), rg = bd.querySelector('input'), jm = bd.querySelector('.jm'), pl = bd.querySelector('.pl');
-    const P = p => X(p.a).toFixed(1) + ' ' + Y(p.b).toFixed(1);
-    const paint = j => { Q_POS = j; const old = pts.slice(0, Math.max(1, j - 23)), rec = pts.slice(Math.max(0, j - 24), j + 1), p = pts[j], qq = QN(p.a, p.b);
-      let s = old.length > 1 ? `<path d="M${old.map(P).join('L')}" fill="none" stroke="#6b7a8c" stroke-opacity=".28" stroke-width="1.2"/>` : '';
-      s += rec.length > 1 ? `<path d="M${rec.map(P).join('L')}" fill="none" stroke="#2f6fb2" stroke-width="2" stroke-linejoin="round"/>` : '';
-      rec.forEach((r, i) => { if (r.k.endsWith('01') && i < rec.length - 3) s += `<circle cx="${X(r.a).toFixed(1)}" cy="${Y(r.b).toFixed(1)}" r="2.4" fill="#2f6fb2"/><text x="${(X(r.a) + 4).toFixed(1)}" y="${(Y(r.b) - 4).toFixed(1)}" style="font-size:10px">'${r.k.slice(2, 4)}</text>`; });
-      s += `<circle cx="${X(p.a).toFixed(1)}" cy="${Y(p.b).toFixed(1)}" r="6.5" fill="#c2410c"/><text x="${(X(p.a) + 9).toFixed(1)}" y="${(Y(p.b) + 4).toFixed(1)}" stroke="#fff" stroke-width="3" paint-order="stroke" style="fill:#c2410c;font-weight:700">${j === pts.length - 1 ? '지금' : fYM(p.k)}</text>`;
-      trg.innerHTML = s; rg.value = j; jm.textContent = fYM(p.k);
-      rd.innerHTML = `<b class="q">${fYMk(p.k)}: ${qq[0]} ${qq[1]}</b><br>매매 <b>${sgn(p.a)}%</b> · 전세 <b>${sgn(p.b)}%</b>`; };
-    rg.oninput = () => { stop(); paint(+rg.value); };
-    const stop = () => { clearInterval(Q_PLAY); Q_PLAY = 0; pl.textContent = '▶'; };
-    pl.onclick = () => { if (Q_PLAY){ stop(); return; } let j = +rg.value >= pts.length - 1 ? Math.max(0, pts.length - 1 - Math.min(pts.length - 1, 60)) : +rg.value; pl.textContent = '❚❚';
-      Q_PLAY = setInterval(() => { paint(j); if (j >= pts.length - 1){ stop(); return; } j++; }, 110); };
-    paint(Math.min(Q_POS, pts.length - 1));
-  }
+  // ① 매매·전세 4분면 — 그리기는 지역4분면_185.js(한 지역 기본 + 지역 추가)
+  const drawQ = (bd, nw, open) => { if (window.QM185) window.QM185.draw(bd, nw, open); };
   // ② 외지인 매입 비율 + KB 매매 1년 변화 + 신호
   const pickReg = (J, c) => { if (!J) return null; let k = String(c); while (k){ if (J['지역'][k]) return k; const r = rowOf(k); k = r && r.p ? r.p : ''; } return null; };
   async function drawO(bd, nw, open){
@@ -227,13 +196,21 @@ details.x127 .bd127{padding:0 16px 14px}
   }
   function build(){
     if (CARDS.length) return;
-    card('q127', '가격', '매매·전세 4분면', 'KB 1년 변화', drawQ);
+    card('q127', '가격', '매매·전세 4분면', 'KB 월간', drawQ);
     card('cv127', '가격', '전월세 전환율', '부동산원', drawC);
     card('out127', '수급', '외지인 매입 비율', '부동산원 · 시도 밖 거주 매수자', drawO);
     card('ln127', '진단', '지역 가계대출', '한국은행 · 시도', drawL);
   }
   function all(){ try { build(); CARDS.forEach(run); } catch (e){ console.error('ind127', e); } }
-  if (typeof window.renderAll === 'function'){ const _ra = window.renderAll; window.renderAll = function(){ const r = _ra.apply(this, arguments); Q_POS = null; all(); return r; }; }
+  if (typeof window.renderAll === 'function'){ const _ra = window.renderAll; window.renderAll = function(){ const r = _ra.apply(this, arguments); all(); return r; }; }
   if (document.readyState !== 'loading') setTimeout(all, 0); else document.addEventListener('DOMContentLoaded', () => setTimeout(all, 0));
+  document.addEventListener('pointerdown', e => { document.querySelectorAll('.x127 .lc').forEach(el => { if (el.hide185 && !el.contains(e.target)) el.hide185(); }); });
+  let bar185 = null;
+  const barOff = () => { if (bar185){ bar185.remove(); bar185 = null; } };
+  const barTip = e => { const r = e.target.closest && e.target.closest('#pop127b rect'), t = r && (r.querySelector('title') || r.__t185);
+    if (!t){ barOff(); return; } if (!r.__t185){ r.__t185 = t; t.remove(); }
+    if (!bar185){ bar185 = document.createElement('div'); bar185.className = 'hb185'; bar185.style.position = 'fixed'; document.body.appendChild(bar185); }
+    bar185.textContent = r.__t185.textContent; const w = bar185.offsetWidth; bar185.style.left = Math.max(4, Math.min(innerWidth - w - 4, e.clientX + 12)) + 'px'; bar185.style.top = (e.clientY + 14) + 'px'; };
+  document.addEventListener('pointermove', barTip); document.addEventListener('pointerdown', barTip); addEventListener('scroll', barOff, {passive:true});
   window.IND127 = {cards:CARDS, redraw:all};
 })();
