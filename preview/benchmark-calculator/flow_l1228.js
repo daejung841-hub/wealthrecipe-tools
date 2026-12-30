@@ -597,16 +597,19 @@
   const lcQt = (q) => String(q).slice(2, 4) + '년 ' + String(q).slice(4) + '분기';
   const lcQof = (m) => m ? Math.floor(m / 100) * 10 + Math.floor(((m % 100) - 1) / 3) + 1 : null;
   // ---- 작업197l(12-30): 실거래로 확인한 화살표만 더함 (근거 = 작업197 결과_197l.md — 도착지에 출발 분기와 같거나 뒤 분기에 전 분기보다 3% 넘게 오름 또는 신고가 거래 20% 이상, 거래 20건 이상) ----
-  // 26.3Q 개봉 남(1호선 아래) 신고가 38/55건 · 개봉 북 44/124건, +6.8% / 26.4Q 부천 중동 73/339건. 개봉→온수는 온수동 거래 7건뿐이라 넣지 않음.
+  // 26.3Q 개봉 남(1호선 아래) 신고가 38/55건 · 개봉 북 44/124건, +6.8% / 26.4Q 부천 중동 73/339건. 개봉→온수는 아래 세 동 묶음으로.
   const GB_HALF = [['X:개봉북', '개봉 북', 37.50207, 126.85745], ['X:개봉남', '개봉 남', 37.48932, 126.85657]];   // 개봉·고척을 1호선 선로로 나눈 단지들의 가운데
+  // 작업197m(12-30): 26.4Q 개봉→온수는 세 동 묶음(오류·온수·궁동, 200세대 이상 11단지)으로. 26.4Q 신고가 12/49건, 회복 0.900→0.941. 값은 생활권 자료와 같은 셈(build_flowlc_b_l1230.py calc).
+  const ONSU = Object.assign({"id":"X:오류온수","n":"오류·온수·궁동","gu":"구로구","dongs":["궁동","오류동","온수동"],"k":11,"em":["11530108","11530109","11530110"],"lat":37.49425,"lng":126.8397,"lead":["온수힐스테이트","영풍마드레빌","오류동푸르지오"],"L":null,"A":null,"s":[0.906,0.9,0.81,0.759,0.759,0.758,0.791,0.824,0.848,0.833,0.843,0.843,0.846,0.854,0.832,0.826,0.826,0.823,0.823,0.823,0.841,0.847,0.819,0.804,0.82,0.803,0.786,0.805,0.805,0.798,0.798,0.797,0.82,0.839,0.829,0.84,0.84,0.844,0.891,0.884,0.872,0.906,0.906,0.906,0.9,0.947,0.941,0.941],"ls":[0.903,null,0.81,0.759,0.759,0.744,0.753,0.779,0.803,0.818,0.8,0.824,0.806,0.826,0.803,0.825,0.825,0.788,0.788,0.824,0.841,0.824,0.805,0.771,0.788,0.771,0.781,0.791,0.791,0.796,0.799,0.786,0.787,0.774,0.811,0.835,0.835,0.834,0.882,0.871,0.847,0.897,0.906,0.906,0.95,0.944,0.941,0.941],"dq":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.0]}, { t2: '신고가 늘어남' });
   function addArrows(set){
     const { hub, sc } = set, q = F.qk; if (q !== '20263' && q !== '20264') return set;
     const H = hub ? 'H:' : '', gm = hub ? 'H:광명동' : 'D:41210:광명동', cs = hub ? 'H:철산·하안' : 'M:철산·하안', sn = hub ? 'H:신정뉴타운' : 'Z:신정뉴타운', gb = hub ? 'H:개봉·고척' : 'M:개봉·고척', jd = 'D:41192:중동';
-    let L = set.L, o = sc.o.slice(), n = sc.n.slice(); const add = q === '20263' ? [[cs, gm], [gm, 'X:개봉남'], [sn, 'X:개봉북']] : [[gm, jd]], dst = new Set(add.map(x => x[1]));
+    let L = set.L, o = sc.o.slice(), n = sc.n.slice(); const add = q === '20263' ? [[cs, gm], [gm, 'X:개봉남'], [sn, 'X:개봉북']] : [[gb, ONSU.id], [gm, jd]], dst = new Set(add.map(x => x[1]));
     if (q === '20263'){ const p = L.find(a => a.id === gb); if (!p) return set;
       L = L.filter(a => a !== p).concat(GB_HALF.map(([id, nm, lat, lng]) => Object.assign({}, p, { id, n: nm, lat, lng, par: p })));
       o = o.filter(x => x !== gb); n = n.filter(x => x !== gb); o.push('X:개봉북', 'X:개봉남'); }
-    else { if (hub){ const a = F.lc.areas.find(x => x.id === jd); if (a) L = L.concat([a]); } if (!o.includes(jd) && !n.includes(jd)) o.push(jd); }
+    else { L = L.filter(a => a.id !== 'D:11530:오류동').concat([ONSU]); o = o.filter(x => x !== 'D:11530:오류동').concat([ONSU.id]); n = n.filter(x => x !== 'D:11530:오류동');
+      if (hub){ const a = F.lc.areas.find(x => x.id === jd); if (a) L = L.concat([a]); } if (!o.includes(jd) && !n.includes(jd)) o.push(jd); }
     const by = new Map(L.map(a => [a.id, a])), extra = add.filter(x => by.has(x[0]) && by.has(x[1])).map(x => [x[0], x[1], Math.round(km2(by.get(x[0]), by.get(x[1])) * 10) / 10]);
     const ar = extra.concat(sc.ar.filter(x => x[0] !== gb && x[1] !== gb && !dst.has(x[1])));
     const uq = (i) => [...new Set(ar.map(x => by.get(x[i])).filter(Boolean).map(a => a.n))];
@@ -644,7 +647,7 @@
     L.forEach(a => { if (!inV(a)) return; const pos = new NV.LatLng(a.lat, a.lng), o = pr.fromCoordToOffset(pos), dr = dropOf(a);
       let cls = '', D = 0, t2 = '';
       if (nS.has(a.id)){ cls = 'n'; D = 58; t2 = '동네 전체로'; }
-      else if (oS.has(a.id)){ cls = 'o'; D = 54; t2 = '대장만 신고가'; }
+      else if (oS.has(a.id)){ cls = 'o'; D = 54; t2 = a.t2 || '대장만 신고가'; }
       else if (srcS.has(a.id)){ cls = 's'; D = 44; t2 = '먼저 ' + ymTxt(qd(a.A) ? a.A : a.L); }
       if (cls){ D = Math.round(D * big); const fs = D < 50 || a.n.length > 6 ? ' style="font-size:10.5px"' : '';
         const qq = cls === 's' ? lcQof(qd(a.A) ? a.A : a.L) : q;
@@ -685,7 +688,9 @@
       k.html = k.html.replace(/<\/div>$/, `<em class="fx-q">${tx}</em></div>`); }); }
   // 닿은 동네 = 생활권의 '대장 신고가'·'동네 전체' 중 먼저 온 분기가 보는 분기까지인 곳의 법정동(한 동이 여러 생활권이면 가장 이른 분기)
   function cumReach(q){ const m = new Map(); F.lc.areas.forEach(a => { const t0 = [a.L, a.A].filter(Boolean).map(lcQof); if (!t0.length) return; const r = Math.min(...t0); if (r > q) return;
-      (a.em || []).forEach(c => { if (!m.has(c) || r < m.get(c)) m.set(c, r); }); }); return m; }
+      (a.em || []).forEach(c => { if (!m.has(c) || r < m.get(c)) m.set(c, r); }); });
+    if (q === 20264) ONSU.em.forEach(c => { if (!m.has(c)) m.set(c, q); });   // 화살표가 닿은 세 동도 칠함
+    return m; }
   function hideCum(){ clearNames(); (F.cum || new Map()).forEach(p => p.setMap(null)); const c = A.mapEl.querySelector('#fxKc'); if (c) c.hidden = true; }
   function drawCum(){
     const map = A.map(), NV = A.NV(), BD = A.BD(); if (!BD.emd){ A.loadBound('emd').then(draw).catch(() => {}); return; }
@@ -749,7 +754,7 @@
     const ar = sc.ar.map(x => [by.get(x[0]), by.get(x[1])]).filter(x => x[0] && x[1]), cn = F.cumN || { nw: 0, old: 0 };
     const row = (h, b) => b ? `<div class="k"><h4>${h}</h4>${b}</div>` : '';
     c.innerHTML = `<button type="button" class="hd" aria-expanded="${!!F.kc}"><b>${ph ? s.slice(2, 4) + '.' + s.slice(4) + 'Q' : lcQt(F.qk)}</b><span>${F.kc ? '접기 ▴' : '핵심어 ▾'}</span></button>` + (F.kc ? `<div class="bd">`
-      + row('동네 전체로 번짐', names(sc.n)) + row('대장만 신고가', names(sc.o))
+      + row('동네 전체로 번짐', names(sc.n)) + row('대장만 신고가', names(sc.o.filter(i => !(by.get(i) || {}).t2))) + row('신고가 거래 늘어남', names(sc.o.filter(i => (by.get(i) || {}).t2)))
       + row('방향(먼저 → 이번)', ar.slice(0, 5).map(([a, b]) => `<p>${esc(a.n)} → <b>${esc(b.n)}</b></p>`).join(''))
       + (sc.n.length || sc.o.length || ar.length ? '' : '<div class="k">이 화면에서 새로 오른 곳 없음</div>')
       + `<div class="k lg"><em class="nw"></em>이번 분기 새로 ${cn.nw}개 동<br><em class="old"></em>그 전에 닿은 ${cn.old}개 동</div></div>` : '');
