@@ -83,6 +83,8 @@
     const foot = `<p class="basis">자료: KB 월간 아파트 매매·전세가격지수(2026.01 = 100), 전세가율은 KB 아파트 매매가 대비 전세가 비율.<br>이 화면은 분석 도구 설계를 위한 검토이며, 개인별 투자 판단을 권하는 내용이 아님.</p>`;
     if (!D || !D.runs.length){ CARD.innerHTML = head + `<div class="none">${eun(nameOf(c))} KB 매매·전세지수가 없어 단계를 매길 수 없어요.</div>` + foot; return; }
     const R = D.rows, L = R[R.length - 1], run = D.runs[D.runs.length - 1], nm = nameOf(c), jr = jrStat(c);
+    const st1 = v => v > C.TH ? 1 : v < -C.TH ? -1 : 0, m1 = st1(L.a), j1 = st1(L.b), only = m1 === 1 ? (j1 === 1 ? 'rise' : 'top') : j1 === 1 ? 'rec' : (m1 === -1 || j1 === -1) ? 'fall' : run.ph;
+    const wait = only === run.ph ? '' : `<br>이번 달 값만 보면 ${ph(only)} 모양이지만, ${C.HOLD}달이 이어지지 않아 ${ph(run.ph)}으로 둬요.`;
     const BOX = [['rec', '매매는 안 오르고<br>전세가 오름'], ['rise', '매매 오름<br>전세 오름'], ['fall', '매매·전세 모두 안 오르고<br>하나 이상 내림'], ['top', '매매만 오름<br>전세는 보합·내림']];
     const sd = c.slice(0, 2), comp = [c];
     if (c.length > 2) comp.push(sd);
@@ -99,7 +101,7 @@
       + `<p class="basis">'참고'인 까닭: 1년 전과 견주는 방식이라 실제로 꺾인 때보다 몇 달 늦게 바뀌어요. 서울 2022.10~2023.06 점검에서 침체로 나온 달이 9달 중 5달뿐이었어요.</p>
 <h4>① 지금 어디쯤인가</h4>${legend(false)}
 <div class="grid">${BOX.map(([p, t]) => `<div class="bx${p === run.ph ? ' on' : ''}" style="color:${COL[p]}"><b>${C.NAMES[p]}</b><span>${t}</span></div>`).join('')}</div>
-<p>${eun(nm)} ${ym(L.t)} 기준 ${ph(run.ph)} 단계예요. ${ym(run.t0)}부터 ${dur(run.months)}째예요.<br>지금 1년 변화는 매매 <b>${sg(L.a)}</b>, 전세 <b>${sg(L.b)}</b>. ${jr ? jrSay(jr) + '.' : '전세가율 자료는 이 지역에 없어요.'}</p>
+<p>${eun(nm)} ${ym(L.t)} 기준 ${ph(run.ph)} 단계예요. ${ym(run.t0)}부터 ${dur(run.months)}째예요.<br>지금 1년 변화는 매매 <b>${sg(L.a)}</b>, 전세 <b>${sg(L.b)}</b>. ${jr ? jrSay(jr) + '.' : '전세가율 자료는 이 지역에 없어요.'}${wait}</p>
 <p class="basis"><b>나누는 기준</b>: ${RULE}</p>
 <h4>② 지난 흐름 (${ym(R[0].t)}~${ym(L.t)})</h4>${legend(true)}<div class="rd" aria-live="polite"></div><div class="tl"></div>
 <p>선은 ${nm}의 매매·전세 지수, 바탕색과 아래 띠는 그때의 단계예요. ▲▼는 매매지수가 그 뒤 7% 넘게 반대로 움직여 확인된 고점·저점이에요.<br>지금은 ${ph(run.ph)}이고${avg ? `, 지난 ${C.NAMES[run.ph]} ${same.length}번은 평균 ${dur(avg)} 이어졌어요` : ', 이 단계는 자료에서 처음이에요'}. 지난 길이는 앞으로의 길이를 뜻하지 않아요.</p>
