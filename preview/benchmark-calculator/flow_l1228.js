@@ -55,7 +55,7 @@
   const st = { lab: 'A', rule: MEDAL.rule, under: false, rk: null, rkN: -1, pins: [], key: new Set(), bm: 'under', pm: 'kb', sr: new Map(), rec: null, rg: {}, pyN: new Set(), pyMiss: new Set(), py: new Map() };
   // 7차 5: 생활권 장면(대표님 12-29) — 영상(재생) 없이 분기 손잡이만. 멀리 = 큰 생활권 45곳, 확대 13부터 = 생활권·법정동 445곳
   const LC_ON = !/[?&]흐름=구/.test(location.search) && !/[?&]flow=sgg/.test(location.search);
-  const LC_URL = DIR + 'flow_lc_l1229b.json?v=1229d', LC_Z = 13, DN_URL = DIR + 'flow_down22_l1229.json?v=1229a', UP_URL = DIR + 'flow_rise19_l1229.json?v=1229b', AR_URL = DIR + 'flow_start_l1230.json?v=1230a', HUB_URL = DIR + 'flow_hub_l1230.json?v=1230a';
+  const LC_URL = DIR + 'flow_lc_l1229b.json?v=1229d', LC_Z = 13, DN_URL = DIR + 'flow_down22_l1229.json?v=1229a', UP_URL = DIR + 'flow_rise19_l1229.json?v=1229b', AR_URL = DIR + 'flow_start_l1230.json?v=1230a', HUB_URL = DIR + 'flow_hub_l1230.json?v=1230q';
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);
@@ -152,6 +152,20 @@
   .fx-hs{box-sizing:border-box;border-radius:50%;background:#fff;border:5px solid #334155;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
   .fx-hd{width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#64748B;border:2px solid #fff;opacity:.55;cursor:pointer}
   .fx-hn{display:inline-block;white-space:nowrap;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-weight:800;line-height:1.3;border-radius:10px;padding:3px 8px;background:#fff;color:#0B1F4D;border:1.5px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.3)}.fx-hn.big{background:var(--c);color:#fff;border-color:#fff}.fx-hn.src{color:var(--c)}.fx-hn small{font-size:.8em;font-weight:600}
+  body.flow-pv #cm84Search,body.flow-pv #cm84Frow,body.flow-pv .cm84-vbtns,body.flow-pv .fw-fab{visibility:hidden!important}body.flow-pv .cm84-bar{display:none!important}body.flow-pv .cm84-map [class*="myloc"]{display:none!important}
+  .fx-pv .key3 .k4{width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid #C92A2A;box-sizing:border-box}
+  .fx-pv .cards{display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+  .fx-pv .card{flex:none;border:1.5px solid #E2E8F0;border-radius:12px;padding:9px 11px;background:#fff;cursor:pointer;word-break:keep-all}.fx-pv .card.cur{border:3px solid var(--c);background:#F8FAFF;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+  .fx-pv .card h3{margin:0;font-size:19px;line-height:1.3;color:var(--c)}.fx-pv .card p{margin:5px 0 0}.fx-pv .card .kw{display:flex;flex-wrap:wrap;gap:5px}.fx-pv .card .kw b{font-size:16px;line-height:1.3;padding:3px 9px;border-radius:8px;background:#EEF2FF;color:#0B1F4D}.fx-pv .card.cur .kw b{background:var(--c);color:#fff}
+  .fx-pv .card .tx{font-size:13px;line-height:1.45;color:#1F2937}.fx-pv .card .ar{font-size:13px;font-weight:800;color:#0B1F4D;line-height:1.5}
+  .fx-pv .card .got{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px}.fx-pv .card .got span{width:100%;font-size:11px;color:#6B7280;font-weight:700}.fx-pv .card .got button{border:1px solid #CBD5E1;border-radius:999px;background:#fff;color:#1F2937;font:600 11.5px inherit;padding:2px 8px;cursor:pointer}.fx-pv .card .got button.h{border-color:var(--c);background:var(--c);color:#fff;font-weight:800;font-size:12.5px}.fx-pv .card .got i{font-style:normal;font-size:11px;color:#6B7280}
+  .fx-pv .card .ev{font-size:11px;line-height:1.45;color:#4B5563;border-top:1px solid #F1F5F9;padding-top:4px}
+  @media (min-width:768px){ #fxBar.pv{left:0;top:0;bottom:0;width:420px;max-height:none;border-radius:0;transform:none;right:auto;padding:10px 12px}.fx-bar.pv .fx-pv{flex:1;min-height:0}.fx-pv .cards{flex:1;min-height:0}.fx-pv>*:not(.cards){flex-shrink:0} }
+  @media (max-width:767px){ #fxBar.pv{left:0;right:0;bottom:0;width:100%;transform:none;border-radius:14px 14px 0 0;padding:6px 8px}.fx-pv .key3{display:none}.fx-pv .c3 button{height:36px;width:38px}.fx-pv .c3 .go{width:46px}.fx-pv .c3 .lb{width:auto}.fx-pv .jog{height:32px;margin-bottom:26px}.fx-pv .jog .tk i{top:30px}.fx-pv .leg{display:none}
+    .fx-pv .cards{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:stretch}.fx-pv .card{flex:0 0 86%;scroll-snap-align:center;height:min(184px,23vh);overflow-y:auto;box-sizing:border-box;padding:7px 9px}.fx-pv .card h3{font-size:16px}.fx-pv .card .kw b{font-size:13.5px;padding:2px 7px}.fx-pv .card .tx,.fx-pv .card .ar{font-size:12px} }
+  .fx-sec{box-sizing:border-box;border-radius:50%;background:#fff;border:6px solid var(--c);box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:pointer}
+  @media (max-width:767px){ .fx-sec{border-width:4px} }
+  .fx-hn.sec{font-size:13px}
   .fx-nu{box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid var(--c);color:var(--c);font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-weight:700;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}.fx-nu.now{background:var(--c);color:#fff;border-color:#fff;font-weight:900;box-shadow:0 0 0 2px var(--c),0 2px 6px rgba(0,0,0,.4)}.fx-nu.rest{opacity:.38;box-shadow:none}
   .fx-nd.nw{border-color:var(--c);color:var(--c)}
   .fx-pv .hd{font-size:13px}.fx-pv [data-cand][aria-pressed="true"]{background:#5B21B6;border-color:#5B21B6;color:#fff}
@@ -851,30 +865,67 @@
   const disp = (n) => n.replace(/ 그밖$/, ' 다른 동네').replace('(그밖)', ' 다른 동네');
   const hname = (n) => disp(n).replace(/\(.*?\)/g, '');
   const OWNER_LINK = { from: '반포·잠원', to: ['잠실', '송파·가락', '여의도', '목동'], why: '대표님 12-30: 반포에서 시작한 흐름은 송파·여의도·목동으로도 감' };
-  const HUB_MAX = 3, HUB_GAP = 3, LINK_KM = 8, LINK_LINE_KM = 15;
+  const HUB_MAX = 4, HUB_GAP = 2.5, SEC_MAX = 6, NAME_MAX = 12, FLOW_ARROWS = 8, SEC_GAP = 1.2, LINK_KM = 8, LINK_LINE_KM = 15;
   function hubPlan(P){
     if (P.plan) return P.plan;
-    const sc = new Map(((F.hub && F.hub.hubs) || []).map(h => [h.n, h.score]));
-    const pick = (L) => { const got = []; L.filter(x => sc.has(x.a.n)).sort((x, y) => sc.get(y.a.n) - sc.get(x.a.n)).forEach(x => { if (got.length < HUB_MAX && got.every(g => km2(g.a, x.a) >= HUB_GAP)) got.push(x); }); return got; };
+    const sc = new Map(((F.hub && F.hub.hubs) || []).map(h => [h.n, h.score])), info = (F.hub && F.hub.info) || {}, hh = (a) => (info[a.n] || [0])[0];
+    const pick = (L) => { const got = []; L.filter(x => sc.has(x.a.n)).sort((x, y) => sc.get(y.a.n) - sc.get(x.a.n)).forEach(x => { if (got.length < HUB_MAX && got.every(g => g.a !== x.a && km2(g.a, x.a) >= HUB_GAP)) got.push(x); }); return got; };
     const rising = (a, m) => { const e = a.ep.filter(x => x[1] <= m).pop(); return !!(e && (e[2] == null || e[2] > m)); };
-    const start = pick(P.already), steps = [], seen = new Map(start.map(x => [x.a, 0]));
+    const since = (a, m) => { const e = a.ep.filter(x => x[1] <= m).pop(); return e ? e[1] : 0; };
+    const source = (cands, n) => cands.filter(p => p !== n.a && rising(p, n.m)).map(p => ({ p, d: km2(p, n.a), line: lineSh(p, n.a) }))
+      .filter(x => x.d <= LINK_KM || (x.line && x.d <= LINK_LINE_KM)).sort((x, y) => x.d * (x.line ? .65 : 1) - y.d * (y.line ? .65 : 1))[0];
+    const start = pick(P.already), steps = [], seen = new Set(start.map(x => x.a));
     for (let j = 1; j <= P.Q.length; j++){
-      const got = pick(P.N.filter(n => n.step === j)), links = [];
-      got.forEach(n => {
-        const c = [...seen.keys()].filter(p => p !== n.a && rising(p, n.m)).map(p => ({ p, d: km2(p, n.a), line: lineSh(p, n.a) }))
-          .filter(x => x.d <= LINK_KM || (x.line && x.d <= LINK_LINE_KM)).sort((x, y) => x.d * (x.line ? .65 : 1) - y.d * (y.line ? .65 : 1))[0];
-        if (c){ links.push({ from: c.p, to: n.a, owner: false }); return; }
-        const o = OWNER_LINK.to.includes(n.a.n) && [...seen.keys()].find(p => p.n === OWNER_LINK.from);
-        if (o) links.push({ from: o, to: n.a, owner: true }); });
-      steps.push({ hubs: got, links }); got.forEach(n => seen.set(n.a, j)); }
+      const fresh = P.N.filter(n => n.step === j), hubs = pick(fresh), links = [];
+      hubs.forEach(n => {
+        const same = hubs.filter(h => h !== n && since(h.a, h.m) < n.m).map(h => h.a), c = source([...seen, ...same], n);
+        if (c){ links.push({ from: c.p, to: n.a, owner: false, main: true }); return; }
+        const o = OWNER_LINK.to.includes(n.a.n) && [...seen].find(p => p.n === OWNER_LINK.from);
+        if (o) links.push({ from: o, to: n.a, owner: true, main: true }); });
+      const hubSet = new Set(hubs.map(n => n.a)), extra = () => new Set(links.map(l => l.from).filter(a => !hubSet.has(a)).concat(j === 1 ? start.map(x => x.a).filter(a => !hubSet.has(a)) : []));
+      const secs = [], max = Math.max(0, Math.min(SEC_MAX, NAME_MAX - hubs.length - extra().size));
+      fresh.filter(n => !hubSet.has(n.a) && !/그밖|동탄 밖/.test(n.a.n)).sort((x, y) => hh(y.a) - hh(x.a)).forEach(n => {
+        if (secs.length < max && secs.every(q => q.a !== n.a && km2(q.a, n.a) >= SEC_GAP) && hubs.every(q => km2(q.a, n.a) >= SEC_GAP)) secs.push(n); });
+      secs.forEach(n => { if (links.length >= FLOW_ARROWS) return; const c = source([...seen, ...hubs.filter(h => since(h.a, h.m) < n.m).map(h => h.a)], n); if (c) links.push({ from: c.p, to: n.a, owner: false, main: false }); });
+      while (secs.length && hubs.length + secs.length + [...extra()].filter(a => !secs.some(q => q.a === a)).length > NAME_MAX){ const d = secs.pop(); const k = links.findIndex(l => l.to === d.a); if (k >= 0) links.splice(k, 1); }
+      steps.push({ hubs, secs, links, fresh }); hubs.forEach(n => seen.add(n.a)); }
     return (P.plan = { start, steps });
+  }
+  // 카드: 낱말·문장·근거는 모두 자료에서 셈. 없는 것은 안 씀
+  const areaOf = (gu) => /^인천/.test(gu) ? '인천' : /^서울/.test(gu) ? (/서초|강남|송파|강동/.test(gu) ? '서울 동남권' : /강서|양천|구로|금천|영등포|동작|관악/.test(gu) ? '서울 서남권' : /은평|서대문|마포/.test(gu) ? '서울 서북권' : /종로|중구|용산/.test(gu) ? '서울 도심' : '서울 동북권')
+    : /광명|부천|시흥|김포/.test(gu) ? '경기 서부' : /고양|파주|의정부|양주|남양주|구리|동두천/.test(gu) ? '경기 북부' : /하남|광주/.test(gu) ? '경기 동부' : '경기 남부';
+  function cardData(P, j){
+    const H = hubPlan(P), S = j ? H.steps[j - 1] : { hubs: H.start, secs: [], links: [], fresh: P.already }, N = S.fresh.length, keys = [], info = (F.hub && F.hub.info) || {};
+    const main = S.links.filter(l => l.main), arrow = (l) => hname(l.from.n) + ' → ' + hname(l.to.n) + (l.owner ? ' (해석)' : '');
+    if (main.length) keys.push(arrow(main[0]));
+    const g = {}; S.fresh.forEach(n => { const k = areaOf(n.a.gu); g[k] = (g[k] || 0) + 1; });
+    const top = Object.entries(g).sort((a, b) => b[1] - a[1])[0];
+    if (j && top && top[1] >= 3 && top[1] / N >= .4) keys.push(top[0] + ' 확산');
+    if (j && N >= 2){ const lead = S.fresh.filter(n => n.by === '대장');
+      if (lead.length / N >= .6){ const ys = lead.map(n => (info[n.a.n] || [])[1]).filter(Boolean), nw = ys.filter(y => y >= 2016).length, ol = ys.filter(y => y <= 1996).length;
+        keys.push(ys.length && nw / ys.length >= .6 ? '신축 대장 먼저' : ys.length && ol / ys.length >= .6 ? '구축 대장 먼저' : '대장 먼저'); }
+      else if ((N - lead.length) / N >= .6) keys.push('동네 전체 동반'); }
+    if (keys.length < 2) keys.push(j ? '새로 ' + N + '곳' : '이미 오르던 ' + N + '곳');
+    const named = S.hubs.concat(S.secs);
+    const e = named[0] || S.fresh[0]; let ev = '';
+    if (e){ const v = F.hub && F.hub.ev && F.hub.ev[e.a.n] && F.hub.ev[e.a.n][e.m], l = main.find(x => x.to === e.a && !x.owner), ln = l && (l.from.ln || []).find(x => (e.a.ln || []).includes(x));
+      ev = hname(e.a.n) + ': ' + Math.floor(e.m / 100) % 100 + '년 ' + (e.m % 100) + '월 확인 (' + e.by + ')' + (v && v[0] != null ? ', 6개월 전보다 +' + Math.round(v[0] * 100) + '%' : '') + (v ? ', 최근 3달 거래 ' + v[1] + '건' : '') + (ln ? ' · ' + hname(l.from.n) + '과 같은 ' + ln : ''); }
+    const text = !j ? '기간이 시작될 때 이미 흐름이 붙어 있던 곳이 ' + N + '곳이에요.' : !N ? '이 분기에 새로 흐름이 붙은 곳은 없어요.'
+      : '이 분기에 ' + N + '곳에 흐름이 새로 붙었어요.' + (top && top[1] >= 2 ? ' ' + top[0] + '이 ' + top[1] + '곳으로 가장 많아요.' : '');
+    return { j, q: j ? lcQt(P.Q[j - 1]) : lcQt(P.Q[0]) + ' 전', keys: keys.slice(0, 4), arrows: main.map(arrow), hubs: S.hubs.map(n => n.a), secs: S.secs.map(n => n.a), n: N, text, ev };
+  }
+  function cardHtml(P, c){
+    const chip = (a, k) => '<button type="button" class="' + k + '" data-a="' + esc(a.n) + '">' + esc(hname(a.n)) + '</button>', rest = c.n - c.hubs.length - c.secs.length;
+    return '<article class="card" data-j="' + c.j + '" style="--c:' + (c.j ? col(c.j, P.Q.length) : '#1E3A8A') + '"><h3>' + (c.j ? cno(c.j) + ' ' + c.q : '시작 · ' + c.q) + '</h3>'
+      + '<p class="kw">' + c.keys.map(k => '<b>' + esc(k) + '</b>').join('') + '</p><p class="tx">' + esc(c.text) + '</p>'
+      + (c.arrows.length > 1 ? '<p class="ar">' + c.arrows.slice(1).map(esc).join('<br>') + '</p>' : '')
+      + (c.n ? '<p class="got"><span>' + (c.j ? '이번에 붙은 곳 ' : '이미 오르던 곳 ') + c.n + '</span>' + c.hubs.map(a => chip(a, 'h')).join('') + c.secs.map(a => chip(a, 's')).join('') + (rest > 0 ? '<i>외 ' + rest + '곳</i>' : '') + '</p>' : '')
+      + (c.ev ? '<p class="ev">근거 · ' + esc(c.ev) + '</p>' : '') + '</article>';
   }
   function head3(P){
     const i = st3(P), H = hubPlan(P);
-    if (!i) return '<b class="cap">' + (H.start.length ? '여기서 시작: ' + esc(H.start.map(x => hname(x.a.n)).join(' · ')) : lcQt(P.Q[0]) + '부터') + '</b><span class="sub">▶ 를 누르면 ① ' + lcQt(P.Q[0]) + '부터</span>';
-    const S = H.steps[i - 1], all = P.N.filter(n => n.step === i), linked = new Set(S.links.map(l => l.to));
-    const parts = S.links.map(l => hname(l.from.n) + ' → ' + hname(l.to.n) + (l.owner ? '(대표님 해석)' : '')).concat(S.hubs.some(n => !linked.has(n.a)) ? ['새로 ' + S.hubs.filter(n => !linked.has(n.a)).map(n => hname(n.a.n)).join(', ')] : []);
-    return '<b class="cap"><span style="color:' + col(i, P.Q.length) + '">' + cno(i) + ' ' + lcQt(P.Q[i - 1]) + '</span> · ' + esc(parts.join(', ') || '새 구심점 없음') + '</b><span class="sub">새로 붙은 곳 ' + all.length + '곳' + (S.hubs.length ? '' : ' (목록에서 보기)') + '</span>';
+    if (!i) return '<b class="cap">시작</b><span class="sub">▶ 를 누르면 ① ' + lcQt(P.Q[0]) + '부터</span>';
+    return '<b class="cap"><span style="color:' + col(i, P.Q.length) + '">' + cno(i) + ' ' + lcQt(P.Q[i - 1]) + '</span></b><span class="sub">새로 붙은 곳 ' + H.steps[i - 1].fresh.length + '곳</span>';
   }
   function popNode(a){
     const el = A.mapEl.querySelector('#fxPop'); if (!el) return; const t = (m) => m ? ymTxt(m) : '—', pc = (v) => v == null ? '거래 적음' : (v >= 0 ? '+' : '') + Math.round(v * 100) + '%';
@@ -892,12 +943,12 @@
   function stepFit(P){
     const i = st3(P), H = hubPlan(P), S = i ? H.steps[i - 1] : { hubs: H.start, links: [] };
     // 새 구심점이 없는 분기는 지금까지 붙은 구심점 전체를 한눈에
-    const pts = [...new Set(S.hubs.length ? S.hubs.map(n => n.a).concat(S.links.map(l => l.from), i === 1 ? H.start.map(x => x.a) : []) : H.start.concat(...H.steps.slice(0, i).map(x => x.hubs)).map(x => x.a))];
+    const here = S.hubs.concat(S.secs || []), pts = [...new Set(here.length ? here.map(n => n.a).concat(S.links.map(l => l.from), i === 1 ? H.start.map(x => x.a) : []) : H.start.concat(...H.steps.slice(0, i).map(x => x.hubs)).map(x => x.a))];
     if (!pts.length) return false;
     const map = A.map(), NV = A.NV(), bar = A.mapEl.querySelector('#fxBar'), ph = innerWidth < 768, W = A.mapEl.clientWidth, Hh = A.mapEl.clientHeight;
     const la = pts.map(p => p.lat), ln = pts.map(p => p.lng), y0 = Math.min(...la), y1 = Math.max(...la), x0 = Math.min(...ln), x1 = Math.max(...ln), cs = Math.cos((y0 + y1) / 2 * Math.PI / 180);
-    const bh = bar && !bar.hidden ? bar.offsetHeight : 260, pad = ph ? { top: 130, bot: Math.min(bh + 70, Math.round(Hh * .55)), left: 45, right: 100 } : { top: 140, bot: 100, left: 480, right: 280 };
-    const w = Math.max(120, W - pad.left - pad.right), h = Math.max(120, Hh - pad.top - pad.bot);
+    const bh = bar && !bar.hidden ? bar.offsetHeight : 260, pad = ph ? { top: 50, bot: Math.min(bh + 30, Math.round(Hh * .65)), left: 45, right: 45 } : { top: 90, bot: 90, left: (bar ? bar.offsetWidth : 420) + 90, right: 170 };
+    const w = Math.max(120, W - pad.left - pad.right), h = Math.max(90, Hh - pad.top - pad.bot);
     const z = Math.max(9, Math.min(12, Math.floor(Math.log2(Math.min(w * 360 / (256 * Math.max(.02, x1 - x0)), h * 360 * cs / (256 * Math.max(.02, y1 - y0)))) + (ph ? .25 : 0)))), dpp = 360 / (256 * Math.pow(2, z));
     map.setZoom(z, false); map.setCenter(new NV.LatLng((y0 + y1) / 2 - (pad.bot - pad.top) / 2 * dpp * cs, (x0 + x1) / 2 - (pad.left - pad.right) / 2 * dpp)); return true;
   }
@@ -908,28 +959,30 @@
     const LL = (a) => new NV.LatLng(a.lat, a.lng), O = (a) => pr.fromCoordToOffset(LL(a)), C = (x, y) => pr.fromOffsetToCoord(new NV.Point(x, y));
     const line = (p1, p2, o) => F.arrows.push(new NV.Polyline(Object.assign({ map, path: [p1, p2], clickable: false }, o)));
     const mark = (pos, html, ax, ay, z, fn) => { const m = new NV.Marker({ map, position: pos, zIndex: z, clickable: !!fn, icon: { anchor: new NV.Point(ax, ay), content: html } }); if (fn) NV.Event.addListener(m, 'click', fn); F.labs.push(m); };
-    const S = i ? H.steps[i - 1] : { hubs: H.start, links: [] }, q = i ? sq(P.Q[i - 1]) : '';
-    const now = new Set(S.hubs.map(n => n.a)), srcs = new Set(S.links.map(l => l.from).concat(i === 1 ? H.start.map(x => x.a) : []).filter(a => !now.has(a))), starts = new Set(H.start.map(x => x.a));
-    const past = new Set(H.start.concat(...H.steps.slice(0, Math.max(0, i - 1)).map(s => s.hubs)).map(x => x.a).filter(a => i && !now.has(a) && !srcs.has(a)));
-    const BIG = ph ? 30 : 50, MID = ph ? 16 : 26, rad = (a) => now.has(a) ? BIG / 2 : srcs.has(a) ? MID / 2 : 5;
+    const S = i ? H.steps[i - 1] : { hubs: H.start, secs: [], links: [] }, q = i ? sq(P.Q[i - 1]) : '';
+    const sec = new Set(S.secs.map(n => n.a)), now = new Set(S.hubs.map(n => n.a)), srcs = new Set(S.links.map(l => l.from).concat(i === 1 ? H.start.map(x => x.a) : []).filter(a => !now.has(a) && !sec.has(a))), starts = new Set(H.start.map(x => x.a));
+    const past = new Set(H.start.concat(...H.steps.slice(0, Math.max(0, i - 1)).map(s => s.hubs)).map(x => x.a).filter(a => i && !now.has(a) && !srcs.has(a) && !sec.has(a)));
+    const BIG = ph ? 28 : 48, MID = ph ? 14 : 24, SEC = ph ? 16 : 28, rad = (a) => now.has(a) ? BIG / 2 : sec.has(a) ? SEC / 2 : srcs.has(a) ? MID / 2 : 5;
     past.forEach(a => mark(LL(a), '<div class="fx-hd" title="' + esc(disp(a.n) + ' · 먼저 붙은 구심점') + '"></div>', 6, 6, 40, () => popNode(a)));
     srcs.forEach(a => mark(LL(a), '<div class="fx-hs" title="' + esc(disp(a.n)) + '" style="width:' + MID + 'px;height:' + MID + 'px"></div>', MID / 2, MID / 2, 70, () => popNode(a)));
     S.hubs.forEach(n => mark(LL(n.a), '<div class="fx-hub' + (i ? '' : ' start') + '" title="' + esc(disp(n.a.n) + (i ? ' · ' + cno(i) + ' ' + lcQt(P.Q[i - 1]) : ' · 여기서 시작')) + '" style="--c:' + (i ? col(i, P.Q.length) : '#1E3A8A') + ';width:' + BIG + 'px;height:' + BIG + 'px;line-height:' + (BIG - 6) + 'px;font-size:' + Math.round(BIG * (i ? .52 : .3)) + 'px">' + (i ? i : '시작') + '</div>', BIG / 2, BIG / 2, 90, () => popNode(n.a)));
+    S.secs.forEach(n => mark(LL(n.a), '<div class="fx-sec" title="' + esc(disp(n.a.n) + ' · ' + cno(i) + ' ' + lcQt(P.Q[i - 1])) + '" style="--c:' + col(i, P.Q.length) + ';width:' + SEC + 'px;height:' + SEC + 'px"></div>', SEC / 2, SEC / 2, 75, () => popNode(n.a)));
     S.links.forEach(l => { const x = O(l.from), y = O(l.to), dx = y.x - x.x, dy = y.y - x.y, d = Math.hypot(dx, dy), r0 = rad(l.from) + 2, r1 = rad(l.to) + 3; if (d < r0 + r1 + 6) return;
-      const ux = dx / d, uy = dy / d, p1 = C(x.x + ux * r0, x.y + uy * r0), p2 = C(y.x - ux * r1, y.y - uy * r1), w = ph ? 5 : 7;
-      line(p1, p2, { strokeColor: '#fff', strokeOpacity: .95, strokeWeight: w + 4, zIndex: 55 });
-      line(p1, p2, { strokeColor: '#C92A2A', strokeOpacity: .95, strokeWeight: w, strokeStyle: l.owner ? 'shortdash' : 'solid', endIcon: NV.PointingIcon.BLOCK_ARROW, endIconSize: ph ? 14 : 18, zIndex: 56 }); });
+      const ux = dx / d, uy = dy / d, p1 = C(x.x + ux * r0, x.y + uy * r0), p2 = C(y.x - ux * r1, y.y - uy * r1), w = l.main ? (ph ? 5 : 7) : (ph ? 2 : 3);
+      line(p1, p2, { strokeColor: '#fff', strokeOpacity: .95, strokeWeight: w + (l.main ? 4 : 2), zIndex: l.main ? 55 : 53 });
+      line(p1, p2, { strokeColor: '#C92A2A', strokeOpacity: l.main ? .95 : .8, strokeWeight: w, strokeStyle: l.owner ? 'shortdash' : 'solid', endIcon: NV.PointingIcon.BLOCK_ARROW, endIconSize: l.main ? (ph ? 14 : 18) : (ph ? 8 : 11), zIndex: l.main ? 56 : 54 }); });
     // 이름: 이번 구심점(크게, 꼭) · 화살표가 출발하는 곳(작게) · 대표님 해석 표시
     const lab = S.hubs.map(n => ({ a: n.a, tx: (i ? '' : '여기서 시작 · ') + hname(n.a.n), when: q, cls: 'big', c: i ? col(i, P.Q.length) : '#1E3A8A', must: true, r: BIG / 2 }))
+      .concat(S.secs.map(n => ({ a: n.a, tx: hname(n.a.n), when: '', cls: 'sec', c: col(i, P.Q.length), must: true, r: SEC / 2 })))
       .concat([...srcs].map(a => ({ a, tx: (starts.has(a) ? '여기서 시작 · ' : '') + hname(a.n), when: '', cls: 'src', c: '#334155', must: true, r: MID / 2 })))
       .concat(S.links.filter(l => l.owner).map(l => ({ a: { lat: (l.from.lat + l.to.lat) / 2, lng: (l.from.lng + l.to.lng) / 2 }, tx: '대표님 해석', when: '', cls: 'src', c: '#7B2CBF', must: false, r: 4 })));
     const bb = A.mapEl.querySelector('#fxBar').getBoundingClientRect(), mr = A.mapEl.getBoundingClientRect(), o0 = pr.fromCoordToOffset(map.getBounds().getSW()), o1 = pr.fromCoordToOffset(map.getBounds().getNE());
     const off0 = { x: Math.min(o0.x, o1.x), y: Math.min(o0.y, o1.y) }, barEl = A.mapEl.querySelector('#fxBar'), placed = [], names = [], miss = [];
     document.querySelectorAll('button, input').forEach(el => { if (barEl.contains(el)) return; const r = el.getBoundingClientRect(); if (!r.width || r.bottom <= mr.top || r.top >= mr.bottom || r.right <= mr.left || r.left >= mr.right) return;
       placed.push({ x1: r.left - mr.left + off0.x, x2: r.right - mr.left + off0.x, y1: r.top - mr.top + off0.y, y2: r.bottom - mr.top + off0.y }); });
-    [...now, ...srcs].forEach(a => { const o = O(a), r = rad(a); placed.push({ x1: o.x - r, x2: o.x + r, y1: o.y - r, y2: o.y + r }); });
+    [...now, ...sec, ...srcs].forEach(a => { const o = O(a), r = rad(a); placed.push({ x1: o.x - r, x2: o.x + r, y1: o.y - r, y2: o.y + r }); });
     const cv = document.createElement('canvas').getContext('2d');
-    lab.forEach(it => { const o = O(it.a), fs = it.cls === 'big' ? (ph ? 14 : 18) : (ph ? 11.5 : 13); cv.font = '800 ' + fs + 'px Pretendard, "Malgun Gothic", sans-serif';
+    lab.forEach(it => { const o = O(it.a), fs = it.cls === 'big' ? (ph ? 12.5 : 17) : it.cls === 'sec' ? (ph ? 10.5 : 13) : (ph ? 10.5 : 12.5); cv.font = '800 ' + fs + 'px Pretendard, "Malgun Gothic", sans-serif';
       let w = cv.measureText(it.tx).width + 18; if (it.when){ cv.font = '600 ' + fs * .8 + 'px Pretendard, "Malgun Gothic", sans-serif'; w += cv.measureText(' ' + it.when).width; }
       const h = fs + 11, s = { x: o.x - off0.x, y: o.y - off0.y }, rd = it.r + 2;
       const free = ([ox, oy]) => { if (s.x + ox - w / 2 < 2 || s.x + ox + w / 2 > mr.width - 2 || s.y + oy - h / 2 < 2 || s.y + oy + h / 2 > mr.height - 2 || (s.x + ox + w / 2 > bb.left - mr.left && s.x + ox - w / 2 < bb.right - mr.left && s.y + oy + h / 2 > bb.top - mr.top && s.y + oy - h / 2 < bb.bottom - mr.top)) return false;
@@ -939,9 +992,10 @@
       if (!hit){ if (it.must) miss.push(it.tx); return; }
       placed.push({ x1: o.x + hit[0] - w / 2, x2: o.x + hit[0] + w / 2, y1: o.y + hit[1] - h / 2, y2: o.y + hit[1] + h / 2 }); names.push(it.tx + (it.when ? ' ' + it.when : ''));
       mark(LL(it.a), '<div class="fx-hn ' + it.cls + '" style="--c:' + it.c + ';font-size:' + fs + 'px;transform:translate(-50%,-50%)">' + esc(it.tx) + (it.when ? ' <small>' + it.when + '</small>' : '') + '</div>', -hit[0], -hit[1], it.cls === 'big' ? 100 : 80); });
+    const card = cardData(P, i);
     const all = P.N.filter(n => n.step === i && i > 0);
-    window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { period: { v3: true, from: P.from, to: P.to, step: i, steps: P.Q.length, now: all.map(n => n.a.n), start: H.start.map(x => x.a.n), hubs: S.hubs.map(n => n.a.n), arrows: S.links.map(l => [l.from.n, l.to.n, l.owner ? 1 : 0]), src: [...srcs].map(a => a.n), dots: [...past].map(a => a.n), names, miss, head: head3(P).replace(/<[^>]+>/g, ' '), zoom: map.getZoom(),
-      plan: H.steps.map((s, j) => ({ q: P.Q[j], hubs: s.hubs.map(n => n.a.n), links: s.links.map(l => [l.from.n, l.to.n, l.owner ? 1 : 0]), all: P.N.filter(n => n.step === j + 1).length })) } });
+    window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { period: { v3: true, from: P.from, to: P.to, step: i, steps: P.Q.length, now: all.map(n => n.a.n), start: H.start.map(x => x.a.n), hubs: S.hubs.map(n => n.a.n), secs: S.secs.map(n => n.a.n), card: { keys: card.keys, text: card.text, ev: card.ev }, arrows: S.links.map(l => [l.from.n, l.to.n, l.owner ? 1 : 0, l.main ? 1 : 0]), src: [...srcs].map(a => a.n), dots: [...past].map(a => a.n), names, miss, head: head3(P).replace(/<[^>]+>/g, ' '), zoom: map.getZoom(),
+      plan: H.steps.map((s, j) => ({ q: P.Q[j], hubs: s.hubs.map(n => n.a.n), secs: s.secs.map(n => n.a.n), links: s.links.map(l => [l.from.n, l.to.n, l.owner ? 1 : 0, l.main ? 1 : 0]), all: s.fresh.length })) } });
   }
   function win3(y, step){ stopPlay(); const Q = winQ(y); F.pv.from = Q[0]; F.pv.to = Q[7]; F.pv.step = step; F.pv.k = null; draw(); }
   const go3 = (j) => { stopPlay(); F.pv.step = j; F.pv.k = null; draw(); };
@@ -957,11 +1011,18 @@
       const bw = (el.clientWidth || Math.min(innerWidth - 40, 370)) - 30, every = Math.max(1, Math.ceil(32 / (bw / n)));
       const ticks = P.Q.map((q, j) => j % every ? '' : '<i style="' + at(j + 1) + '">' + cno(j + 1) + '<small>' + sq(q) + '</small></i>').join('');
       const leg = every > 1 ? '<div class="leg">' + P.Q.map((q, j) => '<span data-j="' + (j + 1) + '">' + cno(j + 1) + ' ' + sq(q) + '</span>').join('') + '</div>' : '';
-      el.innerHTML = '<div class="key3"><span><i class="k1"></i>큰 원 = 이번에 붙은 구심점</span><span><i class="k2"></i>작은 점 = 먼저 붙은 곳</span><span><i class="k3">→</i>화살표 = 먼저 붙은 가까운 곳 → 새로 붙은 곳 (점선은 대표님 해석)</span></div>'
+      el.innerHTML = '<div class="key3"><span><i class="k1"></i>큰 원 = 구심점</span><span><i class="k4"></i>중간 원 = 새로 붙은 곳</span><span><i class="k2"></i>작은 점 = 먼저 붙은 곳</span><span><i class="k3">→</i>화살표 = 먼저 붙은 가까운 곳 → 새로 붙은 곳 (점선은 대표님 해석)</span></div>'
         + '<div class="in hd" aria-live="polite"></div><div class="c3">' + btn('pv1', '◀', '이전 분기') + btn('go', '▶', '재생') + btn('nx1', '▶|', '다음 분기') + '<button type="button" class="lb">목록</button><span class="ap">분기 순서는 대략</span></div>'
-        + '<div class="lst" hidden></div>'
+        
         + '<div class="jog"><input type="range" min="0" max="' + n + '" step="1" aria-label="분기 고르기 조그"><div class="tk">' + ticks + '</div></div>' + leg
-        + '<div class="opt"><select aria-label="시작 분기" data-p="from">' + quick + '<optgroup label="시작 분기">' + opt(P.from) + '</optgroup></select><span>~</span><select aria-label="끝 분기" data-p="to">' + opt(P.to) + '</select></div>';
+        + '<div class="opt"><select aria-label="시작 분기" data-p="from">' + quick + '<optgroup label="시작 분기">' + opt(P.from) + '</optgroup></select><span>~</span><select aria-label="끝 분기" data-p="to">' + opt(P.to) + '</select></div>'
+        + '<div class="lst" hidden></div><div class="cards" aria-label="분기 카드">' + Array.from({ length: n + 1 }, (_, j) => cardHtml(P, cardData(P, j))).join('') + '</div>';
+      const cs = el.querySelector('.cards'), goStep = (j) => { stopPlay(); F.pv.step = j; F.pv.k = null; draw(); };
+      cs.addEventListener('click', (e) => { const chip = e.target.closest('button[data-a]'), card = e.target.closest('.card'); if (!card) return; const j = +card.dataset.j;
+        if (j !== st3(pv3(F.pv.from, F.pv.to))) goStep(j); if (chip){ const x = F.ar.nodes.find(a => a.n === chip.dataset.a); if (x) popNode(x); } });
+      let t = 0; cs.addEventListener('scroll', () => { if (innerWidth >= 768 || Date.now() < (cs.__auto || 0)) return; clearTimeout(t); t = setTimeout(() => { if (!F.pv || Date.now() < (cs.__auto || 0)) return;
+        const mid = cs.getBoundingClientRect().left + cs.clientWidth / 2, near = [...cs.children].map(c => { const r = c.getBoundingClientRect(); return [Math.abs(r.left + r.width / 2 - mid), +c.dataset.j]; }).sort((a, b) => a[0] - b[0])[0];
+        if (near && near[1] !== st3(pv3(F.pv.from, F.pv.to))){ cs.__cur = near[1]; goStep(near[1]); } }, 180); }, { passive: true });
       el.querySelector('.pv1').addEventListener('click', prev3);
       el.querySelector('.lb').addEventListener('click', () => { F.pv.list = !F.pv.list; draw(); });
       el.querySelector('.nx1').addEventListener('click', next3);
@@ -976,6 +1037,8 @@
     const lb = el.querySelector('.lb'); lb.textContent = F.pv.list ? '목록 닫기' : '목록'; lb.setAttribute('aria-pressed', String(!!F.pv.list));
     const go = el.querySelector('.go'); go.textContent = F.play ? '❚❚' : '▶'; go.setAttribute('aria-label', F.play ? '멈춤' : '재생');
     const rg = el.querySelector('.jog input'); if (+rg.value !== i) rg.value = i; rg.setAttribute('aria-valuetext', i ? lcQt(P.Q[i - 1]) : '시작 전');
+    const cs = el.querySelector('.cards'); if (cs){ [...cs.children].forEach(c => { const on = +c.dataset.j === i; c.classList.toggle('cur', on); c.setAttribute('aria-current', on ? 'true' : 'false'); });
+      if (cs.__cur !== i && cs.children[i] && cs.clientWidth){ cs.__cur = i; cs.__auto = Date.now() + 500; const r = cs.children[i].getBoundingClientRect(), R = cs.getBoundingClientRect(); if (innerWidth < 768) cs.scrollLeft += r.left + r.width / 2 - (R.left + R.width / 2); else cs.scrollTop += r.top - R.top - 2; } }
     const lg = el.querySelector('.leg'); if (lg){ lg.querySelectorAll('span').forEach(x => { const on = +x.dataset.j === i; x.style.cssText = on ? 'background:' + col(i, n) + ';color:#fff;font-weight:800' : ''; if (on) lg.scrollTop = Math.max(0, x.offsetTop - lg.offsetTop - 14); }); }
     mylocLift();
   }
@@ -1076,11 +1139,11 @@
       map.setZoom(z); map.setCenter(new NV.LatLng((y0 + y1) / 2 - (bot - top) / 2 * dpp * cs, (x0 + x1) / 2 + 26 * dpp)); }   // 오른쪽 단추 줄만큼 왼쪽으로
     else map.fitBounds(b, { top: 60, right: 80, bottom: 30, left: 420 });
     if (map.getZoom() > 12) map.setZoom(12); }
-  function pvSet(from, to){ stopPlay(); F.pv = { from, to, step: 0, k: null, cand: false, upto: null, mini: F.pv ? F.pv.mini : innerWidth < 768 }   /* 폰은 글을 접고 시작(지도를 넓게) */; draw(); pvFitAll(); draw(); }
+  function pvSet(from, to){ stopPlay(); if (F.ar){ document.body.classList.add('flow-pv'); const m0 = A.map(); if (m0 && m0.autoResize) m0.autoResize(); } F.pv = { from, to, step: 0, k: null, cand: false, upto: null, mini: F.pv ? F.pv.mini : innerWidth < 768 }   /* 폰은 글을 접고 시작(지도를 넓게) */; draw(); pvFitAll(); draw(); }
   function pvMode(on, closing){
     const map = A.map(); stopPlay(); const pop0 = A.mapEl.querySelector('#fxPop'); if (pop0) pop0.hidden = true;
     if (on){ if (!F.lc || F.pv) return; F.back = { c: map.getCenter(), z: map.getZoom() }; const Q = F.ar ? winQ(lastWin()) : pvRange(0); pvSet(Q[0], Q[Q.length - 1]); return; }
-    if (!F.pv) return; F.pv = null; const el = A.mapEl.querySelector('#fxPv'); if (el) el.dataset.sig = '';
+    if (!F.pv) return; F.pv = null; document.body.classList.remove('flow-pv'); if (map.autoResize) map.autoResize(); const el = A.mapEl.querySelector('#fxPv'); if (el) el.dataset.sig = '';
     if (F.back){ map.setCenter(F.back.c); map.setZoom(F.back.z); F.back = null; }
     if (!closing) draw();
   }
