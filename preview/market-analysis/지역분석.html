@@ -780,7 +780,7 @@ details.glh>.in{font-size:12.5px;color:var(--ink-muted);line-height:1.55;margin-
         <summary class="subh">금리·거시지표 한눈에 <small id="drlast"></small></summary>
         <div class="drbar"><div class="seg" id="drPer" role="group" aria-label="기간"></div><span id="drAvgW" class="dravgw"></span><div class="drchips" id="drChips" role="group" aria-label="선 켜고 끄기"></div></div>
         <div id="drc"></div>
-        <div class="drsrc">국고채·CD 91일·기준금리 = 한국은행 ECOS(일별) · 미국 국채 = FRED(일별) · 매일 아침 7시 30분 자동 갱신 · 주담대 금리·물가·고용 = 전국 월 값, 전세대출 금리·전월세 전환율 = 고른 지역의 시도 월 값(멀티 차트와 같은 자료, 그 달 내내 같은 값으로 계단 모양) · 10년 넘는 기간([전체]·[시작 연도]로 고른 10년 넘는 해)은 달마다 1개 값(국고채·CD·미국 = 월평균, 기준금리 = 월말 값, 물가 = 전년 같은 달 대비)이고 선마다 시작 시기가 달라요(국고채 3·5년 1995.05 · CD 1991.03 · 기준금리 1999.05 · 국고채 10년 2000.10 · 주담대 2001.09 · 실업률 1999.06 · 물가 1990~ · 전세대출·전환율 KB 2012.08~ · 미국은 다음 자동 갱신부터)</div>
+        <div class="drsrc">국고채·CD 91일·기준금리 = 한국은행 ECOS(일별) · 미국 국채 = 미 재무부(일별) · 매일 아침 7시 30분 자동 갱신 · 주담대 금리·물가·고용 = 전국 월 값, 전세대출 금리·전월세 전환율 = 고른 지역의 시도 월 값(멀티 차트와 같은 자료, 그 달 내내 같은 값으로 계단 모양) · 10년 넘는 기간([전체]·[시작 연도]로 고른 10년 넘는 해)은 달마다 1개 값(국고채·CD·미국 = 월평균, 기준금리 = 월말 값, 물가 = 전년 같은 달 대비)이고 선마다 시작 시기가 달라요(국고채 3·5년 1995.05 · CD 1991.03 · 기준금리 1999.05 · 국고채 10년 2000.10 · 주담대 2001.09 · 실업률 1999.06 · 물가 1990~ · 전세대출·전환율 KB 2012.08~ · 미국은 다음 자동 갱신부터)</div>
       </details>
       <div class="subp" id="lsWrap" data-chg="매물">
         <span class="anc" id="매물"></span>
@@ -1114,13 +1114,13 @@ const IND = [
   {k:'jsu',  g:'비율', name:'전세수급(KB)',     col:COL.jsu,  type:'line', ax:'su', sido:true, get:c => jsuS(c), desc:'KB 전세수급지수 — 100보다 크면 전세 공급 부족(시도 값)'},
   {k:'cv',   g:'비율', name:'전월세 전환율',    col:COL.cv,   type:'line', ax:'rate', pct:true, sido:true, get:c => rateS(c, '전환율'), band:'전세대출 금리', desc:'전세를 월세로 바꿀 때 적용되는 연 이율(KB, 시도 값)'},
   {k:'ln',   g:'비율', name:'전세대출 금리',    col:COL.ln,   ls:LS_DASH.ln, type:'line', ax:'rate', pct:true, sido:true, get:c => rateS(c, '대출'), desc:'전세자금대출 평균 금리(시도 값)'},
-  // 시장 47(4): 금융지표(시안) — 단추 줄엔 [금융지표] 하나, 누르면 팝업에서 한국·미국 금리 선을 켜고 끔(전국 값, 연 %, 월 평균). 자료 data\금융지표.json(ECOS·FRED)
+  // 시장 47(4): 금융지표(시안) — 단추 줄엔 [금융지표] 하나, 누르면 팝업에서 한국·미국 금리 선을 켜고 끔(전국 값, 연 %, 월 평균). 자료 data\금융지표.json(ECOS·미 재무부·BLS)
   {k:'kr3',  g:'비율', fin:'한국', name:'국고채 3년',  col:COL.kr3,  type:'line', ax:'rate', pct:true, nat:true, get:() => finS('한국', '국고채 3년'), desc:'국고채 3년 금리(월 평균) — 한국은행 ECOS'},
   {k:'kr5',  g:'비율', fin:'한국', name:'국고채 5년',  col:COL.kr5,  type:'line', ax:'rate', pct:true, nat:true, get:() => finS('한국', '국고채 5년'), desc:'국고채 5년 금리(월 평균) — 한국은행 ECOS'},
   {k:'kr10', g:'비율', fin:'한국', name:'국고채 10년', col:COL.kr10, type:'line', ax:'rate', pct:true, nat:true, get:() => finS('한국', '국고채 10년'), desc:'국고채 10년 금리(월 평균) — 한국은행 ECOS'},
-  {k:'us3',  g:'비율', fin:'미국', name:'미국 국채 3년',  col:COL.us3,  ls:'5 3', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('미국', '미국 국채 3년'), desc:'미국 국채 3년 금리(월 평균) — FRED GS3'},
-  {k:'us5',  g:'비율', fin:'미국', name:'미국 국채 5년',  col:COL.us5,  ls:'5 3', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('미국', '미국 국채 5년'), desc:'미국 국채 5년 금리(월 평균) — FRED GS5'},
-  {k:'us10', g:'비율', fin:'미국', name:'미국 국채 10년', col:COL.us10, ls:'5 3', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('미국', '미국 국채 10년'), desc:'미국 국채 10년 금리(월 평균) — FRED GS10'},
+  {k:'us3',  g:'비율', fin:'미국', name:'미국 국채 3년',  col:COL.us3,  ls:'5 3', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('미국', '미국 국채 3년'), desc:'미국 국채 3년 금리(월 평균) — 미 재무부(일별 값의 월평균, 1990년 전은 연준 H.15)'},
+  {k:'us5',  g:'비율', fin:'미국', name:'미국 국채 5년',  col:COL.us5,  ls:'5 3', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('미국', '미국 국채 5년'), desc:'미국 국채 5년 금리(월 평균) — 미 재무부(일별 값의 월평균, 1990년 전은 연준 H.15)'},
+  {k:'us10', g:'비율', fin:'미국', name:'미국 국채 10년', col:COL.us10, ls:'5 3', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('미국', '미국 국채 10년'), desc:'미국 국채 10년 금리(월 평균) — 미 재무부(일별 값의 월평균, 1990년 전은 연준 H.15)'},
   // 시장 48(B4): 기준금리·주담대 금리(매수 저울과 같은 ECOS 자료) · 돈의 양(M2 총량 조 원·M2 증가율 %·M1/M2) — 팝업 안에서 켜고 끔
   {k:'kbr',  g:'비율', fin:'한국', name:'기준금리',    col:COL.kbr, ls:'8 3', type:'line', ax:'rate', pct:true, nat:true, get:() => finS('한국', '기준금리'), desc:'한국은행 기준금리(월) — ECOS'},
   // 시장 50(4): 코픽스(은행연합회 공시, 월, 대상월 기준) — COFIX50_ON = false면 팝업에 "자료 준비 중"
@@ -1136,11 +1136,11 @@ const IND = [
   {k:'kcpi', g:'비율', fin:'물가·고용', name:'한국 소비자물가 상승률', col:COL.kcpi, type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '한국 소비자물가 상승률'), desc:'한국 소비자물가 상승률(전년 동월 대비 %)'},
   {k:'kcpm', g:'비율', fin:'물가·고용', name:'한국 소비자물가 월별 상승률', col:'#c2185b', ls:'2 2', w:1.6, type:'line', ax:'cpm', pct:true, nat:true, get:() => finS('물가·고용', '한국 소비자물가 월별 상승률'), desc:'한국 소비자물가 월별 상승률(전월 대비 %) — 작업77(8차 검토). 월별 상승률이 12개월 쌓이면 대략 1년 상승률이 됩니다(정확히는 더하지 않고 곱해서 쌓임). 한 달 값은 계절(명절·날씨) 영향이 커서 들쭉날쭉합니다'},   // 작업77(8차): 전월 대비 — 연간(kcpi)은 그대로
   {k:'kun',  g:'비율', fin:'물가·고용', name:'한국 실업률', col:COL.kun, ls:'4 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '한국 실업률'), desc:'한국 실업률(월 %)'},
-  {k:'ucpi', g:'비율', fin:'물가·고용', name:'미국 소비자물가 상승률', col:COL.ucpi, ls:'5 3', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 소비자물가 상승률'), desc:'미국 소비자물가 상승률(전년 동월 대비 %)'},
-  // 작업K31: 근원물가(한국 ECOS 901Y010 농산물및석유류제외 · 미국 FRED CPILFENS 식료품·에너지 제외) 전년 동월 대비 % — FINX53_ON 묶음
+  {k:'ucpi', g:'비율', fin:'물가·고용', name:'미국 소비자물가 상승률', col:COL.ucpi, ls:'5 3', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 소비자물가 상승률'), desc:'미국 소비자물가 상승률(전년 동월 대비 %) — 미 노동통계국'},
+  // 작업K31: 근원물가(한국 ECOS 901Y010 농산물및석유류제외 · 미국 BLS 식료품·에너지 제외) 전년 동월 대비 % — FINX53_ON 묶음
   {k:'kcore', g:'비율', fin:'물가·고용', name:'한국 근원물가 상승률', col:'#3F1F99', ls:'7 2 1.5 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '한국 근원물가 상승률'), desc:'한국 근원물가 상승률(농산물·석유류 제외 소비자물가, 전년 동월 대비 %)'},
-  {k:'ucore', g:'비율', fin:'물가·고용', name:'미국 근원물가 상승률', col:'#B07CF0', ls:'7 2 1.5 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 근원물가 상승률'), desc:'미국 근원물가 상승률(식료품·에너지 제외 CPI, 전년 동월 대비 %)'},
-  {k:'uun',  g:'비율', fin:'물가·고용', name:'미국 실업률', col:COL.uun, ls:'2 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 실업률'), desc:'미국 실업률(월 %)'},
+  {k:'ucore', g:'비율', fin:'물가·고용', name:'미국 근원물가 상승률', col:'#B07CF0', ls:'7 2 1.5 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 근원물가 상승률'), desc:'미국 근원물가 상승률(식료품·에너지 제외 CPI, 전년 동월 대비 %) — 미 노동통계국'},
+  {k:'uun',  g:'비율', fin:'물가·고용', name:'미국 실업률', col:COL.uun, ls:'2 2', type:'line', ax:'px', pct:true, nat:true, get:() => finS('물가·고용', '미국 실업률'), desc:'미국 실업률(월 %) — 미 노동통계국'},
   {k:'fx',   g:'비율', fin:'환율', name:'원/달러 환율(월평균, 원)', col:COL.fx, type:'line', ax:'fx', nat:true, get:() => finS('환율', '원/달러'), desc:'원/달러 환율(월평균, 원)'},
   {k:'m12',  g:'비율', fin:'돈', name:'M1/M2',           col:COL.m12,  ls:LS_DASH.m12, type:'line', ax:'m', pct:true, nat:true, get:() => lqS(0), desc:'바로 쓸 수 있는 돈(M1) ÷ 넓은 통화(M2), 전국'},
   {k:'vol',  g:'거래', name:'거래량',           col:COL.vol,  w:2.6, type:'line', ax:'vol', get:c => volS(c), desc:'아파트 매매 실거래 신고 건수(월, 마지막 2개월은 덜 셈이라 뺌). 거래량은 방향을 만드는 원인이 아니라, 쌓인 힘(체력)을 실제 가격 움직임으로 바꾸는 방아쇠입니다. 거래가 터지거나 끊길 때 전환이 시작되는 경우가 많습니다.'},
@@ -1650,11 +1650,11 @@ function finHTML(set, fk = 'm'){ const FO = finOpen(fk), F = IND.filter(I => I.f
       return ex ? `<span class="frow">${b0(I)}${ex}</span>` : b0(I); };
     const K = k => bx(IND.find(I => I.k === k));
     return `<span class="fin47"><button type="button" class="finb" data-fk="${fk}" aria-expanded="${FO}" title="금리·돈의 양 선을 켜고 끕니다">금융지표${n ? ` <small>${n}</small>` : ''} ▾</button>` +
-    (FO ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금리</b>${['kbr', 'kr3', 'kr5', 'kr10'].map(K).join('')}${COFIX50_ON ? K('cfn') + K('cfb') : ''}${K('mo')}${K('ln')}</span>${FINSPR64_ON ? `<span class="fcol"><b>대출 가산금리</b>${K('spm')}${K('spj')}${sprNow()}</span>` : ''}<span class="fcol"><b>미국 금리</b>${['us3', 'us5', 'us10'].map(K).join('')}</span><span class="fcol"><b>돈의 양</b>${['m2t', 'm2y', 'm12'].map(K).join('')}</span>${FINX53_ON ? `<span class="fcol"><b>물가·고용</b>${K('kcpi')}${K('kcpm')}${TIP(CPM77_INFO)}${K('kcore')}${['ucpi', 'ucore', 'kun', 'uun'].map(K).join('')}</span><span class="fcol"><b>환율</b>${K('fx')}</span>` : ''}<small class="fsrc">월 값 · 금리는 연 % · 한국은행 ECOS, 미국 FRED${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}${FINAVG56_ON ? ` · [평균] ${TIP(FAV_INFO)}` : ''}</small></span>` : '') + '</span>'; }
+    (FO ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금리</b>${['kbr', 'kr3', 'kr5', 'kr10'].map(K).join('')}${COFIX50_ON ? K('cfn') + K('cfb') : ''}${K('mo')}${K('ln')}</span>${FINSPR64_ON ? `<span class="fcol"><b>대출 가산금리</b>${K('spm')}${K('spj')}${sprNow()}</span>` : ''}<span class="fcol"><b>미국 금리</b>${['us3', 'us5', 'us10'].map(K).join('')}</span><span class="fcol"><b>돈의 양</b>${['m2t', 'm2y', 'm12'].map(K).join('')}</span>${FINX53_ON ? `<span class="fcol"><b>물가·고용</b>${K('kcpi')}${K('kcpm')}${TIP(CPM77_INFO)}${K('kcore')}${['ucpi', 'ucore', 'kun', 'uun'].map(K).join('')}</span><span class="fcol"><b>환율</b>${K('fx')}</span>` : ''}<small class="fsrc">월 값 · 금리는 연 % · 한국은행 ECOS, 미 재무부·미 노동통계국${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}${FINAVG56_ON ? ` · [평균] ${TIP(FAV_INFO)}` : ''}</small></span>` : '') + '</span>'; }
   const n = F.filter(I => set.has(I.k)).length;
   const b = I => `<button data-k="${I.k}" aria-pressed="${set.has(I.k)}"${ok ? '' : ' disabled'} title="${I.desc}"><span class="c" style="background:${I.col}"></span>${I.name}</button>`;
   return `<span class="fin47"><button type="button" class="finb" data-fk="${fk}" aria-expanded="${FO}" title="한국·미국 국채 금리 선을 켜고 끕니다">금융지표${n ? ` <small>${n}</small>` : ''} ▾</button>` +
-    (FO ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금융지표</b>${F.filter(I => I.fin === '한국').map(b).join('')}${b(IND.find(I => I.k === 'ln'))}</span><span class="fcol"><b>미국 금융지표</b>${F.filter(I => I.fin === '미국').map(b).join('')}</span><small class="fsrc">월 평균 · 연 % · 한국은행 ECOS, 미국 FRED${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}</small></span>` : '') + '</span>'; }
+    (FO ? `<span class="finp" role="dialog" aria-label="금융지표"><span class="fcol"><b>한국 금융지표</b>${F.filter(I => I.fin === '한국').map(b).join('')}${b(IND.find(I => I.k === 'ln'))}</span><span class="fcol"><b>미국 금융지표</b>${F.filter(I => I.fin === '미국').map(b).join('')}</span><small class="fsrc">월 평균 · 연 % · 한국은행 ECOS, 미 재무부·미 노동통계국${FIN['_설명'] ? ` · ${FIN['_설명']['갱신일']} 받음` : ''}</small></span>` : '') + '</span>'; }
 // 시장 44(17): [전월세 전환율]·[전세대출 금리] 단추 아래 작은 [평균] — ① 전체 평균(진한 점선) ② 보이는 기간 평균(옅은 점선, 기간 바꾸면 다시 계산)
 const AVX = {cv:{x:'cvx', y:'cvy', nm:'전환율', src:'전환율', dk:'#c2410c', lt:'#f4a37a'}, ln:{x:'lnx', y:'lny', nm:'대출금리', src:'대출', dk:'#212529', lt:'#a5abb1'}};   // 시장 48(B3): x = 전체 평균, y = 기간 평균(따로 켬)
 const AVX48_SPLIT = true;   // false면 46판처럼 [평균] 하나
@@ -1898,7 +1898,7 @@ const DRS = [
   {k:'ucpi', sh:'미 물가', g:'물가·고용', name:'미국 물가 상승률', col:"#9775FA", w:1.6, ls:'5 3', mon:true, px:true, get:() => finS('물가·고용', '미국 소비자물가 상승률')},
   {k:'kun', sh:'한 실업률', g:'물가·고용', name:'한국 실업률', col:"#AE3EC9", w:1.5, ls:'4 2', mon:true, px:true, get:() => finS('물가·고용', '한국 실업률')},
   {k:'uun', sh:'미 실업률', g:'물가·고용', name:'미국 실업률', col:"#CC5DE8", w:1.6, ls:'2 2', mon:true, px:true, get:() => finS('물가·고용', '미국 실업률')},
-  // 작업K31: 근원물가(한국 = 농산물·석유류 제외 ECOS 901Y010, 미국 = 식료품·에너지 제외 FRED CPILFENS) — 보라 계열, 점-선 모양으로 총지수와 구분. 미국은 fin_daily 다음 자동 갱신부터
+  // 작업K31: 근원물가(한국 = 농산물·석유류 제외 ECOS 901Y010, 미국 = 식료품·에너지 제외 BLS CUUR0000SA0L1E) — 보라 계열, 점-선 모양으로 총지수와 구분. 미국은 fin_daily 다음 자동 갱신부터
   {k:'kcore', sh:'한 근원', g:'물가·고용', name:'한국 근원물가 상승률', col:"#3F1F99", w:1.8, ls:'7 2 1.5 2', mon:true, px:true, fk:'한국 근원물가 상승률', get:() => finS('물가·고용', '한국 근원물가 상승률')},
   {k:'ucore', sh:'미 근원', g:'물가·고용', name:'미국 근원물가 상승률', col:"#B07CF0", w:1.8, ls:'7 2 1.5 2', mon:true, px:true, fk:'미국 근원물가 상승률', get:() => finS('물가·고용', '미국 근원물가 상승률')}];
 const DROFF = new Set(DRS.map(s => s.k).filter(k => !DRON0.includes(k)));
@@ -2376,7 +2376,7 @@ function sumWarn77(){ const w = [];
 // ---------- 작업77(8차 검토): 멀티 차트 아래 '지금 그린 그래프' 표 + 줄마다 이동평균(끔/3/6/12개월, 브라우저 계산, 얇고 흐린 점선) ----------
 const GT77_ON = true, MA77 = {};
 function src77(I){ const d = (I.desc || '') + ' ' + (I.name || '');
-  if (I.fin) return /^u/.test(I.k) ? '미국 FRED' : /^cf/.test(I.k) ? '은행연합회' : '한국은행 ECOS';
+  if (I.fin) return /^us/.test(I.k) ? '미 재무부' : /^u/.test(I.k) ? '미 노동통계국' : /^cf/.test(I.k) ? '은행연합회' : '한국은행 ECOS';
   return /아실/.test(d) ? '아실' : /부동산원|R-ONE/.test(d) ? '한국부동산원' : /K-apt|국토부|건축/.test(d) ? '국토부·K-apt' : /실거래/.test(d) ? '국토부 실거래' : /KB/.test(d) ? 'KB부동산' : '—'; }
 function ma77(v, n){ const o = v.map(() => null); let s = 0, c = 0; const q = [];
   v.forEach((x, i) => { q.push(x); if (x != null){ s += x; c++; } if (q.length > n){ const y = q.shift(); if (y != null){ s -= y; c--; } } if (q.length === n && c === n) o[i] = s / n; }); return o; }
