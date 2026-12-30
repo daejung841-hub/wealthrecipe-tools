@@ -52,6 +52,11 @@ for (const z of Z){ const an = (z.a || []).map(n => byGu.get(z.gu + '|' + n)).fi
     if (!(byDong || (z.r && m <= z.r))) return;
     if (mids && mids.size && midOf(x.id) && !mids.has(midOf(x.id))) return;
     const cur = zoneOf.get(x.id); if (!cur || tier < cur.tier || (tier === cur.tier && m < cur.m)) zoneOf.set(x.id, { z: z.name, m, tier }); }); }
+// 작업211(12-30): 생활권 경계 손질 — lifefix_l1230.json(build_barrier_l1230.py): 지상철·하천·폭 35m 이상 도로 너머 단지는 생활권에서 빼고, 송도는 공구별로 나눔. NOFIX=1 이면 손질 전 묶음
+const FIXP = path.join(__dirname, 'lifefix_l1230.json');
+if (!process.env.NOFIX && fs.existsSync(FIXP)){ const F = JSON.parse(fs.readFileSync(FIXP, 'utf8'));
+  for (const [id, v] of Object.entries(F.move)){ const cur = zoneOf.get(id); if (!cur || cur.z !== v.from) continue; if (v.to) zoneOf.set(id, { z: v.to, m: 0, tier: 2 }); else zoneOf.delete(id); }
+  for (const [name, ids] of Object.entries(F.songdo)) ids.forEach(id => zoneOf.set(id, { z: name, m: 0, tier: 1 })); }
 const BAND = JSON.parse(fs.readFileSync(path.join(__dirname, 'daejang_band_l1229.json'), 'utf8'));
 const OLDLEAD = new Set(Z.filter(z => z.old_lead).map(z => 'Z:' + z.name)), BIG = 1000, REBUILD_AGE = 30, MARGIN = 1.05, ORDER = ['84', '74', '101', '59', '114', '135'];
 const up = (x, b) => (BAND[x.id] || {})[b];

@@ -1,11 +1,13 @@
 // 작업162(12-29 시험): 지도 [생활권 보기] — 생활권마다 범위(색 영역)와 이름, 누르면 구성원 단지와 동네 대장 금·은·동(구 대장 포함).
 // 묶음·순위는 급지표·지도 별과 같은 자료만 씀: daejang_l1229.json(m[id].s·r·g·z·zk) + 지도자료_202612/lifearea_l1229.json(구성원, build_daejang_l1229.js가 함께 만듦). 따로 계산하지 않음.
 (function () {
-  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1230a';
-  // 작업166 후속: 생활권 설명(zone_desc) · 송도 공구(songdo_gonggu) — 못 읽어도 생활권 보기는 그대로
+  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1230b';
+  // 작업211: 생활권 범위 도형(지상철·하천·폭 35m 이상 도로를 따라 자름, 송도는 공구 구역). 못 읽으면 예전 볼록 다각형
+  const GEO_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_geo_l1230.json?v=1230b';
+  // 작업166 후속: 생활권 설명(zone_desc) — 못 읽어도 생활권 보기는 그대로
   const DIR_ = '../preview/benchmark-calculator/지도자료_202612/';
-  let DESC = null, SG = null;
-  const extra = () => Promise.all(['zone_desc_l1229.json', 'songdo_gonggu_l1229.json'].map(f => fetch(DIR_ + f + '?v=1229f').then(r => r.ok ? r.json() : null))).then(([d, g]) => { DESC = d; SG = g; }, () => {});
+  let DESC = null, GEO = null;
+  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=1230b', GEO_].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g]) => { DESC = d; GEO = g; }, () => {});
   const NAMED_Z = 12, DONG_Z = 13, NAME1_Z = 14;
   const COL = ['#D9480F', '#5F3DC4', '#0B7285', '#C2255C', '#2B8A3E', '#1864AB', '#8F5B00', '#862E9C'];
   const V = { on: false, d: null, wait: null, layers: [], sel: null };
@@ -80,8 +82,8 @@
     let labels = 0;
     show.forEach(g => {
       const sel = V.sel === g.k;
-      const poly = new NV.Polygon({ map, paths: [hull(g).map(p => new NV.LatLng(p[1], p[0]))], fillColor: g.col, fillOpacity: sel ? .28 : g.zone ? .17 : .05, strokeColor: sel ? '#0B1F4D' : g.col, strokeWeight: sel ? 3 : g.zone ? 2 : 1.2, strokeStyle: g.zone ? 'solid' : 'shortdash', strokeOpacity: g.zone ? .95 : .75, clickable: true, zIndex: sel ? 22 : g.zone ? 20 : 15 });
-      NV.Event.addListener(poly, 'click', () => open(g)); V.layers.push(poly);
+      ((GEO && GEO[g.k]) || [hull(g)]).forEach(ring => { const poly = new NV.Polygon({ map, paths: [ring.map(p => new NV.LatLng(p[1], p[0]))], fillColor: g.col, fillOpacity: sel ? .28 : g.zone ? .17 : .05, strokeColor: sel ? '#0B1F4D' : g.col, strokeWeight: sel ? 3 : g.zone ? 2 : 1.2, strokeStyle: g.zone ? 'solid' : 'shortdash', strokeOpacity: g.zone ? .95 : .75, clickable: true, zIndex: sel ? 22 : g.zone ? 20 : 15 });
+      NV.Event.addListener(poly, 'click', () => open(g)); V.layers.push(poly); });
       if (zm < NAMED_Z && !g.zone) return;
       const o = v.proj.fromCoordToOffset(new NV.LatLng(g.lat, g.lng)), t0 = zm >= NAME1_Z ? g.top[0] : null, one = t0 ? t0.it.name : '', r0 = t0 ? (t0.m.r || t0.m.s) : 0;
       const w = Math.max(g.label.length * 13 + 22, one ? one.length * 10.5 + 16 : 0), h = one ? 38 : 22, b = { l: o.x - w / 2, r: o.x + w / 2, t: o.y - h / 2, b: o.y + h / 2 };
@@ -89,11 +91,6 @@
       const m = new NV.Marker({ map, position: new NV.LatLng(g.lat, g.lng), zIndex: g.zone ? 70 : 50, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-la${g.zone ? '' : ' d'}" style="--c:${g.col}" data-la="${esc(g.k)}"><b>${esc(g.label)}</b>${one ? '<small>' + (r0 <= 3 ? medal(r0, 13) : '') + esc(one) + '</small>' : ''}</div>` } });
       NV.Event.addListener(m, 'click', () => open(g)); V.layers.push(m);
     });
-    // 송도 공구: 공식 원문으로 배정이 확인된 단지들의 가운데에만 공구 이름
-    const sz = zm >= DONG_Z && SG && G.find(x => x.zone && x.name === SG.zone);
-    if (sz) SG.list.forEach(q => { const L = sz.mem.filter(x => (SG.assign[x.it.id] || {}).g === q.n); if (!L.length) return;
-      const la = L.reduce((s, x) => s + x.it.lat, 0) / L.length, ln = L.reduce((s, x) => s + x.it.lng, 0) / L.length;
-      V.layers.push(new NV.Marker({ map, position: new NV.LatLng(la, ln), zIndex: 75, clickable: false, icon: { anchor: new NV.Point(0, 0), content: '<span class="fx-gg">' + esc(q.n) + '</span>' } })); });
     const g = V.sel && G.find(x => x.k === V.sel);
     if (g && zm >= NAMED_Z) g.mem.forEach(x => {   // 고른 생활권의 구성원: 대장은 별·순위, 나머지는 점
       const s = x.m && x.m.z === g.name && x.m.s, gm = x.m && x.m.g, top = s || gm;
@@ -121,7 +118,6 @@
   function about(g) {
     const d = g.zone && DESC && DESC[g.name];
     let h = d ? '<div class="nt ds">' + d.t.map(t => '<p>' + esc(t) + '</p>').join('') + '<small>근거: ' + esc(d.s) + '</small></div>' : '';
-    if (SG && g.zone && SG.zone === g.name) h += '<div class="nt ds"><b>송도 공구</b>' + SG.list.map(x => '<p><em>' + esc(x.n) + '</em> ' + esc(x.t) + '</p>').join('') + '<small>근거: ' + esc(SG.src) + '. 공구 경계 선과 대부분 단지의 공구는 공식 원문에서 확인하지 못해 표시하지 않았어요.</small></div>';
     return h;
   }
   function open(g) {
@@ -130,8 +126,7 @@
     const row = (x) => {
       const s = x.m && x.m.z === g.name && x.m.s, rk = s ? (x.m.r || s) : 0, gm = x.m && x.m.g;
       let cur = ''; try { const f = A.info(x.it); if (f && f.cur != null) cur = eok(f.cur) + (f.p === 25 ? ' (25평)' : ''); } catch (e) {}
-      const gg = SG && SG.zone === g.name && SG.assign[x.it.id];
-      return `<button type="button" class="it" data-id="${esc(x.it.id)}"><b>${s ? tag('동네', rk) : ''}${gm ? tag('구', gm) : ''}${gg ? '<span class="md">' + esc(gg.g) + '</span>' : ''}${esc(x.it.name)}<small>${x.it.units ? Number(x.it.units).toLocaleString('ko-KR') + '세대' : ''}${x.it.built ? ' · ' + x.it.built + '년' : ''}</small></b><span>${cur}</span></button>`;
+      return `<button type="button" class="it" data-id="${esc(x.it.id)}"><b>${s ? tag('동네', rk) : ''}${gm ? tag('구', gm) : ''}${esc(x.it.name)}<small>${x.it.units ? Number(x.it.units).toLocaleString('ko-KR') + '세대' : ''}${x.it.built ? ' · ' + x.it.built + '년' : ''}</small></b><span>${cur}</span></button>`;
     };
     const rest = g.mem.filter(x => !g.top.includes(x));
     p.innerHTML = `<header><b>${esc(g.label)} <small>${esc(g.zone ? '손으로 정한 생활권' : '법정동 ' + g.where)}</small></b><button type="button" data-x="1" aria-label="닫기">✕</button></header>
@@ -149,7 +144,7 @@
   function init(api, h) {
     A = api; host = h;
     if (!document.getElementById('fxLaCss')) document.head.insertAdjacentHTML('beforeend', '<style id="fxLaCss">' + CSS + '</style>');
-    A.mapEl.insertAdjacentHTML('beforeend', '<div id="fxLaLg" class="fx-lg2" hidden><span><i class="z"></i>손으로 정한 생활권(실선)</span><span><i class="d"></i>법정동(점선, 확대 13부터)</span><span>누르면 단지·대장</span><button type="button" aria-label="생활권 보기 끄기">✕</button></div>');
+    A.mapEl.insertAdjacentHTML('beforeend', '<div id="fxLaLg" class="fx-lg2" hidden><span><i class="z"></i>손으로 정한 생활권(실선)</span><span><i class="d"></i>법정동(점선, 확대 13부터)</span><span>누르면 단지·대장</span><span style="font-weight:600;color:#6B7280">경계 자료: 브이월드·© OpenStreetMap</span><button type="button" aria-label="생활권 보기 끄기">✕</button></div>');
     A.mapEl.querySelector('#fxLaLg button').addEventListener('click', (e) => { e.stopPropagation(); set(false); });
     return { draw, set, open, state: V, get on() { return V.on; } };
   }

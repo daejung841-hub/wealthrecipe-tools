@@ -19,7 +19,7 @@ OVR = os.path.join(HERE, 'zone_desc_override_l1229.json'); OVR = load(OVR) if os
 CORE = {
     '마곡지구': '마곡산업단지', '판교신도시': '판교테크노밸리', '상암택지(DMC)': '디지털미디어시티(DMC) 업무지구', '수색·증산뉴타운': '디지털미디어시티(DMC) 옆',
     '광교신도시': '광교테크노밸리·경기도청', '동탄2신도시': '동탄테크노밸리 · SRT 동탄역', '동탄1신도시': '삼성전자 화성사업장 인근', '고덕국제신도시': '삼성전자 평택캠퍼스 인근',
-    '영종하늘도시': '인천국제공항이 있는 영종도', '광명역세권지구': 'KTX 광명역', '송도국제도시': '국제업무단지·바이오 산업단지',
+    '영종하늘도시': '인천국제공항이 있는 영종도', '광명역세권지구': 'KTX 광명역', 
     '청량리 재정비촉진지구': '청량리역 환승 거점',
 }
 def dist(la1, lo1, la2, lo2): return math.hypot((la1 - la2) * 111320, (lo1 - lo2) * 111320 * math.cos(math.radians(la1)))
@@ -65,6 +65,7 @@ for z in Z:
     if ac: src.append('학원가(사이트 학원 자료)')
     if mid: src.append('중학교 학군(학구도안내서비스)')
     if nm in CORE: src.append('일자리·시설(공식 명칭 손조사, 원문 링크 대조 전)')
+    if nm.startswith('송도 '): src = ['인천경제자유구역청 송도국제도시 개발개요', '브이월드 지구단위계획구역']
     out[nm] = {'t': [OVR[nm]] if nm in OVR else [x for x in (' / '.join(core), l2) if x], 's': ' · '.join(src)}
 json.dump(out, open(os.path.join(HERE, 'zone_desc_l1229.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, separators=(',', ':'))
 print('설명', len(out))

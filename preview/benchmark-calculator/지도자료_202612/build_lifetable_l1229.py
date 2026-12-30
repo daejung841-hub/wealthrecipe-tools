@@ -21,7 +21,7 @@ def fits(z, x):
     an = [byGu[(z['gu'], n)] for n in z['a'] if (z['gu'], n) in byGu]
     if z.get('d') and x['dong'].split(' ')[-1] in z['d'] and (not z.get('since') or x['built'] >= z['since']): return True
     return bool(z.get('r') and an and min(dist(x, q) for q in an) <= z['r'])
-DESC = load(os.path.join(D, 'zone_desc_l1229.json')); SG = load(os.path.join(D, 'songdo_gonggu_l1229.json'))
+DESC = load(os.path.join(D, 'zone_desc_l1229.json'))
 rows = []; seen = collections.Counter()
 for z in Z:
     ids = LA.get('Z:' + z['name'], []); seen.update(ids)
@@ -66,7 +66,7 @@ md = ['# 이름 있는 생활권 목록 (12-29, 작업166)', '',
       '| 구 | 생활권 | 설명 | 종류 | 구분 | 대표 단지 | 범위 | 단지(300+) | 애매 | 대장 1~3 | 대장 기준 | 근거 |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
 for r in rows:
     md.append(f"| {r['구']} | {r['생활권']} | {r['설명']} | {r['종류']} | {r['구분']} | {r['대표 단지']} | {r['범위']} | {r['소속 단지 수']}({r['300세대 이상']}) | {r['애매 수']} | {' · '.join(x for x in (r['대장 1'], r['대장 2'], r['대장 3']) if x)} | {r['대장 기준'] or '국평 환산가'} | {r['근거(출처)']} |")
-md += ['', '## 송도 공구 (' + SG['src'] + ')', '', '| 공구 | 특징 | 배정 확인된 단지 |', '|---|---|---|'] + [f"| {g['n']} | {g['t']} | {' · '.join(by[i]['name'] for i, v in SG['assign'].items() if v['g'] == g['n'] and i in by)} |" for g in SG['list']] + ['', '배정 근거: ' + ' / '.join(v['src'] for v in SG['assign'].values()) + '. 그 밖의 송도 단지는 공식 원문에서 공구를 확인하지 못해 빈칸. 공구 경계 선은 공개 자료를 못 찾아 지도에 그리지 않음.']
+md += ['', '## 송도 공구 생활권', '', '공구 경계 = 브이월드 지구단위계획구역, 공구 번호 = 인천경제자유구역청 송도국제도시 개발개요(면적으로 짝지음). 1·3, 2·4, 5·7, 6·8공구는 공식 구역이 함께 묶여 있어 더 나누지 않음.']
 md += ['', '## 학군·학원가 생활권의 배정 학교(참고, 학구도 공개 자료)', ''] + [f"- {r['생활권']}({r['구']}): {r['배정 학교(학군·학원가만)']}" for r in rows if r['배정 학교(학군·학원가만)']]
 open(os.path.join(D, '생활권목록_1229.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(md) + '\n')
 print('줄', len(rows), '소속', sum(seen.values()), '애매', sum(r['애매 수'] for r in rows), '빈 생활권', [r['생활권'] for r in rows if not r['소속 단지 수']])
