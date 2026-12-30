@@ -24,7 +24,7 @@
   RULES.N1 = { min: 300, old: 30, act: true, zone: 'named', tie: 0.03, n1: true };
   // 7차 D7(12-29 대표님, 기본): 메달·별은 결과 파일 한 개(daejang_l1229.json — 지도자료_202612/build_daejang_l1229.js가 만듦, 급지표도 같은 파일)를 그대로 씀
   //   확대: 모든 단계 구 메달 1~5(대표님 12-29 10:55, 멀리서는 작게·이름은 자리 있을 때만) · 15 = + 금별 · 16 = + 은·동별. 겹치면 높은 순위가 자리를 먼저 잡음(말풍선 겹침 처리 그대로). 옛 규칙 = 주소 ?대장=N1|V1b
-  const D7 = { url: '../preview/benchmark-calculator/daejang_l1229.json?v=1229f', farMax: 5, midZ: 15, nearZ: 15, nearerZ: 16 };   // 8차(대표님 12-29 16:07): 별을 한 단계 일찍(금 16→15, 은·동 17→16)
+  const D7 = { url: '../preview/benchmark-calculator/daejang_l1229.json?v=1230a', farMax: 5, midZ: 15, nearZ: 15, nearerZ: 16 };   // 8차(대표님 12-29 16:07): 별을 한 단계 일찍(금 16→15, 은·동 17→16)
   RULES.D7 = { min: 300, d7: true };
   const MEDAL = { rule: 'D7', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
   const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', P0_URL = DIR + 'medal_p0_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json', NZ_URL = DIR + 'named_zone_l1229.json?v=1229b';
@@ -436,7 +436,8 @@
     hideCard(true);
     st.pins.forEach(m => m.setMap(null)); st.pins = [];
     const map = A.map(), NV = A.NV(), zm = map.getZoom(), Z = A.ZM();
-    if (F.on || laOn() || A.cxHidden() || zm >= Z.cx || zm < 12) return;
+    if (F.on || laOn() || A.cxHidden() || zm < 12) return;
+    if (zm >= Z.cx) return drawNoBubblePins();
     const v = A.view(), rk = ranks(), boxes = [], gl = [], hit = (b) => boxes.some(q => !(b.r < q.l || b.l > q.r || b.b < q.t || b.t > q.b));
     const d7 = (RULES[st.rule] || {}).d7, top = d7 ? 5 : (RULES[st.rule] || {}).n1 ? 1 : Math.min(3, MEDAL.guTop);   // N1: 멀리 볼 때는 구 1위만 · 7차 D7: 구 메달 1~5 모두(대표님 12-29)
     if (d7){ const mr = A.mapEl.getBoundingClientRect(); A.mapEl.querySelectorAll('.cm84-dg').forEach(e => { const r = e.getBoundingClientRect(); if (r.width){ const q = { l: r.left - mr.left - 2, r: r.right - mr.left + 2, t: r.top - mr.top - 2, b: r.bottom - mr.top + 2 }; boxes.push(q); gl.push(q); } }); }   // 구 이름표('강서구 177') 자리는 비워 둠
@@ -469,10 +470,23 @@
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { pins: st.pins.length });
   }
 
+  // 작업210(12-30): 가까이 볼 때 말풍선이 안 그려진 메달·별 단지도 메달·별은 남김 — ① 34평·25평 시세 칸이 없는 큰 평형 단지(예: 여의도자이)는 이름과 함께 ② 다른 말풍선에 가려 빠진 단지는 그림만
+  function drawNoBubblePins(){
+    const NV = A.NV(), v = A.view(), map = A.map(), rk = ranks();
+    for (const it of items()){
+      if (!rk.has(it.id) || it.lat < v.sw.lat() || it.lat > v.ne.lat() || it.lng < v.sw.lng() || it.lng > v.ne.lng()) continue;
+      const m = medalOf(it); if (!m || !A.passAll(it) || A.mapEl.querySelector('[data-fxid="' + it.id.replace(/["\\]/g, '\\$&') + '"]')) continue;
+      const icon = m.k === 'g' ? medalSvg(m.n, true).replace('class="fxm"', 'width="22" height="26"') : starSvg(m.n).replace('class="fxs"', 'width="16" height="16"');
+      const mk = new NV.Marker({ map, position: new NV.LatLng(it.lat, it.lng), zIndex: 80 - m.n, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-pin" data-fxid="${esc(it.id)}" style="transform:translate(-11px,-26px)" aria-label="${esc(it.name)}">${icon}${A.info(it) ? '' : '<b>' + esc(it.name) + '</b>'}</div>` } });
+      NV.Event.addListener(mk, 'click', () => { if (matchMedia('(hover: none)').matches){ const el = [...A.mapEl.querySelectorAll('.fx-pin')].find(x => x.getAttribute('data-fxid') === it.id); if (el){ showCard(it, el, true); return; } } A.open(it); });
+      st.pins.push(mk);
+    }
+  }
+
   // ---------- 분양 단지: bunyang_l1229.js(작업162) ----------
   const BUN_JS = '../preview/benchmark-calculator/bunyang_l1229.js?v=1229c'; let BUN = null;
   function drawBun(){ if (BUN) BUN.draw(); }
-  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=1229f'; let LA = null;   // [생활권 보기]
+  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=1230a'; let LA = null;   // [생활권 보기]
   function loadLa(){ const go = () => { LA = window.LIFEAREA_L1229.init(A, { medals: () => (st.d7 && st.d7.m) || {}, medal: (n) => medalSvg(n, true), hideCard: () => hideCard(true), entered: () => { if (F.on) setFlow(false); if (BUN) BUN.close(); } }); window.CALC_MAP_L84.life = LA; };
     if (window.LIFEAREA_L1229) return go(); const el = document.createElement('script'); el.src = LA_JS; el.onload = go; document.head.appendChild(el); }
   const laOn = () => !!(LA && LA.on);
