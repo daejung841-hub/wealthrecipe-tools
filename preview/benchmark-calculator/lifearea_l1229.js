@@ -6,8 +6,8 @@
   const GEO_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_geo_l1230.json?v=1230e';
   // 작업166 후속: 생활권 설명(zone_desc) — 못 읽어도 생활권 보기는 그대로
   const DIR_ = '../preview/benchmark-calculator/지도자료_202612/';
-  let DESC = null, GEO = null;
-  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=1230e', GEO_].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g]) => { DESC = d; GEO = g; }, () => {});
+  let DESC = null, GEO = null, LM = null;
+  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=1230e', GEO_, DIR_ + 'landmark_l1230.json?v=1230e'].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g, m]) => { DESC = d; GEO = g; LM = m; }, () => {});
   const NAMED_Z = 12, DONG_Z = 13, NAME1_Z = 14;
   const COL = ['#D9480F', '#5F3DC4', '#0B7285', '#C2255C', '#2B8A3E', '#1864AB', '#8F5B00', '#862E9C'];
   const V = { on: false, d: null, wait: null, layers: [], sel: null };
@@ -19,6 +19,11 @@
   .fx-la b{display:inline-block;font-size:12.5px;font-weight:800;color:#fff;background:var(--c);border:1.5px solid #fff;border-radius:999px;padding:2px 9px;box-shadow:0 1px 5px rgba(0,0,0,.3)}
   .fx-la small{display:block;font-size:11px;font-weight:700;color:#0B1F4D;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
   .fx-la.d b{font-size:11px;font-weight:700;color:#374151;background:rgba(255,255,255,.94);border:1.5px dashed #6B7280;box-shadow:none}
+  .fx-lm{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;cursor:pointer;font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif}
+  .fx-lm span{display:flex;align-items:center;gap:5px;background:#0B1F4D;color:#fff;font-size:13px;font-weight:800;border:2.5px solid #FFD43B;border-radius:9px;padding:4px 9px;box-shadow:0 3px 9px rgba(0,0,0,.45)}
+  .fx-lm span svg{display:block}.fx-lm i{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #FFD43B}
+  .fx-lm p{margin:0 0 3px;max-width:240px;white-space:normal;text-align:center;background:#fff;color:#111827;border:1.5px solid #0B1F4D;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;line-height:1.4}
+  @media (max-width:767px){ .fx-lm span{font-size:11.5px;padding:3px 7px;border-width:2px} }
   .fx-lg2{position:absolute;z-index:262;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;max-width:calc(100% - 24px);box-sizing:border-box;width:max-content;background:rgba(255,255,255,.97);border:1px solid #C7D2FE;border-radius:12px;box-shadow:0 2px 10px rgba(15,23,42,.2);padding:7px 10px;font:700 11.5px "Pretendard",-apple-system,"Malgun Gothic",sans-serif;color:#1F2937}
   .fx-lg2 i{display:inline-block;width:16px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.fx-lg2 i.z{background:rgba(217,72,15,.25);border:2px solid #D9480F}.fx-lg2 i.d{background:rgba(107,114,128,.12);border:1.5px dashed #6B7280}
   .fx-lg2 button{border:0;background:none;font-size:15px;color:#6B7280;cursor:pointer}.fx-lg2[hidden]{display:none}
@@ -79,7 +84,15 @@
     const inV = (g) => g.lat > v.sw.lat() - .02 && g.lat < v.ne.lat() + .02 && g.lng > v.sw.lng() - .02 && g.lng < v.ne.lng() + .02;
     const show = G.filter(g => (g.zone ? zm >= 11 : zm >= DONG_Z) && inV(g)).sort((a, b) => (b.zone - a.zone) || b.mem.length - a.mem.length);
     const boxes = [], hit = (b) => boxes.some(q => !(b.r < q.l || b.l > q.r || b.b < q.t || b.t > q.b));
-    let labels = 0;
+    let labels = 0, marks = 0;
+    // 작업211e(12-30 대표님): [생활권 보기]에만 나오는 랜드마크 표식. 표식끼리는 겹치면 뒤 것을 빼고, 생활권 이름은 표식을 피해 위아래로 옮김
+    const BLD = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="#FFD43B" d="M2 13V3l5-2v3l5 2v7H8v-3H6v3zM4 5v1h1V5zm0 3v1h1V8zm5 0v1h1V8z"/></svg>';
+    if (zm >= 12) show.filter(g => g.zone).forEach(g => ((LM && LM[g.name]) || []).forEach((t, i) => {
+      const o = v.proj.fromCoordToOffset(new NV.LatLng(t.lat, t.lng)), sel = V.lm === g.k + i, w = t.n.length * 11.5 + 38, b = { l: o.x - w / 2, r: o.x + w / 2, t: o.y - 38, b: o.y };
+      if (hit(b) && !sel) return; boxes.push(b); marks++;
+      const m = new NV.Marker({ map, position: new NV.LatLng(t.lat, t.lng), zIndex: sel ? 140 : 120, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-lm" title="${esc(t.n)} — ${esc(t.w)}">${sel ? '<p>' + esc(t.w) + '</p>' : ''}<span>${BLD}${esc(t.n)}</span><i></i></div>` } });
+      NV.Event.addListener(m, 'click', () => { V.lm = sel ? null : g.k + i; draw(); }); V.layers.push(m);
+    }));
     show.forEach(g => {
       const sel = V.sel === g.k;
       ((GEO && GEO[g.k]) || [hull(g)]).forEach(sh => { const poly = new NV.Polygon({ map, paths: (typeof sh[0][0] === 'number' ? [sh] : sh).map(r => r.map(p => new NV.LatLng(p[1], p[0]))), fillColor: g.col, fillOpacity: sel ? .28 : g.zone ? .17 : .05, strokeColor: sel ? '#0B1F4D' : g.col, strokeWeight: sel ? 3 : g.zone ? 2 : 1.2, strokeStyle: g.zone ? 'solid' : 'shortdash', strokeOpacity: g.zone ? .95 : .75, clickable: true, zIndex: sel ? 22 : g.zone ? 20 : 15 });
@@ -87,8 +100,9 @@
       if (zm < NAMED_Z && !g.zone) return;
       const o = v.proj.fromCoordToOffset(new NV.LatLng(g.lat, g.lng)), t0 = zm >= NAME1_Z ? g.top[0] : null, one = t0 ? t0.it.name : '', r0 = t0 ? (t0.m.r || t0.m.s) : 0;
       const w = Math.max(g.label.length * 13 + 22, one ? one.length * 10.5 + 16 : 0), h = one ? 38 : 22, b = { l: o.x - w / 2, r: o.x + w / 2, t: o.y - h / 2, b: o.y + h / 2 };
-      if (hit(b)) return; boxes.push(b); labels++;
-      const m = new NV.Marker({ map, position: new NV.LatLng(g.lat, g.lng), zIndex: g.zone ? 70 : 50, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-la${g.zone ? '' : ' d'}" style="--c:${g.col}" data-la="${esc(g.k)}"><b>${esc(g.label)}</b>${one ? '<small>' + (r0 <= 3 ? medal(r0, 13) : '') + esc(one) + '</small>' : ''}</div>` } });
+      const dy = [0, -(h + 12), h + 12, -(h + 34), h + 34].find(d => !hit({ l: b.l, r: b.r, t: b.t + d, b: b.b + d }));
+      if (dy === undefined) return; boxes.push({ l: b.l, r: b.r, t: b.t + dy, b: b.b + dy }); labels++;
+      const m = new NV.Marker({ map, position: dy ? v.proj.fromOffsetToCoord(new NV.Point(o.x, o.y + dy)) : new NV.LatLng(g.lat, g.lng), zIndex: g.zone ? 70 : 50, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-la${g.zone ? '' : ' d'}" style="--c:${g.col}" data-la="${esc(g.k)}"><b>${esc(g.label)}</b>${one ? '<small>' + (r0 <= 3 ? medal(r0, 13) : '') + esc(one) + '</small>' : ''}</div>` } });
       NV.Event.addListener(m, 'click', () => open(g)); V.layers.push(m);
     });
     const g = V.sel && G.find(x => x.k === V.sel);
@@ -99,7 +113,7 @@
       const m = new NV.Marker({ map, position: new NV.LatLng(x.it.lat, x.it.lng), zIndex: top ? 90 - (x.m.r || x.m.s || x.m.g) : 40, icon: { anchor: new NV.Point(0, 0), content: html } });
       NV.Event.addListener(m, 'click', () => A.open(x.it)); V.layers.push(m);
     });
-    window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { life: { areas: show.length, named: show.filter(g => g.zone).length, labels, sel: V.sel } });
+    window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { life: { marks, areas: show.length, named: show.filter(g => g.zone).length, labels, sel: V.sel } });
   }
   function panel() {
     let p = A.mapEl.querySelector('#fxLp');
