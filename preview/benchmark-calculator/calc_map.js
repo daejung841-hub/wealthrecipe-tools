@@ -2305,7 +2305,7 @@
     rtIdxLoad = loadScript(assetU(RT_K65 + 'map_trade_idx_k742.js')).then(() => { RTX = window.MAP_TRADE_IDX || null; if (RTX){ RTX._noOld = new Set(RTX.noOld || []); RTX._k65r = new Set(RTX.k742r || []); RTX._k65o = new Set(RTX.k742o || []); } drawCx(); if (l126()) fillGot126(); return RTX; }, () => { RTX = null; return null; });
     return rtIdxLoad;
   }
-  const rtFile = (dir, id) => (RTX && (dir === RT93.old ? RTX._k65o : RTX._k65r) && (dir === RT93.old ? RTX._k65o : RTX._k65r).has(id) ? RT_K65 + 'k742_' : RT.base) + dir + encodeURIComponent(id) + '.json' + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '');
+  const rtFile = (dir, id) => (RTX && (dir === RT93.old ? RTX._k65o : RTX._k65r) && (dir === RT93.old ? RTX._k65o : RTX._k65r).has(id) ? (window.DATA_BASE ? window.DATA_BASE + 'preview/calc/지도자료_202612/' : RT_K65) + 'k742_' : (window.DATA_BASE ? window.DATA_BASE + 'calc/' : '') + RT.base) + dir + encodeURIComponent(id) + '.json' + (RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '');
   // 묶음 L93: 직거래 칸을 더한 판(지도자료 v3 — 옛 6칸과 나머지는 한 글자도 같음). 열 이름으로 읽으므로 L93을 꺼도 이 폴더를 그대로 씀(옛 폴더는 올리지 않음)
   // 묶음 L94 추가(11-06): 분석 탭 최신판 결과_20년_202610(monthly_map 첫 실행, 2006-01~2026-10, 같은 7칸)으로 — 지도자료_202610\단지별·단지별_이전(학구도·진학률은 지도자료_202609 그대로)
   const RT93 = { recent: '단지별/', old: '단지별_이전/' };
@@ -3142,7 +3142,7 @@
       + `<details class="src"><summary>출처</summary>${esc(C.출처)}${C.출처_조건 ? '<br>' + esc(C.출처_조건) : ''}</details>`;
   }
   function slbLoad99b(file){   // 재개발 지도 39차 타일 묶음: 'SLB1' + 개수 + [x,y,시작,길이]… + PNG들 — 블록은 처음 쓸 때 한 번 받아 기억
-    if (!SLOPE99.slb.has(file)) SLOPE99.slb.set(file, fetch(REDEV.base + encodeURIComponent(L99B_MAP.slopeDir) + '/' + encodeURIComponent(file) + '?v=' + L99B_MAP.slopeV).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(buf => {
+    if (!SLOPE99.slb.has(file)) SLOPE99.slb.set(file, fetch((window.DATA_BASE ? window.DATA_BASE + 'map/' : REDEV.base) + encodeURIComponent(L99B_MAP.slopeDir) + '/' + encodeURIComponent(file) + '?v=' + L99B_MAP.slopeV).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(buf => {
       const dv = new DataView(buf), n = dv.getUint32(4, true), base = 8 + n * 12, m = new Map();
       for (let i = 0; i < n; i++){ const o = 8 + i * 12; m.set(dv.getUint16(o, true) * 65536 + dv.getUint16(o + 2, true), [base + dv.getUint32(o + 4, true), dv.getUint32(o + 8, true)]); }
       return { buf, m };
@@ -3486,7 +3486,7 @@
   }
   const JEON_BASE_PV = '../preview/benchmark-calculator/지도자료_202612/';   // 시험 주소(preview): 전세 실거래·전세 4지표만 이 폴더(12월까지)에서 읽음, 나머지는 원래 폴더
   const mq98 = () => RTX && RTX.meta ? '?m=' + encodeURIComponent(RTX.meta.month) : '';
-  function getJeon98(id){ const k = 'j|' + id; if (!rtCache.has(k)) rtCache.set(k, fetchTrades97(k, JEON_BASE_PV + L98CFG.jDir + encodeURIComponent(id) + '.json' + mq98(), false)); return rtCache.get(k); }
+  function getJeon98(id){ const k = 'j|' + id; if (!rtCache.has(k)) rtCache.set(k, fetchTrades97(k, (window.DATA_BASE ? window.DATA_BASE + 'preview/calc/지도자료_202612/' : JEON_BASE_PV) + L98CFG.jDir + encodeURIComponent(id) + '.json' + mq98(), false)); return rtCache.get(k); }
   function loadJ4(){   // 못 받으면 4지표 줄만 빼고(다음에 다시 받음)
     if (j4Load) return j4Load;
     j4Load = fetch(JEON_BASE_PV + L98CFG.j4 + mq98()).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { J4 = j; if (!j) j4Load = null; return j; });

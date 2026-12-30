@@ -7,7 +7,7 @@
 <script src="../preview/map-shared/myloc.js?v=1224a"></script><!-- 내 위치(12-24): 지도 위 표시만, 저장·전송 없음 -->
 <script src="jobs_l145_data.js"></script><script src="jobs_l145.js"></script><!-- 구현43 ② 일자리(1128)·통학권 고교(실적 있는 학교만 등급) -->
 <script src="../preview/benchmark-calculator/k742_data.js?v=c79c6d8b"></script><!-- 시험 k742(12-26): 계산기에 없던 KB·실거래 단지 추가 덮어쓰기(k65는 12-25 라이브 반영 끝) --><script src="../preview/benchmark-calculator/k168_data.js?v=000a298d"></script><script src="../preview/benchmark-calculator/k168_types.js?v=a95ca6fd"></script><!-- 시험 작업168 --><script src="nopy34_l146.js"></script><script src="jeonse_l148.js"></script><!-- 구현42 ② 묶음 L148: 상급지 전세가율 시안 --><!-- 구현41 ⑤ 묶음 L146: 34평형 없는 단지의 34평 칸 -->
-<script src="../config.js"></script>
+<script src="../preview/data_base.js?v=1229a"></script><script src="../config.js"></script>
 <script src="../gate.js"></script>
 <script src="../preview/resume.js?v=1228b"></script><!-- 작업122(12-28 시험): 마지막 보던 자리에서 다시 열기 -->
 <script>
@@ -8951,7 +8951,7 @@ function tpEnsureK30(id, x){   // 월별 시세를 라이브러리에 넣는다(
   const name = tpNameK30(id, x);
   if (state.library.some(z => z.name === name && z.text && (!String(z.id).startsWith('tp30:') || z.id === 'tp30:' + x[3] + '_' + x[4]))) return Promise.resolve(true);
   const k = x[3] + '_' + x[4];
-  if (!_tpLoadK30[k]) _tpLoadK30[k] = fetch('../preview/benchmark-calculator/typeprice_k30/' + encodeURIComponent(x[9])).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  if (!_tpLoadK30[k]) _tpLoadK30[k] = fetch((window.DATA_BASE ? window.DATA_BASE + 'preview/calc/' : '../preview/benchmark-calculator/') + 'typeprice_k30/' + encodeURIComponent(x[9])).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j => { if (!j.text) return false; state.library = state.library.filter(z => z.name !== name); state.library.push({ id: 'tp30:' + k, name, text: j.text, savedAt: new Date().toISOString() }); return true; })
     .catch(() => false).finally(() => { delete _tpLoadK30[k]; });
   return _tpLoadK30[k];

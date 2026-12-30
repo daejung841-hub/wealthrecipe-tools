@@ -39,7 +39,7 @@ html.rt-popmode #dmpOverlay .dmp-body{flex:1 1 auto!important;min-height:0!impor
 #rtPopFull:hover{background:#EEF2FF;}#rtPopFull:focus-visible{outline:3px solid #93C5FD;outline-offset:1px;}
 :root[data-theme="dark"] #rtPopFull{background:#1A2229;color:#C9D6FA;border-color:#7F9BE0;}
 </style>
-<script>window.RT_AP_DIR='../preview/redevelopment-list/data_ap/';window.RT_AP_K=1.5;window.RT_AP_K_IC=1.3;</script><script src="../config.js"></script>
+<script>window.RT_AP_DIR='../preview/redevelopment-list/data_ap/';window.RT_AP_K=1.5;window.RT_AP_K_IC=1.3;</script><script src="../preview/data_base.js?v=1229a"></script><script src="../config.js"></script>
 <script src="../gate.js"></script>
 <script src="../preview/resume.js?v=1228b"></script><!-- 작업122(12-28 시험): 마지막 보던 자리에서 다시 열기 -->
 <script>
@@ -3931,8 +3931,8 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   // ── 66차 2부: 거래 내역 보기 — 실거래 칸 아래 버튼, 누르면 그 구역 파일(거래내역/<경계>.js)만 읽음. 건수는 팝업 열 때 작은 목록(거래내역/건수.js)으로 ──
   let txnLoad = null; const txLoad = {};
   const loadScript = (src, ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); };
-  const loadTxN = () => txnLoad || (txnLoad = new Promise((ok, no) => { if (window.RT_TXN) return ok(); loadScript(RT_AP_DIR + '거래내역/건수.js', () => ok(), () => { txnLoad = null; no(); }); }));
-  const txFile = (b) => RT_AP_DIR + '거래내역/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js';
+  const loadTxN = () => txnLoad || (txnLoad = new Promise((ok, no) => { if (window.RT_TXN) return ok(); loadScript((window.DATA_BASE ? window.DATA_BASE + 'list/' : RT_AP_DIR) + '거래내역/건수.js', () => ok(), () => { txnLoad = null; no(); }); }));
+  const txFile = (b) => (window.DATA_BASE ? window.DATA_BASE + 'list/' : RT_AP_DIR) + '거래내역/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js';
   // 작업125(12-28 시험): 거래내역 파일(라이브 그대로)을 읽은 뒤 이 화면에서만 추정 전세 = 공시가×126%(공시가 없으면 비움), 초기 투자금 = 매매가 − 그 값으로 바꿈. 이주비 반영(x[12])·프리미엄은 그대로
   const J126 = 1.26, j126r = (v) => Math.round(v * 1000) / 1000;
   const j126Tx = (b) => { const d = (window.RT_TX || {})[b]; if (!d || d.__j126) return; d.__j126 = 1; (d.r || []).forEach((x) => { if (x[10] == null) return; const j = x[19] && x[19][0] > 0 ? j126r(x[19][0] * J126) : null; x[8] = x[9] = x[22] = j; x[11] = j == null ? null : j126r(x[7] - j); }); };
@@ -3950,11 +3950,11 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const S = N[5] || {}, sub = o.self && o.mine && S[o.self] ? o.self : null; return { b: o.b.b, sub, n: sub ? S[sub][0] : N[0], low: sub ? S[sub][1] : N[1], all: N[2], mig: N[4], moa: r.sheet === '모아타운' && !!(o.b.town) }; };
   const GS_LOAD = {};   // 96차: 지번 상세 공시가 자료(구역별, 팝업 열 때만)
   const GS_V = '?v=20261229i';   // 작업146: 예전 파일이 캐시에 남지 않게 버전 꼬리
-  const gsFile = (b) => RT_AP_DIR + '공시가/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
+  const gsFile = (b) => (window.DATA_BASE ? window.DATA_BASE + 'list/' : RT_AP_DIR) + '공시가/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
   // 작업143(12-29 시험): 공시가 이력 보충 — 화면 파일에 2026 한 해 값만 있는 호는 PC에 받아 둔 국토교통부 공동주택가격 원자료(2005~2025)에서 이전 연도를 채운 보조 파일을 함께 읽음.
   //   기존 값은 바꾸지 않고, 한 해 값만 있는 호에만 앞쪽 연도를 붙임(원자료 2026 값이 화면 값과 같은 호만). 보조 파일이 없거나 못 읽어도 화면은 그대로
   const GSH_LOAD = {};
-  const gshFile = (b) => '../preview/redevelopment-list/공시가이력/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
+  const gshFile = (b) => (window.DATA_BASE ? window.DATA_BASE + 'list/' : '../preview/redevelopment-list/') + '공시가이력/' + encodeURIComponent(String(b).replace(/[^0-9A-Za-z가-힣._-]/g, '_')) + '.js' + GS_V;
   //   작업146: 못 읽으면 — 파일이 원래 없는 구역(404)은 조용히 넘어가고, 그 밖(끊김·막힘)은 1.5초 뒤 한 번 더. 그래도 못 읽으면 GSH_FAIL 표시 + 저장 안 함(다시 열면 재시도)
   const GSH_FAIL = {};
   const loadGsh = (b) => GSH_LOAD[b] || (GSH_LOAD[b] = new Promise((ok) => { if ((window.RT_GSH || {})[b]) return ok();
