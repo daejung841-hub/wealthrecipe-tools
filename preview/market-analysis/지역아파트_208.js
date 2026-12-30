@@ -39,6 +39,10 @@
 #apt208 details>summary{cursor:pointer;font-size:12.5px;color:var(--accent,#0f5c6e);padding:6px 0}
 #apt208 ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.7;columns:2 280px}
 #apt208 .more{margin:8px 0 0;width:100%;min-height:36px;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--border-strong,#c9d3db);border-radius:8px;background:var(--surface,#fff);color:var(--accent,#0f5c6e);cursor:pointer}
+#apt208 .md{display:inline-flex;gap:3px;align-items:center;margin-right:4px;vertical-align:1px;white-space:nowrap}
+#apt208 .md b{font-size:11px;border-radius:999px;padding:1px 6px;background:#1E3A8A;color:#fff}
+#apt208 .md .e{font-size:17px;line-height:1}#apt208 .md .st{font-size:17px;line-height:1;text-shadow:0 0 1px #6b5200}
+#apt208 .sy{display:block;font-size:12px;margin-top:3px}
 #apt208 .none{font-size:13.5px;line-height:1.7;background:var(--surface-alt,#f5f7f9);border-radius:8px;padding:10px 12px}
 @media (max-width:640px){#apt208{padding:12px}#apt208 thead{display:none}
 #apt208 table,#apt208 tbody{display:block}#apt208 tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 6px;border-bottom:1px solid var(--border,#d9dee3)}
@@ -46,7 +50,7 @@
 #apt208 td{display:block;border:0;padding:0;text-align:left}#apt208 td:first-child,#apt208 td.gr{grid-column:1/-1}
 #apt208 td::before{content:attr(data-l);display:block;font-size:11px;color:var(--ink-muted,#55616d)}#apt208 td:first-child::before{content:none}}`;
   document.head.appendChild(ST);
-  let DATA, AC, CARD = null, SHOWN = null, BASIS = 'py';
+  let DATA, AC, DJ, SY, CARD = null, SHOWN = null, BASIS = 'py';
   const REC = {}; let IDS;
   const F = {only:false, py:'', hh:200, age:'', sort:'u', q:'', n:40};
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -66,16 +70,36 @@
   const inReg = c => DATA.rows.filter(r => r[2].includes(c));
   const byId = () => DATA.ix || (DATA.ix = new Map(DATA.rows.map(r => [r[0], r])));
 
+  // 메달·별 = 계산기 지도와 같은 결과 파일(daejang_l1229.json)을 그대로 읽음. 여기서 다시 매기지 않음.
+  const djOf = id => (DJ && DJ.m && DJ.m[id]) || null;
+  const medal = id => { const m = djOf(id); if (!m || !(m.g || m.s)) return '';
+    const g = m.g ? (m.g <= 3 ? `<span class="e">${['🥇', '🥈', '🥉'][m.g - 1]}</span>` : `<b>${m.g}위</b>`) : '';
+    const s = m.s ? `<span class="st" style="color:${['#E0A100', '#8E9BAA', '#B8692E'][m.s - 1]}">★</span>` : '';
+    const t = [m.g ? '구 대장 ' + m.g + '위' : '', m.s ? (m.z || '동네') + ' 대장 ' + ['금', '은', '동'][m.s - 1] + '별' : ''].filter(Boolean).join(' · ');
+    return `<span class="md" title="${esc(t)}" aria-label="${esc(t)}">${g}${s}</span>`; };
+  // 동조율 = 계산기의 '지난 상승장에서 선도단지 대비 오른 정도'
+  const syncHtml = id => { const v = SY && SY[id]; if (SY === undefined || SY === null) return '<span class="sy">동조율 …</span>';
+    if (!v) return '<span class="sy">동조율 <b>없음</b></span>';
+    const tag = [v[2].replace('동조율 ', ''), v[1] ? '추정' : '', v[5] ? '참고' : '', v[6] === 25 ? '25평' : ''].filter(Boolean).join(' · ');
+    return `<span class="sy">동조율 <b>${Math.round(v[0])}%</b>${tag ? ' <small>' + esc(tag) + '</small>' : ''}</span>`; };
+  const SYNC_NOTE = '<b>동조율</b>: 지난 상승장에서 선도단지가 100만큼 오를 때 이 단지가 얼마나 올랐는지(100%면 똑같이 오른 것). 계산기와 같은 값이고, \'추정\'은 그때 기록이 없어 비슷하게 움직인 단지로 셈한 것.';
+
   // ① 대장 아파트
   function bossHtml(c){
     const D = REC[c];
     if (D === undefined || IDS === undefined) return '<div class="none">불러오는 중…</div>';
-    const L = D && D.lead && D.lead.list ? D.lead.list.filter(x => x.cur != null).sort((a, b) => b.cur - a.cur) : [];
+    const same = x => { const c2 = x.dong && x.hh ? inReg(c).filter(r => r[3] === x.dong && r[5] === x.hh) : []; const m = ((IDS || {})[c] || {})[`${x.nm}|${x.dong || ''}|${x.hh || 0}`] || (c2.length === 1 ? [c2[0][0], c2[0][6] ? 34 : 25] : null); return m && byId().get(m[0]) ? m : null; };
+    const lead = D && D.lead && D.lead.list ? D.lead.list.filter(x => x.cur != null).sort((a, b) => b.cur - a.cur).map(x => ({x, m:same(x)})) : [];
+    const medals = inReg(c).filter(r => { const m = djOf(r[0]); return m && m.g && (c.length > 2 || m.g === 1); })
+      .sort((a, b) => djOf(a[0]).g - djOf(b[0]).g || ((b[6] || b[7] || [0, 0])[1] - (a[6] || a[7] || [0, 0])[1]));
+    const used = new Set(medals.map(r => r[0]));
+    const L = medals.map(r => { const e = lead.find(o => o.m && o.m[0] === r[0]); return {x:e ? e.x : null, r, p:r[6] ? 34 : 25}; })
+      .concat(lead.filter(o => !(o.m && used.has(o.m[0]))).map(o => ({x:o.x, r:o.m && byId().get(o.m[0]), p:o.m && o.m[1]})));
     if (!L.length) return '<div class="none">이 지역은 대장 아파트 자료가 없어요.</div>';
-    const card = x => { const same = x.dong && x.hh ? inReg(c).filter(r => r[3] === x.dong && r[5] === x.hh) : [], m = ((IDS || {})[c] || {})[`${x.nm}|${x.dong || ''}|${x.hh || 0}`] || (same.length === 1 ? [same[0][0], same[0][6] ? 34 : 25] : null), r = m && byId().get(m[0]), cell = r && (m[1] === 25 ? r[7] || r[6] : r[6] || r[7]), py = r && cell === r[7] ? 25 : 34;
-      return `<div class="cd">${r ? link(calcUrl(r[0], py), esc(x.nm), 'nm') : `<b>${esc(x.nm)}</b>`}${link(g('recNvUrl')(x), '네이버', 'lk', 1)}<br><small>${esc(x.dong || '')}${x.hh ? ' · ' + x.hh.toLocaleString() + '세대' : ''} · 최근 실거래 ${man(x.cur)}${x.r != null ? ' · 회복 ' + (x.r * 100).toFixed(0) + '%' : ''}</small>`
-        + (cell ? priceBlock(cell, py + '평') : '<div class="pv"><div><span>현재가(실거래)</span><b>' + man(x.cur) + '</b></div><div><span>적정가</span><b>없음</b></div><div class="gap"><small>' + (r ? '계산기에 시세(KB)가 없어 적정가를 내지 않아요' : '계산기에 같은 단지가 없어요') + '</small></div></div>') + '</div>'; };
-    return `<p class="basis">실거래 비싼 순(지난번 '회복률' 칸과 같은 대장 명단) · 현재가·적정가는 계산기 값(KB ${DATA.meta.ym.replace('-', '.')})</p><div class="cards">${L.slice(0, 6).map(card).join('')}</div>` + (L.length > 6 ? `<details><summary>나머지 대장 ${L.length - 6}곳 보기</summary><div class="cards">${L.slice(6).map(card).join('')}</div></details>` : '');
+    const card = ({x, r, p}) => { const cell = r && (p === 25 ? r[7] || r[6] : r[6] || r[7]), py = r && cell === r[7] ? 25 : 34, nm = x ? x.nm : r[1], dong = x ? x.dong : r[3], hh = x ? x.hh : r[5];
+      return `<div class="cd">${r ? medal(r[0]) : ''}${r ? link(calcUrl(r[0], py), esc(nm), 'nm') : `<b>${esc(nm)}</b>`}${link(g('recNvUrl')(x || {nm}), '네이버', 'lk', 1)}<br><small>${esc(dong || '')}${hh ? ' · ' + hh.toLocaleString() + '세대' : ''}${x ? ' · 최근 실거래 ' + man(x.cur) : ''}${x && x.r != null ? ' · 회복 ' + (x.r * 100).toFixed(0) + '%' : ''}</small>`
+        + (cell ? priceBlock(cell, py + '평') : '<div class="pv"><div><span>현재가(실거래)</span><b>' + (x ? man(x.cur) : '없음') + '</b></div><div><span>적정가</span><b>없음</b></div><div class="gap"><small>' + (r ? '계산기에 시세(KB)가 없어 적정가를 내지 않아요' : '계산기에 같은 단지가 없어요') + '</small></div></div>') + syncHtml(r ? r[0] : '') + '</div>'; };
+    return `<p class="basis">메달(🥇🥈🥉·4·5위)과 별(★ 동네 대장 금·은·동)은 계산기 지도와 같은 순위예요. 메달 단지를 먼저, 그 뒤는 실거래 비싼 순.${c.length === 2 ? ' 시·도에서는 구마다 1위만 메달 순으로 올려요.' : ''} 현재가·적정가는 계산기 값(KB ${DATA.meta.ym.replace('-', '.')}).</p><div class="cards">${L.slice(0, 6).map(card).join('')}</div>` + (L.length > 6 ? `<details><summary>나머지 대장 ${L.length - 6}곳 보기</summary><div class="cards">${L.slice(6).map(card).join('')}</div></details>` : '');
   }
 
   // ② 동네 급지표
@@ -146,9 +170,10 @@
   }
   const cell = (x, label) => `<td data-l="${label}">${x ? `${badge(x)}<small>현재 <b>${man(x[1])}</b></small><small>적정 <b>${x[3] ? man(x[3]) : '없음'}</b></small><small>${diff(x) == null ? '' : gapHtml(x)}</small>` : '<small>—</small>'}</td>`;
   function list(){
+    if (!CARD.querySelector('.ls')) return;
     const L = filtered(inReg(SHOWN)), tm = tierMap(SHOWN);
     const row = r => { const t = tm.get(r[2][r[2].length - 1] + '|' + dongKey(r[3])), p = r[6] ? 34 : 25;
-      return `<tr class="${isU(r, F.py) ? 'u' : ''}"><td>${link(calcUrl(r[0], p), esc(r[1]), 'nm')}${link(calcUrl(r[0], p), '계산기', 'lk')}${link(g('recNvUrl')({nm:r[1]}), '네이버', 'lk', 1)}<small>${esc(r[3])}${r[4] ? ' · ' + r[4] + '년' : ''} · ${r[5].toLocaleString()}세대${r[10] ? ' · ' + esc(r[10]) : ''}</small></td>`
+      return `<tr class="${isU(r, F.py) ? 'u' : ''}"><td>${link(calcUrl(r[0], p), esc(r[1]), 'nm')}${link(calcUrl(r[0], p), '계산기', 'lk')}${link(g('recNvUrl')({nm:r[1]}), '네이버', 'lk', 1)}<small>${esc(r[3])}${r[4] ? ' · ' + r[4] + '년' : ''} · ${r[5].toLocaleString()}세대${r[10] ? ' · ' + esc(r[10]) : ''}</small>${syncHtml(r[0])}</td>`
         + cell(r[6], '34평') + cell(r[7], '25평') + `<td class="gr" data-l="동네 급지 · 회복률">${t ? t + '급지 동네' : '급지 —'}<small>회복 ${r[8] == null ? '—' : r[8] + '%' + (r[9] === 'KB' ? '(KB)' : '')}</small></td></tr>`; };
     const box = CARD.querySelector('.ls');
     box.innerHTML = L.length ? `<p class="basis">${L.length.toLocaleString()}곳</p><table><thead><tr><th>단지</th><th>34평 현재·적정</th><th>25평 현재·적정</th><th>동네 급지 · 회복률</th></tr></thead><tbody>${L.slice(0, F.n).map(row).join('')}</tbody></table>`
@@ -174,7 +199,7 @@
     if (REC[c] === undefined){ REC[c] = null; fetch('./data/' + encodeURIComponent('회복률') + '/' + encodeURIComponent(c + '.json')).then(r => r.ok ? r.json() : false).catch(() => false).then(j => { REC[c] = j || false; if (SHOWN === c) paintTop(); }); }
     const all = inReg(c), u = all.filter(r => isU(r, '')).length;
     CARD.innerHTML = `<h3>${esc(nameOf(c))} 아파트</h3><p>200세대 이상 <b>${all.length.toLocaleString()}곳</b> 중 계산기 판정 <b style="color:#148a60">저평가 ${u.toLocaleString()}곳</b></p>
-<p class="basis">적정가·현재가·판정은 저평가 단지 계산기와 같은 값(KB ${DATA.meta.ym.replace('-', '.')}). 계산기가 적정가를 보여 주지 않는 곳은 '없음'.<br>분석 도구의 계산 결과이며, 개인별 투자 판단을 권하는 내용이 아님.</p>
+<p class="basis">적정가·현재가·판정은 저평가 단지 계산기와 같은 값(KB ${DATA.meta.ym.replace('-', '.')}). 계산기가 적정가를 보여 주지 않는 곳은 '없음'.<br>${SYNC_NOTE}<br>분석 도구의 계산 결과이며, 개인별 투자 판단을 권하는 내용이 아님.</p>
 <h4>① 대장 아파트</h4><div class="boss">${REC[c] === null ? '<div class="none">불러오는 중…</div>' : bossHtml(c)}</div>
 <h4>② 동네 급지표</h4><div class="gp"></div>
 <h4>③ 학교</h4>${schoolHtml(c)}
@@ -193,7 +218,7 @@
     q('.ag').onchange = e => set('age', e.target.value); q('.so').onchange = e => set('sort', e.target.value); q('.q').oninput = e => set('q', e.target.value);
     paintGeup(); list();
   }
-  const get = f => fetch('./data/' + f.split('?')[0].split('/').map(encodeURIComponent).join('/') + (f.includes('?') ? '?' + f.split('?')[1] : '')).then(r => r.ok ? r.json() : false).catch(() => false);
+  const get = f => fetch(f.startsWith('../') ? f + '?t=' + new Date().toISOString().slice(0, 13) : './data/' + f.split('?')[0].split('/').map(encodeURIComponent).join('/') + (f.includes('?') ? '?' + f.split('?')[1] : '')).then(r => r.ok ? r.json() : false).catch(() => false);
   function all(){
     try {
       const c = g('code'), pane = document.getElementById('pane70-아파트'); if (!c || !pane || !(g('TREE') || []).length) return;
@@ -201,6 +226,8 @@
       if (DATA === undefined){ DATA = null;
         get('지역/아파트목록208.json?v=b').then(j => { DATA = j || false; if (SHOWN) paint(SHOWN); });
         get('회복률/계산기id.json').then(j => { IDS = j || false; if (SHOWN && DATA) paintTop(); });
+        get('지역/동조율208.json').then(j => { SY = j ? j.v : {}; if (SHOWN && DATA) { paintTop(); list(); } });
+        get('../benchmark-calculator/daejang_l1229.json').then(j => { DJ = j || false; if (SHOWN && DATA) paintTop(); });
         get('지역/아파트_지역185.json').then(j => { AC = j ? j.acad : false; if (SHOWN && DATA) paintTop(); }); }
       if (c !== SHOWN){ F.n = 40; F.q = ''; paint(c); }
     } catch (e){ console.error('apt208', e); }
