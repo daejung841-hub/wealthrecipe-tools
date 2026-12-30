@@ -8,6 +8,18 @@ A=load('all_items.json'); by={a['id']:a for a in A}
 LA=load(W+'lifearea_l1229.json'); FIX=load(W+'lifefix_l1230.json')
 B=barriers()
 P={a['id']:m(a['lng'],a['lat']) for a in A}
+def school_rings(sido,name):
+    D=W+'../../../benchmark-calculator/지도자료_202609/학구도/'
+    at=json.load(open(D+'중학_속성.json',encoding='utf-8')); d=json.load(open(D+f'중학_{sido}_델타.json',encoding='utf-8'))
+    out=[]
+    for z in d['학구']:
+        if at.get(z[0],[None])[0]!=name: continue
+        for r in z[2]:
+            x,y=r[0],r[1]; L=[[x/1e5,y/1e5]]
+            for i in range(2,len(r),2): x+=r[i]; y+=r[i+1]; L.append([x/1e5,y/1e5])
+            out.append(L)
+    return out
+SCH={z['name']:school_rings(*z['school']) for z in load(W+'named_zone_l1229.json')['zones'] if z.get('school')}
 R={'rail':8,'river':2,'road':1}
 def cut(g):
     for k,(parts,tree) in B.items():
@@ -34,6 +46,7 @@ out={}
 for n,a in enumerate(LA['a']):
     k=a['k']
     if k[2:] in FIX['rings']: out[k]=FIX['rings'][k[2:]]; continue
+    if k[2:] in SCH: out[k]=SCH[k[2:]]; continue   # 작업211b: 학교군 경계 그대로
     ids=[x[0] for x in a['mem'] if x[0] in P]
     if not ids: continue
     if len(ids)>2: ids=[i for i in ids if min(math.dist(P[i],P[j]) for j in ids if j!=i)<=600] or ids

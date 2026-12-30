@@ -23,6 +23,8 @@ CORE = {
     '청량리 재정비촉진지구': '청량리역 환승 거점',
 }
 def dist(la1, lo1, la2, lo2): return math.hypot((la1 - la2) * 111320, (lo1 - lo2) * 111320 * math.cos(math.radians(la1)))
+TXT = load(os.path.join(HERE, 'zone_text_l1230.json'))   # 작업211b: 특징·랜드마크·교육 손글
+EL = js(os.path.join(SITE, '지도자료_202609', '학구도', 'school_elem_202609.js'))
 out = {}
 for z in Z:
     nm = z['name']; M = [by[i] for i in LA.get(nm, []) if i in by]
@@ -65,7 +67,16 @@ for z in Z:
     if ac: src.append('학원가(사이트 학원 자료)')
     if mid: src.append('중학교 학군(학구도안내서비스)')
     if nm in CORE: src.append('일자리·시설(공식 명칭 손조사, 원문 링크 대조 전)')
-    if nm.startswith('송도 '): src = ['인천경제자유구역청 송도국제도시 개발개요', '브이월드 지구단위계획구역']
-    out[nm] = {'t': [OVR[nm]] if nm in OVR else [x for x in (' / '.join(core), l2) if x], 's': ' · '.join(src)}
+    W = TXT.get(nm, {})
+    head = [W['f']] if W.get('f') else []
+    if W.get('l'): head.append('랜드마크 · ' + ' · '.join(W['l']))
+    if W.get('e'): head.append('교육 · ' + W['e'])
+    if nm == '목동학군':   # 배정 초등학교(초등 통학구역, 학구도안내서비스) — 단지 수 많은 순
+        ec = collections.Counter(EL[x['id']][0].removeprefix('서울').removesuffix('등학교') for x in M if EL.get(x['id']) and EL[x['id']][0])
+        head.append('초등 통학구역 · ' + '·'.join(k for k, _ in ec.most_common()))
+        src.append('중학교 학교군·초등 통학구역 경계(학구도안내서비스 2026-09-20판, 실제 배정은 교육지원청 고시)')
+    if W.get('l'): src.append('랜드마크(공공 시설 자료·공식 안내 확인, 2026-12-30)')
+    if nm.startswith('송도 '): src = ['인천경제자유구역청 송도국제도시 개발개요', '브이월드 지구단위계획구역', '학교(학구도안내서비스·연수구 교육시설 현황·학교 공개 자료)', '랜드마크(공공 시설 자료·공식 안내 확인, 2026-12-30)']
+    out[nm] = {'t': [OVR[nm]] if nm in OVR else head + [x for x in (' / '.join(core), l2) if x], 's': ' · '.join(src)}
 json.dump(out, open(os.path.join(HERE, 'zone_desc_l1229.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, separators=(',', ':'))
 print('설명', len(out))

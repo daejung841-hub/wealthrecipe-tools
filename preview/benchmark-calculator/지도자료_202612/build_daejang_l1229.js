@@ -44,8 +44,16 @@ const zoneOf = new Map(), zoneInfo = {};
 //  · d = 그 구의 법정동 목록(since 있으면 그 해 이후 준공만) · mid = 대표 단지와 같은 중학교 학군만(학군 자료 없는 단지는 넣고 표에서 '애매')
 let MID = null;
 const midOf = (id) => { if (!MID){ const t = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'benchmark-calculator', '지도자료_202609', '학구도', 'school_mid_202609.js'), 'utf8'); MID = JSON.parse(t.slice(t.indexOf('=', t.indexOf('window.')) + 1).trim().replace(/;$/, '')); } return MID[id]; };
+// 작업211b(12-30 대표님): school = [시도, 중학교 학교군] 인 생활권은 반경이 아니라 학구도(학구도안내서비스) 경계 안 같은 구 단지 전부
+const schoolDir = path.join(__dirname, '..', '..', '..', 'benchmark-calculator', '지도자료_202609', '학구도');
+const schoolRings = ([sido, name]) => { const at = JSON.parse(fs.readFileSync(path.join(schoolDir, '중학_속성.json'), 'utf8'));
+  const d = JSON.parse(fs.readFileSync(path.join(schoolDir, '중학_' + sido + '_델타.json'), 'utf8'));
+  return d['학구'].filter(z => (at[z[0]] || [])[0] === name).flatMap(z => z[2].map(r => { let x = r[0], y = r[1]; const L = [[x / 1e5, y / 1e5]]; for (let i = 2; i < r.length; i += 2){ x += r[i]; y += r[i + 1]; L.push([x / 1e5, y / 1e5]); } return L; })); };
+const inRings = (R_, x) => R_.reduce((c, r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++){ const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > x.lat) !== (yj > x.lat) && x.lng < (xj - xi) * (x.lat - yi) / (yj - yi) + xi) c = !c; } return c; }, false);
 const byGu = new Map(); A.forEach(x => byGu.set(x.gu + '|' + x.name, x));
 for (const z of Z){ const an = (z.a || []).map(n => byGu.get(z.gu + '|' + n)).filter(Boolean), ex = new Set(z['빼기'] || []); zoneInfo[z.name] = { gu: z.gu, kind: z.kind || '', r: z.r || 0, anc: an.map(x => x.name) };
+  if (z.school){ const RG = schoolRings(z.school); if (!RG.length) throw new Error('학교군 없음 ' + z.school);
+    A.forEach(x => { if (x.gu === z.gu && !ex.has(x.name) && !ex.has(x.id) && inRings(RG, x)) zoneOf.set(x.id, { z: z.name, m: 0, tier: 0 }); }); continue; }
   const tier = !z.add ? 1 : z.d ? 3 : 2, mids = z.mid ? new Set(an.map(x => midOf(x.id)).filter(Boolean)) : null;
   A.forEach(x => { if (x.gu !== z.gu || ex.has(x.name) || ex.has(x.id)) return; let m = Infinity; an.forEach(q => { const d = dist(x, q); if (d < m) m = d; });
     const byDong = !!z.d && z.d.includes(String(x.dong || '').split(' ').pop()) && (!z.since || x.built >= z.since);
