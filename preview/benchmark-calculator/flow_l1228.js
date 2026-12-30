@@ -772,7 +772,7 @@
     if (late && !top.some(g => g.q1 === late.q1)) top = top.slice(0, 5).concat(late);
     top.sort((a, b) => a.q0.localeCompare(b.q0) || a.q1.localeCompare(b.q1) || b.w - a.w);
     const q9 = top.map(g => g.q1).sort().pop(), lg = top.filter(g => g.q1 === q9).sort((a, b) => b.w - a.w)[0];
-    const last = lg ? { g: lg, ev: lg.ev.filter(e => e.q === q9), q: q9 } : null; if (last){ last.src = uniq(last.ev.map(e => e.a)); last.dst = uniq(last.ev.map(e => e.b)); last.t = cen(last.dst); lg.t = last.t; }   // 마지막 흐름의 화살표 끝 = 가장 최근에 닿은 곳
+    const last = lg ? { g: lg, ev: lg.ev.filter(e => e.q === q9), q: q9 } : null; if (last){ last.src = uniq(last.ev.map(e => e.a)); last.dst = uniq(last.ev.map(e => e.b)); last.t = cen(last.dst); }
     const owner = fall ? [] : (F.lc.owner || []).filter(o => o.q >= from && o.q <= to);
     return (F.pvc = { key, from, to, Q, fall, flows: top, last, all: M.length, owner, nUp: up.length, nDn: dn.length });
   }
@@ -811,6 +811,9 @@
       line(p1, p2, { strokeColor: col, strokeOpacity: .95, strokeWeight: 5.5, endIcon: NV.PointingIcon.BLOCK_ARROW, endIconSize: 18, zIndex: 60 + i });
       mark(C(s.x1, s.y1), '<div class="fx-pt" style="background:#fff;border:3px solid ' + col + '"></div>', 6, 6, 70);
       badges.push({ i, x0: (s.x1 + s.x2) / 2, y0: (s.y1 + s.y2) / 2, x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 }); });
+    // 마지막 흐름이 여러 분기를 묶은 것이면, 가장 최근에 닿은 곳(★)까지 가지를 하나 더(같은 자료 화살표)
+    if (P.last && km2(P.last.t, P.last.g.t) > 1.2){ const s = seg(O(P.last.g.p), O(P.last.t));
+      line(C(s.x1, s.y1), C(s.x2, s.y2), { strokeColor: col, strokeOpacity: .95, strokeWeight: 3.5, endIcon: NV.PointingIcon.BLOCK_ARROW, endIconSize: 12, zIndex: 68 }); }
     // 대표님 해석: 가는 보라 점선, 번호 없음(자료 흐름과 섞지 않음)
     P.owner.forEach(o => { const a = hb.get(o.from), b = hb.get(o.to); if (!a || !b) return; const s = seg(O(a), O(b));
       line(C(s.x1, s.y1), C(s.x2, s.y2), { strokeColor: '#7B2CBF', strokeOpacity: .9, strokeWeight: 3, strokeStyle: 'shortdash', endIcon: NV.PointingIcon.OPEN_ARROW, endIconSize: 11, zIndex: 45 }); });
