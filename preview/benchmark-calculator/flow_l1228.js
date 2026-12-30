@@ -130,6 +130,22 @@
   .fx-cc.em{border:2px dashed #9CA3AF;box-shadow:none;background:rgba(255,255,255,.85)!important}
   .fx-bar .tx{font-size:12.5px;line-height:1.4;color:#1F2937;min-height:34px}.fx-bar .tx b{color:#0B1F4D}
   .fx-bar .jog{flex:1;position:relative;min-width:120px;height:44px}
+  .fx-bar .st{flex:none;width:44px;height:44px;border-radius:10px;border:1.5px solid #1E3A8A;background:#fff;color:#1E3A8A;font-size:15px;cursor:pointer;padding:0}.fx-bar .st:disabled{opacity:.3;cursor:default}
+  .fx-bar.lc .seg.md{display:inline-flex}.fx-bar .seg.md{display:none}.fx-bar.lc .seg.md button{min-height:32px;padding:6px 12px}.fx-bar .r1 .x{margin-left:auto}
+  .fx-pv{display:none;flex-direction:column;gap:5px}.fx-bar.pv .fx-pv{display:flex}.fx-bar.pv .r2,.fx-bar.pv .tx,.fx-bar.pv .lg,.fx-bar.pv .nt{display:none}
+  .fx-pv .pk{display:flex;align-items:center;gap:6px}.fx-pv select{flex:1;min-width:0;height:40px;border:1px solid #9CA3AF;border-radius:8px;background:#fff;font:700 13px inherit;color:#0B1F4D;padding:0 6px}
+  .fx-pv .qk{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}.fx-pv .qk button{flex:none;min-height:34px;border:1px solid #C7D2FE;border-radius:999px;background:#fff;color:#1E3A8A;font:700 12px inherit;padding:4px 11px;cursor:pointer;white-space:nowrap}.fx-pv .qk button[aria-pressed="true"]{background:#1E3A8A;border-color:#1E3A8A;color:#fff}
+  .fx-pv .body{display:flex;flex-direction:column;gap:4px;max-height:min(230px,30vh);overflow:auto;overscroll-behavior:contain}
+  .fx-pv .in{font-size:12.5px;line-height:1.45;color:#1F2937}.fx-pv .in p{margin:0}.fx-pv .in b{color:#0B1F4D}
+  .fx-pv ol{list-style:none;margin:0;padding:0}.fx-pv li button{display:flex;gap:6px;align-items:baseline;width:100%;text-align:left;border:0;border-top:1px solid #F1F5F9;background:none;font:600 12px inherit;color:#1F2937;padding:4px 0;cursor:pointer}.fx-pv li i{flex:none;font-style:normal;font-weight:800;font-size:14px}.fx-pv li small{color:#6B7280;white-space:nowrap;margin-left:auto;font-size:10.5px}
+  .fx-pv .key{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:10.5px;color:#4B5563}.fx-pv .key span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .fx-no{width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font:800 13px/24px "Pretendard",-apple-system,"Malgun Gothic",sans-serif;text-align:center}
+  .fx-nd{font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-size:11px;font-weight:800;color:#0B1F4D;white-space:nowrap;background:rgba(255,255,255,.94);border:1.5px solid #64748B;border-radius:8px;padding:2px 6px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .fx-nd.s{border:2.5px dashed var(--c);color:#111}.fx-nd.e{background:var(--c);border-color:#fff;color:#fff;font-size:12px}
+  .fx-star{width:26px;height:26px;font:400 26px/26px sans-serif;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+  .fx-pt{width:12px;height:12px;border-radius:50%;box-sizing:border-box}
+  @media (min-width:768px){ .fx-bar.pv{left:10px;right:auto;transform:none;bottom:70px;width:390px}.fx-bar.pv .fx-pv .body{max-height:calc(72vh - 330px);min-height:160px} }
+  @media (max-width:767px){ .fx-pv .body{max-height:20vh} .fx-pv .in{font-size:11.5px;line-height:1.4} .fx-bar .r2{gap:5px} .fx-bar.lc .r2 .pl{width:44px} .fx-bar .r2 .st{width:40px} .fx-bar .jog{min-width:60px} .fx-bar .mo{min-width:52px;font-size:12px} }
   .fx-bar .jog input[type=range]{width:100%;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:none;position:relative;z-index:2}
   .fx-bar .jog input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#C7D2FE}
   .fx-bar .jog input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#1E3A8A;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab}
@@ -145,7 +161,7 @@
   .fx-dot.p{background:#FFA8A8;border:1.5px solid #fff}.fx-dot.h{background:#fff;border:2px solid #FF8787}.fx-dot.w{background:#CED4DA;border:1.5px solid #fff;width:8px;height:8px}
   .fx-bar .cau{font-size:10.5px;color:#9C3D00;font-weight:700}
   @media (max-width:767px){ .fx-bar.lc .lg span:nth-child(n+7){display:none} .fx-lc span{display:none} .fx-lc.d span,.fx-lc.d2 span{display:block;font-size:10px} .fx-lc b{font-size:11px!important;line-height:1.1} .fx-lc .dn{font-size:8.5px} }
-  .fx-bar.lc .seg{display:none}.fx-bar.lc .pl{width:44px;height:44px;font-size:16px}
+  .fx-bar.lc .seg{display:none}.fx-bar.lc .pl{width:44px;height:44px;font-size:12px;font-weight:800}
   .fx-lc.d{background:radial-gradient(circle at 35% 30%,#4DABF7,#1864AB 70%);border:3px solid #fff;color:#fff;box-shadow:0 0 0 3px rgba(24,100,171,.28),0 2px 8px rgba(0,0,0,.35)}
   .fx-lc.d2{background:#E7F5FF;border:2.5px solid #1864AB;color:#0B4A80}.fx-lc.th{background:#E7F5FF;border:2.5px dashed #1864AB;color:#0B4A80;box-shadow:none}
   .fx-own{background:#7B2CBF;color:#fff;font:800 9.5px/1 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;border:1.5px solid #fff;border-radius:8px;padding:3px 5px;white-space:nowrap;cursor:help}.fx-bar.lc .lg i.fx-lc{display:inline-block;border-radius:50%}.fx-bar.lc .lg .fx-dot{display:inline-block;border-radius:50%}
@@ -509,7 +525,7 @@
     const NV = A.NV(), BD = A.BD();
     F.labs.forEach(m => m.setMap(null)); F.labs = []; F.arrows.forEach(a => a.setMap(null)); F.arrows = []; (F.leads || []).forEach(a => a.setMap(null)); F.leads = [];
     if (!F.on || !F.d){ F.polys.forEach(p => p.setMap(null)); F.epolys.forEach(p => p.setMap(null)); return; }
-    if (F.lc){ F.polys.forEach(p => p.setMap(null)); F.epolys.forEach(p => p.setMap(null)); drawLC(); syncBar(); return; }
+    if (F.lc){ F.polys.forEach(p => p.setMap(null)); F.epolys.forEach(p => p.setMap(null)); if (F.pv) drawPV(); else drawLC(); syncBar(); return; }
     if (!BD.sgg){ A.loadBound('sgg').then(draw).catch(() => {}); return; }
     const zm = map.getZoom(), v = A.view(), i = F.mi, vis = (bb) => !(bb.n < v.sw.lat() || bb.s > v.ne.lat() || bb.e < v.sw.lng() || bb.w > v.ne.lng());
     const emdLv = zm >= EMD_ZOOM;
@@ -597,8 +613,8 @@
   const guL = () => F.guL || (F.guL = Object.entries(F.up.gu).filter(([k, d]) => !k.endsWith('전체') && d.lat).map(([k, d]) => ({ id: 'G:' + k, n: guSh(k), gu: k, lat: d.lat, lng: d.lng, ln: [], lead: [], dongs: [], k: d.k, F: null, u: d })));
   const stIn = (u, q) => u && u.st.find(x => lcQof(x[0]) === q);
   const qBack = (q, m) => { const k = lcQof(m); return (Math.floor(q / 10) - Math.floor(k / 10)) * 4 + (q % 10 - k % 10); };
-  function riseScene(qk, hub){
-    const gu = useGu(qk), q = +qk, all = gu ? guL() : hub ? F.lc.hubs : F.lc.areas, v = A.view(), inV = (a) => (hub && !gu) || (a.lat > v.sw.lat() && a.lat < v.ne.lat() && a.lng > v.sw.lng() && a.lng < v.ne.lng());
+  function riseScene(qk, hub, all2){
+    const gu = all2 ? true : useGu(qk), q = +qk, all = gu ? guL() : hub ? F.lc.hubs : F.lc.areas, v = A.view(), inV = (a) => all2 || (hub && !gu) || (a.lat > v.sw.lat() && a.lat < v.ne.lat() && a.lng > v.sw.lng() && a.lng < v.ne.lng());
     const L = all.filter(a => upOf(a, hub) && inV(a)), y1 = (a) => { const x = upOf(a, hub).q[qk]; return x ? x[0] : null; };
     const st = L.filter(a => stIn(upOf(a, hub), q) && !stIn(upOf(a, hub), q)[2]).sort((a, b) => stIn(upOf(b, hub), q)[1] - stIn(upOf(a, hub), q)[1]);
     const hi = L.filter(a => upOf(a, hub).q[qk]).sort((a, b) => y1(b) - y1(a));
@@ -719,6 +735,137 @@
       F.labs.push(new NV.Marker({ map, position: pr.fromOffsetToCoord(new NV.Point(mid[0], mid[1])), zIndex: 49, icon: { anchor: new NV.Point(14, 8), content: `<div class="fx-own" title="${esc('대표님 해석(자료 아님): ' + hb.get(o.from).n + ' → ' + hb.get(o.to).n + (o.line ? ' · ' + o.line : '') + ' · ' + o.why)}">해석</div>` } })); });
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { flow: { on: F.on, lc: true, hub, q: F.qk, circles: cc.length, dots: F.labs.length - cc.length, arrows: sc.ar.length, fallArrows: far.length, owner: own, falling: L.filter(a => fallQ(a, q)).length, labs: F.labs.length } });
   }
+  // ---- 작업183(12-30): 기간 보기 — 고른 분기들의 자료 화살표(한 분기 화면과 같은 것)를 시·구(광명·구로는 생활권 묶음)끼리 모아 큰 흐름 3~6개만 ①②③ 순서로. 새로 만든 흐름은 없음 ----
+  const NO = '①②③④⑤⑥';
+  const PV_QUICK = [['최근 1년', null, null], ['25.4~26.4분기', '20254', '20264'], ['2019~22', '20191', '20224'], ['2022~23', '20221', '20234'], ['2023~지금', '20231', null]];
+  const PV_AREA = [['서울 동남권', '서울특별시 (강남|서초|송파|강동)구'], ['서울 서남권', '서울특별시 (영등포|동작|관악|양천|강서|구로|금천)구'], ['서울 도심·서북', '서울특별시 (종로|중|용산|마포|서대문|은평)구'], ['서울 동북권', '서울특별시 (성동|광진|동대문|중랑|성북|강북|도봉|노원)구'], ['인천', '인천광역시'], ['경기 남부(분당·수원·용인)', '(성남|수원|용인)시'], ['경기 서남(부천·광명·안양·안산)', '(부천|광명|안양|군포|의왕|과천|시흥|안산)시'], ['경기 서북(고양·파주·김포)', '(고양|파주|김포)시'], ['경기 동북(남양주·의정부·하남)', '(남양주|의정부|구리|하남|양주|동두천|포천)(시|$)'], ['경기 외곽(화성·평택·이천)', '경기도']].map(([n, re]) => [n, new RegExp(re)]);
+  const pvArea = (gu) => (PV_AREA.find(x => x[1].test(gu)) || [gu])[0];
+  const pvZone = (a) => { if (a.id[0] === 'G') return pvArea(a.gu); const k = a.id.slice(2);
+    if (k === '철산·하안' || k === '개봉·고척' || k === '온수·오류') return k; if (k === '광명동' || k === '소하·일직') return '광명동·소하'; if (k === '신도림' || k === '구로동') return '신도림·구로'; if (k === '상암') return '상암·은평';
+    return a.gu; };
+  function pvData(from, to){
+    const key = from + '-' + to; if (F.pvc && F.pvc.key === key) return F.pvc;
+    const Q = lcQs().filter(q => q >= from && q <= to), keep = F.qk, H = F.lc.hubs, hb = new Map(H.map(a => [a.id, a]));
+    const up = [], dn = [];   // 자료 화살표 하나 = {q, a(먼저), b(이번)}
+    Q.forEach(q => { F.qk = q; F.q22 = null; apply22();
+      if (is19(q)){ const sc = riseScene(q, true, true), g = new Map(guL().map(a => [a.id, a])); sc.ar.forEach(x => up.push({ q, a: g.get(x[0]), b: g.get(x[1]) })); }
+      else ((F.lc.hscenes[q] || {}).ar || []).forEach(x => up.push({ q, a: hb.get(x[0]), b: hb.get(x[1]) }));
+      if (+q >= 20214 || is19d(q)) fallArrows(H, +q, true).forEach(x => { const a = hb.get(x[0]), b = hb.get(x[1]); if (x[2] && !x[3] && !b.F.thin) dn.push({ q, a, b }); }); });
+    F.qk = keep; F.q22 = null; apply22();
+    const uniq = (xs) => [...new Map(xs.map(a => [a.id, a])).values()], sumK = (xs) => uniq(xs).reduce((s, a) => s + (a.k || 1), 0);
+    const fall = sumK(dn.map(e => e.b)) > sumK(up.map(e => e.b)), E = fall ? dn : up;
+    const cen = (xs) => { const u = uniq(xs), w = u.reduce((s, a) => s + (a.k || 1), 0); return { lat: u.reduce((s, a) => s + a.lat * (a.k || 1), 0) / w, lng: u.reduce((s, a) => s + a.lng * (a.k || 1), 0) / w }; };
+    const brg = (p, t) => Math.atan2((t.lng - p.lng) * 88.2, (t.lat - p.lat) * 111.32) * 180 / Math.PI;
+    let G = []; const gm = new Map();
+    E.forEach(e => { const x = pvZone(e.a), y = pvZone(e.b); if (x === y) return; const k = x + '>' + y; let g = gm.get(k); if (!g){ gm.set(k, g = { x: new Set([x]), y: new Set([y]), ev: [] }); G.push(g); } g.ev.push(e); });
+    const fin = (g) => { g.src = uniq(g.ev.map(e => e.a)); g.dst = uniq(g.ev.map(e => e.b)); g.p = cen(g.src); g.t = cen(g.dst); g.w = sumK(g.dst); g.q0 = g.ev.map(e => e.q).sort()[0]; g.q1 = g.ev.map(e => e.q).sort().pop(); return g; };
+    G.forEach(fin); G.sort((a, b) => b.w - a.w || a.q0.localeCompare(b.q0));
+    // 같은 방향 합치기: 도착 묶음이 같거나, 출발 묶음이 같고 방향 차 35도 안 · 되돌아오는 흐름(A→B, B→A)은 큰 쪽만
+    const M = [];
+    G.forEach(g => { const sx = (s, t) => [...s].some(v => t.has(v));
+      if (M.some(m => sx(g.x, m.y) && sx(g.y, m.x))) return;
+      const m = M.find(m => sx(g.y, m.y) || (sx(g.x, m.x) && Math.abs(((brg(g.p, g.t) - brg(m.p, m.t)) + 540) % 360 - 180) < 35));
+      if (!m){ M.push(g); return; } g.x.forEach(v => m.x.add(v)); g.y.forEach(v => m.y.add(v)); m.ev.push(...g.ev); fin(m); });
+    M.sort((a, b) => b.w - a.w);
+    let top = M.slice(0, 6);
+    const late = M.slice().sort((a, b) => b.q1.localeCompare(a.q1) || b.w - a.w)[0];   // '지금 어디까지' = 가장 늦게 나타난 흐름은 꼭 넣음
+    if (late && !top.some(g => g.q1 === late.q1)) top = top.slice(0, 5).concat(late);
+    top.sort((a, b) => a.q0.localeCompare(b.q0) || a.q1.localeCompare(b.q1) || b.w - a.w);
+    const q9 = top.map(g => g.q1).sort().pop(), lg = top.filter(g => g.q1 === q9).sort((a, b) => b.w - a.w)[0];
+    const last = lg ? { g: lg, ev: lg.ev.filter(e => e.q === q9), q: q9 } : null; if (last){ last.src = uniq(last.ev.map(e => e.a)); last.dst = uniq(last.ev.map(e => e.b)); last.t = cen(last.dst); lg.t = last.t; }   // 마지막 흐름의 화살표 끝 = 가장 최근에 닿은 곳
+    const owner = fall ? [] : (F.lc.owner || []).filter(o => o.q >= from && o.q <= to);
+    return (F.pvc = { key, from, to, Q, fall, flows: top, last, all: M.length, owner, nUp: up.length, nDn: dn.length });
+  }
+  const pvNm = (xs, n) => { const s = [...new Set(xs.slice().sort((a, b) => (b.k || 0) - (a.k || 0)).map(a => a.id[0] === 'G' ? pvArea(a.gu).replace(/\(.*/, '') : a.n))]; return s.slice(0, n || 2).join(', ') + (s.length > (n || 2) ? ' 외 ' + (s.length - (n || 2)) : ''); };
+  const pvQ = (g) => lcQt(g.q0) + (g.q1 !== g.q0 ? '~' + lcQt(g.q1) : '');
+  function pvText(P){   // 2~4줄: 어디서 → 어디로 · 오름/내림 · 아직 안 닿은 곳 · 대표님 해석. 원인·예측·권유 없음
+    const f = P.flows, per = lcQt(P.from) + '~' + lcQt(P.to), H = F.lc.hubs, last = P.last, L = [];
+    if (!f.length) return { last: null, lines: ['<b>' + esc(per) + '</b>: 이 기간에는 자료로 이어지는 큰 흐름이 없어요. 기간을 넓혀 보세요.'] };
+    L.push('<b style="color:' + (P.fall ? '#1864AB' : '#C92A2A') + '">' + (P.fall ? '▼ 내림' : '▲ 오름') + '</b> · 처음 <b>' + esc(pvNm(f[0].src)) + ' → ' + esc(pvNm(f[0].dst)) + '</b>' + (last.g !== f[0] || last.q !== f[0].q0 ? ', 가장 최근(' + lcQt(last.q) + ') <b>' + esc(pvNm(last.src)) + ' → ' + esc(pvNm(last.dst)) + '</b>' : '') + '.');
+    const end = +P.to, has = (m) => !!m && lcQof(m) <= end, keep = F.qk;
+    if (P.fall){
+      F.qk = P.to; F.q22 = null; apply22(); const no = H.filter(a => !fallQ(a, end)), n = H.length - no.length; F.qk = keep; F.q22 = null; apply22();
+      L.push('큰 생활권 ' + H.length + '곳 중 ' + n + '곳이 고점보다 내림.' + (no.length ? ' 하락이 안 잡힌 곳: ' + esc(pvNm(no, 4)) + '.' : ' 거의 모든 곳이 내림.'));
+    } else if (+P.from >= 20191 && end <= 20224){
+      const G = guL(), st = G.filter(a => a.u.st.some(x => !x[2] && lcQof(x[0]) >= +P.from && lcQof(x[0]) <= end)), no = G.filter(a => !st.includes(a));
+      L.push('수도권 구·시 ' + G.length + '곳 중 ' + st.length + '곳에서 이 기간에 급등이 붙음.' + (end >= 20214 && P.nDn ? ' 2021년 말부터는 내리기 시작한 곳도 생김.' : ''));
+      if (no.length) L.push('급등 시작이 안 잡힌 곳: ' + esc(no.slice(0, 4).map(a => a.n).join(', ')) + (no.length > 4 ? ' 외 ' + (no.length - 4) : '') + '.');
+    } else {
+      const [kL, kA] = lcKeys(end), no = H.filter(a => !has(a[kL]) && !has(a[kA])), sv = H.length - no.length;
+      const near = no.slice().sort((a, b) => km2(a, last.t) - km2(b, last.t));
+      L.push('큰 생활권 ' + H.length + '곳 중 ' + sv + '곳이 전고점을 넘음.' + (P.nDn ? ' 내린 곳도 있음(한 분기 보기의 파란 ▼).' : ''));
+      L.push(no.length ? '아직 안 닿은 곳(가까운 순): ' + esc(near.slice(0, 3).map(a => a.n).join(', ')) + (near.length > 3 ? ' 외 ' + (near.length - 3) : '') + '.' : '큰 생활권은 모두 넘음.');
+    }
+    if (P.owner.length) L.push('<span style="color:#7B2CBF">보라 점선 = 대표님 해석(자료 아님): ' + esc([...new Set(P.owner.map(o => o.to.slice(2)))].join(', ')) + ' 방향. 실거래 순서로는 아직 안 잡힘.</span>');
+    return { last, lines: L.slice(0, 4) };
+  }
+  function drawPV(){
+    const map = A.map(), NV = A.NV(), pr = map.getProjection(), P = pvData(F.pv.from, F.pv.to), col = P.fall ? '#1864AB' : '#C92A2A';
+    const O = (a) => pr.fromCoordToOffset(new NV.LatLng(a.lat, a.lng)), C = (x, y) => pr.fromOffsetToCoord(new NV.Point(x, y)), hb = new Map(F.lc.hubs.map(a => [a.id, a]));
+    const line = (p1, p2, o) => F.arrows.push(new NV.Polyline(Object.assign({ map, path: [p1, p2], clickable: false }, o)));
+    const mark = (pos, html, ax, ay, z) => { const m = new NV.Marker({ map, position: pos, zIndex: z, clickable: false, icon: { anchor: new NV.Point(ax, ay), content: html } }); F.labs.push(m); return m; };
+    const badges = [], seg = (p, t) => { const dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, cut = Math.min(9, d * .15); return { x1: p.x + ux * cut, y1: p.y + uy * cut, x2: t.x - ux * cut, y2: t.y - uy * cut, ux, uy, d }; };
+    const nodes = [];
+    P.flows.forEach((g, i) => { const s = seg(O(g.p), O(g.t)), p1 = C(s.x1, s.y1), p2 = C(s.x2, s.y2);
+      line(p1, p2, { strokeColor: '#fff', strokeOpacity: .95, strokeWeight: 10, zIndex: 50 + i });
+      line(p1, p2, { strokeColor: col, strokeOpacity: .95, strokeWeight: 5.5, endIcon: NV.PointingIcon.BLOCK_ARROW, endIconSize: 18, zIndex: 60 + i });
+      mark(C(s.x1, s.y1), '<div class="fx-pt" style="background:#fff;border:3px solid ' + col + '"></div>', 6, 6, 70);
+      badges.push({ i, x0: (s.x1 + s.x2) / 2, y0: (s.y1 + s.y2) / 2, x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 }); });
+    // 대표님 해석: 가는 보라 점선, 번호 없음(자료 흐름과 섞지 않음)
+    P.owner.forEach(o => { const a = hb.get(o.from), b = hb.get(o.to); if (!a || !b) return; const s = seg(O(a), O(b));
+      line(C(s.x1, s.y1), C(s.x2, s.y2), { strokeColor: '#7B2CBF', strokeOpacity: .9, strokeWeight: 3, strokeStyle: 'shortdash', endIcon: NV.PointingIcon.OPEN_ARROW, endIconSize: 11, zIndex: 45 }); });
+    for (let it = 0; it < 60; it++){ let mv = 0; for (let a = 0; a < badges.length; a++) for (let b = a + 1; b < badges.length; b++){ const x = badges[a], y = badges[b]; let dx = y.x - x.x, dy = y.y - x.y; const d = Math.hypot(dx, dy); if (d >= 26) continue; if (d < .5){ dx = 1; dy = .6; } const k = (26 - d) / 2 / (Math.hypot(dx, dy) || 1); x.x -= dx * k; x.y -= dy * k; y.x += dx * k; y.y += dy * k; mv++; } if (!mv) break; }
+    if (P.last) mark(new NV.LatLng(P.last.t.lat, P.last.t.lng), '<div class="fx-star" style="color:' + col + '">★</div>', 13, 13, 85);
+    badges.forEach(b => mark(C(b.x, b.y), '<div class="fx-no" style="--c:' + col + '">' + (b.i + 1) + '</div>', 12, 12, 90 + b.i));
+    // 이름표: 출발(① 시작) · 지금 도착(가장 최근 흐름의 끝) 은 꼭, 나머지는 자리 있을 때만
+    const t = pvText(P), placed = badges.map(b => ({ x1: b.x - 13, x2: b.x + 13, y1: b.y - 13, y2: b.y + 13 }));
+    if (P.flows.length){
+      nodes.push({ at: P.flows[0].p, tx: '○ 출발 ' + pvNm(P.flows[0].src, 1), cls: 's', must: 1 }, { at: P.last.t, tx: '★ 지금 ' + pvNm(P.last.dst, 1), cls: 'e', must: 1 });
+      P.flows.forEach(g => [[g.p, g.src], [g.t, g.dst]].forEach(([at, xs]) => { if (!nodes.some(n => km2(n.at, at) < 1.2 || n.tx.replace(/^[○★] (출발|지금) /, '') === pvNm(xs, 1))) nodes.push({ at, tx: pvNm(xs, 1), cls: '' }); }));
+    }
+    const bar = A.mapEl.querySelector('#fxBar'), mr = A.mapEl.getBoundingClientRect();
+    nodes.forEach(n => { const o = O(n.at), w = n.tx.length * (n.cls === 'e' ? 11.5 : 10.5) + 14, h = 22;
+      const spots = [[0, 20], [0, -20], [w / 2 + 14, 0], [-(w / 2 + 14), 0], [0, 40], [0, -40], [w / 2 + 6, 24], [-(w / 2 + 6), -24], [w / 2 + 6, -24], [-(w / 2 + 6), 24]];
+      let hit = spots.find(([ox, oy]) => { const r = { x1: o.x + ox - w / 2, x2: o.x + ox + w / 2, y1: o.y + oy - h / 2, y2: o.y + oy + h / 2 }; return !placed.some(q => !(r.x2 < q.x1 || r.x1 > q.x2 || r.y2 < q.y1 || r.y1 > q.y2)); });
+      if (!hit){ if (!n.must) return; hit = [0, n.cls === 'e' ? 40 : -40]; }
+      placed.push({ x1: o.x + hit[0] - w / 2, x2: o.x + hit[0] + w / 2, y1: o.y + hit[1] - h / 2, y2: o.y + hit[1] + h / 2 });
+      mark(new NV.LatLng(n.at.lat, n.at.lng), '<div class="fx-nd ' + n.cls + '" style="--c:' + col + ';transform:translate(-50%,-50%);display:inline-block">' + esc(n.tx) + '</div>', -hit[0], -hit[1], n.must ? 120 : 80); });
+    window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { period: { from: P.from, to: P.to, fall: P.fall, merged: P.all, owner: P.owner.length, nUp: P.nUp, nDn: P.nDn, zoom: map.getZoom(), flows: P.flows.map(g => ({ from: g.src.map(a => a.n), to: g.dst.map(a => a.n), q0: g.q0, q1: g.q1, w: g.w })), text: t.lines.map(x => x.replace(/<[^>]+>/g, '')) } });
+  }
+  function syncBarPV(b){
+    const el = b.querySelector('#fxPv'), Q = lcQs(), P = pvData(F.pv.from, F.pv.to), sig = P.key;
+    if (el.dataset.sig !== sig){ el.dataset.sig = sig;
+      const opt = (v) => Q.map(q => '<option value="' + q + '"' + (q === v ? ' selected' : '') + '>' + lcQt(q) + '</option>').join(''), t = pvText(P), col = P.fall ? '#1864AB' : '#C92A2A';
+      el.innerHTML = '<div class="pk"><select aria-label="시작 분기" data-p="from">' + opt(P.from) + '</select><span>~</span><select aria-label="끝 분기" data-p="to">' + opt(P.to) + '</select></div>'
+        + '<div class="qk">' + PV_QUICK.map(([n, f, e], i) => { const [x, y] = pvRange(i); return '<button type="button" data-q="' + i + '" aria-pressed="' + (x === P.from && y === P.to) + '">' + n + '</button>'; }).join('') + '</div>'
+        + '<div class="body"><div class="in">' + t.lines.map(x => '<p>' + x + '</p>').join('') + '</div><ol>'
+        + P.flows.map((g, i) => '<li><button type="button" data-f="' + i + '"><i style="color:' + col + '">' + NO[i] + '</i><span>' + esc(pvNm(g.src)) + ' → ' + esc(pvNm(g.dst)) + '</span><small>' + esc(pvQ(g)) + '</small></button></li>').join('') + '</ol>'
+        + '<div class="key"><span><b style="color:' + col + '">━▶</b> 자료(실거래)</span><span><b style="color:#7B2CBF">┅&gt;</b> 대표님 해석</span><span>○ 출발</span><span>★ 지금</span><span>번호 = 먼저 나타난 순서(원인 아님)' + (+P.to >= lcQof(+F.lc.meta.asof) ? ' · 11·12월 신고 중' : '') + '</span></div></div>';
+      el.querySelectorAll('select').forEach(x => x.addEventListener('change', () => { const v = { from: F.pv.from, to: F.pv.to }; v[x.dataset.p] = x.value; if (v.from > v.to){ if (x.dataset.p === 'from') v.to = v.from; else v.from = v.to; } pvSet(v.from, v.to); }));
+      el.querySelectorAll('[data-q]').forEach(x => x.addEventListener('click', () => pvSet(...pvRange(+x.dataset.q))));
+      el.querySelectorAll('[data-f]').forEach(x => x.addEventListener('click', () => { const g = F.pvc.flows[+x.dataset.f]; pvFit([g.p, g.t], 13); }));
+    }
+    mylocLift();
+  }
+  function pvRange(i){ const Q = lcQs(), [, f, t] = PV_QUICK[i]; return i === 0 ? [Q[Q.length - 4], Q[Q.length - 1]] : [f, t || Q[Q.length - 1]]; }
+  function pvFit(pts, maxZ){   // 흐름 점들이 띠에 가리지 않게 맞춤. 점이 없거나 좁으면 수도권 전체
+    const map = A.map(), NV = A.NV(), la = pts.map(p => p.lat), ln = pts.map(p => p.lng), bar = A.mapEl.querySelector('#fxBar');
+    const b = new NV.LatLngBounds(new NV.LatLng(Math.min(...la) - .01, Math.min(...ln) - .01), new NV.LatLng(Math.max(...la) + .01, Math.max(...ln) + .01));
+    const bh = bar && !bar.hidden ? bar.offsetHeight : 200, H = A.mapEl.clientHeight;
+    map.fitBounds(b, innerWidth < 768 ? { top: 110, right: 60, bottom: Math.min(bh + 66, Math.round(H * .62)), left: 30 } : { top: 70, right: 90, bottom: 40, left: 420 });
+    if (maxZ && map.getZoom() > maxZ) map.setZoom(maxZ);
+  }
+  function pvFitAll(){ const P = pvData(F.pv.from, F.pv.to), hb = new Map(F.lc.hubs.map(a => [a.id, a]));
+    const pts = P.flows.flatMap(g => [g.p, g.t]).concat(P.owner.flatMap(o => [hb.get(o.from), hb.get(o.to)]).filter(Boolean));
+    pvFit(pts.length ? pts : [{ lat: 37.3, lng: 126.75 }, { lat: 37.68, lng: 127.2 }], 12); }
+  function pvSet(from, to){ F.pv = { from, to }; draw(); pvFitAll(); draw(); }
+  function pvMode(on, closing){
+    const map = A.map(); stopPlay(); const pop0 = A.mapEl.querySelector('#fxPop'); if (pop0) pop0.hidden = true;
+    if (on){ if (!F.lc || F.pv) return; F.back = { c: map.getCenter(), z: map.getZoom() }; const [f, t] = pvRange(0); pvSet(f, t); return; }
+    if (!F.pv) return; F.pv = null; const el = A.mapEl.querySelector('#fxPv'); if (el) el.dataset.sig = '';
+    if (F.back){ map.setCenter(F.back.c); map.setZoom(F.back.z); F.back = null; }
+    if (!closing) draw();
+  }
   function popLC(a, hub){
     const el = A.mapEl.querySelector('#fxPop'); if (!el) return; const M = F.lc.meta.months;
     if (a.u){ const u = a.u;   // 구·시 단위(2019~2021)
@@ -761,7 +908,7 @@
     const Q = lcQs(), j = Math.max(0, Q.indexOf(F.qk)), rg = b.querySelector('input'); rg.max = Q.length - 1; rg.value = j;
     const live = +F.qk >= lcQof(+F.lc.meta.asof);
     b.querySelector('.mo').textContent = lcQt(F.qk) + (live ? ' 신고 중' : '');
-    b.querySelector('.pl').textContent = F.play ? '❚❚' : '▶'; b.querySelector('.pl').setAttribute('aria-label', F.play ? '일시정지' : '분기별 재생');
+    b.querySelector('.pl').textContent = F.play ? '멈춤' : '재생'; b.querySelector('.pl').setAttribute('aria-label', F.play ? '일시정지' : '분기별 재생');
     const tk = b.querySelector('#fxTk'); if (tk && !tk.dataset.lc){ tk.dataset.lc = '1'; tk.innerHTML = Q.map((q, k) => q.endsWith('1') && +q.slice(2, 4) % 2 === 0 ? `<i style="left:calc(13px + (100% - 26px) * ${k / Math.max(1, Q.length - 1)})">${q.slice(2, 4)}</i>` : '').join(''); }
     const { hub, L, sc } = lcSet();
     const nf = L.filter(a => fallQ(a, F.qk) === +F.qk && !a.F.thin).sort((x, y) => x.F.from - y.F.from), allF = L.filter(a => fallQ(a, F.qk) && !a.F.thin);
@@ -840,20 +987,24 @@
   }
   function bar(){
     return `<div class="fx-bar" id="fxBar" hidden>
-      <div class="r1"><span class="seg" role="group" aria-label="흐름 보기 기준"><button type="button" data-fx="rec" aria-pressed="true">전고점 회복률</button><button type="button" data-fx="drop" aria-pressed="false">신고가 대비 하락률</button></span><button type="button" class="x" aria-label="흐름 보기 끄기">✕</button></div>
+      <div class="r1"><span class="seg" role="group" aria-label="흐름 보기 기준"><button type="button" data-fx="rec" aria-pressed="true">전고점 회복률</button><button type="button" data-fx="drop" aria-pressed="false">신고가 대비 하락률</button></span><span class="seg md" role="group" aria-label="보기 방식"><button type="button" data-md="q" aria-pressed="true">한 분기</button><button type="button" data-md="p" aria-pressed="false">기간 보기</button></span><button type="button" class="x" aria-label="흐름 보기 끄기">✕</button></div>
       <div class="tx" id="fxTx" aria-live="polite"></div>
-      <div class="r2"><button type="button" class="pl" aria-label="분기별 재생">▶</button><div class="jog"><input type="range" min="0" max="0" value="0" step="1" aria-label="분기 고르기"><div class="tk" id="fxTk"></div></div><span class="mo"></span></div>
+      <div class="fx-pv" id="fxPv"></div>
+      <div class="r2"><button type="button" class="pl" aria-label="분기별 재생">▶</button><button type="button" class="st" data-st="-1" aria-label="이전 분기">◀</button><div class="jog"><input type="range" min="0" max="0" value="0" step="1" aria-label="분기 고르기"><div class="tk" id="fxTk"></div></div><button type="button" class="st" data-st="1" aria-label="다음 분기">▶</button><span class="mo"></span></div>
       <div class="lg" id="fxLg"></div>
       <div class="nt" id="fxNt"></div></div><div class="fx-pop" id="fxPop" hidden></div>`;
   }
   function syncBar(){
     const b = A.mapEl.querySelector('#fxBar'); if (!b) return; b.hidden = !F.on || !F.d; if (b.hidden) return;
+    b.classList.toggle('pv', !!F.pv); b.querySelectorAll('[data-md]').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.md === 'p') === !!F.pv)));
+    { const Q0 = F.lc ? lcQs() : quarters(), j0 = Q0.indexOf(F.lc ? F.qk : F.mi); b.querySelectorAll('[data-st]').forEach(x => { x.disabled = +x.dataset.st < 0 ? j0 <= 0 : j0 >= Q0.length - 1; }); }
+    if (F.lc && F.pv){ b.classList.add('lc'); syncBarPV(b); return; }
     if (F.lc){ b.classList.add('lc'); syncBarLC(b); return; }
     b.querySelectorAll('[data-fx]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.fx === F.mode)));
     const Q = quarters(), qj = Math.max(0, Q.indexOf(F.mi)), rg = b.querySelector('input'); rg.max = Q.length - 1; rg.value = qj; b.querySelector('.mo').textContent = qOf(F.d.months[F.mi]) + (qLive(F.mi) ? '(진행 중)' : '');
     const tk = b.querySelector('#fxTk'); if (tk && !tk.childElementCount) tk.innerHTML = Q.map((k, j) => (F.d.months[k] % 100 === 3 || j === 0) ? `<i style="left:calc(13px + (100% - 26px) * ${j / Math.max(1, Q.length - 1)})">${Math.floor(F.d.months[k] / 100) % 100}</i>` : '').join('');
     const tt = qText(F.mi); b.querySelector('#fxTx').innerHTML = '<b>' + esc(tt[0]) + '</b><br>' + esc(tt[1]);
-    b.querySelector('.pl').textContent = F.play ? '❚❚' : '▶';
+    b.querySelector('.pl').textContent = F.play ? '멈춤' : '재생';
     b.querySelector('#fxLg').innerHTML = F.mode === 'rec'
       ? [['#C92A2A', '이번 분기 새로 넘음(큰 원)'], ['#FFC9C9', '이미 넘음'], ['#7048E8', '넘은 뒤 신고가 대비 -5% 넘게'], ['#F08C00', '전고점의 90~100%'], ['#1971C2', '90% 미만'], ['#fff', '자료 부족(빈 원)']].map(([c, t]) => `<span><i style="background:${c};border:1px solid #9CA3AF;border-radius:50%"></i>${esc(t)}</span>`).join('')
       : DC.map(x => `<span><i style="background:${x[1]}"></i>${esc(x[2])}</span>`).join('') + `<span><i style="background:${FC.none[0]}"></i>회복 전·자료 부족</span>`;
@@ -875,7 +1026,7 @@
   function setFlow(on){
     if (on && laOn()) LA.set(false);
     F.on = on; const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const tp = document.getElementById('fxTop'); if (tp) tp.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
-    if (!on){ stopPlay(); const p = A.mapEl.querySelector('#fxPop'); if (p) p.hidden = true; mylocLift(); }
+    if (!on){ if (F.pv) pvMode(false, true); stopPlay(); const p = A.mapEl.querySelector('#fxPop'); if (p) p.hidden = true; mylocLift(); }
     A.relabel();
     if (on) load().then(() => { const Q = quarters(); F.mi = Q[Q.length - 1]; if (F.lc && !F.qk) F.qk = lcQs()[lcQs().length - 1]; A.redraw(); }, () => { F.on = false; if (btn) btn.setAttribute('aria-pressed', 'false'); A.toast('흐름 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); A.redraw(); });
     else A.redraw();
@@ -891,6 +1042,10 @@
     const b = A.mapEl.querySelector('#fxBar');
     b.querySelectorAll('[data-fx]').forEach(x => x.addEventListener('click', () => { F.mode = x.dataset.fx; draw(); }));
     b.querySelector('.x').addEventListener('click', () => setFlow(false));
+    b.querySelectorAll('[data-st]').forEach(x => x.addEventListener('click', () => { const d = +x.dataset.st; stopPlay();
+      if (F.lc){ const Q = lcQs(), j = Q.indexOf(F.qk) + d; if (Q[j]){ F.qk = Q[j]; draw(); } return; }
+      const Q = quarters(), j = Q.indexOf(F.mi) + d; if (Q[j] != null) step(Q[j]); }));
+    b.querySelectorAll('[data-md]').forEach(x => x.addEventListener('click', () => pvMode(x.dataset.md === 'p')));
     b.querySelector('input').addEventListener('input', (e) => { const jv = +e.target.value; if (F.lc){ stopPlay(); F.qk = lcQs()[jv]; draw(); return; } stopPlay(); step(quarters()[+e.target.value]); });
     b.querySelector('.pl').addEventListener('click', () => {   // 작은 재생: 분기당 1.5초
       if (F.lc){ lcPlay(); return; }
