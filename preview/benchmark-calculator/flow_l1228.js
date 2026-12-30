@@ -470,14 +470,14 @@
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { pins: st.pins.length });
   }
 
-  // 작업210(12-30): 가까이 볼 때 말풍선이 안 그려진 메달·별 단지도 메달·별은 남김 — ① 34평·25평 시세 칸이 없는 큰 평형 단지(예: 여의도자이)는 이름과 함께 ② 다른 말풍선에 가려 빠진 단지는 그림만
+  // 작업210(12-30): 가까이 볼 때 말풍선이 안 그려진 메달·별 단지도 메달·별은 남김 — ① 34평·25평 시세 칸이 없는 큰 평형 단지(예: 여의도자이)는 이름과 함께 ② 다른 말풍선에 가려 빠진 단지는 메달이면 이름까지(아래 말풍선의 메달로 보이지 않게), 별이면 그림만
   function drawNoBubblePins(){
     const NV = A.NV(), v = A.view(), map = A.map(), rk = ranks();
     for (const it of items()){
       if (!rk.has(it.id) || it.lat < v.sw.lat() || it.lat > v.ne.lat() || it.lng < v.sw.lng() || it.lng > v.ne.lng()) continue;
       const m = medalOf(it); if (!m || !A.passAll(it) || A.mapEl.querySelector('[data-fxid="' + it.id.replace(/["\\]/g, '\\$&') + '"]')) continue;
       const icon = m.k === 'g' ? medalSvg(m.n, true).replace('class="fxm"', 'width="22" height="26"') : starSvg(m.n).replace('class="fxs"', 'width="16" height="16"');
-      const mk = new NV.Marker({ map, position: new NV.LatLng(it.lat, it.lng), zIndex: 80 - m.n, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-pin" data-fxid="${esc(it.id)}" style="transform:translate(-11px,-26px)" aria-label="${esc(it.name)}">${icon}${A.info(it) ? '' : '<b>' + esc(it.name) + '</b>'}</div>` } });
+      const mk = new NV.Marker({ map, position: new NV.LatLng(it.lat, it.lng), zIndex: 80 - m.n, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-pin" data-fxid="${esc(it.id)}" style="transform:translate(-11px,-26px)" aria-label="${esc(it.name)}">${icon}${m.k === 'g' || !A.info(it) ? '<b>' + esc(it.name) + '</b>' : ''}</div>` } });
       NV.Event.addListener(mk, 'click', () => { if (matchMedia('(hover: none)').matches){ const el = [...A.mapEl.querySelectorAll('.fx-pin')].find(x => x.getAttribute('data-fxid') === it.id); if (el){ showCard(it, el, true); return; } } A.open(it); });
       st.pins.push(mk);
     }
