@@ -746,6 +746,7 @@
   const WC_UP = ['#A61E1E', '#E8590C', '#B08900', '#2B8A3E', '#0C8599', '#1864AB', '#495057', '#8D5524', '#A61E4D', '#5C940D', '#087F5B', '#364FC7', '#343A40', '#862E9C'];
   const WC_DN = ['#0B2A6F', '#1864AB', '#1C7ED6', '#0C8599', '#4263EB', '#3B5BDB', '#495057', '#22B8CF', '#364FC7', '#0B7285', '#1971C2', '#5C7CFA', '#343A40', '#15AABF'];
   const qIdx = (q) => Math.floor(q / 10) * 4 + (q % 10) - 1;   // 분기 번호(차이 계산용)
+  const PV_KM = 16;   // 이보다 먼 곳끼리는 잇지 않음(그 파도에서 따로 시작) — 한 분기 화면 화살표의 15km 규칙과 같은 정도
   const lineSh = (a, b) => (a.ln || []).some(l => (b.ln || []).includes(l));
   function pvEvents(a){   // 그 생활권의 '넘은 달'·'내리기 시작한 달' 모두(자료 그대로)
     const u = upOf(a, true), min = (x, y) => [x, y].filter(Boolean).sort()[0], F0 = 'F0' in a ? a.F0 : a.F, d = F.dn && F.dn.hubs[a.id];
@@ -758,15 +759,16 @@
     const H = F.lc.hubs, qf = qIdx(+from), qt = qIdx(+to), ev = H.map(a => [a, pvEvents(a)]), qm = (m) => qIdx(lcQof(m));
     const cnt = (k) => ev.filter(([, e]) => e[k].some(x => !x.thin && qm(x.m) >= qf && qm(x.m) <= qt)).length, fall = cnt('dn') > cnt('up'), kind = fall ? 'dn' : 'up';
     // 출발 무리 = 기간 직전 두 분기 안에 이미 넘은 곳(있으면 ①), 그다음은 분기(≤8분기) / 반년(≤16) / 해 단위 묶음
-    const nq = qt - qf + 1, bk = (q) => nq <= 8 ? q : nq <= 16 ? Math.floor(q / 2) : Math.floor(q / 4);
+    const nq = qt - qf + 1; let bk = (q) => nq <= 8 ? q : nq <= 16 ? Math.floor(q / 2) : Math.floor(q / 4);
     const N = [], before = [], never = [];
     ev.forEach(([a, e]) => { const x = e[kind].find(x => qm(x.m) >= qf - 2 && qm(x.m) <= qt);
       if (x){ const q = qm(x.m); N.push({ a, m: x.m, q, thin: !!x.thin, seed: q < qf, b: q < qf ? -1e9 : bk(q) }); }
       else if (e[kind].some(x => qm(x.m) < qf - 2)) before.push(a); else never.push(a); });
+    if (nq > 8 && nq <= 16){ const c = {}; N.forEach(n => { if (!n.seed) c[n.b] = (c[n.b] || 0) + 1; }); const tot = N.filter(n => !n.seed).length; if (Math.max(0, ...Object.values(c)) > tot / 2) N.forEach(n => { if (!n.seed) n.b = n.q; }); }   // 반년 묶음 하나에 절반 넘게 몰리면 분기로 나눔
     const bs = [...new Set(N.map(n => n.b))].sort((x, y) => x - y);
     N.forEach(n => { n.w = bs.indexOf(n.b); n.par = null; n.ch = []; });
     N.sort((x, y) => x.m - y.m || y.a.k - x.a.k);
-    N.forEach(n => { let best = null, bc = 1e9; N.forEach(p => { if (p.w >= n.w) return; const c = km2(p.a, n.a) * (lineSh(p.a, n.a) ? .65 : 1) * (1 + .3 * (n.w - p.w - 1)) * (1 - Math.min(.12, p.a.k / 500)); if (c < bc){ bc = c; best = p; } }); if (best){ n.par = best; best.ch.push(n); n.km = km2(best.a, n.a); } });
+    N.forEach(n => { let best = null, bc = 1e9; N.forEach(p => { if (p.w >= n.w) return; const c = km2(p.a, n.a) * (lineSh(p.a, n.a) ? .65 : 1) * (1 + .3 * (n.w - p.w - 1)) * (1 - Math.min(.12, p.a.k / 500)); if (km2(p.a, n.a) <= PV_KM && c < bc){ bc = c; best = p; } }); if (best){ n.par = best; best.ch.push(n); n.km = km2(best.a, n.a); } });
     const size = (n) => (n.W != null ? n.W : (n.W = (n.a.k || 1) + n.ch.reduce((s, c) => s + size(c), 0))); N.forEach(size);
     const waves = bs.map((b, w) => { const L = N.filter(n => n.w === w).sort((x, y) => y.W - x.W), qs = L.map(n => lcQof(n.m)).sort(); const q0 = qs[0], q1 = qs[qs.length - 1];
       let when = q0 === q1 ? lcQt(q0) : lcQt(q0) + '~' + lcQt(q1); if (b === -1e9) when += ' (기간 직전)';
@@ -781,6 +783,9 @@
     L.push('<b style="color:' + col + '">' + (P.fall ? '▼ 내림 파도' : '▲ 오름 파도') + ' ' + P.waves.length + '번</b> · ○ 출발 <b>' + esc(pvNames(P.roots, 3)) + '</b> → ★ 지금 <b>' + esc(pvNames(P.latest, 2)) + '</b>(' + ymTxt(P.lm) + ')');
     const what = P.fall ? '고점보다 내리기 시작' : r19 ? '급등이 붙음' : '전고점을 넘음';
     L.push('큰 생활권 ' + H + '곳 중 ' + P.N.length + '곳이 이 흐름에서 ' + what + (P.before.length ? ', ' + P.before.length + '곳은 그 전에 이미' : '') + '.' + (P.never.length ? ' 아직 안 닿음 ' + P.never.length + '곳: ' + esc(pvNames(P.never, 4)) + '.' : ''));
+    const solo = P.N.filter(n => !n.par && n.w > 0).length, big = P.waves.slice().sort((x, y) => y.L.length - x.L.length)[0];
+    if (big && big.L.length > P.N.length / 2) L.push(NO[big.w] + '에 ' + big.L.length + '곳이 한꺼번에 — 그 안의 앞뒤는 가릴 수 없음.');
+    if (solo) L.push('가까운(' + PV_KM + 'km 안) 앞 파도가 없어 따로 시작한 곳 ' + solo + '곳(선 없음).');
     return L;
   }
   function drawPV(){
@@ -801,7 +806,7 @@
     if (upto === 99){ P.never.forEach(a => mark(LL(a), '<div class="fx-pd no" title="' + esc(a.n + ' · 아직') + '"></div>', 5, 5, 20));
       P.before.forEach(a => mark(LL(a), '<div class="fx-pd old" title="' + esc(a.n + ' · 기간 전에 이미') + '"></div>', 4, 4, 19)); }
     const placed = [];
-    vis.forEach(n => { const col = WC[n.w], tt = NO[n.w] + ' ' + n.a.n + ' · ' + ymTxt(n.m) + (n.par ? ' · ' + n.par.a.n + ' 다음' : ' · 출발') + (n.thin ? ' · 거래 적음' : ''), o = O(n.a), isBig = big.has(n);
+    vis.forEach(n => { const col = WC[n.w], tt = NO[n.w] + ' ' + n.a.n + ' · ' + ymTxt(n.m) + (n.par ? ' · ' + n.par.a.n + ' 다음' : n.w ? ' · 따로 시작' : ' · 출발') + (n.thin ? ' · 거래 적음' : ''), o = O(n.a), isBig = big.has(n);
       const fn = () => popLC(n.a, true);
       if (isBig){ mark(LL(n.a), '<div class="fx-nn' + (n.w === upto ? ' nw' : '') + '" style="--c:' + col + '" title="' + esc(tt) + '">' + NO[n.w] + '</div>', ph ? 9 : 11, ph ? 9 : 11, 90 - n.w, fn); const r = ph ? 9 : 11; placed.push({ x1: o.x - r, x2: o.x + r, y1: o.y - r, y2: o.y + r }); }
       else mark(LL(n.a), '<div class="fx-pd" style="background:' + col + '" title="' + esc(tt) + '"></div>', 6, 6, 60, fn); });
