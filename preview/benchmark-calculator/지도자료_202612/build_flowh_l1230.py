@@ -93,6 +93,12 @@ def main():
     for code, ids in D['dong'].items():
         yoy, _, n = series(ids, per, 10)
         dong[code] = {'y': [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs], 'n': [n[q] for q in qs]}
+    gus = collections.defaultdict(list)
+    for code, ids in D['dong'].items(): gus[code[:5]] += ids
+    gu = {}
+    for code, ids in gus.items():   # 작업197p: 구·시 상승률(말풍선용)
+        yoy, _, n = series(ids, per, 10)
+        gu[code] = {'y': [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs], 'n': [n[q] for q in qs]}
     ev, gy = {}, {}
     pr = {k: price(v, D['raw']) for k, v in D['grp'].items() if len(v) >= 3}
     pr['X:오류온수'] = price([i for c in ('11530108', '11530109', '11530110') for i in D['dong'].get(c, [])], D['raw'])
@@ -102,7 +108,7 @@ def main():
         gy[key] = [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs]
         R_, H = events(yoy, idx, n)
         if R_ or H: ev[key] = {'R': R_, 'H': H}
-    json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr, 'gu': gu}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('dong', len(dong), 'groups with events', len(ev))
     for q in qs:
         print(q, 'R', sum(1 for e in ev.values() for x in e['R'] if x[0] == q), 'H', sum(1 for e in ev.values() for x in e['H'] if x[0] == q), 'dong%', sum(1 for d in dong.values() if d['y'][qs.index(q)] is not None), end='; ')
