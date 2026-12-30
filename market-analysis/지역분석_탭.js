@@ -143,7 +143,7 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
     if (!el.matches('section')){ node = document.createElement('section'); node.className = 'card anaOnly wrap70'; node.appendChild(el); }
     (panes[key] || hold).appendChild(node); moved.push(el); });   // 꺼진 탭(TOP 30 비공개)의 칸은 안 보이는 보관함
   // TOP 30: 위쪽 세 번째 단추(따로 화면)였던 것을 '저평가 찾기' 탭 안으로. 위쪽 단추는 숨김
-  { const t = $('#s-top'); if (t){ t.classList.remove('topOnly'); t.classList.add('anaOnly'); } const b = $('#tabT'); if (b) b.hidden = true; }
+  { const t = $('#s-top'); if (t && TOP30_ON){ t.classList.remove('topOnly'); t.classList.add('anaOnly'); } const b = $('#tabT'); if (b) b.hidden = true; }
   // 회복률 나누기(회복률 카드를 다시 그릴 때마다: 지역 바꿈·자료 늦게 옴)
   { const box = $('#rec'), det = $('#rec70d'), sec = $('#s-rec70d');
     if (box && det){ let mo = null;
@@ -304,13 +304,13 @@ body.cmpMode .tab70,body.cmpMode .pane70{display:none}
     const w = panes[key].clientWidth;
     if (wAt[key] != null && Math.abs(wAt[key] - w) > 1) (RERENDER[key] || []).forEach(call);
     TABS.forEach(t => { wAt[t.key] = panes[t.key].clientWidth; });
-    if (key === '아파트') topNow();
+    if (key === '아파트' && TOP30_ON) topNow();
   }
   // TOP 30은 원래 MODE 't'에서만 그려서, 탭에서 열 때·자료가 늦게 왔을 때·지역을 바꿨을 때 여기서 부름
   let topWait = 0;
   function topNow(){ if (typeof renderTop !== 'function' || !$('#s-top')) return; call('renderTop');
     clearInterval(topWait); let n = 0; topWait = setInterval(() => { let st; try { st = TOP; } catch (e){ st = false; } if (st !== null || ++n > 60){ clearInterval(topWait); if (st) call('renderTop'); } }, 250); }
-  if (typeof window.renderAll === 'function'){ const _ra = window.renderAll; window.renderAll = function(){ const r = _ra.apply(this, arguments); if (cur === '아파트') topNow(); return r; }; }
+  if (typeof window.renderAll === 'function'){ const _ra = window.renderAll; window.renderAll = function(){ const r = _ra.apply(this, arguments); if (cur === '아파트' && TOP30_ON) topNow(); return r; }; }
   const urlFor = key => location.pathname + location.search + '#' + encodeURIComponent(key);
   const go = (k, push) => { if (k === cur) return; if (push !== false) history.pushState({tab70:k}, '', urlFor(k)); show(k); };
   bar.addEventListener('click', e => { const b = e.target.closest('button[role=tab]'); if (!b) return; go(b.dataset.t);
