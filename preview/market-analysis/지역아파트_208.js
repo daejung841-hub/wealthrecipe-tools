@@ -3,7 +3,8 @@
 (function(){
   if (window.APT208) return;
   const ST = document.createElement('style');
-  ST.textContent = `#apt208{padding:14px 16px}
+  ST.textContent = `body.apt208loc #s-top{display:none!important}
+#apt208{padding:14px 16px}
 #apt208 h3{margin:0 0 6px}
 #apt208 .sm{font-size:14px;margin:0 0 4px}
 #apt208 .basis{font-size:12px;color:var(--ink-muted,#55616d);line-height:1.55;margin:0 0 8px}
@@ -73,6 +74,7 @@
   }
   function paint(c){
     SHOWN = c;
+    document.body.classList.toggle('apt208loc', !!g('LOCAL116')(c));   // 수도권 밖: TOP 30(수도권 명단)은 숨김
     if (!DATA){ CARD.innerHTML = `<div class="none">${DATA === false ? '아파트 자료를 불러오지 못했어요.' : '불러오는 중…'}</div>`; return; }
     if (c === 'SDK' || !rowOf(c)){ CARD.innerHTML = '<h3>아파트</h3><div class="none">시·도나 시·군·구를 고르면 그 지역 아파트를 보여줘요.</div>'; return; }
     const nm = esc(nameOf(c));
