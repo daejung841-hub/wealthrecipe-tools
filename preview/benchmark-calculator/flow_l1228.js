@@ -750,7 +750,7 @@
   const lineSh = (a, b) => (a.ln || []).some(l => (b.ln || []).includes(l));
   function pvEvents(a){   // 그 생활권의 '넘은 달'·'내리기 시작한 달' 모두(자료 그대로)
     const u = upOf(a, true), min = (x, y) => [x, y].filter(Boolean).sort()[0], F0 = 'F0' in a ? a.F0 : a.F, d = F.dn && F.dn.hubs[a.id];
-    const up = [min(a.L0, a.A0)].concat(((u && u.st) || []).filter(x => !x[2]).map(x => x[0]), [min(a.L, a.A)]).filter(Boolean).map(m => ({ m }));
+    const up = [[min(a.L0, a.A0), 1]].concat(((u && u.st) || []).filter(x => !x[2]).map(x => [x[0], 2]), [[min(a.L, a.A), 3]]).filter(x => x[0]).map(([m, era]) => ({ m, era }));   // era: 1 = 2006~10 전고점, 2 = 2019~22 급등, 3 = 2021~22 전고점
     const dn = [d && d.from ? { m: d.from, thin: d.thin } : null, F0 && F0.from && F0.from >= 202401 ? { m: F0.from, thin: F0.thin } : null].filter(Boolean);
     const s = (x, y) => x.m - y.m; return { up: up.sort(s), dn: dn.sort(s) };
   }
@@ -760,8 +760,8 @@
     const cnt = (k) => ev.filter(([, e]) => e[k].some(x => !x.thin && qm(x.m) >= qf && qm(x.m) <= qt)).length, fall = cnt('dn') > cnt('up'), kind = fall ? 'dn' : 'up';
     // 출발 무리 = 기간 직전 두 분기 안에 이미 넘은 곳(있으면 ①), 그다음은 분기(≤8분기) / 반년(≤16) / 해 단위 묶음
     const nq = qt - qf + 1; let bk = (q) => nq <= 8 ? q : nq <= 16 ? Math.floor(q / 2) : Math.floor(q / 4);
-    const N = [], before = [], never = [];
-    ev.forEach(([a, e]) => { const x = e[kind].find(x => qm(x.m) >= qf - 2 && qm(x.m) <= qt);
+    const N = [], before = [], never = [], era0 = +from >= 20231 ? 3 : +from >= 20191 ? 2 : 1;   // 기준이 다른 옛 돌파는 섞지 않음(2024년에 '이미 넘음'이 2015년 일이 되지 않게)
+    ev.forEach(([a, e0]) => { const e = { [kind]: e0[kind].filter(x => kind === 'dn' || x.era >= era0) }; const x = e[kind].find(x => qm(x.m) >= qf - 2 && qm(x.m) <= qt);
       if (x){ const q = qm(x.m); N.push({ a, m: x.m, q, thin: !!x.thin, seed: q < qf, b: q < qf ? -1e9 : bk(q) }); }
       else if (e[kind].some(x => qm(x.m) < qf - 2)) before.push(a); else never.push(a); });
     if (nq > 8 && nq <= 16){ const c = {}; N.forEach(n => { if (!n.seed) c[n.b] = (c[n.b] || 0) + 1; }); const tot = N.filter(n => !n.seed).length; if (Math.max(0, ...Object.values(c)) > tot / 2) N.forEach(n => { if (!n.seed) n.b = n.q; }); }   // 반년 묶음 하나에 절반 넘게 몰리면 분기로 나눔
