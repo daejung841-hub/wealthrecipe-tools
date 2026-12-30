@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """금리·거시지표 '긴 기간(15년·20년·전체)' 월별 모으기 — 시황(지역분석.html) '금리·거시지표 한눈에'용.
 
-사용: python tools/rates_long.py [market-analysis/data/금리_월별_장기.json] [--now YYYY-MM-DD] [--no-fred] [--full]
+사용: python tools/rates_long.py [market-analysis/data/금리_월별_장기.json] [--now YYYY-MM-DD] [--no-us] [--full]
 
 - 일별 파일(금리_일별.json)은 최근 약 10.5년뿐이라, 더 긴 기간은 '달마다 1개 값'으로 따로 둔다(파일·그림이 가볍게).
   [15년]·[20년]·[전체]를 누를 때만 화면이 이 파일을 읽는다.
 - 한국(ECOS, 키 ECOS_KEY): 국고채 3·5·10년·CD 91일 = 721Y001 월평균, 기준금리 = 722Y001 월 값(그 달 마지막 값),
   주담대 금리 = 121Y006 BECBLA0302(신규취급액), 소비자물가·근원물가 = 전년 같은 달 대비 %, 실업률 = 901Y027.
-- 미국(FRED): GS3·GS5·GS10(월평균), CPIAUCNS·CPILFENS(전년 대비 %), UNRATE. FRED_KEY 가 있으면 공식 API,
-  없으면 공개 CSV. 이 컴퓨터에서는 FRED 가 안 받아져 --no-fred 로 한국만 만들고, GitHub 자동 갱신이 처음 도는 날
-  미국 값을 처음부터 채운다(그 전엔 화면에 '다음 자동 갱신부터').
+- 미국(키 없음, tools/us_sources.py): 국채 3·5·10년 = 미 재무부 일별의 월평균(끝난 달만, 1990~),
+  소비자물가·근원물가(전년 대비 %)·실업률 = 미 노동통계국(BLS). 파일의 1989년 국채 값은 연준 H.15 월평균과 같은 값이며
+  그대로 둔다(--full 로 새로 만들면 1990년부터만 채워짐).
 - 키는 환경변수(또는 --env 파일)에서만 읽고 화면·로그·파일에 쓰지 않는다(오류 글도 가림).
 - 파일에 없는 계열(또는 --full)은 처음(1989.01)부터 한 번에 받는다. 있는 계열은 마지막 달 −15달부터만 받아
   마지막 3달은 새 값으로 바꾸고(월평균은 달 안에서 바뀜), 그보다 앞선 달이 0.011 넘게 다르면 검사 실패.
@@ -27,6 +27,8 @@ import sys
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+import us_sources
 
 try:
     sys.stdout.reconfigure(encoding='utf-8')
@@ -53,27 +55,27 @@ ECOS_SRC = [
     ('kun', '901Y027', 'I61BC/I28A', 'raw', 1, (0.1, 30), 2.5),
     ('kcore', '901Y010', 'QB', 'yoy', 2, (-10, 40), 2.0),
 ]
-FRED_SRC = [
-    ('DGS3', 'GS3', 'raw', 2, (-1, 30), 1.5),
-    ('DGS5', 'GS5', 'raw', 2, (-1, 30), 1.5),
-    ('DGS10', 'GS10', 'raw', 2, (-1, 30), 1.5),
-    ('ucpi', 'CPIAUCNS', 'yoy', 2, (-10, 40), 2.0),
-    ('uun', 'UNRATE', 'raw', 1, (0.1, 30), 3.0),
-    ('ucore', 'CPILFENS', 'yoy', 2, (-10, 40), 2.0),
+US_SRC = [
+    ('DGS3', '3', 'raw', 2, (-1, 30), 1.5),
+    ('DGS5', '5', 'raw', 2, (-1, 30), 1.5),
+    ('DGS10', '10', 'raw', 2, (-1, 30), 1.5),
+    ('ucpi', 'CPI', 'yoy', 2, (-10, 40), 2.0),
+    ('uun', 'UN', 'raw', 1, (0.1, 30), 3.0),
+    ('ucore', 'CORE', 'yoy', 2, (-10, 40), 2.0),
 ]
 NAMES = {'ktb3': '국고채 3년', 'ktb5': '국고채 5년', 'ktb10': '국고채 10년', 'cd91': 'CD 91일', 'base': '기준금리',
          'mo': '주담대 금리', 'kcpi': '한국 소비자물가 상승률', 'kun': '한국 실업률', 'kcore': '한국 근원물가 상승률',
          'DGS3': '미국 국채 3년', 'DGS5': '미국 국채 5년', 'DGS10': '미국 국채 10년', 'ucpi': '미국 소비자물가 상승률',
          'uun': '미국 실업률', 'ucore': '미국 근원물가 상승률'}
 
-ECOS_KEY = FRED_KEY = ''
-CALLS = {'ecos': 0, 'fred': 0}
+ECOS_KEY = ''
+CALLS = {'ecos': 0}
 _last = [0.0]
 
 
 def mask(s):
     s = str(s)
-    for k in (ECOS_KEY, FRED_KEY):
+    for k in (ECOS_KEY,):
         if k:
             s = s.replace(k, '***')
     return s
@@ -124,33 +126,6 @@ def ecos(stat, item, start, end):
     return out
 
 
-def fred(sid, start):
-    if FRED_KEY:
-        url = (f'https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={FRED_KEY}'
-               f'&file_type=json&observation_start={start[:4]}-{start[4:]}-01')
-    else:
-        url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start[:4]}-{start[4:]}-01'
-    body = mask(get(url, 'fred', 30))
-    out = {}
-    if body.lstrip().startswith('{'):
-        d = json.loads(body)
-        if 'observations' not in d:
-            raise RuntimeError(f"FRED 응답 오류 {sid} {d.get('error_code')}")
-        rows = [(r.get('date', ''), r.get('value')) for r in d['observations']]
-    else:
-        rr = list(csv.reader(io.StringIO(body)))
-        if not rr or len(rr[0]) < 2:
-            raise RuntimeError(f'FRED CSV 형식이 다름 {sid}')
-        rows = [(r[0], r[1]) for r in rr[1:] if len(r) >= 2]
-    for t, v in rows:
-        if not re.match(r'^\d{4}-\d{2}-\d{2}$', t):
-            raise RuntimeError(f'FRED 날짜 형식 이상 {sid} {t!r}')
-        x = fnum(v)
-        if x is not None:
-            out[t[:4] + t[5:7]] = x
-    return out
-
-
 def make(raw, how, nd):
     if how == 'raw':
         return {t: round(v, nd) for t, v in raw.items()}
@@ -188,30 +163,27 @@ def merge(name, old, new, rng, jump, incr, problems):
 
 
 def read_env(path):
-    global ECOS_KEY, FRED_KEY
+    global ECOS_KEY
     try:
         for ln in open(path, encoding='utf-8'):
-            m = re.match(r'^\s*(ECOS_KEY|FRED_KEY)\s*=\s*["\']?([^"\'#\r\n]*)', ln)
+            m = re.match(r'^\s*(ECOS_KEY)\s*=\s*["\']?([^"\'#\r\n]*)', ln)
             if m:
                 if m.group(1) == 'ECOS_KEY' and not ECOS_KEY:
                     ECOS_KEY = m.group(2).strip()
-                if m.group(1) == 'FRED_KEY' and not FRED_KEY:
-                    FRED_KEY = m.group(2).strip()
     except OSError:
         pass
 
 
 def main():
-    global ECOS_KEY, FRED_KEY
+    global ECOS_KEY
     ap = argparse.ArgumentParser()
     ap.add_argument('path', nargs='?', default='market-analysis/data/금리_월별_장기.json')
     ap.add_argument('--now', default=None)
-    ap.add_argument('--no-fred', action='store_true')
+    ap.add_argument('--no-us', action='store_true')
     ap.add_argument('--full', action='store_true')
     ap.add_argument('--env', default=None, help='키가 든 .env 파일(환경변수가 없을 때만 읽음)')
     a = ap.parse_args()
     ECOS_KEY = os.environ.get('ECOS_KEY', '').strip()
-    FRED_KEY = os.environ.get('FRED_KEY', '').strip()
     if a.env:
         read_env(a.env)
     now = datetime.strptime(a.now, '%Y-%m-%d').date() if a.now else datetime.now(KST).date()
@@ -250,14 +222,15 @@ def main():
             maps[k] = merge(NAMES[k], omap.get(k, {}), new, rng, jump, incr, problems)
     except Exception as e:
         print('[rates_long] 한국 받기 실패 — 파일 그대로 두고 끝냄:', mask(e))
-        print('[rates_long] 요청 수 ECOS', CALLS['ecos'], '· FRED', CALLS['fred'])
+        print('[rates_long] 요청 수 ECOS', CALLS['ecos'], '· 재무부', us_sources.CALLS['treasury'], '· BLS', us_sources.CALLS['bls'])
         return 0
-    if not a.no_fred:
+    if not a.no_us:
         try:
             um, up = {}, []
-            for k, sid, how, nd, rng, jump in FRED_SRC:
+            for k, sid, how, nd, rng, jump in US_SRC:
                 st, incr = start_for(k)
-                new = make(fred(sid, st), how, nd)
+                src = us_sources.treasury_monthly if k.startswith('DGS') else us_sources.bls
+                new = make(src(sid, st), how, nd)
                 if not new:
                     up.append(f'{NAMES[k]} 받은 값이 0개')
                     continue
@@ -269,8 +242,8 @@ def main():
         except Exception as e:
             notes.append('미국 받기 실패 — 미국만 파일 값 그대로: ' + mask(e))
     else:
-        notes.append('--no-fred: 미국은 파일에 있던 값 그대로(GitHub 자동 갱신에서 채움)')
-    print('[rates_long] 요청 수 ECOS', CALLS['ecos'], '· FRED', CALLS['fred'])
+        notes.append('--no-us: 미국은 파일에 있던 값 그대로')
+    print('[rates_long] 요청 수 ECOS', CALLS['ecos'], '· 재무부', us_sources.CALLS['treasury'], '· BLS', us_sources.CALLS['bls'])
     for n in notes:
         print('[rates_long]', n)
     if problems:
@@ -291,7 +264,7 @@ def main():
         '_설명': {
             '용도': '시황 지역분석.html 금리·거시지표 한눈에 [15년]·[20년]·[전체] — tools/rates_long.py 가 갱신. 달마다 1개 값',
             '단위': '연 %, 달 값. 국고채·CD·미국 국채 = 월평균, 기준금리 = 그 달 마지막 값, 물가 = 전년 같은 달 대비 %',
-            '출처': {'한국': 'ECOS 721Y001·722Y001·121Y006(BECBLA0302)·901Y009·901Y010(QB)·901Y027', '미국': 'FRED GS3·GS5·GS10·CPIAUCNS·CPILFENS·UNRATE'},
+            '출처': {'한국': 'ECOS 721Y001·722Y001·121Y006(BECBLA0302)·901Y009·901Y010(QB)·901Y027', '미국': '국채 = 미 재무부 일별의 월평균(1990년 전은 연준 H.15 월평균), 물가·실업률 = 미 노동통계국(BLS) CUUR0000SA0·CUUR0000SA0L1E·LNS14000000. BLS.gov cannot vouch for the data or analyses derived from these data.'},
             '시작달': {k: min(maps[k]) for k in keys},
         },
         'names': {k: NAMES[k] for k in keys},

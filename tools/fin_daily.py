@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""금융지표.json 매일 갱신 (한국은행 ECOS + 미국 FRED 공개 CSV).
+"""금융지표.json 매일 갱신 (한국은행 ECOS + 미 재무부·노동통계국, tools/us_sources.py).
 
 사용: python tools/fin_daily.py market-analysis/data/금융지표.json [--alert tools/fin_alert.md]
 
 - 키는 환경변수 ECOS_KEY 에서만 읽는다. 화면·로그·파일에 키 값을 쓰지 않는다.
-- FRED 는 키가 필요 없는 공개 CSV(fredgraph.csv)를 받는다.
-- 요청은 출처 1개당 1번(ECOS 10 + FRED 6 = 16번), 요청 사이 1.1초 이상 쉰다.
+- 미국 값은 키 없이 원출처에서 받는다(국채 = 재무부 일별의 월평균, 물가·실업률 = BLS).
+- 요청은 ECOS 10번 + 재무부(받는 해마다 1번) + BLS(10년마다 1번), 요청 사이 1.1초 이상 쉰다.
 - 작업K31: 파일에 아직 없는 새 지표(NEW_OK)는 BOOT_FROM 달부터 통째로 채운다(첫 성공 때 1번만).
 - 지표마다 '파일의 마지막 달 다음 달'부터 새 값만 덧붙인다. 과거 값은 바꾸지 않는다
   (출처 수정치는 표에만 적음).
@@ -30,6 +30,8 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+import us_sources
+
 KST = timezone(timedelta(hours=9))
 GAP_SEC = 1.1          # 요청 사이 쉬는 시간
 BACK_MONTHS = 15       # 마지막 달보다 15달 앞부터 받음(전년비 계산 12달 + 겹치는 달 대조)
@@ -47,12 +49,12 @@ SRC = {
     'ecos_un':   ('ecos', '901Y027', 'I61BC/I28A'),        # 실업률(원계열)
     'ecos_kcore': ('ecos', '901Y010', 'QB'),               # 작업K31: 소비자물가지수(특수분류) 농산물및석유류제외지수(2020=100) = 한국 근원물가
     'ecos_fx':   ('ecos', '731Y004', '0000001/0000100'),   # 원/달러 매매기준율 월평균
-    'fred_GS3':  ('fred', 'GS3', None),
-    'fred_GS5':  ('fred', 'GS5', None),
-    'fred_GS10': ('fred', 'GS10', None),
-    'fred_CPI':  ('fred', 'CPIAUCNS', None),
-    'fred_UN':   ('fred', 'UNRATE', None),
-    'fred_CORE': ('fred', 'CPILFENS', None),               # 작업K31: 근원 CPI(식료품·에너지 제외, 계절조정 안 함 — 총지수 CPIAUCNS 와 같은 기준)
+    'us_3':    ('tsy', '3', None),
+    'us_5':    ('tsy', '5', None),
+    'us_10':   ('tsy', '10', None),
+    'us_CPI':  ('bls', 'CPI', None),                       # CUUR0000SA0 (계절조정 안 함)
+    'us_UN':   ('bls', 'UN', None),                        # LNS14000000 (계절조정)
+    'us_CORE': ('bls', 'CORE', None),                      # CUUR0000SA0L1E 근원(식료품·에너지 제외, 계절조정 안 함)
 }
 
 # 지표: (묶음, 이름, 출처, 만드는 법, 소수자리, 상한(종류, 값), 허용 범위, 0 허용, 기간 칸 이름)
@@ -65,18 +67,18 @@ SERIES = [
     ('한국', '국고채 10년', 'ecos_kr10', 'raw', 3, ('p', 1.0), (0, 30), False, ('top', '국고채 10년')),
     ('한국', '기준금리', 'ecos_kbr', 'raw', 2, ('p', 1.0), (0, 30), False, None),
     ('한국', '주택담보대출 금리', 'ecos_mo', 'raw', 2, ('p', 0.75), (0, 30), False, None),
-    ('미국', '미국 국채 3년', 'fred_GS3', 'raw', 2, ('p', 1.25), (0, 30), False, ('top', '미국 국채 3년')),
-    ('미국', '미국 국채 5년', 'fred_GS5', 'raw', 2, ('p', 1.25), (0, 30), False, ('top', '미국 국채 5년')),
-    ('미국', '미국 국채 10년', 'fred_GS10', 'raw', 2, ('p', 1.25), (0, 30), False, ('top', '미국 국채 10년')),
+    ('미국', '미국 국채 3년', 'us_3', 'raw', 2, ('p', 1.25), (0, 30), False, ('top', '미국 국채 3년')),
+    ('미국', '미국 국채 5년', 'us_5', 'raw', 2, ('p', 1.25), (0, 30), False, ('top', '미국 국채 5년')),
+    ('미국', '미국 국채 10년', 'us_10', 'raw', 2, ('p', 1.25), (0, 30), False, ('top', '미국 국채 10년')),
     ('돈', 'M2 총량', 'ecos_m2', 'k1000', 1, ('r', 4.0), (100, 100000), False, None),
     ('돈', 'M2 증가율', 'ecos_m2', 'yoy', 2, ('p', 2.5), (-20, 50), True, None),
     ('물가·고용', '한국 소비자물가 상승률', 'ecos_cpi', 'yoy', 2, ('p', 1.5), (-10, 30), True, ('w48', '한국 소비자물가 상승률')),
     ('물가·고용', '한국 소비자물가 월별 상승률', 'ecos_cpi', 'mom', 2, ('p', 2.0), (-3, 3), True, ('w48', '한국 소비자물가 월별 상승률')),
     ('물가·고용', '한국 실업률', 'ecos_un', 'raw', 1, ('p', 2.5), (0.1, 30), False, ('w48', '한국 실업률')),
-    ('물가·고용', '미국 소비자물가 상승률', 'fred_CPI', 'yoy', 2, ('p', 2.0), (-10, 30), True, ('w48', '미국 소비자물가 상승률')),
-    ('물가·고용', '미국 실업률', 'fred_UN', 'raw', 1, ('p', 2.0), (0.1, 30), False, ('w48', '미국 실업률')),
+    ('물가·고용', '미국 소비자물가 상승률', 'us_CPI', 'yoy', 2, ('p', 2.0), (-10, 30), True, ('w48', '미국 소비자물가 상승률')),
+    ('물가·고용', '미국 실업률', 'us_UN', 'raw', 1, ('p', 2.0), (0.1, 30), False, ('w48', '미국 실업률')),
     ('물가·고용', '한국 근원물가 상승률', 'ecos_kcore', 'yoy', 2, ('p', 1.5), (-10, 30), True, ('w48', '한국 근원물가 상승률')),
-    ('물가·고용', '미국 근원물가 상승률', 'fred_CORE', 'yoy', 2, ('p', 1.5), (-10, 30), True, ('w48', '미국 근원물가 상승률')),
+    ('물가·고용', '미국 근원물가 상승률', 'us_CORE', 'yoy', 2, ('p', 1.5), (-10, 30), True, ('w48', '미국 근원물가 상승률')),
     ('환율', '원/달러', 'ecos_fx', 'raw', 2, ('r', 8.0), (500, 3000), False, ('w48', '원/달러 환율')),
 ]
 MANUAL = [('한국', '코픽스 신규취급액'), ('한국', '코픽스 잔액')]   # 공개 API 없음(은행연합회 공시 화면) → 수동 유지
@@ -84,7 +86,7 @@ MANUAL = [('한국', '코픽스 신규취급액'), ('한국', '코픽스 잔액'
 KNOWN_GAPS = {('물가·고용', '미국 소비자물가 상승률'): {'202510', '202610'}, ('물가·고용', '미국 실업률'): {'202510'},
               ('물가·고용', '미국 근원물가 상승률'): {'202510', '202610'}}
 # 작업K31: 파일에 아직 없어도 되는 새 지표 → 처음 받는 날 BOOT_FROM 달부터 통째로 채움(그 전엔 화면에 '다음 자동 갱신부터')
-NEW_OK = {('물가·고용', '미국 근원물가 상승률'): '미국 FRED CPILFENS 근원 소비자물가지수(식료품·에너지 제외, 계절조정 안 함) 전년 같은 달 대비 % 계산'}
+NEW_OK = {('물가·고용', '미국 근원물가 상승률'): '미 노동통계국 CUUR0000SA0L1E 근원 소비자물가지수(식료품·에너지 제외, 계절조정 안 함) 전년 같은 달 대비 % 계산'}
 BOOT_FROM = '201001'
 W48 = '작업48 물가·고용·환율'
 YM_RE = re.compile(r'^\d{4}(0[1-9]|1[0-2])$')
@@ -102,11 +104,10 @@ def num(x):
 class Fetcher:
     def __init__(self, key, from_raw=None, save_raw=None):
         self.key, self.from_raw, self.save_raw = key, from_raw, save_raw
-        self.fred_key = os.environ.get('FRED_KEY', '').strip()   # 있으면 FRED 공식 API(json), 없으면 공개 CSV
         self.calls, self._last = 0, 0.0
 
     def _mask(self, s):
-        for k in (self.key, getattr(self, 'fred_key', '')):
+        for k in (self.key,):
             if k:
                 s = s.replace(k, '***')
         return s
@@ -125,7 +126,7 @@ class Fetcher:
     def get(self, name, start, end):
         """원문을 받아 {YYYYMM: 문자열 값} 과 문제 목록을 돌려줌."""
         kind, code, items = SRC[name]
-        fn = f'{name}.' + ('json' if kind == 'ecos' else 'csv')
+        fn = f'{name}.json'
         if self.from_raw:
             body = open(os.path.join(self.from_raw, fn), encoding='utf-8').read()
         else:
@@ -133,17 +134,14 @@ class Fetcher:
                 if not self.key:
                     raise RuntimeError('환경변수 ECOS_KEY 가 비어 있음')
                 url = f'https://ecos.bok.or.kr/api/StatisticSearch/{self.key}/json/kr/1/1000/{code}/M/{start}/{end}/{items}'
+                try:
+                    body = self._get(url)
+                except Exception as e:   # 오류 글에 주소(키 포함)가 섞이지 않게 가림
+                    raise RuntimeError(self._mask(f'{type(e).__name__}: {e}')) from None
+                body = self._mask(body)
             else:
-                if self.fred_key:
-                    url = (f'https://api.stlouisfed.org/fred/series/observations?series_id={code}'
-                           f'&api_key={self.fred_key}&file_type=json&observation_start={start[:4]}-{start[4:]}-01')
-                else:
-                    url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}&cosd={start[:4]}-{start[4:]}-01'
-            try:
-                body = self._get(url)
-            except Exception as e:   # 오류 글에 주소(키 포함)가 섞이지 않게 가림
-                raise RuntimeError(self._mask(f'{type(e).__name__}: {e}')) from None
-            body = self._mask(body)
+                get = us_sources.treasury_monthly if kind == 'tsy' else us_sources.bls
+                body = json.dumps(get(code, start))
             if self.save_raw:
                 os.makedirs(self.save_raw, exist_ok=True)
                 open(os.path.join(self.save_raw, fn), 'w', encoding='utf-8').write(body)
@@ -157,27 +155,8 @@ class Fetcher:
                 raise RuntimeError(f"ECOS 응답 오류 {r.get('CODE')} {r.get('MESSAGE')}")
             for r in d['StatisticSearch'].get('row', []):
                 out[str(r.get('TIME'))] = r.get('DATA_VALUE')
-        elif body.lstrip().startswith('{'):   # FRED 공식 API(json)
-            d = json.loads(body)
-            if 'observations' not in d:
-                raise RuntimeError(f"FRED 응답 오류 {d.get('error_code')} {d.get('error_message')}")
-            for r in d['observations']:
-                t = str(r.get('date', ''))
-                if not re.match(r'^\d{4}-\d{2}-\d{2}$', t):
-                    bad.append(f'날짜 형식 이상 {t!r}')
-                    continue
-                out[t[:4] + t[5:7]] = r.get('value')
-        else:
-            rows = list(csv.reader(io.StringIO(body)))
-            if not rows or len(rows[0]) < 2:
-                raise RuntimeError('FRED CSV 형식이 다름')
-            for r in rows[1:]:
-                if len(r) < 2 or not r[0]:
-                    continue
-                if not re.match(r'^\d{4}-\d{2}-\d{2}$', r[0]):
-                    bad.append(f'날짜 형식 이상 {r[0]!r}')
-                    continue
-                out[r[0][:4] + r[0][5:7]] = r[1]
+        else:   # 미국 원출처: 이미 {YYYYMM: 값}
+            out = json.loads(body)
         return out, bad
 
 
@@ -257,7 +236,7 @@ def run(args):
         try:
             vals, bad = f.get(src, start, this_ym)
         except Exception as e:
-            if src.startswith('fred'):   # 미국 FRED 는 Actions 에서 시간 초과가 잦음 → 그 줄만 건너뛰고 기존 값 유지(한국 금리 갱신은 막지 않음)
+            if src.startswith('us_'):   # 미국 원출처를 못 받으면 → 그 줄만 건너뛰고 기존 값 유지(한국 금리 갱신은 막지 않음)
                 notes.append(f'받기 건너뜀 {src}({SRC[src][1]}): {e} — 기존 값 유지, 다음 날 다시 시도')
                 continue
             problems.append(f'받기 실패 {src}({SRC[src][1]}): {e}')
@@ -277,7 +256,7 @@ def run(args):
                 clean[t] = v
         got[src] = clean
     if not args.from_raw:
-        notes.append(f'요청 {f.calls}번(ECOS {sum(1 for s in SRC if s.startswith("ecos"))} + FRED {sum(1 for s in SRC if s.startswith("fred"))})')
+        notes.append(f"요청 ECOS {f.calls}번 · 재무부 {us_sources.CALLS['treasury']}번 · BLS {us_sources.CALLS['bls']}번")
 
     plan = []
     for g, k, src, how, nd, (lt, lv), (lo, hi), zero_ok, _ in SERIES:
@@ -363,6 +342,8 @@ def run(args):
             end = max(d[g][k])
             box[per[1]][1] = int(end) if per[0] == 'top' else end
     ex['갱신일'] = today
+    if any(k.startswith('물가·고용/미국') for k in added):   # BLS 이용약관: 받은 날과 안내 문구를 남김
+        ex['미국 노동통계국(BLS) 안내'] = {'받은날': today, '문구': 'BLS.gov cannot vouch for the data or analyses derived from these data.'}
     if any(SERIES[i][8] and SERIES[i][8][0] == 'w48' and f'{SERIES[i][0]}/{SERIES[i][1]}' in added for i in range(len(SERIES))):
         ex.setdefault(W48, {})['받은날'] = today
     ex['자동 갱신(fin_daily)'] = (f'{today} 새 달 덧붙임: ' + ', '.join(f'{k.split("/", 1)[1]} {v[0]}' + (f'~{v[-1]}' if len(v) > 1 else '')
@@ -378,7 +359,7 @@ def run(args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='금융지표.json 매일 갱신(ECOS·FRED)')
+    ap = argparse.ArgumentParser(description='금융지표.json 매일 갱신(ECOS·재무부·BLS)')
     ap.add_argument('data')
     ap.add_argument('--alert', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fin_alert.md'))
     ap.add_argument('--from-raw')

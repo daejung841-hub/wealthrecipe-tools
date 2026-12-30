@@ -4,10 +4,10 @@
 사용: python tools/rates_daily.py [market-analysis/data/금리_일별.json] [--now YYYY-MM-DD]
 
 - 한국은행 ECOS 817Y002(시장금리 일별) 국고채 3·5·10년, CD 91일 4개 + 722Y001(기준금리 일별) 1개,
-  FRED_KEY 가 있으면 미국 국채 DGS3·DGS5·DGS10(FRED 공식 API) 3개를 받는다(처음이면 10.5년치 한 번에).
-  FRED_KEY 가 없거나 미국 받기만 실패하면 미국 부분은 파일에 있던 값 그대로 두고 한국 부분은 그대로 갱신한다.
-  요청은 한 번 돌 때 최대 8번(ECOS 5 + FRED 3), 요청 사이 1.1초 쉰다.
-- 키는 환경변수 ECOS_KEY / FRED_KEY 에서만 읽는다. 화면·로그·파일에 키 값을 쓰지 않는다(오류 글도 가림).
+  미국 국채 3·5·10년(미 재무부 일별, 키 없음, tools/us_sources.py)을 받는다(처음이면 10.5년치 한 번에).
+  미국 받기만 실패하면 미국 부분은 파일에 있던 값 그대로 두고 한국 부분은 그대로 갱신한다.
+  요청은 ECOS 5번 + 재무부(받는 해마다 1번), 요청 사이 1.1초 쉰다.
+- 키는 환경변수 ECOS_KEY 에서만 읽는다. 화면·로그·파일에 키 값을 쓰지 않는다(오류 글도 가림).
 - 파일이 있으면 '마지막 날 − 45일'부터만 받아 겹치는 날을 대조한다.
   · 파일의 마지막 5영업일 값은 ECOS 가 고칠 수 있어 새 값으로 바꾸고 로그에 남긴다.
   · 그보다 앞선 날 값이 다르면(0.0005 넘게) → 검사 실패.
@@ -26,6 +26,8 @@ import sys
 import time
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+
+import us_sources
 
 try:
     sys.stdout.reconfigure(encoding='utf-8')
@@ -51,14 +53,13 @@ KR = [  # 키, 이름, 817Y002 항목코드
 US = [('DGS3', '미국 국채 3년'), ('DGS5', '미국 국채 5년'), ('DGS10', '미국 국채 10년')]
 
 ECOS_KEY = os.environ.get('ECOS_KEY', '').strip()
-FRED_KEY = os.environ.get('FRED_KEY', '').strip()
-CALLS = {'ecos': 0, 'fred': 0}
+CALLS = {'ecos': 0}
 _last = [0.0]
 
 
 def mask(s):
     s = str(s)
-    for k in (ECOS_KEY, FRED_KEY):
+    for k in (ECOS_KEY,):
         if k:
             s = s.replace(k, '***')
     return s
@@ -95,25 +96,6 @@ def ecos(stat, item, start, end):
             out[t] = round(float(v), 3)
         except (TypeError, ValueError):
             continue   # '-' 또는 빈 값 = 그날 값 없음
-    return out
-
-
-def fred(sid, start):
-    s = f'{start[:4]}-{start[4:6]}-{start[6:]}'
-    url = (f'https://api.stlouisfed.org/fred/series/observations?series_id={sid}'
-           f'&api_key={FRED_KEY}&file_type=json&observation_start={s}')
-    d = json.loads(mask(get(url, 'fred')))
-    if 'observations' not in d:
-        raise RuntimeError(f"FRED 응답 오류 {sid} {d.get('error_code')} {d.get('error_message')}")
-    out = {}
-    for r in d['observations']:
-        t = str(r.get('date', ''))
-        if len(t) != 10 or t[4] != '-' or t[7] != '-':
-            raise RuntimeError(f'FRED 날짜 형식 이상 {sid} {t!r}')
-        try:
-            out[t.replace('-', '')] = round(float(r.get('value')), 2)
-        except (TypeError, ValueError):
-            continue   # '.' = 휴장
     return out
 
 
@@ -251,30 +233,27 @@ def main():
             base = {'changes': changes, 'last': [bd[-1], braw[bd[-1]]]}
 
         us_maps, us_note = None, None
-        if FRED_KEY:
-            ustart = (ymd(pdate(us_old['dates'][-1]) - timedelta(days=OVERLAP_DAYS))
-                      if us_old and us_old['dates'][0] <= ymd(pdate(cut) + timedelta(days=BACKFILL_SLACK)) else cut)
-            try:
-                um, up = {}, []
-                for sid, nm in US:
-                    new = fred(sid, ustart)
-                    if not new:
-                        up.append(f'{nm} 받은 값이 0개')
-                    um[sid] = merge(nm, to_map(us_old, sid), new, up, revs, 0.0, 10.0)
-                if up:
-                    us_note = f'미국 값 검사 {len(up)}건 걸림 — 미국만 파일 값 그대로: ' + ' / '.join(up[:5])
-                else:
-                    us_maps = um
-            except Exception as e:
-                us_note = '미국 받기 실패 — 미국만 파일 값 그대로: ' + mask(e)
-        else:
-            us_note = 'FRED_KEY 없음 — 미국 일별은 파일에 있던 값 그대로'
+        ustart = (ymd(pdate(us_old['dates'][-1]) - timedelta(days=OVERLAP_DAYS))
+                  if us_old and us_old['dates'][0] <= ymd(pdate(cut) + timedelta(days=BACKFILL_SLACK)) else cut)
+        try:
+            um, up = {}, []
+            for sid, nm in US:
+                new = us_sources.treasury_daily(sid[3:], ustart)
+                if not new:
+                    up.append(f'{nm} 받은 값이 0개')
+                um[sid] = merge(nm, to_map(us_old, sid), new, up, revs, 0.0, 10.0)
+            if up:
+                us_note = f'미국 값 검사 {len(up)}건 걸림 — 미국만 파일 값 그대로: ' + ' / '.join(up[:5])
+            else:
+                us_maps = um
+        except Exception as e:
+            us_note = '미국 받기 실패 — 미국만 파일 값 그대로: ' + mask(e)
     except Exception as e:
         print('[rates_daily] 받기 실패 — 파일 그대로 두고 끝냄:', mask(e))
-        print('[rates_daily] 요청 수 ECOS', CALLS['ecos'], '· FRED', CALLS['fred'])
+        print('[rates_daily] 요청 수 ECOS', CALLS['ecos'], '· 재무부', us_sources.CALLS['treasury'])
         return 0
 
-    print('[rates_daily] 요청 수 ECOS', CALLS['ecos'], '· FRED', CALLS['fred'])
+    print('[rates_daily] 요청 수 ECOS', CALLS['ecos'], '· 재무부', us_sources.CALLS['treasury'])
     if us_note:
         print('[rates_daily]', us_note)
     for r in revs:
@@ -304,7 +283,7 @@ def main():
             '용도': '시황(market-analysis/지역분석.html) 멀티 차트 옆 작은 일별 금리 차트 — tools/rates_daily.py 가 매일 갱신',
             '단위': '연 %, 일별(영업일). 기준금리는 바뀐 날 목록 [날짜, 이전, 이후]',
             '출처': {'kr': 'ECOS 817Y002 시장금리(일별)', 'base': 'ECOS 722Y001 0101000 한국은행 기준금리(일별)',
-                     'us': 'FRED DGS3·DGS5·DGS10(일별, 공식 API)'},
+                     'us': '미 재무부 Daily Treasury Par Yield Curve Rates 3·5·10년(일별)'},
             '항목코드': {k: code for k, _, code in KR},
             '보관': f'최근 약 {KEEP_DAYS}일',
         },

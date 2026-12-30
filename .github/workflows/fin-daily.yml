@@ -1,6 +1,6 @@
 # 금융지표 매일 자동 갱신 — 켜짐(12/17, 대표님 요청)
 # 필요한 것: 저장소 Settings → Secrets and variables → Actions 의 ECOS_KEY
-# 하는 일: tools/fin_daily.py 가 ECOS·FRED 에서 새 달 값만 받아 금융지표.json 에 덧붙임.
+# 하는 일: tools/fin_daily.py 가 ECOS·미 재무부·BLS 에서 새 달 값만 받아 금융지표.json 에 덧붙임.
 #   - 값 검사에 걸리거나 받기에 실패하면 → 스크립트가 실패 코드로 끝남 → 커밋 단계 건너뜀(파일·라이브 그대로),
 #     이유는 Actions 실행 화면의 'fin-alert' 묶음 파일과 로그에 남음(실패 메일도 옴).
 #   - 새 달이 없으면 파일을 쓰지 않으므로 커밋도 없음.
@@ -23,11 +23,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: ECOS·FRED 받아 금융지표 갱신(값 검사 포함)
+      - name: ECOS·재무부·BLS 받아 금융지표 갱신(값 검사 포함)
         id: fin
         env:
           ECOS_KEY: ${{ secrets.ECOS_KEY }}
-          FRED_KEY: ${{ secrets.FRED_KEY }}
         run: python tools/fin_daily.py market-analysis/data/금융지표.json --alert "$RUNNER_TEMP/fin_alert.md"
       - name: 모음표 전세대출·주담대 금리 빈칸 채우기(새 달만, 기존 값 안 바꿈)
         if: success()
@@ -39,15 +38,13 @@ jobs:
         continue-on-error: true
         env:
           ECOS_KEY: ${{ secrets.ECOS_KEY }}
-          FRED_KEY: ${{ secrets.FRED_KEY }}
         run: python tools/rates_daily.py market-analysis/data/금리_일별.json
       - name: 긴 기간(15년·20년·전체) 월별 금리·거시지표
-        # 금리_월별_장기.json 만 씀(화면 [15년]·[20년]·[전체]). 파일에 없는 계열(처음 도는 날의 미국 FRED 계열 포함)은 1989년부터 한 번에 채우고, 그 뒤엔 마지막 달 -15달부터만 받음.
+        # 금리_월별_장기.json 만 씀(화면 [15년]·[20년]·[전체]). 파일에 없는 계열(처음 도는 날의 미국 계열 포함)은 1989년부터 한 번에 채우고, 그 뒤엔 마지막 달 -15달부터만 받음.
         # 실패·값 이상이면 파일 그대로 두고 0으로 끝남(+continue-on-error) → 위 갱신·커밋에 영향 없음.
         continue-on-error: true
         env:
           ECOS_KEY: ${{ secrets.ECOS_KEY }}
-          FRED_KEY: ${{ secrets.FRED_KEY }}
         run: python tools/rates_long.py market-analysis/data/금리_월별_장기.json
       - name: 멈춘 이유 남기기(실패했을 때만)
         if: failure()
