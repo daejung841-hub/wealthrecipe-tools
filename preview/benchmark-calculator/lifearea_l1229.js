@@ -1,13 +1,13 @@
 // 작업162(12-29 시험): 지도 [생활권 보기] — 생활권마다 범위(색 영역)와 이름, 누르면 구성원 단지와 동네 대장 금·은·동(구 대장 포함).
 // 묶음·순위는 급지표·지도 별과 같은 자료만 씀: daejang_l1229.json(m[id].s·r·g·z·zk) + 지도자료_202612/lifearea_l1229.json(구성원, build_daejang_l1229.js가 함께 만듦). 따로 계산하지 않음.
 (function () {
-  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1230e';
+  const URL_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_l1229.json?v=1230f';
   // 작업211: 생활권 범위 도형(지상철·하천·폭 35m 이상 도로를 따라 자름, 송도는 공구 구역). 못 읽으면 예전 볼록 다각형
-  const GEO_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_geo_l1230.json?v=1230e';
+  const GEO_ = '../preview/benchmark-calculator/지도자료_202612/lifearea_geo_l1230.json?v=1230f';
   // 작업166 후속: 생활권 설명(zone_desc) — 못 읽어도 생활권 보기는 그대로
   const DIR_ = '../preview/benchmark-calculator/지도자료_202612/';
   let DESC = null, GEO = null, LM = null;
-  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=1230e', GEO_, DIR_ + 'landmark_l1230.json?v=1230e'].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g, m]) => { DESC = d; GEO = g; LM = m; }, () => {});
+  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=1230f', GEO_, DIR_ + 'landmark_l1230.json?v=1230f'].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g, m]) => { DESC = d; GEO = g; LM = m; }, () => {});
   const NAMED_Z = 12, DONG_Z = 13, NAME1_Z = 14;
   const COL = ['#D9480F', '#5F3DC4', '#0B7285', '#C2255C', '#2B8A3E', '#1864AB', '#8F5B00', '#862E9C'];
   const V = { on: false, d: null, wait: null, layers: [], sel: null };
@@ -52,12 +52,17 @@
     V.g = V.d.a.map((a) => {
       const zone = a.k[0] === 'Z', name = a.k.slice(2);
       const mem = a.mem.map(([id, p]) => by.has(id) ? { it: by.get(id), p, m: M[id] || null } : null).filter(Boolean);
-      if (!mem.length) return null;
-      const lat = mem.reduce((s, x) => s + x.it.lat, 0) / mem.length, lng = mem.reduce((s, x) => s + x.it.lng, 0) / mem.length;
+      // 작업211f: 거래 단지가 없는 생활권(방화뉴타운)은 구역 도형 가운데에 이름을 둠
+      let pts = mem.map(x => [x.it.lng, x.it.lat]);
+      if (!mem.length) { const sh = zone && GEO && GEO[a.k] && GEO[a.k][0]; if (!sh) return null; pts = (typeof sh[0][0] === 'number' ? sh : sh[0]).slice(1); }
+      const lat = pts.reduce((s, p) => s + p[1], 0) / pts.length, lng = pts.reduce((s, p) => s + p[0], 0) / pts.length;
       const top = mem.filter(x => x.m && x.m.s && x.m.z === name).sort((x, y) => (x.m.r || x.m.s) - (y.m.r || y.m.s));
       return { k: a.k, zone, name, label: zone ? name : name.split(' ').pop(), where: zone ? '' : name.split(' ').slice(0, -1).join(' '), mem, lat, lng, top };
     }).filter(Boolean);
-    let ci = 0; V.g.forEach(g => { g.col = g.zone ? COL[ci++ % COL.length] : '#6B7280'; });
+    // 작업211f: 가까운(약 2.5km) 생활권끼리는 다른 색 — 같은 색이 맞붙으면 하나로 겹쳐 보임
+    const done = []; V.g.forEach(g => { if (!g.zone) { g.col = '#6B7280'; return; }
+      const near = done.map(q => [Math.hypot(q.lat - g.lat, (q.lng - g.lng) * .8), q.col]).filter(x => x[0] < .03).sort((a, b) => a[0] - b[0]);
+      const use = near.map(x => x[1]); g.col = COL.find(c => !use.includes(c)) || COL.slice().sort((a, b) => use.indexOf(b) - use.indexOf(a))[0]; done.push(g); });
     V.gn = items.length; V.gm = M; return V.g;
   }
   // 동떨어진 단지(가운데에서 먼 것) 빼고 볼록 다각형. 점이 적으면 작은 원

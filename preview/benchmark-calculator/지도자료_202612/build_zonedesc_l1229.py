@@ -28,7 +28,10 @@ EL = js(os.path.join(SITE, '지도자료_202609', '학구도', 'school_elem_2026
 out = {}
 for z in Z:
     nm = z['name']; M = [by[i] for i in LA.get(nm, []) if i in by]
-    if not M: continue
+    if not M:   # 작업211f: 거래 단지가 없는 생활권은 손글만
+        W = TXT.get(nm, {})
+        if W.get('f'): out[nm] = {'t': [W['f']] + (['랜드마크 · ' + ' · '.join(W['l'])] if W.get('l') else []) + ['개발·입주 · ' + x for x in W.get('p', [])], 's': '브이월드 지구단위계획구역 · 개발·입주 일정(2026-12 기준 보도·공고)'}
+        continue
     # 역: 도보 15분(직선거리 환산) 안 단지의 가장 가까운 역, 세대수 많은 순 2곳
     st = collections.Counter(); ln = {}
     for x in M:

@@ -116,6 +116,7 @@ if (process.env.RULE166) fs.writeFileSync(process.env.RULE166, JSON.stringify({ 
 // 9차: 지도 [생활권 보기]용 구성원 목록 — 위 별을 매긴 것과 똑같은 묶음(이름 있는 생활권, 없으면 법정동). 순위·메달은 daejang_l1229.json을 그대로 읽음
 const mem = new Map();
 A.forEach(x => { const zz = zoneOf.get(x.id), k = zz ? 'Z:' + zz.z : 'D:' + dk(x.dong || x.gu); (mem.get(k) || mem.set(k, []).get(k)).push([x.id, x.p84 || 0]); });
+for (const z of Z) if (z.m && !mem.has('Z:' + z.name)) mem.set('Z:' + z.name, []);   // 작업211f: 거래 단지가 없는 생활권(땅만)
 const LA = path.join(path.dirname(OUT), '지도자료_202612', 'lifearea_l1229.json');
 if (fs.existsSync(path.dirname(LA))) fs.writeFileSync(LA, JSON.stringify({ meta: { made: out.meta.made, n: mem.size, zones: [...mem.keys()].filter(k => k[0] === 'Z').length }, a: [...mem].map(([k, v]) => ({ k, mem: v.sort((a, b) => b[1] - a[1]) })) }));
 const nG = Object.values(M).filter(v => v.g).length, nS = [1, 2, 3].map(k => Object.values(M).filter(v => v.s === k).length);

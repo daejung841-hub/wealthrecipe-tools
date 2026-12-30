@@ -21,6 +21,7 @@ def school_rings(sido,name):
     return out
 SCH={z['name']:school_rings(*z['school']) for z in load(W+'named_zone_l1229.json')['zones'] if z.get('school')}
 R={'rail':8,'river':2,'road':1}
+KIND={z['name']:z.get('kind') for z in load(W+'named_zone_l1229.json')['zones']}
 EXPL={z['name'] for z in load(W+'named_zone_l1229.json')['zones'] if z.get('m')}
 def cut(g):
     for k,(parts,tree) in B.items():
@@ -56,24 +57,29 @@ for f in load('uq153.json'):
         g=pr(shape(f['geometry']))
         if g.area>=10000: GR.append(g)
 GT=STRtree(GR)
-def ungreen(g):
-    hit=[GR[i] for i in GT.query(g,predicate='intersects')]
+def ungreen(g,least=0):
+    hit=[GR[i] for i in GT.query(g,predicate='intersects') if GR[i].area>=least]
     return g.difference(unary_union([h.intersection(box_(*g.bounds)) for h in hit])) if hit else g
 def box_(x0,y0,x1,y1): return Polygon([(x0-60,y0-60),(x1+60,y0-60),(x1+60,y1+60),(x0-60,y1+60)])
 AREA={k:unary_union([make_valid(Polygon([m(x,y) for x,y in r])) for r in v]) for k,v in load(W+'zone_area_l1230.json').items()}
 def line(c): return [[round(x/KX,5),round(y/KY,5)] for x,y in c.coords]
-def rings(p): return [line(p.exterior)]+[line(h) for h in p.interiors if Polygon(h).area>3000]
-shapes={}; NAMES={k[2:]:k for k in (a['k'] for a in LA['a']) if k[0]=='Z'}
+def rings(p): return [line(p.exterior)]+[line(h) for h in p.interiors if Polygon(h).area>150]
+out_empty=[]; shapes={}; NAMES={k[2:]:k for k in (a['k'] for a in LA['a']) if k[0]=='Z'}
 for n,a in enumerate(LA['a']):
     k=a['k']; z=k[0]=='Z'
     ids=[x[0] for x in a['mem'] if x[0] in P]
-    if not ids: continue
+    if not ids and k[2:] not in AREA: out_empty.append(k); continue
     if k[2:] in FIX['rings']: shapes[k]=(unary_union([make_valid(Polygon([m(x,y) for x,y in r])) for r in FIX['rings'][k[2:]]]),ids); continue
     if k[2:] in SCH: shapes[k]=(ungreen(unary_union([make_valid(Polygon([m(x,y) for x,y in r])) for r in SCH[k[2:]]])),ids); continue   # 작업211b: 학교군 경계(녹지만 뺌)
     area=AREA.get(k[2:]) if z else None
-    if len(ids)>2 and area is None and not (z and k[2:] in EXPL): ids=[i for i in ids if min(math.dist(P[i],P[j]) for j in ids if j!=i)<=600] or ids
-    foot=unary_union([Point(P[i]).buffer(150,quad_segs=3) for i in ids]).buffer(160,quad_segs=3).buffer(-160,quad_segs=3)
-    g=ungreen(cut(foot))
+    if len(ids)>2 and area is None and not (z and k[2:] in EXPL): ids=[i for i in ids if by[i]['units']>=1000 or min(math.dist(P[i],P[j]) for j in ids if j!=i)<=600] or ids
+    # 작업211f(12-30 대표님): 택지·신도시는 단지 사이 작은 공원을 지구 안으로 두고(5ha 넘는 녹지만 뺌) 더 넓게 이어 붙임. 1,000세대 넘는 단지는 단지 땅(세대당 45㎡ 원)을 녹지 빼기에서 지킴
+    big_=z and KIND.get(k[2:]) in ('택지지구','신도시')
+    c_=260 if big_ else 160
+    foot=unary_union([Point(P[i]).buffer(150,quad_segs=3) for i in ids]).buffer(c_,quad_segs=3).buffer(-c_,quad_segs=3)
+    g=ungreen(cut(foot),50000 if big_ else 0)
+    core=[Point(P[i]).buffer(math.sqrt(by[i]['units']*45/math.pi),quad_segs=6) for i in ids if by[i]['units']>=1000]
+    if core: g=unary_union([g]+[p for c in core for p in parts(ungreen(cut(c),80000)) if p.geom_type=='Polygon' and p.distance(c.centroid)<60])
     keep=[p for p in parts(g) if p.geom_type=='Polygon' and any(p.distance(Point(P[i]))<60 for i in ids)]
     if area is not None:
         keep+=[p for p in parts(cut(area) if k[2:]!='송도' else area) if p.geom_type=='Polygon' and p.area>3000]
@@ -88,11 +94,13 @@ done=[]; DT=None
 out={}; area_ha={}
 for k in order:
     g,ids=shapes[k]
+    g=unary_union([Polygon(p.exterior,[h for h in p.interiors if Polygon(h).area>20000]) for p in parts(g) if p.geom_type=='Polygon'])   # 2ha 안 되는 구멍은 메움(단지 안 공원·길)
+    g=make_valid(g.simplify(6))   # 작업211f: 단순화를 먼저 하고 뺀다(빼고 나서 단순화하면 테두리가 다시 겹침)
     near_=[d for d in done if d.intersects(g)]
-    if near_: g=g.difference(unary_union(near_))
-    g=make_valid(g.simplify(6))
+    if near_: g=make_valid(g.difference(unary_union(near_).buffer(1.5,quad_segs=1)))
     ps=[p for p in parts(g) if p.geom_type=='Polygon' and (p.area>6000 or (p.area>1500 and any(p.distance(Point(P[i]))<60 for i in ids)))]
-    if not ps: continue
+    if not ps: out[k]=[]; continue   # 빈 목록: 지도가 옛 볼록 다각형을 대신 그려 겹치는 일이 없게
     done+=ps; out[k]=[rings(p) for p in ps]; area_ha[k]=round(sum(p.area for p in ps)/1e4)
+for k in out_empty: out[k]=[]
 json.dump(out,open(W+'lifearea_geo_l1230.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 import os; print('areas',len(out),'KB',os.path.getsize(W+'lifearea_geo_l1230.json')//1024)
