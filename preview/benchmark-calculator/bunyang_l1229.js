@@ -2,7 +2,7 @@
 // 자료 = 지도자료_202612/bunyang_map_l1229b.json(청약홈 공개자료, build_bunyang162.py). 가격 순위·판정·메달과 섞지 않음. 적혀 있지 않은 것은 비워 둠.
 (function () {
   const DIR = '../preview/benchmark-calculator/지도자료_202612/';
-  const URL_ = DIR + 'bunyang_map_l1229b.json?v=1229b', ZONE_PAGE = '../preview/redevelopment-list/재개발_목록표.html';
+  const URL_ = DIR + 'bunyang_map_l1229b.json?v=1230a', ZONE_PAGE = '../preview/redevelopment-list/재개발_목록표.html';
   const Z_MIN = 12, PAGE = 60;
   // 10차: 1순위 청약 경쟁률(build_cmpet163.py). 접수 < 일반공급 = 미달, 자료 없으면 지도·목록은 비움
   const CMP_URL = DIR + 'bunyang_cmpet_l1229.json?v=1229a'; let C = { d: {} };
@@ -45,6 +45,7 @@
   .fx-bp .tg{display:inline-block;font-size:10px;font-weight:800;color:#06543E;background:#E6F6EF;border-radius:5px;padding:0 5px;margin-right:4px}
   .fx-bp .tg.z{color:#1E3A8A;background:#E8EEFF}.fx-bp .tg.c{color:#9A3412;background:#FFEDD5}.fx-bp .tg.u{color:#4B5563;background:#E5E7EB}
   .fx-bp h4{margin:12px 0 0;font-size:12.5px;color:#06543E}
+  .fx-bun.rg i{color:#06543E;background:rgba(255,255,255,.82);border:1.5px dashed #0B7A5A}.fx-bun.rg i u{color:#9A3412}.fx-bun.rg span{font-weight:700;border-style:dashed;background:rgba(255,255,255,.82)}
   .fx-bun i u{text-decoration:none;margin-left:3px;color:#FFE08A}
   .fx-bp .more{width:100%;margin-top:8px;border:1px solid #0B7A5A;background:#fff;color:#0B7A5A;border-radius:8px;font:700 12px inherit;padding:8px;cursor:pointer}
   .fx-bp dl{display:grid;grid-template-columns:84px 1fr;gap:4px 8px;margin:10px 0 0;font-size:12px}.fx-bp dt{color:#6B7280}.fx-bp dd{margin:0;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}.fx-bp dd small{display:block;font-weight:500;color:#6B7280}
@@ -58,6 +59,8 @@
     if (!B.wait) B.wait = Promise.all([fetch(URL_).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), fetch(CMP_URL).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, c]) => { if (c) C = c; B.cmpOk = !!c; d.list.forEach((o, i) => { o.i = i; }); B.d = d; return d; }, e => { B.wait = null; throw e; });
     return B.wait;
   }
+  // 작업209: ap 0 = 공고의 지번·도로명, 1·2·4 = 위치 대략(연한 점선 표시), 3 = 지도에 없음
+  const rough = (o) => o.ap === 1 || o.ap === 2 || o.ap === 4;
   const hidden = () => !B.on || host.flowOn() || A.cxHidden() || host.boss();
   // ---------- 지도 표시: 새 공고부터 자리를 잡고, 이름이 겹치면 '분양'만, 표시끼리 겹치면 한 묶음(분양 N) ----------
   function draw() {
@@ -84,7 +87,7 @@
         if (!hit(box)) { boxes.push(box); nm = '<span>' + esc(t) + '</span>'; }
       }
       const many = g.list.length > 1; many ? B.groups++ : B.shown++;
-      const mk = new NV.Marker({ map, position: new NV.LatLng(g.o.lat, g.o.lng), zIndex: 90, title: many ? g.list.map(o => o.n).join(', ') : g.o.n, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-bun" data-bun="${g.o.i}"><i>${many ? '분양 ' + g.list.length : '분양' + (tagTx(g.o) ? '<u>' + tagTx(g.o) + '</u>' : '')}</i>${nm}</div>` } });
+      const mk = new NV.Marker({ map, position: new NV.LatLng(g.o.lat, g.o.lng), zIndex: 90, title: many ? g.list.map(o => o.n).join(', ') : g.o.n, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-bun${g.list.every(rough) ? ' rg' : ''}" data-bun="${g.o.i}"><i>${many ? '분양 ' + g.list.length : '분양' + (tagTx(g.o) ? '<u>' + tagTx(g.o) + '</u>' : '')}</i>${nm}</div>` } });
       NV.Event.addListener(mk, 'click', () => many ? openList(g.list) : openOne(g.o));
       B.m.push(mk);
     });
@@ -111,7 +114,7 @@
     return `<div class="nt">${L.length.toLocaleString('ko-KR')}곳 · ${SORTS[B.sort][0]}</div>` + L.slice(0, B.n).map(o => {
       const head = B.sort === 'new' ? o.d.slice(0, 4) + '년 ' + (+o.d.slice(5, 7)) + '월 공고' : B.sort === 'move' ? (o.mv ? o.mv.slice(0, 4) + '년 입주 예정' : '입주 시기 없음') : o.r;
       const h = head !== last ? `<div class="nt"><b>${esc(head)}</b></div>` : ''; last = head;
-      return h + `<button type="button" class="it" data-i="${o.i}"><b>${esc(o.n)}</b><small>${esc(o.r + ' ' + place(o))} · ${o.hh.toLocaleString('ko-KR')}세대 · ${range(o) || '분양가 없음'}</small><small>공고 ${ym(o.d)} · 입주 ${o.mv ? esc(o.mv.slice(2)) : '—'}${o.lat == null ? ' · 지도 위치 없음' : ''}</small>${tagTx(o) ? '<span class="tg ' + (tagTx(o) === '미달' ? 'u">1순위 미달' : 'c">경쟁률 ' + tagTx(o)) + '</span>' : ''}${o.biz ? '<span class="tg">' + esc(o.biz) + '</span>' : ''}${o.z ? '<span class="tg z">재개발 목록표</span>' : ''}</button>`;
+      return h + `<button type="button" class="it" data-i="${o.i}"><b>${esc(o.n)}</b><small>${esc(o.r + ' ' + place(o))} · ${o.hh.toLocaleString('ko-KR')}세대 · ${range(o) || '분양가 없음'}</small><small>공고 ${ym(o.d)} · 입주 ${o.mv ? esc(o.mv.slice(2)) : '—'}${o.lat == null ? ' · 지도 위치 없음' : rough(o) ? ' · 위치 대략' : ''}</small>${tagTx(o) ? '<span class="tg ' + (tagTx(o) === '미달' ? 'u">1순위 미달' : 'c">경쟁률 ' + tagTx(o)) + '</span>' : ''}${o.biz ? '<span class="tg">' + esc(o.biz) + '</span>' : ''}${o.z ? '<span class="tg z">재개발 목록표</span>' : ''}</button>`;
     }).join('') + (L.length > B.n ? `<button type="button" class="more" data-more="1">더 보기 (${(L.length - B.n).toLocaleString('ko-KR')}곳 남음)</button>` : '');
   }
   function openList(only) {
@@ -139,10 +142,10 @@
     const p = panel(), prev = fromList ? p.querySelector('.bd') : null; if (prev) B.top = prev.scrollTop;
     if (!fromList) B.back = null; else B.back = B.only;
     const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : `<dt>${k}</dt><dd><small>공고에 없음</small></dd>`;
-    const where = o.ap === 0 ? '' : o.ap === 1 ? '지도 위치는 법정동 중심(대략)' : o.ap === 2 ? '지도 위치는 재개발 구역 중심(대략)' : '번지·동이 적혀 있지 않아 지도에는 표시하지 않음';
+    const where = o.ap === 0 ? '' : o.ap === 4 ? "위치 대략: 공고가 '일원·여러 필지'라 대표 지번에 표시" : o.ap === 1 ? '위치 대략: 법정동 가운데에 표시(지번으로 못 찾음)' : o.ap === 2 ? '위치 대략: 재개발 구역 점에 표시' : '공고 주소로 자리를 정할 수 없어 지도에는 표시하지 않음';
     p.innerHTML = `<header>${fromList ? '<button type="button" class="bk" data-back="1" aria-label="목록으로">‹ 목록</button>' : ''}<b>${esc(o.n)}</b><button type="button" data-x="1" aria-label="닫기">✕</button></header>
       <div class="bd"><dl>
-      ${row('위치', esc(o.a) + (where ? '<small>' + where + '</small>' : ''))}
+      ${row('위치', esc(o.a) + (o.pn ? '<small>위치 대략: ' + esc(o.pn) + '</small>' : where ? '<small>' + where + '</small>' : ''))}
       ${row('사업 유형', o.biz ? esc(o.biz) + '<small>근거: ' + esc(o.bs) + '</small>' : '')}
       ${row('원래 부지·지구', o.site ? esc(o.site) + '<small>공고의 위치 표기 그대로</small>' : '')}
       ${row('총 공급', o.hh.toLocaleString('ko-KR') + '세대' + (o.kind ? ' · ' + esc(o.kind) : '') + (o.more ? '<small>같은 단지의 다른 공고 ' + o.more + '건</small>' : ''))}
