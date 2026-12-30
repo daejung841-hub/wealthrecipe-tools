@@ -53,6 +53,21 @@ def series(ids, per, need=20):
             yoy[q] = statistics.median(r) - 1 if len(r) >= 5 and n[q] >= need else None
     return yoy, idx, n
 
+def price(ids, raw):
+    """작업197o: 생활권 평당가(만원/전용평) = 단지마다 그 분기까지 4분기 거래의 중앙값, 그 중앙값"""
+    per = []
+    for i in ids:
+        v = collections.defaultdict(list)
+        for t in raw[i]: v[t[0] // 100 * 4 + (t[0] % 100 - 1) // 3].append(t[4] / t[2] * 3.3058)
+        per.append(v)
+    out = []
+    for q in QS:
+        if q < FIRST: continue
+        k = q // 10 * 4 + q % 10 - 1
+        a = [statistics.median(x) for x in ([y for j in range(k - 3, k + 1) for y in v.get(j, [])] for v in per) if x]
+        out.append(round(statistics.median(a)) if a else None)
+    return out
+
 def events(yoy, idx, n):
     R_, H, peak, low, lowq, down = [], [], idx[QS[0]], None, None, False
     best, lastH = idx[QS[0]], -99
@@ -79,13 +94,15 @@ def main():
         yoy, _, n = series(ids, per, 10)
         dong[code] = {'y': [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs], 'n': [n[q] for q in qs]}
     ev, gy = {}, {}
+    pr = {k: price(v, D['raw']) for k, v in D['grp'].items() if len(v) >= 3}
+    pr['X:오류온수'] = price([i for c in ('11530108', '11530109', '11530110') for i in D['dong'].get(c, [])], D['raw'])
     for key, ids in D['grp'].items():
         if len(ids) < 3: continue
         yoy, idx, n = series(ids, per)
         gy[key] = [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs]
         R_, H = events(yoy, idx, n)
         if R_ or H: ev[key] = {'R': R_, 'H': H}
-    json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('dong', len(dong), 'groups with events', len(ev))
     for q in qs:
         print(q, 'R', sum(1 for e in ev.values() for x in e['R'] if x[0] == q), 'H', sum(1 for e in ev.values() for x in e['H'] if x[0] == q), 'dong%', sum(1 for d in dong.values() if d['y'][qs.index(q)] is not None), end='; ')

@@ -56,7 +56,7 @@
   // 7차 5: 생활권 장면(대표님 12-29) — 영상(재생) 없이 분기 손잡이만. 멀리 = 큰 생활권 45곳, 확대 13부터 = 생활권·법정동 445곳
   const LC_ON = !/[?&]흐름=구/.test(location.search) && !/[?&]flow=sgg/.test(location.search);
   const LC_URL = DIR + 'flow_lc_b_l1230.json?v=1230a', LC_Z = 13;
-  const H_URL = DIR + 'flow_h_l1230.json?v=1230a';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
+  const H_URL = DIR + 'flow_h_l1230.json?v=1230o';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);
@@ -636,26 +636,42 @@
   }
   // 잠실(엘스·리센츠·트리지움) → 반포·개포 회복: 바닥 22년 4분기(잠실)·23년 1분기(반포·개포 대장 단지), 3% 반등은 같은 분기 (결과_197n.md)
   const OWN_R = { '20232': { hub: [['H:잠실', 'H:반포·잠원'], ['H:잠실', 'H:개포·일원']], area: [['Z:잠실', 'Z:반포(재건축)'], ['Z:잠실', 'Z:개포지구']] }, '20233': { hub: [], area: [['Z:잠실', 'M:반포']] } };
+  // ---- 작업197o(12-30): 낮은 급지 → 높은 급지 화살표는 긋지 않음(신고가·회복 공통). 급지 = 출발지가 오른 분기의 평당가, 도착지가 출발지의 110% 이하일 때만. ----
+  // 대표님이 이름으로 말한 화살표는 규칙에 걸려도 남김(결과_197o.md에 두 평당가를 적음)
+  const KEEP = new Set(['20263:D:41210:광명동>X:개봉남', '20263:H:광명동>X:개봉남', '20263:Z:신정뉴타운>X:개봉북', '20263:H:신정뉴타운>X:개봉북',
+    '20264:M:개봉·고척>X:오류온수', '20264:H:개봉·고척>X:오류온수', '20264:D:41210:광명동>D:41192:중동', '20264:H:광명동>D:41192:중동',
+    '20232:H:잠실>H:반포·잠원', '20232:H:잠실>H:개포·일원', '20232:Z:잠실>Z:반포(재건축)', '20232:Z:잠실>Z:개포지구', '20233:Z:잠실>M:반포']);
+  function tierOK(x, y, Q, kind){
+    if (KEEP.has(Q + ':' + x + '>' + y)) return true;
+    const id = (i) => i.startsWith('X:개봉') ? (A.map().getZoom() < LC_Z ? 'H:개봉·고척' : 'M:개봉·고척') : i;
+    const a = F.lc.areas.find(k => k.id === id(x)) || F.lc.hubs.find(k => k.id === id(x)) || {}, e = F.h.ev[id(x)] || { R: [], H: [] };
+    const qs = (kind === 'R' ? e.R.map(k => k[0]) : e.H.map(k => k[0]).concat([a.L, a.A].filter(Boolean).map(lcQof))).filter(k => k <= Q), oq = qs.length ? Math.max(...qs) : Q;   // 출발지가 (그 종류로) 오른 가장 가까운 분기
+    const i = F.h.meta.quarters.indexOf(oq), po = (F.h.p[id(x)] || [])[i], pd = (F.h.p[id(y)] || [])[i];
+    return po != null && pd != null && pd <= po * 1.1;
+  }
   function lcSet(){
     const hub = A.map().getZoom() < LC_Z, q = +F.qk, L0 = hub ? F.lc.hubs : F.lc.areas;
     let set;
     if (q >= 20231) set = addArrows(lcBase());
     else { const h = evArrows('H', q, L0, hub); set = { hub, L: L0, sc: { o: h.ids, n: [], ar: h.ar, old: true } }; }
+    const ar0 = set.sc.ar, ar1 = ar0.filter(x => tierOK(x[0], x[1], q, 'H'));
     const R = evArrows('R', q, L0, hub), by = new Map(set.L.map(a => [a.id, a]));
     const own = ((OWN_R[F.qk] || {})[hub ? 'hub' : 'area'] || []).filter(([x, y]) => by.has(x) && by.has(y) && (inView(by.get(x)) || inView(by.get(y)))).map(([x, y]) => [x, y, Math.round(km2(by.get(x), by.get(y)) * 10) / 10]);
-    const rar = own.concat(R.ar.filter(x => !own.some(o => o[1] === x[1]) && by.has(x[0]) && by.has(x[1])));
+    const rar0 = own.concat(R.ar.filter(x => !own.some(o => o[1] === x[1]) && by.has(x[0]) && by.has(x[1]))), rar = rar0.filter(x => tierOK(x[0], x[1], q, 'R'));
+    // 화살표를 뺀 도착지(다른 들어오는 화살표 없음)는 제 원만: 신고가 = '상승 이어감', 회복 = '회복'
+    const inc = new Set(ar1.concat(rar).map(x => x[1])), up = [...new Set(ar0.map(x => x[1]))].filter(i => !inc.has(i));
     // 원이 너무 많아지지 않게: 화살표 양 끝 + 거래 많은 순 10곳만 원, 나머지는 점
     const end = new Set(rar.flatMap(x => [x[0], x[1]]));
     const rest = R.ids.filter(i => !end.has(i)).sort((x, y) => evq(y, 'R', q)[3] - evq(x, 'R', q)[3]);
-    const r = [...new Set(rar.map(x => x[1]).concat([...end].filter(i => evq(i, 'R', q)), rest.slice(0, Math.max(0, 10 - end.size))))];
-    set.sc = Object.assign({}, set.sc, { r, rar, rdot: rest });
+    const r = [...new Set(rar0.map(x => x[1]).concat([...end].filter(i => evq(i, 'R', q)), rest.slice(0, Math.max(0, 10 - end.size))))];
+    set.sc = Object.assign({}, set.sc, { r, rar, rdot: rest.filter(i => !r.includes(i)), ar: ar1, up });
     const uq = (AR, i) => [...new Set(AR.map(x => by.get(x[i])).filter(Boolean).map(a => a.n))];
     const part = (nm, AR, cnt) => AR.length ? nm + ' ' + uq(AR, 0).slice(0, 2).join(', ') + ' → ' + uq(AR, 1).slice(0, 3).join(', ') : cnt ? nm + ' ' + cnt + '곳' : '';
     const t = [part('신고가', set.sc.ar, set.sc.o.length + set.sc.n.length), part('회복', rar, R.ids.length)].filter(Boolean).join(' · ');
     set.sc.tx = lcQt(F.qk) + ': ' + (t || '이 화면에서 새로 오른 곳 없음');
     // 지난 분기 화살표(옅게)
     const Q = lcQs(), pq = Q[Q.indexOf(F.qk) - 1];
-    if (pq){ const p = +pq; set.prevAr = p >= 20231 ? (hub ? (F.lc.hscenes[pq] || { ar: [] }).ar : lcView(pq).ar) : evArrows('H', p, L0, hub).ar; set.prevR = evArrows('R', p, L0, hub).ar; }
+    if (pq){ const p = +pq; set.prevAr = p >= 20231 ? (hub ? (F.lc.hscenes[pq] || { ar: [] }).ar : lcView(pq).ar) : evArrows('H', p, L0, hub).ar; set.prevR = evArrows('R', p, L0, hub).ar; set.prevAr = set.prevAr.filter(x => tierOK(x[0], x[1], p, 'H')); set.prevR = set.prevR.filter(x => tierOK(x[0], x[1], p, 'R')); }
     else { set.prevAr = []; set.prevR = []; }
     return set;
   }
@@ -680,7 +696,7 @@
     const map = A.map(), NV = A.NV(), pr = map.getProjection(), v = A.view(), zm = map.getZoom();
     const { hub, L, sc, prevAr, prevR } = lcSet(), by = new Map(L.map(a => [a.id, a])), q = +F.qk, qi = lcQs().indexOf(F.qk);
     const inV = (a) => a.lat > v.sw.lat() - .05 && a.lat < v.ne.lat() + .05 && a.lng > v.sw.lng() - .05 && a.lng < v.ne.lng() + .05;
-    const oS = new Set(sc.o), nS = new Set(sc.n), rS = new Set(sc.r), rdS = new Set(sc.rdot), srcS = new Set(sc.ar.concat(sc.rar).map(x => x[0]).filter(id => !oS.has(id) && !nS.has(id) && !rS.has(id)));
+    const oS = new Set(sc.o), nS = new Set(sc.n), rS = new Set(sc.r), rdS = new Set(sc.rdot), upS = new Set(sc.up), srcS = new Set(sc.ar.concat(sc.rar).map(x => x[0]).filter(id => !oS.has(id) && !nS.has(id) && !rS.has(id)));
     const lastQ = (a) => { const e = F.h.ev[a.id] || { R: [], H: [] }, c = e.R.concat(e.H).map(x => x[0]).concat([a.L, a.A].filter(Boolean).map(lcQof)).filter(x => x < q); return c.length ? Math.max(...c) : q; };
     const gyOf = (a) => { const g = F.h.gy[a.id]; return g ? g[F.h.meta.quarters.indexOf(q)] : null; };
     const qd = (m) => { const k = lcQof(m); return k == null ? null : k <= q; };
@@ -694,6 +710,7 @@
       else if (oS.has(a.id)){ cls = 'o'; D = 54; t2 = sc.old ? '신고가' : a.t2 || '대장만 신고가'; }
       else if (rS.has(a.id)){ cls = 'r'; D = 48; t2 = '회복'; }
       else if (srcS.has(a.id)){ cls = 's'; D = 44; const lq = lastQ(a); t2 = '먼저 ' + String(lq).slice(2, 4) + '.' + String(lq).slice(4) + 'Q'; }
+      if (upS.has(a.id) && (cls === 'o' || cls === 'n')) t2 = '상승 이어감';
       if (cls){ D = Math.round(D * big); const fs = D < 50 || a.n.length > 6 ? ' style="font-size:10.5px"' : '';
         const qq = cls === 's' ? lastQ(a) : q, gy = gyOf(a);
         cc.push({ a, pos, qq, gy, Dm: D, x0: o.x, y0: o.y, x: o.x, y: o.y, w: cls === 'n' ? .5 : cls === 'o' ? .6 : 1, z: cls === 'n' ? 48 : cls === 'o' ? 47 : cls === 'r' ? 46 : 44,
@@ -809,7 +826,7 @@
     const ar = sc.ar.map(x => [by.get(x[0]), by.get(x[1])]).filter(x => x[0] && x[1]), cn = F.cumN || { up: 0, down: 0, few: 0 };
     const row = (h, b) => b ? `<div class="k"><h4>${h}</h4>${b}</div>` : '';
     c.innerHTML = `<button type="button" class="hd" aria-expanded="${!!F.kc}"><b>${ph ? s.slice(2, 4) + '.' + s.slice(4) + 'Q' : lcQt(F.qk)}</b><span>${F.kc ? '접기 ▴' : '핵심어 ▾'}</span></button>` + (F.kc ? `<div class="bd">`
-      + row('동네 전체로 번짐', names(sc.n)) + row(sc.old ? '신고가' : '대장만 신고가', names(sc.o.filter(i => sc.old || !(by.get(i) || {}).t2))) + row('신고가 거래 늘어남', sc.old ? '' : names(sc.o.filter(i => (by.get(i) || {}).t2))) + row('회복', names(sc.r))
+      + row('동네 전체로 번짐', names(sc.n.filter(i => !sc.up.includes(i)))) + row(sc.old ? '신고가' : '대장만 신고가', names(sc.o.filter(i => !sc.up.includes(i) && (sc.old || !(by.get(i) || {}).t2)))) + row('신고가 거래 늘어남', sc.old ? '' : names(sc.o.filter(i => !sc.up.includes(i) && (by.get(i) || {}).t2))) + row('상승 이어감', names(sc.o.concat(sc.n).filter(i => sc.up.includes(i)))) + row('회복', names(sc.r))
       + row('방향(먼저 → 이번)', ar.slice(0, 5).map(([a, b]) => `<p>${esc(a.n)} → <b>${esc(b.n)}</b></p>`).join(''))
       + row('회복 방향', sc.rar.slice(0, 5).map(x => `<p>${esc(by.get(x[0]).n)} → <b>${esc(by.get(x[1]).n)}</b></p>`).join(''))
       + (sc.n.length || sc.o.length || ar.length || sc.r.length ? '' : '<div class="k">이 화면에서 새로 오른 곳 없음</div>')
