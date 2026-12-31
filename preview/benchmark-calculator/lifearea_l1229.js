@@ -57,7 +57,7 @@
       if (!mem.length) { const sh = zone && GEO && GEO[a.k] && GEO[a.k][0]; if (!sh) return null; pts = (typeof sh[0][0] === 'number' ? sh : sh[0]).slice(1); }
       const lat = pts.reduce((s, p) => s + p[1], 0) / pts.length, lng = pts.reduce((s, p) => s + p[0], 0) / pts.length;
       const top = mem.filter(x => x.m && x.m.s && x.m.z === name).sort((x, y) => (x.m.r || x.m.s) - (y.m.r || y.m.s));
-      return { k: a.k, zone, name, label: zone ? name : name.split(' ').pop(), where: zone ? '' : name.split(' ').slice(0, -1).join(' '), mem, lat, lng, top };
+      return { k: a.k, zone, name, label: zone ? (name === '장위뉴타운' ? '장위뉴타운 생활권' : name) : name.split(' ').pop(), where: zone ? '' : name.split(' ').slice(0, -1).join(' '), mem, lat, lng, top };
     }).filter(Boolean);
     // 작업211f: 가까운(약 2.5km) 생활권끼리는 다른 색 — 같은 색이 맞붙으면 하나로 겹쳐 보임
     const done = []; V.g.forEach(g => { if (!g.zone) { g.col = '#6B7280'; return; }
