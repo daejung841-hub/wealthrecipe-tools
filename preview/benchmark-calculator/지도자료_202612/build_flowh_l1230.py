@@ -108,38 +108,33 @@ def events(yoy, idx, n):
     return [e for e in R_ if e[0] >= FIRST], [e for e in H if e[0] >= FIRST]
 
 def cards(D, per, qs):
-    """작업197r: 원 말풍선 카드 — 생활권마다 분기별 거래·신고가 거래, 평당가 높은 단지 8곳(분기별 거래·신고가·전년 대비).
-       신고가 거래 = 같은 단지·같은 면적의 앞 분기까지(2006년~) 최고가를 넘은 거래."""
+    """작업197r·t: 원 카드·더 보기 자료. 생활권마다 분기별 거래·신고가 거래 수와 단지 목록(평당가 높은 순).
+       단지마다 [이름, 대표 전용㎡(2013년부터 가장 많이 거래된 면적), {분기 번호(0=2006년 1분기): 그 분기 마지막 거래가(만원)}].
+       가격이 음수 = 그 거래가 신고가(2006년부터 그 거래 전까지 같은 단지·같은 전용면적 최고가를 넘음).
+       '전 → 후'와 오름폭은 화면에서 이 값 두 개로 계산."""
     one = {}
     for i, rows in D['raw'].items():
-        best, byq = {}, collections.defaultdict(list)
-        for t in rows: byq[t[0] // 100 * 10 + (t[0] % 100 - 1) // 3 + 1].append(t)
+        best, byq, rq = {}, collections.Counter(), {}
+        cnt = collections.Counter(round(t[2]) for t in rows if t[0] >= 201301) or collections.Counter(round(t[2]) for t in rows)
+        rep = cnt.most_common(1)[0][0] if cnt else 0
         hi = collections.Counter()
-        for q in sorted(byq):
-            now = {}
-            for t in byq[q]:
-                a = round(t[2])
-                if a in best and t[4] > best[a]: hi[q] += 1
-                now[a] = max(now.get(a, 0), t[4])
-            for a, v in now.items(): best[a] = max(best.get(a, 0), v)
+        for t in sorted(rows, key=lambda t: (t[0], t[1])):
+            q = t[0] // 100 * 10 + (t[0] % 100 - 1) // 3 + 1
+            a = round(t[2]); new = a in best and t[4] > best[a]
+            byq[q] += 1; hi[q] += new
+            best[a] = max(best.get(a, 0), t[4])
+            if a == rep: rq[QS.index(q)] = -t[4] if new else t[4]
         last = [t[4] / t[2] * 3.3058 for t in rows if t[0] >= 202501]
-        one[i] = (byq, hi, statistics.median(last) if last else 0)
+        one[i] = (byq, hi, statistics.median(last) if last else 0, rep, rq)
     grp = dict(D['grp'])
     grp['X:오류온수'] = [i for c in ('11530108', '11530109', '11530110') for i in D['dong'].get(c, [])]
-    G, used = {}, set()
+    G, C, no = {}, [], {}
     for k, ids in grp.items():
         if len(ids) < 3 and not k.startswith('X:'): continue
-        top = sorted(ids, key=lambda i: -one[i][2])[:8]
-        used |= set(top)
-        G[k] = {'t': [sum(len(one[i][0].get(q, ())) for i in ids) for q in qs], 'h': [sum(one[i][1][q] for i in ids) for q in qs], 'c': top}
-    C = {}
-    for i in used:
-        pairs = per[i][0]
-        y = []
-        for q in qs:
-            r = [s[q] / s[q - 10] for s in pairs.values() if q in s and q - 10 in s]
-            y.append(round((statistics.median(r) - 1) * 100) if r else None)
-        C[i] = [D['nm'][i][0], [len(one[i][0].get(q, ())) for q in qs], [one[i][1][q] for q in qs], y]
+        order = sorted(ids, key=lambda i: -one[i][2])
+        for i in order:
+            if i not in no: no[i] = len(C); C.append([D['nm'][i][0], one[i][3], one[i][4]])
+        G[k] = {'t': [sum(one[i][0][q] for i in ids) for q in qs], 'h': [sum(one[i][1][q] for i in ids) for q in qs], 'a': [no[i] for i in order]}
     json.dump({'g': G, 'c': C}, open(os.path.join(HERE, 'flow_c_l1231.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('cards', len(G), len(C))
 
