@@ -144,6 +144,7 @@
   .cm84-basis{font-size:12px;color:var(--cm-faint);margin-left:auto;min-width:0;flex:1 1 280px;text-align:right}
   .cm84-basis.cm84-bsrc99{font-size:10.5px;flex:0 1 auto;margin-left:0}   /* 묶음 L99A: 행정구역 경계 출처 */
   .cm84-legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--cm-sub)}
+  .cm84-zsrc{font-size:10.5px;line-height:1.35;color:var(--cm-faint)}.cm84-zsrc[hidden]{display:none}
   .cm84-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
   .cm84-main{position:relative;height:min(72vh,760px);min-height:420px;border:1px solid var(--cm-line);border-radius:12px;overflow:hidden;display:flex;background:#fff}
   .cm84-map{flex:1;min-width:0;position:relative}
@@ -902,7 +903,7 @@
     const st = document.createElement('style'); st.id = 'cm84Css'; st.textContent = CSS; document.head.appendChild(st);
     const l85 = isL85();
     sec.innerHTML = `<div class="cm84">
-      <div class="cm84-bar"><div class="cm84-legend" id="cm84Legend"></div><span class="cm84-basis" id="cm84Basis">가격 34평 기준</span><span class="cm84-basis cm84-bsrc99" id="cm84Bsrc99" hidden><button type="button" class="i99" title="${esc(L99A_MAP.src)}" aria-label="행정구역 경계 출처">경계 ⓘ</button></span></div>
+      <div class="cm84-bar"><div class="cm84-legend" id="cm84Legend"></div><span class="cm84-basis" id="cm84Basis">가격 34평 기준</span><span class="cm84-zsrc" id="cm84ZSrc" hidden>구역선 출처: 서울특별시 서울 열린데이터광장(정비구역·서울플랜+) · 국토교통부 브이월드 등</span><span class="cm84-basis cm84-bsrc99" id="cm84Bsrc99" hidden><button type="button" class="i99" title="${esc(L99A_MAP.src)}" aria-label="행정구역 경계 출처">경계 ⓘ</button></span></div>
       <div class="cm84-main${leftPanelOn() ? ' left84' : ''}">
         <div class="cm84-search" id="cm84Search"><div class="qbox"><input id="cm84Q" type="search" placeholder="단지명·동 이름으로 찾기" autocomplete="off" aria-label="단지 검색"><button type="button" class="qx" id="cm84Qx" aria-label="지우기" hidden>✕</button></div>
           ${l85 ? '<button type="button" class="tb flt" id="cm84Flt" aria-pressed="false" aria-haspopup="dialog" hidden>필터<b></b></button>' : ''}
@@ -2206,6 +2207,7 @@
     loadZones().then(drawZones, () => { zonesOn = false; zoneLoad = null; b.setAttribute('aria-pressed', 'false'); b.hidden = true; });
   }
   function drawZones(){
+    const zsrc = root.querySelector('#cm84ZSrc'); if (zsrc) zsrc.hidden = !(zonesOn && ZD);   // 구역선 출처 줄: 선을 켠 동안만
     zMarks.forEach(m => m.setMap(null)); zMarks = [];
     if (!map || !ZD || !zonesOn || map.getZoom() < ZONE_MIN_ZOOM){ zPolys.forEach(p => p.setMap(null)); return; }
     const v = view(), zm = map.getZoom(), vis = (bb) => !(bb.n < v.sw.lat() || bb.s > v.ne.lat() || bb.e < v.sw.lng() || bb.w > v.ne.lng());

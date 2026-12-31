@@ -163,7 +163,7 @@
   function init(api, h) {
     A = api; host = h;
     if (!document.getElementById('fxLaCss')) document.head.insertAdjacentHTML('beforeend', '<style id="fxLaCss">' + CSS + '</style>');
-    A.mapEl.insertAdjacentHTML('beforeend', '<div id="fxLaLg" class="fx-lg2" hidden><span><i class="z"></i>손으로 정한 생활권(실선)</span><span><i class="d"></i>법정동(점선, 확대 13부터)</span><span>누르면 단지·대장</span><span style="font-weight:600;color:#6B7280">경계 자료: 브이월드·© OpenStreetMap·학구도안내서비스</span><button type="button" aria-label="생활권 보기 끄기">✕</button></div>');
+    A.mapEl.insertAdjacentHTML('beforeend', '<div id="fxLaLg" class="fx-lg2" hidden><span><i class="z"></i>손으로 정한 생활권(실선)</span><span><i class="d"></i>법정동(점선, 확대 13부터)</span><span>누르면 단지·대장</span><span style="font-weight:600;color:#6B7280">경계 자료: 서울특별시 서울 열린데이터광장(정비구역·서울플랜+)·국토교통부 브이월드·© OpenStreetMap·학구도안내서비스</span><button type="button" aria-label="생활권 보기 끄기">✕</button></div>');
     A.mapEl.querySelector('#fxLaLg button').addEventListener('click', (e) => { e.stopPropagation(); set(false); });
     return { draw, set, open, state: V, get on() { return V.on; } };
   }
