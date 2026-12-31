@@ -158,6 +158,10 @@ def main():
     for code, ids in gus.items():   # 작업197p: 구·시 상승률(말풍선용)
         yoy, _, n = series(ids, per, 10)
         gu[code] = {'y': [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs], 'n': [n[q] for q in qs]}
+    sd = {}
+    for code in ('11', '41', '28'):   # 작업197s: 서울·경기·인천 전체(말풍선의 비교값)
+        yoy, _, n = series([i for c, ids in gus.items() if c.startswith(code) for i in ids], per, 10)
+        sd[code] = {'y': [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs], 'n': [n[q] for q in qs]}
     ev, gy = {}, {}
     pr = {k: price(v, D['raw']) for k, v in D['grp'].items() if len(v) >= 3}
     pr['X:오류온수'] = price([i for c in ('11530108', '11530109', '11530110') for i in D['dong'].get(c, [])], D['raw'])
@@ -167,7 +171,7 @@ def main():
         gy[key] = [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs]
         R_, H = events(yoy, idx, n)
         if R_ or H: ev[key] = {'R': R_, 'H': H}
-    json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr, 'gu': gu, 'geo': geo}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr, 'gu': gu, 'sd': sd, 'geo': geo}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     cards(D, per, qs)
     print('dong', len(dong), 'groups with events', len(ev))
     for q in qs:

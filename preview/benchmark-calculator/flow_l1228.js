@@ -56,7 +56,7 @@
   // 7차 5: 생활권 장면(대표님 12-29) — 영상(재생) 없이 분기 손잡이만. 멀리 = 큰 생활권 45곳, 확대 13부터 = 생활권·법정동 445곳
   const LC_ON = !/[?&]흐름=구/.test(location.search) && !/[?&]flow=sgg/.test(location.search);
   const LC_URL = DIR + 'flow_lc_b_l1230.json?v=1230a', LC_Z = 13;
-  const H_URL = DIR + 'flow_h_l1230.json?v=1231q', C_URL = DIR + 'flow_c_l1231.json?v=1231r';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
+  const H_URL = DIR + 'flow_h_l1230.json?v=1231s', C_URL = DIR + 'flow_c_l1231.json?v=1231r';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);
@@ -809,11 +809,16 @@
   // ---- 작업197p(12-30): 구 위에 올리면(폰은 누르면) 그 구의 전년 같은 분기 대비·거래 수. 동 숫자는 화면에 쓰지 않음 ----
   function hideTip(){ const t = A.mapEl.querySelector('#fxTip'); if (t) t.hidden = true; }
   // 작업197r: 동·구 이름표 위에 올렸을 때만(폰은 누르면) — 넓게 볼 때는 구, 확대 13부터는 그 동의 값
+  // 작업197s: 말풍선 아래 작게 — 같은 분기 시·도 전체, 동이면 그 시·군·구도(모두 전년 같은 분기 대비)
+  function cmpLine(k, i, gn){
+    const p = (d) => d && d.y[i] != null ? sg(d.y[i]) : '거래 적음', s = k.slice(0, 2);
+    return `<div style="font-size:11px;font-weight:600;color:#6B7280">${{ 11: '서울', 41: '경기', 28: '인천' }[s] || '시·도'} 전체 ${p((F.h.sd || {})[s])}${k.length === 5 ? '' : ` · ${esc(gn || '시·군·구')} ${p(F.h.gu[k.slice(0, 5)])}`}</div>`;
+  }
   function showTip(el){
     const k = el.dataset.k, i = F.h.meta.quarters.indexOf(+F.qk), isGu = k.length === 5, d = (isGu ? F.h.gu : F.h.dong)[k], f = F.emd.get(k); if (!d || !f) return hideTip();
     let t = A.mapEl.querySelector('#fxTip'); if (!t){ A.mapEl.insertAdjacentHTML('beforeend', '<div class="fx-tip" id="fxTip" role="tooltip" hidden></div>'); t = A.mapEl.querySelector('#fxTip'); }
     const y = d.y[i], n = d.n[i], g = (A.BD().sgg || []).find(x => x.code === k.slice(0, 5)), gn = g ? g.name.split(' ').pop() : '';
-    t.innerHTML = `<b>${esc(isGu ? (g ? g.name : f.name) : (gn + ' ' + f.name).trim())}</b>${y == null ? '<em class="dn" style="color:#495057">거래 적음</em>' : `<em class="${y < 0 ? 'dn' : ''}">${sg(y)}</em>`} <small>(전년 같은 분기 대비)</small><br>${lcQt(F.qk)} 거래 ${n.toLocaleString('ko-KR')}건`;
+    t.innerHTML = `<b>${esc(isGu ? (g ? g.name : f.name) : (gn + ' ' + f.name).trim())}</b>${y == null ? '<em class="dn" style="color:#495057">거래 적음</em>' : `<em class="${y < 0 ? 'dn' : ''}">${sg(y)}</em>`} <small>(전년 같은 분기 대비)</small><br>${lcQt(F.qk)} 거래 ${n.toLocaleString('ko-KR')}건${cmpLine(k, i, gn)}`;
     t.hidden = false;
     const mr = A.mapEl.getBoundingClientRect(), r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight, x = r.left + r.width / 2 - mr.left, y0 = r.top - mr.top;
     t.style.left = Math.round(Math.max(w / 2 + 4, Math.min(mr.width - w / 2 - 4, x))) + 'px';
