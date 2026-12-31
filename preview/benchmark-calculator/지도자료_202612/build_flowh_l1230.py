@@ -140,6 +140,9 @@ def cards(D, per, qs):
 
 def main():
     D = load()
+    # 작업197x(12-31 대표님): 개봉·고척의 남·북은 1호선(경인선) 선로 위·아래 단지를 따로 셈(지도 선로 기준, 남 9 · 북 나머지). 화살표 계산(ev)에는 넣지 않음
+    D['grp']['X:개봉남'] = ['개봉동아이파크', '개봉이편하우스5단지', '두산-구로구', '삼환-구로구', '현대-구로구', '현대홈타운2단지', '영화아이닉스_13745', '개봉동대상_851', '개봉동-삼호_840']
+    D['grp']['X:개봉북'] = [i for i in D['grp']['M:개봉·고척'] if i not in D['grp']['X:개봉남']]
     per = {i: quarterly(r) for i, r in D['raw'].items()}
     qs = [q for q in QS if q >= FIRST]
     dong = {}
@@ -165,7 +168,7 @@ def main():
         yoy, idx, n = series(ids, per)
         gy[key] = [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs]
         R_, H = events(yoy, idx, n)
-        if R_ or H: ev[key] = {'R': R_, 'H': H}
+        if (R_ or H) and not key.startswith('X:개봉'): ev[key] = {'R': R_, 'H': H}
     json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr, 'gu': gu, 'sd': sd, 'geo': geo}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     cards(D, per, qs)
     print('dong', len(dong), 'groups with events', len(ev))

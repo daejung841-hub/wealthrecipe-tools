@@ -56,7 +56,7 @@
   // 7차 5: 생활권 장면(대표님 12-29) — 영상(재생) 없이 분기 손잡이만. 멀리 = 큰 생활권 45곳, 확대 13부터 = 생활권·법정동 445곳
   const LC_ON = !/[?&]흐름=구/.test(location.search) && !/[?&]flow=sgg/.test(location.search);
   const LC_URL = DIR + 'flow_lc_b_l1230.json?v=1230a', LC_Z = 13;
-  const H_URL = DIR + 'flow_h_l1230.json?v=1231s', C_URL = DIR + 'flow_c_l1231.json?v=1231t';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
+  const H_URL = DIR + 'flow_h_l1230.json?v=1231x', C_URL = DIR + 'flow_c_l1231.json?v=1231x';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);
@@ -614,7 +614,7 @@
   const lcQof = (m) => m ? Math.floor(m / 100) * 10 + Math.floor(((m % 100) - 1) / 3) + 1 : null;
   // ---- 작업197l(12-30): 실거래로 확인한 화살표만 더함 (근거 = 작업197 결과_197l.md — 도착지에 출발 분기와 같거나 뒤 분기에 전 분기보다 3% 넘게 오름 또는 신고가 거래 20% 이상, 거래 20건 이상) ----
   // 26.3Q 개봉 남(1호선 아래) 신고가 38/55건 · 개봉 북 44/124건, +6.8% / 26.4Q 부천 중동 73/339건. 개봉→온수는 아래 세 동 묶음으로.
-  const GB_HALF = [['X:개봉북', '개봉 북', 37.50207, 126.85745], ['X:개봉남', '개봉 남', 37.48932, 126.85657]];   // 개봉·고척을 1호선 선로로 나눈 단지들의 가운데
+  const GB_HALF = [['X:개봉북', '개봉 북', 37.5024, 126.85808], ['X:개봉남', '개봉 남', 37.48988, 126.85508]];   // 개봉·고척을 1호선 선로로 나눈 단지들의 가운데
   // 작업197m(12-30): 26.4Q 개봉→온수는 세 동 묶음(오류·온수·궁동, 200세대 이상 11단지)으로. 26.4Q 신고가 12/49건, 회복 0.900→0.941. 값은 생활권 자료와 같은 셈(build_flowlc_b_l1230.py calc).
   const ONSU = Object.assign({"id":"X:오류온수","n":"오류·온수·궁동","gu":"구로구","dongs":["궁동","오류동","온수동"],"k":11,"em":["11530108","11530109","11530110"],"lat":37.49425,"lng":126.8397,"lead":["온수힐스테이트","영풍마드레빌","오류동푸르지오"],"L":null,"A":null,"s":[0.906,0.9,0.81,0.759,0.759,0.758,0.791,0.824,0.848,0.833,0.843,0.843,0.846,0.854,0.832,0.826,0.826,0.823,0.823,0.823,0.841,0.847,0.819,0.804,0.82,0.803,0.786,0.805,0.805,0.798,0.798,0.797,0.82,0.839,0.829,0.84,0.84,0.844,0.891,0.884,0.872,0.906,0.906,0.906,0.9,0.947,0.941,0.941],"ls":[0.903,null,0.81,0.759,0.759,0.744,0.753,0.779,0.803,0.818,0.8,0.824,0.806,0.826,0.803,0.825,0.825,0.788,0.788,0.824,0.841,0.824,0.805,0.771,0.788,0.771,0.781,0.791,0.791,0.796,0.799,0.786,0.787,0.774,0.811,0.835,0.835,0.834,0.882,0.871,0.847,0.897,0.906,0.906,0.95,0.944,0.941,0.941],"dq":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.0]}, { t2: '신고가 늘어남' });
   function addArrows(set){
@@ -740,7 +740,7 @@
   function hideMore(){ const c = document.getElementById('fxMore'); if (c) c.hidden = true; F.moreQ = null; }
   // 더 보기: 오름폭 순 10곳(1년 넘게 거래가 비었던 곳과 한쪽 거래가 없는 곳은 뒤로)
   function moreList(a){
-    const g = F.c.g[(a.par || a).id], j = qiOf(+F.qk), P = g.a.map(x => pair(F.c.c[x], j));
+    const g = F.c.g[a.id], j = qiOf(+F.qk), P = g.a.map(x => pair(F.c.c[x], j));
     const rank = (o) => o.r == null ? 2 : j - o.bj > 7 ? 1 : 0;
     const L = P.slice().sort((x, y) => rank(x) - rank(y) || (rank(x) < 2 ? y.r - x.r : (y.a != null) - (x.a != null))).slice(0, 10);
     let el = document.getElementById('fxMore'); if (!el){ document.body.insertAdjacentHTML('beforeend', '<div class="fx-more" id="fxMore" hidden></div>'); el = document.getElementById('fxMore'); shield(el); document.addEventListener('pointerdown', (e) => { if (F.moreQ && !el.contains(e.target)) hideMore(); }, true); }
@@ -754,11 +754,11 @@
     if (!F.c){ if (!F.cl) F.cl = fetch(C_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { F.c = d; }, () => { F.cl = null; });
       F.cl.then(() => { if (F.c && F.ccOn === a.id) circleCard(a, hub, k); }); return; }
     let el = A.mapEl.querySelector('#fxCc'); if (!el){ A.mapEl.insertAdjacentHTML('beforeend', '<div class="fx-ccd" id="fxCc" hidden></div>'); el = A.mapEl.querySelector('#fxCc'); }
-    const q = +F.qk, i = F.h.meta.quarters.indexOf(q), ph = innerWidth < 768, id = (a.par || a).id, g = F.c.g[id]; if (!g) return hideCircle();
+    const q = +F.qk, i = F.h.meta.quarters.indexOf(q), ph = innerWidth < 768, id = a.id, g = F.c.g[id]; if (!g) return hideCircle();
     const qt = (x) => String(x).slice(2, 4) + '.' + String(x).slice(4) + 'Q', pc = (y) => y == null ? '' : `<em class="${y < 0 ? 'dn' : ''}">${sg(y)}</em>`;
     const y = F.h.gy[id] ? F.h.gy[id][i] : null, rv = evq(id, 'R', q), BD = A.BD(), code = ((a.par || a).em || [''])[0].slice(0, 5), gu = F.h.gu[code], gf = (BD.sgg || []).find(f => f.code === code);
     let rec = rv ? `바닥(${qt(rv[1])})에서 <em>+${Math.round(rv[2] * 100)}%</em> 회복` : '';
-    if (!rec && q >= 20231 && a.s){ const M = F.lc.meta.months, end = Math.floor(q / 10) * 100 + (q % 10) * 3; let j = -1; M.forEach((m, n) => { if (m <= end && a.s[n] != null) j = n; }); if (j >= 0) rec = `2021~22 전고점의 <em>${Math.round(a.s[j] * 100)}%</em>`; }
+    if (!rec && q >= 20231 && a.s && !a.par){ const M = F.lc.meta.months, end = Math.floor(q / 10) * 100 + (q % 10) * 3; let j = -1; M.forEach((m, n) => { if (m <= end && a.s[n] != null) j = n; }); if (j >= 0) rec = `2021~22 전고점의 <em>${Math.round(a.s[j] * 100)}%</em>`; }
     const j = qiOf(q), top = g.a.map(x => F.c.c[x]).filter(c => c[2][j] != null).slice(0, 5).map(c => pair(c, j));
     el.innerHTML = `<div class="h"><b>${esc(a.n)}</b><small>${lcQt(F.qk)}</small>${ph ? '<button type="button" aria-label="닫기">✕</button>' : ''}</div>`
       + `<div class="r">이 곳 전년 대비 ${y == null ? '<span>거래 적음</span>' : pc(y)}${gu && gf ? ` · ${esc(gf.name.split(' ').pop())} 전체 ${gu.y[i] == null ? '<span>거래 적음</span>' : pc(gu.y[i])}` : ''}</div>`
