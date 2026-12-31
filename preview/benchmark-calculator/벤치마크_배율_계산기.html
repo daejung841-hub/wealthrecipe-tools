@@ -2497,6 +2497,16 @@ const dashLegendPluginL46 = {
     (chart.data.datasets || []).forEach(d => { if (Array.isArray(d.borderDash) && d.borderDash.length && d.pointStyle == null) d.pointStyle = 'line'; });
   }
 };
+// CSS zoom으로 작게 보이는 화면(지도 왼쪽 패널 .pz) 안 그래프: Chart.js는 화면 px(offsetX)를 그래프 px로 읽어 마우스와 어긋난다 → 화면 px ÷ 배율로 다시 계산
+const chartScaleL165 = (chart) => { const r = chart.canvas.getBoundingClientRect(); return r.width && Math.abs(r.width - chart.width) >= 1 ? chart.width / r.width : 1; };
+const zoomPointerPluginL165 = {
+  id: 'zoomPointerL165',
+  beforeEvent(chart, args){
+    const e = args.event, n = e && e.native; if (!n || args.replay || e.x == null || !chart.canvas) return;
+    const t = (n.touches && n.touches[0]) || (n.changedTouches && n.changedTouches[0]) || n, k = chartScaleL165(chart); if (k === 1 || t.clientX == null) return;
+    const r = chart.canvas.getBoundingClientRect(); e.x = (t.clientX - r.left) * k; e.y = (t.clientY - r.top) * k; args.inChartArea = chart.isPointInArea(e);
+  }
+};
 const chartExternalTooltipPlugin = {
   id: 'chartExternalTooltipBox',
   afterInit(chart){ ensureChartExtTooltipBox(chart); },
@@ -2506,6 +2516,7 @@ const chartExternalTooltipPlugin = {
 };
 if (window.Chart && Chart.register && Chart.defaults && Chart.defaults.plugins && Chart.defaults.plugins.tooltip){
   Chart.register(chartExternalTooltipPlugin);
+  Chart.register(zoomPointerPluginL165);
   Chart.register(dashLegendPluginL46);   // 묶음 L46
   Chart.register(crossLinePluginL85);   // 묶음 L85_CROSS(꺼져 있으면 아무것도 안 함)
   if (Array.isArray(Chart.defaults.events) && Chart.defaults.events.indexOf('touchend') < 0) Chart.defaults.events = Chart.defaults.events.concat('touchend');   // 손가락을 떼면 최근 시점으로
@@ -16678,7 +16689,7 @@ function wirePeriodSliderL40(chart, base, comps, field){
 }
 function pixelIndexFromEvent(chart, clientX){
   const rect = chart.canvas.getBoundingClientRect();
-  const px = clientX - rect.left;
+  const px = (clientX - rect.left) * chartScaleL165(chart);
   const idx = chart.scales.x.getValueForPixel(px);
   const n = chart.data.labels.length;
   // 묶음 L40: 표시 기간을 줄였으면 보이는 범위 안에서만 고른다(전체 기간이면 0~n-1로 지금과 같음)
@@ -16695,9 +16706,9 @@ function wireDragSelect(chart, wrapEl, boxEl, resultEl, opts){
   const canvasEl = chart.canvas;
 
   function setBox(x1, x2){
-    const r = wrapEl.getBoundingClientRect();
-    const left = Math.max(0, Math.min(x1, x2) - r.left);
-    const width = Math.abs(x2 - x1);
+    const r = wrapEl.getBoundingClientRect(), k = chartScaleL165(chart);
+    const left = Math.max(0, Math.min(x1, x2) - r.left) * k;
+    const width = Math.abs(x2 - x1) * k;
     boxEl.style.left = left+'px';
     boxEl.style.width = width+'px';
     boxEl.hidden = false;
