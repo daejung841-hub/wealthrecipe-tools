@@ -981,7 +981,7 @@
   const addr = g.jb ? esc(g.jb) : "지번 정보 없음";
   el.innerHTML = `<div class="t"><b>${esc(g.dn || g.n)}</b><span class="gtag">지도에 아직 없음</span><button type="button" class="x" aria-label="닫기">×</button></div>`
    + `<div class="s">${esc(g.st || "단계 확인 중")} · ${esc(g.sd)} ${esc(g.gu)}</div><div class="s">주소·지번: ${addr}</div>`
-   + `<div class="nt"><b>경계 준비 중</b> · ${esc(GAPNOTE[g.ap])}${g.ap ? "" : " — 그래서 지도에는 점을 못 찍었어요"}</div>`
+   + `<div class="nt"><b>${noGosi(g.k) ? "경계 미고시" : "경계 준비 중"}</b> · ${esc(GAPNOTE[g.ap])}${g.ap ? "" : " — 그래서 지도에는 점을 못 찍었어요"}</div>`
    + `<a class="go" href="${esc(LIST_PAGE + "#zone=" + encodeURIComponent(g.k))}" target="_blank" rel="noopener">재개발 목록표에서 보기 ↗</a>`;
   el.classList.add("on");
  }
@@ -1145,10 +1145,12 @@
   const f = BND && BND.byKey.get(get(z, "k"));
   return f && f.pre ? `구역 지정 전 · ${preLine(f)}` : "";
  }
+ const noGosi = k => !!(window.MAP_NOGOSI && window.MAP_NOGOSI[k]);
  function whyNoBound(z) {
   if (hasBound(z) !== false) return "";
   const bc = window.MAP_BOUND_CHECK && window.MAP_BOUND_CHECK[get(z, "k")];
   if (bc) return bc;
+  if (noGosi(get(z, "k"))) return "경계 미고시";
   if (CAND && CAND.byKey.has(get(z, "k")) && !get(z, "m")) return "";
   if (CHECKING.has(get(z, "k"))) return "경계 확인 중";
   const s = String(get(z, "s") || ""), g = get(z, "g");
@@ -3210,7 +3212,7 @@
   P$(".cmpBox").innerHTML = !CXD ? '<div class="cmp"><div class="h">비교 단지를 불러오는 중이에요…</div></div>' : `<div class="cmp"><div class="h">주변 비교 단지 <b>${rec.length}곳</b> · 목록표 자동 선정과 같아요</div><div class="list">${rec.map((([i, d, nm]) => i >= 0 ? `<button type="button" data-cx="${i}" title="${esc(cxv(CXD.cx[i], "name"))}"><span class="n">${esc(cxv(CXD.cx[i], "name"))}</span><small>${(d / 1e3).toFixed(1)}km${p34(CXD.cx[i]) ? " · " + eok(p34(CXD.cx[i])) : ""}</small></button>` : `<button type="button" disabled title="지도 위치 정보가 없는 단지예요"><span class="n">${esc(nm || "")}</span><small>${(d / 1e3).toFixed(1)}km · 위치 없음</small></button>`)).join("") || '<span style="font-size:12px;color:var(--ink-faint)">비교 단지 정보가 없어요.</span>'}</div></div>`;
   const refLine = (hasBound(z) === true || !!(CAND && CAND.byKey.has(get(z, "k")) && !get(z, "m"))) && !(window.MAP_BOUND_CHECK && window.MAP_BOUND_CHECK[get(z, "k")]) && (!st.subSel || !!curSub);
   const warnTxt = refLine && window.MAP_WARN && window.MAP_WARN[get(z, "k")];
-  if (!refLine && !st.townSel) P$(".cmpBox").insertAdjacentHTML("beforeend", '<div class="refline" id="refline">구역계 준비 중</div>');
+  if (!refLine && !st.townSel) P$(".cmpBox").insertAdjacentHTML("beforeend", '<div class="refline" id="refline">' + (noGosi(get(z, "k")) ? "경계 미고시" : "구역계 준비 중") + '</div>');
   if (refLine) P$(".cmpBox").insertAdjacentHTML("beforeend", '<div class="refline" id="refline">참고용 선' + (warnTxt ? " · " + esc(warnTxt) : "") + "</div>");
   P$(".pfoot").innerHTML = `<a href="${zoneUrl(z)}">목록표에서 열기</a>`;
   P$(".ph .x").onclick = closePanel;
