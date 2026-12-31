@@ -102,7 +102,7 @@ function assetUrlL52(path, enabled){
 <script src="../preview/benchmark-calculator/rtAdjust_k65.js?v=5c201a57"></script>
 <script src="../preview/benchmark-calculator/rep_l163_index.js"></script><!-- 묶음 L163: 대표 평형 판정(시험) 목록 -->
 <script src="../preview/benchmark-calculator/grp_l164.js"></script><!-- 묶음 L164: 전용·시세가 거의 같은 평형 무리 합치기 -->
-<script src="../preview/benchmark-calculator/shopfine_l1224.js?v=98827a64"></script><script src="../preview/benchmark-calculator/pref_l1224.js?v=94b2592d"></script><script src="../preview/benchmark-calculator/typeprice_k30.js"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) -->
+<script src="../preview/benchmark-calculator/shopfine_l1224.js?v=98827a64"></script><script src="../preview/benchmark-calculator/pref_l1224.js?v=94b2592d"></script><script src="../preview/benchmark-calculator/typeprice_k30.js"></script><script>window.TP_PV_FILES227 = (function(){ var s = new Set(), I = (window.TYPE_PRICE_K30 || {}).idx || {}; Object.keys(I).forEach(function(id){ I[id].forEach(function(x){ if (x[9]) s.add(x[9]); }); }); return s; })();</script><!-- 작업227: 시험판 시세 파일 목록(아래 추가분 파일은 원래 폴더에서 읽음) --><script src="typeprice_k30_more.js?v=d8d70c10"></script><!-- 묶음 K30: 판정 칸 밖 평형 시세(시세만, 예: 은마 31평) -->
 <style>
 :root{
   color-scheme: light;
@@ -1639,6 +1639,9 @@ html body.l59-favbar .wrap{padding-bottom:calc(150px + env(safe-area-inset-botto
 .pyeong-chip.g90.tp-k30{opacity:1;border-style:dashed;}
 button.pyeong-chip.tp-k30{border-style:dashed;}
 .tp30-note{margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:var(--info-bg);color:var(--ink);font-size:12.5px;line-height:1.5;}
+.tp-ref227{margin:0 0 10px;padding:12px 14px;border:1px dashed var(--ink-muted, #888);border-radius:10px;font-size:15px;line-height:1.5;overflow-wrap:anywhere;}
+.tp-ref227 b{font-size:20px;}
+.tp-ref227 small{display:block;font-size:12px;color:var(--ink-muted, #555);}
 .pyeong-chip .tp30{margin-left:5px;font-size:11px;font-weight:600;color:var(--ink-muted, #555);}
 .rep163-rng{font-size:.8em;font-weight:600;color:var(--ink-muted);margin-left:4px;white-space:nowrap;}
 .rep-l163 .rep163-ref{margin:6px 0 8px;}
@@ -4392,6 +4395,7 @@ const L75_DRIFT_MAX = 0.03;
 // 반환: null(L75 꺼짐·선도단지 기준 아님·seed 밖 단지) 또는 { code, l71Ratio, target(null이면 그대로), partnerName }
 function fairAdjustL75(base, comp, ratioNow){
   if (!BUNDLES.L75 || !base || !base.isVirtualBenchmark || ratioNow == null || !comp) return null;
+  if (comp._noAdj227) return null;   // 작업227: 참고 적정가는 보정 표를 쓰지 않는다
   const repL163 = isRepNameL163(comp.name);   // 묶음 L163: 대표 평형 칸은 대표 평형용 보정 표(rep_l163_index.js의 l75, tools/rep_l163/build_rep_l75.js)
   if (repL163 && !(BUNDLES.L163 && window.REP_L163 && window.REP_L163.l75)) return null;
   const seed = seedEntryByName(stripPyeongSuffix(comp.name));
@@ -8962,7 +8966,8 @@ function tpEnsureK30(id, x){   // 월별 시세를 라이브러리에 넣는다(
   const name = tpNameK30(id, x);
   if (state.library.some(z => z.name === name && z.text && (!String(z.id).startsWith('tp30:') || z.id === 'tp30:' + x[3] + '_' + x[4]))) return Promise.resolve(true);
   const k = x[3] + '_' + x[4];
-  if (!_tpLoadK30[k]) _tpLoadK30[k] = fetch((window.DATA_BASE ? window.DATA_BASE + 'preview/calc/' : '../preview/benchmark-calculator/') + 'typeprice_k30/' + encodeURIComponent(x[9])).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  const pv227 = !window.TP_PV_FILES227 || window.TP_PV_FILES227.has(x[9]);   // 작업227: 추가분 평형의 시세 파일은 원래 폴더
+  if (!_tpLoadK30[k]) _tpLoadK30[k] = fetch((window.DATA_BASE ? window.DATA_BASE + (pv227 ? 'preview/calc/' : 'calc/') : (pv227 ? '../preview/benchmark-calculator/' : '')) + 'typeprice_k30/' + encodeURIComponent(x[9])).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j => { if (!j.text) return false; state.library = state.library.filter(z => z.name !== name); state.library.push({ id: 'tp30:' + k, name, text: j.text, savedAt: new Date().toISOString() }); return true; })
     .catch(() => false).finally(() => { delete _tpLoadK30[k]; });
   return _tpLoadK30[k];
@@ -8977,6 +8982,34 @@ document.addEventListener('click', (e) => {
   const k = e.target.closest && e.target.closest('[data-tp-k30-back]');
   if (k){ const id = k.dataset.tpK30Back, en = seedEntryById(id); if (!en) return; state.singleTargetName = en.name; state.singleTargetId = id; saveState(); renderSingleDiag(en.name); }
 });
+// 작업227(12-31): 시세만 평형의 참고 적정가 — 대표 평형과 같은 computeSlot. 금액만 쓰고 배지·실거래 보정·보정 표는 쓰지 않으며 판정 칸 목록에도 넣지 않는다.
+// 반환: null(계산 안 함) · { short:true }(기록 12개월 미만) · { fair: 만원 }
+function tpRefFair227(id, x, name){
+  const e = seedEntryById(id), lib = state.library.find(z => z.name === name && z.text); if (!e || !lib) return null;
+  try {
+    const plain = stripPyeongSuffix(e.name), nm = plain + '(대표' + x[0] + '평)';
+    const comp = buildComplex(lib.text, nm, nm); comp._noAdj227 = true;
+    const bench = getVirtualBenchmarkComplex(pickBenchGroupForTarget(plain).groupKey);
+    const months = comp.rows.filter(r => r.saleMid != null && bench.rowMap.get(r.ym) && bench.rowMap.get(r.ym).saleMid != null).length;
+    if (months < L28_MIN_HISTORY_MONTHS) return { short: true };
+    const r = computeSlot(bench, comp);
+    return (!r || r.error || !(r.fairSale > 0)) ? null : { fair: r.fairSale };
+  } catch (er) { return null; }
+}
+function isNoRef227(target){
+  const tp = target && tpInfoByNameK30(target.name); if (!tp) return false;
+  const f = tpRefFair227(tp.id, tp.x, target.name); return !!(f && f.short);
+}
+function tpRefAmount227(man){   // 천만 원 단위: '12억 3천만'
+  const n = Math.round(man / 1000), eok = Math.floor(n / 10), rest = n % 10;
+  return [eok ? eok.toLocaleString() + '억' : '', rest ? rest + '천만' : ''].filter(Boolean).join(' ');
+}
+function tpRefHtml227(f){
+  if (!f) return '';
+  if (f.short) return '<div class="tp-ref227 short" role="note"><small>기록이 짧아 참고값 없음</small></div>';
+  const amt = tpRefAmount227(f.fair); if (!amt) return '';
+  return '<div class="tp-ref227" role="note"><span>참고 적정가 <b>' + esc(amt) + '</b></span><small>검증 전 참고값 · 판정 배지 없음</small></div>';
+}
 // 단일 진단: 시세만 보는 평형 화면(판정 없음) — 제목·평형 칩(판정 칸으로 돌아가기)·안내 + 시세 그래프
 function renderTpSingleK30(name, target, tp, headEl, resultEl, chartSectionEl){
   const x = tp.x, seed = seedEntryById(tp.id), c = chipDataOf(tp.id);
@@ -8987,9 +9020,10 @@ function renderTpSingleK30(name, target, tp, headEl, resultEl, chartSectionEl){
     '<span class="pyeong-chip current tp-k30" title="KB 타입 ' + esc(x[3] + '_' + x[4]) + '"><b>' + x[0] + '평</b>' + x[2] + '세대<span class="tp30">시세만</span></span></div>' +
     '<button class="btn small single-add-compare-btn" id="singleAddCompareBtn">➕ 비교 단지 추가</button></div>' +
     '<div class="tp30-note" role="note">ⓘ 이 평형(전용 ' + x[1] + '㎡, ' + x[2] + '세대)은 <b>시세만</b> 봐요 — KB 월별 시세 ' + x[10] + '개월(~' + when + '). ' +
-    '지금 ' + when + ' 매매 ' + fmtEok(x[6]) + (x[7] ? ' · 전세 ' + fmtEok(x[7]) + ' · 전세가율 ' + (x[7] / x[6] * 100).toFixed(1) + '%' : '') + '. 적정가·판정은 ' + esc(seedPy) + ' 칸에서 봐요.</div>';
-  if (window.K742_PY && window.K742_PY[tp.id]){ const bk = headEl.querySelector('[data-tp-k30-back]'); if (bk) bk.remove(); const nt = headEl.querySelector('.tp30-note'); if (nt){ nt.innerHTML = nt.innerHTML.replace(/ 적정가·판정은 .*? 칸에서 봐요\./, ''); nt.insertAdjacentHTML('beforeend', ' 이 단지는 KB에 34평·25평 타입이 없고 대표 평형이 전용 55㎡보다 커서 판정 규칙이 아직 없어요(시험 — 시세만).'); } try { signalReadyL88(); } catch (e) {} }   // 시험 k742: 지도 패널이 15초 기다리지 않게 다 그렸다고 알림
+    '지금 ' + when + ' 매매 ' + fmtEok(x[6]) + (x[7] ? ' · 전세 ' + fmtEok(x[7]) + ' · 전세가율 ' + (x[7] / x[6] * 100).toFixed(1) + '%' : '') + '. 판정은 ' + esc(seedPy) + ' 칸에서 봐요.</div>';
+  if (window.K742_PY && window.K742_PY[tp.id]){ const bk = headEl.querySelector('[data-tp-k30-back]'); if (bk) bk.remove(); const nt = headEl.querySelector('.tp30-note'); if (nt){ nt.innerHTML = nt.innerHTML.replace(/ 판정은 .*? 칸에서 봐요\./, ''); nt.insertAdjacentHTML('beforeend', ' 이 단지는 KB에 34평·25평 타입이 없고 대표 평형이 전용 55㎡보다 커서 판정 규칙이 아직 없어요(시험 — 시세만).'); } try { signalReadyL88(); } catch (e) {} }   // 시험 k742: 지도 패널이 15초 기다리지 않게 다 그렸다고 알림
   resultEl.innerHTML = '';
+  headEl.insertAdjacentHTML('beforeend', tpRefHtml227(tpRefFair227(tp.id, x, name)));   // 작업227: 참고 적정가 금액만(평형 안내 바로 아래)
   const bench = getVirtualBenchmarkComplex(pickBenchGroupForTarget(tp.plain).groupKey);
   if (chartSectionEl) chartSectionEl.style.display = '';
   const ab = document.getElementById('singleAddCompareBtn'); if (ab) ab.addEventListener('click', () => addCompareFromSingleDiag(name));
@@ -12022,9 +12056,12 @@ function renderSingleActiveChart(bench, target){
     const av = fairMenuAvailability(base, comps, base, state.singleActiveChart==='jeonse' ? 'jeonse' : 'sale');
     singleFairDrawable = av.bench.ok; singleFairBlockedWhy = av.bench.ok ? '' : av.bench.reason;
   } else { singleFairDrawable = true; singleFairBlockedWhy = ''; }
+  const noRef227 = isNoRef227(target);   // 작업227: 기록이 짧은 시세만 평형은 그래프·표에서도 적정가를 뺀다
+  if (noRef227) singleFairDrawable = false;
   singleShortL41 = false; singleShortKeyL41 = '';   // 묶음 L41: 이 대상이 이력 부족이면 적정가 점선 기본 꺼짐
   if (BUNDLES.L41 && BUNDLES.L28 && target){ try { singleShortL41 = isShortHistoryL28(computeSlot(base, target)); singleShortKeyL41 = target.name || ''; } catch (e) { singleShortL41 = false; } }
   updateSingleFairLineToggle();
+  if (noRef227){ const fb = document.getElementById('singleFairLineToggle'); if (fb) fb.style.display = 'none'; }
   updateSingleRatioAvgToggle();
   updateSingleRatioPeakToggle();
   updateSingleRatioTroughToggle();
@@ -12089,6 +12126,7 @@ function renderSingleActiveChart(bench, target){
     // 위에서 이미 비워둔 채로 둔다.
     // 묶음 L12: 선도단지 선이 기본으로 켜지므로, 기준이 같은 그룹 선도단지일 때 생기던 "선도단지÷기준단지 100%" 열은 넣지 않는다
     document.getElementById('singleRecentTable').innerHTML = buildRecentTable(base, comps, field, ratioField, (BUNDLES.L12 && !benchmarkUsable) ? null : benchmarkOverlay);
+    if (noRef227) document.querySelectorAll('#singleRecentTable .kv-l130 .k').forEach(k => { if (k.textContent === '적정') k.parentNode.remove(); });
     if (BUNDLES.L97B) recentFoldL97B(document.getElementById('singleRecentTable'), String(state.singleTargetId || '') + '|' + field);   // 묶음 L97B
     const dragResult = document.getElementById('singleDragResult');
     singleDragCleanup = wireDragSelect(charts.singleMainCanvas, document.getElementById('singleChartCanvasWrap'), document.getElementById('singleDragBox'), dragResult);
