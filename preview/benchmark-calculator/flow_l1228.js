@@ -158,6 +158,7 @@
   .fx-lc.o{background:#FFF5F5;border:4px solid #E03131;color:#7F1D1D;box-shadow:0 0 0 3px rgba(224,49,49,.22),0 2px 8px rgba(0,0,0,.3)}
   .fx-lc.n{background:radial-gradient(circle at 35% 30%,#FF6B6B,#C92A2A 70%);border:3px solid #fff;color:#fff;box-shadow:0 0 0 3px rgba(201,42,42,.28),0 2px 8px rgba(0,0,0,.35)}
   .fx-lc.s{background:#fff;border:2.5px dashed #C92A2A;color:#7F1D1D;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+  .fx-lc.g{background:#fff;border:2.5px solid #495057;color:#212529;box-shadow:0 1px 5px rgba(0,0,0,.25)}
   .fx-lc .dn{position:absolute;right:-6px;top:-6px;background:#5F3DC4;color:#fff;border:1.5px solid #fff;border-radius:9px;font:800 9.5px/1 inherit;padding:2px 4px;white-space:nowrap}
   .fx-dot{width:10px;height:10px;border-radius:50%;box-sizing:border-box;cursor:pointer}
   .fx-dot.p{background:#FFA8A8;border:1.5px solid #fff}.fx-dot.h{background:#fff;border:2px solid #FF8787}.fx-dot.w{background:#CED4DA;border:1.5px solid #fff;width:8px;height:8px}
@@ -670,6 +671,17 @@
     set.sc.rar = set.sc.rar.filter(cut); set.sc.ar = add.concat(set.sc.ar.filter(cut)); set.sc.go = add.map(x => x[1]);
     set.sc.r = set.sc.r.filter(i => i !== 'D:11500:화곡동' || set.sc.rar.some(x => x[1] === i)); set.sc.rdot = set.sc.rdot.filter(i => !set.sc.go.includes(i));
   }
+  // 작업197y(12-31 대표님): 송도는 공구별 — 확대(13부터)에서 송도동 원 하나 대신 공구마다 원(단지·상승률을 따로). 사건(회복·신고가)은 공구로 나눠 확인하지 않았으므로 화살표는 잇지 않음
+  function songdoSplit(set){
+    const id = 'D:28185:송도동'; if (set.hub) return set;
+    const p = set.L.find(a => a.id === id); if (!p) return set;
+    const Z = Object.values(F.h.geo).filter(g => g.sg).map(g => Object.assign({}, p, { id: g.sg, n: g.name, lng: g.c[0], lat: g.c[1], em: g.codes, par: p, sd: true }));
+    set.L = set.L.filter(a => a !== p).concat(Z);
+    const no = (x) => x !== id, na = (x) => x[0] !== id && x[1] !== id;
+    ['o', 'n', 'r', 'rdot', 'up', 'go'].forEach(k => { if (set.sc[k]) set.sc[k] = set.sc[k].filter(no); });
+    ['ar', 'rar'].forEach(k => { set.sc[k] = set.sc[k].filter(na); }); set.prevAr = set.prevAr.filter(na); set.prevR = set.prevR.filter(na);
+    return set;
+  }
   function lcSet(){
     const hub = A.map().getZoom() < LC_Z, q = +F.qk, L0 = hub ? F.lc.hubs : F.lc.areas;
     let set;
@@ -695,7 +707,7 @@
     const Q = lcQs(), pq = Q[Q.indexOf(F.qk) - 1];
     if (pq){ const p = +pq; set.prevAr = p >= 20231 ? (hub ? (F.lc.hscenes[pq] || { ar: [] }).ar : lcView(pq).ar) : evArrows('H', p, L0, hub).ar; set.prevR = evArrows('R', p, L0, hub).ar; set.prevAr = set.prevAr.filter(x => tierOK(x[0], x[1], p, 'H')); set.prevR = set.prevR.filter(x => tierOK(x[0], x[1], p, 'R')); }
     else { set.prevAr = []; set.prevR = []; }
-    return set;
+    return songdoSplit(set);
   }
   function lcBase(){ const hub = A.map().getZoom() < LC_Z; if (hub) return { hub, L: F.lc.hubs, sc: F.lc.hscenes[F.qk] || { o: [], n: [], ar: [] } };
     return { hub, L: F.lc.areas, sc: lcView(F.qk) }; }
@@ -717,7 +729,7 @@
   // ---- 작업197r: 원 크기(글씨가 안에 들어가게)와 원 말풍선 카드 ----
   const textW = (t, fs) => [...t].reduce((w, c) => w + (/[가-힣]/.test(c) ? 1 : /[()·. ,]/.test(c) ? .45 : .65), 0) * fs * .96;
   function circleD(cls, nm, t2, big){
-    const base = { n: 76, o: 74, r: 66, s: 66 }[cls];
+    const base = { n: 76, o: 74, r: 66, s: 66, g: 66 }[cls];
     if (innerWidth < 768){ const part = Math.max(...nm.split(/(?<=·)|(?=\()/).map(x => textW(x, 10))); return Math.round(Math.max(base * .76 * big, part + 16)); }
     return Math.round(Math.max(base * big, textW(nm, nm.length > 6 ? 11 : 12) + 16, textW(t2, 10) + 14));
   }
@@ -798,6 +810,7 @@
       else if (rS.has(a.id)){ cls = 'r'; D = 48; t2 = '회복'; }
       else if (goS.has(a.id)){ cls = 'o'; D = 54; t2 = '함께 오름'; }
       else if (srcS.has(a.id)){ cls = 's'; D = 44; const lq = lastQ(a); t2 = '먼저 ' + String(lq).slice(2, 4) + '.' + String(lq).slice(4) + 'Q'; }
+      if (a.sd){ cls = 'g'; t2 = gyOf(a) == null ? '거래 적음' : '전년 대비'; }
       if (upS.has(a.id) && (cls === 'o' || cls === 'n')) t2 = '상승 이어감';
       if (cls){ D = circleD(cls, a.n, t2, big); const fs = a.n.length > 6 ? ' style="font-size:11px"' : '';
         const qq = cls === 's' ? lastQ(a) : q, gy = gyOf(a);

@@ -107,6 +107,26 @@ def events(yoy, idx, n):
             best, lastH = v, k
     return [e for e in R_ if e[0] >= FIRST], [e for e in H if e[0] >= FIRST]
 
+# 작업197y(12-31 대표님): 송도동은 공구별로. 단지가 어느 공구인지는 생활권 구성원(lifearea_l1229.json, 작업211: 좌표가 브이월드 지구단위계획구역 도형 안),
+# 도형·공구 번호는 생활권 지도와 같음(lifearea_geo_l1230.json, 인천경제청 공구 표와 면적으로 짝지음)
+SONGDO = [('X:송도13', '송도 1·3공구', '송도 1·3공구(국제업무단지)'), ('X:송도24', '송도 2·4공구', '송도 2·4공구(지식정보단지)'), ('X:송도4', '송도 4공구', '송도 4공구(시가지조성단지)'),
+          ('X:송도57', '송도 5·7공구', '송도 5·7공구(첨단산업B)'), ('X:송도68', '송도 6·8공구', '송도 6·8공구(랜드마크시티)'), ('X:송도7', '송도 7공구', '송도 7공구(연세대·글로벌캠퍼스)')]
+
+def songdo(D):
+    from shapely.geometry import Polygon
+    la = json.load(open(os.path.join(HERE, 'lifearea_l1229.json'), encoding='utf-8'))
+    geo = json.load(open(os.path.join(HERE, 'lifearea_geo_l1230.json'), encoding='utf-8'))
+    norm = lambda s: s.split('_')[0].replace('-과거시세', '').replace(' ', '')
+    mem = {a['k'][2:]: [m[0] for m in a['mem']] for a in la['a'] if a['k'].startswith('Z:송도')}
+    ids = D['dong']['28185106']; seen = []; out = []
+    for key, nm, zone in SONGDO:
+        got = [i for i in ids if any(m == i or norm(m) in (norm(i), norm(D['nm'][i][0])) for m in mem[zone])]
+        polys = geo['Z:' + zone]
+        big = max((Polygon(p[0]) for p in polys), key=lambda g: g.area).representative_point()
+        out.append((key, nm, got, polys, [round(big.x, 5), round(big.y, 5)])); seen += got
+    assert sorted(seen) == sorted(ids), (len(seen), len(ids))   # 빠짐·겹침 없음
+    return out
+
 def cards(D, per, qs):
     """작업197r·t: 원 카드·더 보기 자료. 생활권마다 분기별 거래·신고가 거래 수와 단지 목록(평당가 높은 순).
        단지마다 [이름, 대표 전용㎡(2013년부터 가장 많이 거래된 면적), {분기 번호(0=2006년 1분기): 그 분기 마지막 거래가(만원)}].
@@ -143,6 +163,8 @@ def main():
     # 작업197x(12-31 대표님): 개봉·고척의 남·북은 1호선(경인선) 선로 위·아래 단지를 따로 셈(지도 선로 기준, 남 9 · 북 나머지). 화살표 계산(ev)에는 넣지 않음
     D['grp']['X:개봉남'] = ['개봉동아이파크', '개봉이편하우스5단지', '두산-구로구', '삼환-구로구', '현대-구로구', '현대홈타운2단지', '영화아이닉스_13745', '개봉동대상_851', '개봉동-삼호_840']
     D['grp']['X:개봉북'] = [i for i in D['grp']['M:개봉·고척'] if i not in D['grp']['X:개봉남']]
+    SD = songdo(D)
+    for key, nm, ids, _, _ in SD: D['grp'][key] = ids
     per = {i: quarterly(r) for i, r in D['raw'].items()}
     qs = [q for q in QS if q >= FIRST]
     dong = {}
@@ -150,6 +172,12 @@ def main():
     for code, ids in units.items():
         yoy, _, n = series(ids, per, 10)
         dong[code] = {'y': [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs], 'n': [n[q] for q in qs]}
+    del dong['28185106']   # 송도동 한 덩어리 대신 공구별
+    for key, nm, ids, polys, c in SD:
+        unit = '28185|' + nm
+        yoy, _, n = series(ids, per, 10)
+        dong[unit] = {'y': [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs], 'n': [n[q] for q in qs]}
+        geo[unit] = {'name': nm, 'codes': [unit], 'polys': polys, 'sg': key, 'c': c, 'k': len(ids)}
     gus = collections.defaultdict(list)
     for code, ids in D['dong'].items(): gus[code[:5]] += ids
     gu = {}
@@ -168,7 +196,7 @@ def main():
         yoy, idx, n = series(ids, per)
         gy[key] = [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs]
         R_, H = events(yoy, idx, n)
-        if (R_ or H) and not key.startswith('X:개봉'): ev[key] = {'R': R_, 'H': H}
+        if (R_ or H) and not key.startswith(('X:개봉', 'X:송도')): ev[key] = {'R': R_, 'H': H}
     json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr, 'gu': gu, 'sd': sd, 'geo': geo}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     cards(D, per, qs)
     print('dong', len(dong), 'groups with events', len(ev))
