@@ -56,7 +56,7 @@
   // 7차 5: 생활권 장면(대표님 12-29) — 영상(재생) 없이 분기 손잡이만. 멀리 = 큰 생활권 45곳, 확대 13부터 = 생활권·법정동 445곳
   const LC_ON = !/[?&]흐름=구/.test(location.search) && !/[?&]flow=sgg/.test(location.search);
   const LC_URL = DIR + 'flow_lc_b_l1230.json?v=1230a', LC_Z = 13;
-  const H_URL = DIR + 'flow_h_l1230.json?v=1231q';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
+  const H_URL = DIR + 'flow_h_l1230.json?v=1231q', C_URL = DIR + 'flow_c_l1231.json?v=1231r';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);
@@ -151,6 +151,8 @@
   .fx-bar .nav{display:none}.fx-bar.lc .nav{display:flex;justify-content:center;gap:12px}.fx-bar .nav button{height:46px;min-width:76px;border:1.5px solid #1E3A8A;border-radius:12px;background:#fff;color:#1E3A8A;font:800 18px/1 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;cursor:pointer;touch-action:manipulation}
   .fx-bar .nav .go{min-width:112px;background:#1E3A8A;color:#fff;font-size:15px}.fx-bar .nav button:disabled{opacity:.35;cursor:default}
   .fx-dn{font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-weight:700;color:#5F1010;text-align:center;white-space:nowrap;letter-spacing:-.3px;pointer-events:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+  .fx-dn{pointer-events:auto;cursor:default}
+  .fx-cc{position:absolute;z-index:275;width:max-content;max-width:min(340px,calc(100% - 16px));background:#fff;border:1.5px solid #0B1F4D;border-radius:10px;box-shadow:0 4px 16px rgba(15,23,42,.3);padding:8px 11px;font:600 12px/1.5 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;color:#1F2937}.fx-cc[hidden]{display:none}.fx-cc .h{display:flex;gap:8px;align-items:baseline}.fx-cc .h b{font-size:14px;color:#0B1F4D}.fx-cc .h small{color:#6B7280}.fx-cc .h button{margin-left:auto;border:0;background:none;font-size:15px;padding:2px 6px}.fx-cc em{font-style:normal;font-weight:800;color:#A61E1E}.fx-cc em.dn{color:#1864AB}.fx-cc table{min-width:0!important;border-collapse:collapse;margin:4px 0 2px;width:100%}.fx-cc th{font-size:10.5px;color:#6B7280;font-weight:600;text-align:right;padding:1px 0 1px 8px;border-bottom:1px solid #E5E7EB}.fx-cc td{text-align:right;padding:1px 0 1px 8px;white-space:nowrap}.fx-cc th:first-child,.fx-cc td:first-child{text-align:left;padding-left:0;white-space:normal}.fx-cc .n{font-size:10.5px;color:#6B7280}.fx-cc .gr{display:block;width:100%;margin-top:6px;border:1px solid #0B1F4D;background:#fff;color:#0B1F4D;border-radius:8px;padding:6px;font:700 12px inherit}
   .fx-lc.o{background:#FFF5F5;border:4px solid #E03131;color:#7F1D1D;box-shadow:0 0 0 3px rgba(224,49,49,.22),0 2px 8px rgba(0,0,0,.3)}
   .fx-lc.n{background:radial-gradient(circle at 35% 30%,#FF6B6B,#C92A2A 70%);border:3px solid #fff;color:#fff;box-shadow:0 0 0 3px rgba(201,42,42,.28),0 2px 8px rgba(0,0,0,.35)}
   .fx-lc.s{background:#fff;border:2.5px dashed #C92A2A;color:#7F1D1D;box-shadow:0 1px 5px rgba(0,0,0,.25)}
@@ -650,6 +652,16 @@
     const i = F.h.meta.quarters.indexOf(oq), po = (F.h.p[id(x)] || [])[i], pd = (F.h.p[id(y)] || [])[i];
     return po != null && pd != null && pd <= po * 1.1;
   }
+  // ---- 작업197r(12-31 대표님): 25.3Q 는 목동에서 신월·화곡(우장산)으로 함께 퍼진 것 — 신월→화곡 화살표는 빼고 목동→신월·화곡을 넣음(수치는 결과_197r.md) ----
+  function spread(set, hub){
+    const o = hub ? 'H:목동' : 'Z:목동(신시가지)', d = ['D:11470:신월동', hub ? 'H:우장산·화곡' : 'D:11500:화곡동'];
+    const cut = (x) => !(x[0] === 'D:11470:신월동' && x[1] === 'D:11500:화곡동') && !d.includes(x[1]);
+    const extra = F.lc.areas.filter(a => d.includes(a.id) && !set.L.some(b => b.id === a.id)); if (extra.length) set.L = set.L.concat(extra);
+    const by = new Map(set.L.map(a => [a.id, a])); if (!by.has(o)) return;
+    const add = d.filter(i => by.has(i) && (inView(by.get(o)) || inView(by.get(i)))).map(i => [o, i, Math.round(km2(by.get(o), by.get(i)) * 10) / 10]);
+    set.sc.rar = set.sc.rar.filter(cut); set.sc.ar = add.concat(set.sc.ar.filter(cut)); set.sc.go = add.map(x => x[1]);
+    set.sc.r = set.sc.r.filter(i => i !== 'D:11500:화곡동' || set.sc.rar.some(x => x[1] === i)); set.sc.rdot = set.sc.rdot.filter(i => !set.sc.go.includes(i));
+  }
   function lcSet(){
     const hub = A.map().getZoom() < LC_Z, q = +F.qk, L0 = hub ? F.lc.hubs : F.lc.areas;
     let set;
@@ -665,10 +677,11 @@
     const end = new Set(rar.flatMap(x => [x[0], x[1]]));
     const rest = R.ids.filter(i => !end.has(i)).sort((x, y) => evq(y, 'R', q)[3] - evq(x, 'R', q)[3]);
     const r = [...new Set(rar0.map(x => x[1]).concat([...end].filter(i => evq(i, 'R', q)), rest.slice(0, Math.max(0, 10 - end.size))))];
-    set.sc = Object.assign({}, set.sc, { r, rar, rdot: rest.filter(i => !r.includes(i)), ar: ar1, up });
+    set.sc = Object.assign({}, set.sc, { r, rar, rdot: rest.filter(i => !r.includes(i)), ar: ar1, up, go: [] });
+    if (q === 20253){ spread(set, hub); set.L.forEach(a => by.set(a.id, a)); }
     const uq = (AR, i) => [...new Set(AR.map(x => by.get(x[i])).filter(Boolean).map(a => a.n))];
     const part = (nm, AR, cnt) => AR.length ? nm + ' ' + uq(AR, 0).slice(0, 2).join(', ') + ' → ' + uq(AR, 1).slice(0, 3).join(', ') : cnt ? nm + ' ' + cnt + '곳' : '';
-    const t = [part('신고가', set.sc.ar, set.sc.o.length + set.sc.n.length), part('회복', rar, R.ids.length)].filter(Boolean).join(' · ');
+    const gS = new Set(set.sc.go), t = [part('신고가', set.sc.ar.filter(x => !gS.has(x[1])), set.sc.o.length + set.sc.n.length), part('회복', set.sc.rar, R.ids.length), part('함께 오름', set.sc.ar.filter(x => gS.has(x[1])), 0)].filter(Boolean).join(' · ');
     set.sc.tx = lcQt(F.qk) + ': ' + (t || '이 화면에서 새로 오른 곳 없음');
     // 지난 분기 화살표(옅게)
     const Q = lcQs(), pq = Q[Q.indexOf(F.qk) - 1];
@@ -693,16 +706,50 @@
     const tx = lcQt(qk) + (AR.length ? ' · 이 화면: ' + sN.slice(0, 3).join(', ') + ' → ' + dN.slice(0, 4).join(', ') : (o.length || n.length) ? ' · 이 화면: ' + (o.length ? o.length + '곳 대장 신고가' : '') + (o.length && n.length ? ', ' : '') + (n.length ? n.length + '곳 동네 전체로 번짐' : '') : ' · 이 화면에서 새로 오른 곳 없음');
     return { o, n, ar: AR, tx };
   }
+  // ---- 작업197r: 원 크기(글씨가 안에 들어가게)와 원 말풍선 카드 ----
+  const textW = (t, fs) => [...t].reduce((w, c) => w + (/[가-힣]/.test(c) ? 1 : /[()·. ,]/.test(c) ? .45 : .65), 0) * fs * .96;
+  function circleD(cls, nm, t2, big){
+    const base = { n: 76, o: 74, r: 66, s: 66 }[cls];
+    if (innerWidth < 768){ const part = Math.max(...nm.split(/(?<=·)|(?=\()/).map(x => textW(x, 10))); return Math.round(Math.max(base * .76 * big, part + 16)); }
+    return Math.round(Math.max(base * big, textW(nm, nm.length > 6 ? 11 : 12) + 16, textW(t2, 10) + 14));
+  }
+  function hideCircle(){ const c = A.mapEl.querySelector('#fxCc'); if (c) c.hidden = true; F.ccOn = null; }
+  function circleCard(a, hub, k){
+    F.ccOn = a.id; hideTip();
+    if (!F.c){ if (!F.cl) F.cl = fetch(C_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { F.c = d; }, () => { F.cl = null; });
+      F.cl.then(() => { if (F.c && F.ccOn === a.id) circleCard(a, hub, k); }); return; }
+    let el = A.mapEl.querySelector('#fxCc'); if (!el){ A.mapEl.insertAdjacentHTML('beforeend', '<div class="fx-cc" id="fxCc" hidden></div>'); el = A.mapEl.querySelector('#fxCc'); }
+    const q = +F.qk, i = F.h.meta.quarters.indexOf(q), ph = innerWidth < 768, id = (a.par || a).id, g = F.c.g[id]; if (!g) return hideCircle();
+    const qt = (x) => String(x).slice(2, 4) + '.' + String(x).slice(4) + 'Q', pc = (y) => y == null ? '' : `<em class="${y < 0 ? 'dn' : ''}">${sg(y)}</em>`;
+    const y = F.h.gy[id] ? F.h.gy[id][i] : null, rv = evq(id, 'R', q), BD = A.BD(), code = ((a.par || a).em || [''])[0].slice(0, 5), gu = F.h.gu[code], gf = (BD.sgg || []).find(f => f.code === code);
+    let rec = rv ? `바닥(${qt(rv[1])})에서 <em>+${Math.round(rv[2] * 100)}%</em> 회복` : '';
+    if (!rec && q >= 20231 && a.s){ const M = F.lc.meta.months, end = Math.floor(q / 10) * 100 + (q % 10) * 3; let j = -1; M.forEach((m, n) => { if (m <= end && a.s[n] != null) j = n; }); if (j >= 0) rec = `2021~22 전고점의 <em>${Math.round(a.s[j] * 100)}%</em>`; }
+    const top = g.c.map(c => F.c.c[c]).filter(c => c && c[1][i] > 0).slice(0, 5);
+    el.innerHTML = `<div class="h"><b>${esc(a.n)}</b><small>${lcQt(F.qk)}</small>${ph ? '<button type="button" aria-label="닫기">✕</button>' : ''}</div>`
+      + `<div class="r">이 곳 전년 대비 ${y == null ? '<span>거래 적음</span>' : pc(y)}${gu && gf ? ` · ${esc(gf.name.split(' ').pop())} 전체 ${gu.y[i] == null ? '<span>거래 적음</span>' : pc(gu.y[i])}` : ''}</div>`
+      + `<div class="r">신고가 <b>${g.h[i]}</b> / 거래 ${g.t[i]}건${rec ? ' · ' + rec : ''}</div>`
+      + (top.length ? `<table><tr><th>평당가 높은 단지</th><th>거래</th><th>신고가</th><th>전년 대비</th></tr>${top.map(c => `<tr><td>${esc(c[0])}</td><td>${c[1][i]}</td><td>${c[2][i]}</td><td>${c[3][i] == null ? '-' : pc(c[3][i])}</td></tr>`).join('')}</table>` : '<div class="r">이 분기 거래 없음</div>')
+      + '<div class="n">신고가 = 같은 단지·면적의 이전 최고가를 넘은 거래</div>' + (ph ? '<button type="button" class="gr">그래프 보기</button>' : '<div class="n">원을 누르면 그래프</div>');
+    el.hidden = false;
+    if (ph){ el.querySelector('.h button').onclick = hideCircle; el.querySelector('.gr').onclick = () => { hideCircle(); popLC(a.par || a, hub); }; }
+    const mr = A.mapEl.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, m = A.mapEl.querySelector(`.fx-lc[data-id="${CSS_ESC(a.id)}"]`), r = m ? m.getBoundingClientRect() : null;
+    let x = 8, t = 60;
+    if (r && !ph){ x = r.right - mr.left + 10; if (x + w > mr.width - 8) x = r.left - mr.left - w - 10; t = r.top - mr.top + r.height / 2 - h / 2; }
+    else if (ph){ x = (mr.width - w) / 2; t = r && r.top - mr.top > h + 70 ? r.top - mr.top - h - 8 : r ? r.bottom - mr.top + 24 : 60; }
+    el.style.left = Math.round(Math.max(8, Math.min(mr.width - w - 8, x))) + 'px'; el.style.top = Math.round(Math.max(8, Math.min(Math.min(mr.height, innerHeight - mr.top) - h - 8, t))) + 'px';
+  }
+  const CSS_ESC = (s) => String(s).replace(/["\\]/g, '\\$&');
   function drawLC(){
+    hideCircle();
     const map = A.map(), NV = A.NV(), pr = map.getProjection(), v = A.view(), zm = map.getZoom();
     const { hub, L, sc, prevAr, prevR } = lcSet(), by = new Map(L.map(a => [a.id, a])), q = +F.qk, qi = lcQs().indexOf(F.qk);
     const inV = (a) => a.lat > v.sw.lat() - .05 && a.lat < v.ne.lat() + .05 && a.lng > v.sw.lng() - .05 && a.lng < v.ne.lng() + .05;
-    const oS = new Set(sc.o), nS = new Set(sc.n), rS = new Set(sc.r), rdS = new Set(sc.rdot), upS = new Set(sc.up), srcS = new Set(sc.ar.concat(sc.rar).map(x => x[0]).filter(id => !oS.has(id) && !nS.has(id) && !rS.has(id)));
+    const oS = new Set(sc.o), nS = new Set(sc.n), rS = new Set(sc.r), rdS = new Set(sc.rdot), upS = new Set(sc.up), goS = new Set(sc.go), srcS = new Set(sc.ar.concat(sc.rar).map(x => x[0]).filter(id => !oS.has(id) && !nS.has(id) && !rS.has(id) && !goS.has(id)));
     const lastQ = (a) => { const e = F.h.ev[a.id] || { R: [], H: [] }, c = e.R.concat(e.H).map(x => x[0]).concat([a.L, a.A].filter(Boolean).map(lcQof)).filter(x => x < q); return c.length ? Math.max(...c) : q; };
     const gyOf = (a) => { const g = F.h.gy[a.id]; return g ? g[F.h.meta.quarters.indexOf(q)] : null; };
     const qd = (m) => { const k = lcQof(m); return k == null ? null : k <= q; };
     const dropOf = (a) => { const d = a.dq && a.dq[qi]; return d != null && d <= -0.05 ? d : null; };
-    const big = (hub ? (zm >= 12 ? 1.05 : zm >= 11 ? .9 : zm >= 10 ? .8 : .7) : (zm >= 15 ? 1 : .86)) * (innerWidth < 768 ? .74 : 1);
+    const big = hub ? (zm >= 12 ? 1 : zm >= 11 ? .95 : zm >= 10 ? .88 : .8) : 1;
     const pairs = new Set(sc.ar.concat(sc.rar).flatMap(x => [x[0] + '>' + x[1], x[1] + '>' + x[0]])), AG = 30;   // 화살표로 이은 두 원은 화살표 자리(AG px)만큼 더 띄움
     const cc = [];
     L.forEach(a => { if (!inV(a)) return; const pos = new NV.LatLng(a.lat, a.lng), o = pr.fromCoordToOffset(pos), dr = dropOf(a);
@@ -710,12 +757,13 @@
       if (nS.has(a.id)){ cls = 'n'; D = 58; t2 = '동네 전체로'; }
       else if (oS.has(a.id)){ cls = 'o'; D = 54; t2 = sc.old ? '신고가' : a.t2 || '대장만 신고가'; }
       else if (rS.has(a.id)){ cls = 'r'; D = 48; t2 = '회복'; }
+      else if (goS.has(a.id)){ cls = 'o'; D = 54; t2 = '함께 오름'; }
       else if (srcS.has(a.id)){ cls = 's'; D = 44; const lq = lastQ(a); t2 = '먼저 ' + String(lq).slice(2, 4) + '.' + String(lq).slice(4) + 'Q'; }
       if (upS.has(a.id) && (cls === 'o' || cls === 'n')) t2 = '상승 이어감';
-      if (cls){ D = Math.round(D * big); const fs = D < 50 || a.n.length > 6 ? ' style="font-size:10.5px"' : '';
+      if (cls){ D = circleD(cls, a.n, t2, big); const fs = a.n.length > 6 ? ' style="font-size:11px"' : '';
         const qq = cls === 's' ? lastQ(a) : q, gy = gyOf(a);
         cc.push({ a, pos, qq, gy, Dm: D, x0: o.x, y0: o.y, x: o.x, y: o.y, w: cls === 'n' ? .5 : cls === 'o' ? .6 : 1, z: cls === 'n' ? 48 : cls === 'o' ? 47 : cls === 'r' ? 46 : 44,
-          html: `<div class="fx-lc ${cls}" style="width:${D}px;height:${D}px" title="${esc(a.n + ' · ' + t2 + ' · 대장 ' + a.lead.join(', '))}"><b${fs}>${esc(a.n)}</b><span>${esc(t2)}</span>${dr ? `<i class="dn" title="그 분기 신고가보다 ${pct(dr)}% 낮음">▼${pct(dr)}%</i>` : ''}</div>` });
+          html: `<div class="fx-lc ${cls}" style="width:${D}px;height:${D}px" data-id="${esc(a.id)}" data-t="${esc(a.n + ' · ' + t2)}"><b${fs}>${esc(a.n)}</b><span>${esc(t2)}</span>${dr ? `<i class="dn" title="그 분기 신고가보다 ${pct(dr)}% 낮음">▼${pct(dr)}%</i>` : ''}</div>` });
         return; }
       if (rdS.has(a.id)){ const m = new NV.Marker({ map, position: pos, zIndex: 32, icon: { anchor: new NV.Point(5, 5), content: `<div class="fx-dot r" title="${esc(a.n + ' · 회복')}"></div>` } }); NV.Event.addListener(m, 'click', () => popLC(a, hub)); F.labs.push(m); return; }
       if (sc.old) return;
@@ -733,7 +781,9 @@
     cc.forEach(k => { const dx = Math.round(k.x - k.x0), dy = Math.round(k.y - k.y0); at.set(k.a.id, k);
       if (Math.hypot(dx, dy) > 10){ const to = pr.fromOffsetToCoord(new NV.Point(k.x, k.y)); F.leads.push(new NV.Polyline({ map, path: [k.pos, to], strokeColor: '#334155', strokeOpacity: .6, strokeWeight: 1.2, clickable: false, zIndex: 34 })); }
       const m = new NV.Marker({ map, position: k.pos, zIndex: k.z, icon: { anchor: new NV.Point(k.Dm / 2 - dx, k.Dm / 2 - dy), content: k.html } });
-      NV.Event.addListener(m, 'click', () => popLC(k.a.par || k.a, hub)); F.labs.push(m); });
+      NV.Event.addListener(m, 'click', () => { if (innerWidth < 768) circleCard(k.a, hub, k); else popLC(k.a.par || k.a, hub); });
+      NV.Event.addListener(m, 'mouseover', () => { if (innerWidth >= 768) circleCard(k.a, hub, k); }); NV.Event.addListener(m, 'mouseout', () => { if (innerWidth >= 768) hideCircle(); });
+      F.labs.push(m); });
     // 화살표: 이번 분기(굵게, 최대 5) + 지난 분기(옅게) — 원 가장자리에서 가장자리로
     const xy = (a) => { const k = at.get(a.id); if (k) return [k.x, k.y, k.Dm / 2]; const o = pr.fromCoordToOffset(new NV.LatLng(a.lat, a.lng)); return [o.x, o.y, 6]; };
     [[prevAr, .22, 3, 11, '#7F1D1D'], [prevR, .22, 3, 11, '#0B7285'], [sc.ar, .95, 5.5, 18, '#C92A2A'], [sc.rar, .95, 5.5, 18, '#0B7285']].forEach(([AR, op, wd, sz, col]) => AR.forEach(([s0, d0]) => {
@@ -757,30 +807,31 @@
   const wide = () => A.map().getZoom() < LC_Z;   // 작업197q: 넓게 볼 때(12 이하)는 구·시 단위, 13부터 동 단위
   function dongVals(q){ const m = new Map(), i = F.h.meta.quarters.indexOf(q); Object.entries(wide() ? F.h.gu : F.h.dong).forEach(([c, d]) => { if (d.n[i] > 0) m.set(c, { y: d.y[i], n: d.n[i] }); }); return m; }
   // ---- 작업197p(12-30): 구 위에 올리면(폰은 누르면) 그 구의 전년 같은 분기 대비·거래 수. 동 숫자는 화면에 쓰지 않음 ----
-  function guAt(lat, lng){ const BD = A.BD(); return (BD.sgg || []).find(f => lng >= f.bb.w && lng <= f.bb.e && lat >= f.bb.s && lat <= f.bb.n && F.h.gu[f.code] && inRing(lng, lat, f)); }
   function hideTip(){ const t = A.mapEl.querySelector('#fxTip'); if (t) t.hidden = true; }
-  function showTip(e){
-    if (!F.on || !F.h || !e || !e.coord) return hideTip();
-    const f = guAt(e.coord.lat(), e.coord.lng()); if (!f) return hideTip();
+  // 작업197r: 동·구 이름표 위에 올렸을 때만(폰은 누르면) — 넓게 볼 때는 구, 확대 13부터는 그 동의 값
+  function showTip(el){
+    const k = el.dataset.k, i = F.h.meta.quarters.indexOf(+F.qk), isGu = k.length === 5, d = (isGu ? F.h.gu : F.h.dong)[k], f = F.emd.get(k); if (!d || !f) return hideTip();
     let t = A.mapEl.querySelector('#fxTip'); if (!t){ A.mapEl.insertAdjacentHTML('beforeend', '<div class="fx-tip" id="fxTip" role="tooltip" hidden></div>'); t = A.mapEl.querySelector('#fxTip'); }
-    const i = F.h.meta.quarters.indexOf(+F.qk), d = F.h.gu[f.code], y = d.y[i], n = d.n[i];
-    t.innerHTML = `<b>${esc(f.name)}</b>${y == null ? '<em class="dn" style="color:#495057">거래 적음</em>' : `<em class="${y < 0 ? 'dn' : ''}">${sg(y)}</em>`} <small>(전년 같은 분기 대비)</small><br>${lcQt(F.qk)} 거래 ${n.toLocaleString('ko-KR')}건`;
+    const y = d.y[i], n = d.n[i], g = (A.BD().sgg || []).find(x => x.code === k.slice(0, 5)), gn = g ? g.name.split(' ').pop() : '';
+    t.innerHTML = `<b>${esc(isGu ? (g ? g.name : f.name) : (gn + ' ' + f.name).trim())}</b>${y == null ? '<em class="dn" style="color:#495057">거래 적음</em>' : `<em class="${y < 0 ? 'dn' : ''}">${sg(y)}</em>`} <small>(전년 같은 분기 대비)</small><br>${lcQt(F.qk)} 거래 ${n.toLocaleString('ko-KR')}건`;
     t.hidden = false;
-    const map = A.map(), pr = map.getProjection(), v = A.view(), O = pr.fromCoordToOffset(new (A.NV().LatLng)(v.ne.lat(), v.sw.lng())), o = pr.fromCoordToOffset(e.coord), mr = A.mapEl.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
-    const x = o.x - O.x, y0 = o.y - O.y;
+    const mr = A.mapEl.getBoundingClientRect(), r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight, x = r.left + r.width / 2 - mr.left, y0 = r.top - mr.top;
     t.style.left = Math.round(Math.max(w / 2 + 4, Math.min(mr.width - w / 2 - 4, x))) + 'px';
-    t.style.top = Math.round(y0 - 12 - h < 4 ? y0 + 16 + h : y0 - 12) + 'px';
+    t.style.top = Math.round(y0 - 6 - h < 4 ? r.bottom - mr.top + 6 + h : y0 - 6) + 'px';
   }
   function wireTip(){
     if (F.tipW) return; F.tipW = true; const map = A.map(), NV = A.NV(), BD = A.BD();
     if (!BD.sgg) A.loadBound('sgg').catch(() => {});
-    NV.Event.addListener(map, 'mousemove', (e) => { if (innerWidth >= 768) showTip(e); });
-    NV.Event.addListener(map, 'mouseout', hideTip);
-    NV.Event.addListener(map, 'click', showTip);
-    NV.Event.addListener(map, 'dragstart', hideTip);
-    NV.Event.addListener(map, 'zoom_changed', hideTip);
+    const at = (e) => e.target && e.target.closest ? e.target.closest('.fx-dn') : null;
+    A.mapEl.addEventListener('mouseover', (e) => { if (innerWidth < 768) return; const el = at(e); if (el) showTip(el); });
+    A.mapEl.addEventListener('mouseout', (e) => { if (innerWidth >= 768 && at(e)) hideTip(); });
+    let px = 0, py = 0;
+    A.mapEl.addEventListener('pointerdown', (e) => { px = e.clientX; py = e.clientY; if (!at(e)) hideTip(); }, true);
+    A.mapEl.addEventListener('pointerup', (e) => { const el = at(e); if (el && Math.hypot(e.clientX - px, e.clientY - py) < 8) showTip(el); }, true);
+    NV.Event.addListener(map, 'dragstart', () => { hideTip(); hideCircle(); });
+    NV.Event.addListener(map, 'zoom_changed', () => { hideTip(); hideCircle(); });
   }
-  function hideCum(){ hideTip(); clearNames(); (F.cum || new Map()).forEach(p => p.setMap(null)); const c = A.mapEl.querySelector('#fxKc'); if (c) c.hidden = true; const l = A.mapEl.querySelector('#fxLy'); if (l) l.hidden = true; }
+  function hideCum(){ hideTip(); hideCircle(); clearNames(); (F.cum || new Map()).forEach(p => p.setMap(null)); const c = A.mapEl.querySelector('#fxKc'); if (c) c.hidden = true; const l = A.mapEl.querySelector('#fxLy'); if (l) l.hidden = true; }
   function drawCum(){
     const map = A.map(), NV = A.NV(), BD = A.BD(); if (!BD.emd){ A.loadBound('emd').then(draw).catch(() => {}); return; }
     if (!BD.sgg){ A.loadBound('sgg').then(draw).catch(() => {}); return; }
@@ -834,7 +885,7 @@
       if (f.name === nm || f.name === nm + '동') return true; const ll = pr.fromOffsetToCoord(new NV.Point(k.x, k.y)); return inRing(ll.lng(), ll.lat(), f); });
     const list = [], skip = [];
     m.forEach((d, c) => { const f = F.emd.get(c); if (!f) return; if (f.bb.n < v.sw.lat() || f.bb.s > v.ne.lat() || f.bb.e < v.sw.lng() || f.bb.w > v.ne.lng()) return;
-      if (covered(c, f)){ skip.push(f.name); return; } const p = seenPoint(f, v); if (p) list.push({ f, p, d }); });
+      const p = seenPoint(f, v); if (p) list.push({ f, p, d }); });
     list.sort((a, b) => ((b.d.y != null) - (a.d.y != null)) || (a.f.area - b.f.area));   // 숫자가 있는 곳·좁은 동부터 자리를 잡음
     let small = 0, crowded = 0;
     list.forEach(it => { const o = pr.fromCoordToOffset(new NV.LatLng(it.p[1], it.p[0])), x0 = o.x - O.x, y0 = o.y - O.y, nm = it.f.name; let best = null;
@@ -845,8 +896,8 @@
         if (best.ov <= .02) break; }
       if (best.ov > .02){ const fs = 8, w = [...nm].length * fs * .93 + 2; best = best.fs === fs ? best : { ...best, fs, w, h: fs + 3 }; crowded++; }
       if (best.fs < (ph ? 11 : 12)) small++; taken.push(best.box);
-      F.names.push(new NV.Marker({ map, position: pr.fromOffsetToCoord(new NV.Point(best.x + O.x, best.y + O.y)), clickable: false, zIndex: it.d.y == null ? 28 : 29,
-        icon: { anchor: new NV.Point(best.w / 2, best.h / 2), content: `<div class="fx-dn" style="width:${Math.ceil(best.w)}px;font-size:${best.fs}px;line-height:${best.h}px">${esc(nm)}</div>` } })); });
+      F.names.push(new NV.Marker({ map, position: pr.fromOffsetToCoord(new NV.Point(best.x + O.x, best.y + O.y)), clickable: true, zIndex: it.d.y == null ? 28 : 29,
+        icon: { anchor: new NV.Point(best.w / 2, best.h / 2), content: `<div class="fx-dn" data-k="${esc(it.f.code)}" style="width:${Math.ceil(best.w)}px;font-size:${best.fs}px;line-height:${best.h}px">${esc(nm)}</div>` } })); });
     window.CALC_MAP_L84.fx = Object.assign(window.CALC_MAP_L84.fx || {}, { dong: { zoom: map.getZoom(), q: F.qk, coloured: list.length + skip.length, named: F.names.length, byCircle: skip.length, small, crowded } });
   }
   function card(){
@@ -863,7 +914,7 @@
       + row('방향(먼저 → 이번)', ar.slice(0, 5).map(([a, b]) => `<p>${esc(a.n)} → <b>${esc(b.n)}</b></p>`).join(''))
       + row('회복 방향', sc.rar.slice(0, 5).map(x => `<p>${esc(by.get(x[0]).n)} → <b>${esc(by.get(x[1]).n)}</b></p>`).join(''))
       + (sc.n.length || sc.o.length || ar.length || sc.r.length ? '' : '<div class="k">이 화면에서 새로 오른 곳 없음</div>')
-      + `<div class="k lg">구에 ${ph ? '누르면' : '마우스를 올리면'} 상승률·거래 수</div></div>` : '');
+      + `<div class="k lg">${wide() ? '구' : '동'} 이름${ph ? '·원을 누르면' : '·원에 마우스를 올리면'} 자세히</div></div>` : '');
     c.hidden = false;
     const mr = A.mapEl.getBoundingClientRect(); let top = 10;
     (root ? [...root.querySelectorAll('#cm84Search, .cm84-frow, .cm84-rc')] : []).concat([...A.mapEl.querySelectorAll('#fxLy')]).forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.width && r.left - mr.left < 230) top = Math.max(top, r.bottom - mr.top + 8); });

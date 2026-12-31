@@ -107,6 +107,42 @@ def events(yoy, idx, n):
             best, lastH = v, k
     return [e for e in R_ if e[0] >= FIRST], [e for e in H if e[0] >= FIRST]
 
+def cards(D, per, qs):
+    """작업197r: 원 말풍선 카드 — 생활권마다 분기별 거래·신고가 거래, 평당가 높은 단지 8곳(분기별 거래·신고가·전년 대비).
+       신고가 거래 = 같은 단지·같은 면적의 앞 분기까지(2006년~) 최고가를 넘은 거래."""
+    one = {}
+    for i, rows in D['raw'].items():
+        best, byq = {}, collections.defaultdict(list)
+        for t in rows: byq[t[0] // 100 * 10 + (t[0] % 100 - 1) // 3 + 1].append(t)
+        hi = collections.Counter()
+        for q in sorted(byq):
+            now = {}
+            for t in byq[q]:
+                a = round(t[2])
+                if a in best and t[4] > best[a]: hi[q] += 1
+                now[a] = max(now.get(a, 0), t[4])
+            for a, v in now.items(): best[a] = max(best.get(a, 0), v)
+        last = [t[4] / t[2] * 3.3058 for t in rows if t[0] >= 202501]
+        one[i] = (byq, hi, statistics.median(last) if last else 0)
+    grp = dict(D['grp'])
+    grp['X:오류온수'] = [i for c in ('11530108', '11530109', '11530110') for i in D['dong'].get(c, [])]
+    G, used = {}, set()
+    for k, ids in grp.items():
+        if len(ids) < 3 and not k.startswith('X:'): continue
+        top = sorted(ids, key=lambda i: -one[i][2])[:8]
+        used |= set(top)
+        G[k] = {'t': [sum(len(one[i][0].get(q, ())) for i in ids) for q in qs], 'h': [sum(one[i][1][q] for i in ids) for q in qs], 'c': top}
+    C = {}
+    for i in used:
+        pairs = per[i][0]
+        y = []
+        for q in qs:
+            r = [s[q] / s[q - 10] for s in pairs.values() if q in s and q - 10 in s]
+            y.append(round((statistics.median(r) - 1) * 100) if r else None)
+        C[i] = [D['nm'][i][0], [len(one[i][0].get(q, ())) for q in qs], [one[i][1][q] for q in qs], y]
+    json.dump({'g': G, 'c': C}, open(os.path.join(HERE, 'flow_c_l1231.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('cards', len(G), len(C))
+
 def main():
     D = load()
     per = {i: quarterly(r) for i, r in D['raw'].items()}
@@ -132,6 +168,7 @@ def main():
         R_, H = events(yoy, idx, n)
         if R_ or H: ev[key] = {'R': R_, 'H': H}
     json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr, 'gu': gu, 'geo': geo}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    cards(D, per, qs)
     print('dong', len(dong), 'groups with events', len(ev))
     for q in qs:
         print(q, 'R', sum(1 for e in ev.values() for x in e['R'] if x[0] == q), 'H', sum(1 for e in ev.values() for x in e['H'] if x[0] == q), 'dong%', sum(1 for d in dong.values() if d['y'][qs.index(q)] is not None), end='; ')
