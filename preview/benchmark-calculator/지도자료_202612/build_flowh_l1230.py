@@ -53,6 +53,28 @@ def series(ids, per, need=20):
             yoy[q] = statistics.median(r) - 1 if len(r) >= 5 and n[q] >= need else None
     return yoy, idx, n
 
+def parents(dong_ids):
+    """작업197q: 'OO동1가~N가' 같은 세부동을 한 동으로. 키 = 법정동 코드, 묶인 곳은 '시군구|이름'. 경계는 조각을 합친 바깥선."""
+    import re
+    from shapely.geometry import shape, mapping
+    from shapely.ops import unary_union
+    G = json.load(open(os.path.join(HERE, '..', '..', '..', 'benchmark-calculator', '지도자료_202611', 'emd_tol10m.geojson'), encoding='utf-8'))
+    groups = collections.defaultdict(list)
+    for f in G['features']:
+        c, nm = str(f['properties']['code']), f['properties']['name']
+        groups[(c[:5], re.sub(r'\d+가$', '', nm))].append((c, nm, f['geometry']))
+    ids, geo = {}, {}
+    for (gu, base), L in groups.items():
+        have = [i for c, _, _ in L for i in dong_ids.get(c, [])]
+        if not have: continue
+        if len(L) == 1 and L[0][1] == base: ids[L[0][0]] = have; continue
+        key = gu + '|' + base
+        u = unary_union([shape(g).buffer(0) for _, _, g in L]).buffer(1.5e-4).buffer(-1.5e-4).simplify(3e-5)
+        polys = [u] if u.geom_type == 'Polygon' else [p for p in u.geoms if p.area > 2e-7]
+        ids[key] = have
+        geo[key] = {'name': base, 'codes': [c for c, _, _ in L], 'polys': [[[[round(x, 5), round(y, 5)] for x, y in p.exterior.coords]] for p in polys]}
+    return ids, geo
+
 def price(ids, raw):
     """작업197o: 생활권 평당가(만원/전용평) = 단지마다 그 분기까지 4분기 거래의 중앙값, 그 중앙값"""
     per = []
@@ -90,7 +112,8 @@ def main():
     per = {i: quarterly(r) for i, r in D['raw'].items()}
     qs = [q for q in QS if q >= FIRST]
     dong = {}
-    for code, ids in D['dong'].items():
+    units, geo = parents(D['dong'])
+    for code, ids in units.items():
         yoy, _, n = series(ids, per, 10)
         dong[code] = {'y': [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs], 'n': [n[q] for q in qs]}
     gus = collections.defaultdict(list)
@@ -108,7 +131,7 @@ def main():
         gy[key] = [None if yoy.get(q) is None else round(yoy[q] * 100) for q in qs]
         R_, H = events(yoy, idx, n)
         if R_ or H: ev[key] = {'R': R_, 'H': H}
-    json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr, 'gu': gu}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'meta': {'quarters': qs, 'rules': __doc__}, 'dong': dong, 'ev': ev, 'gy': gy, 'p': pr, 'gu': gu, 'geo': geo}, open(os.path.join(HERE, 'flow_h_l1230.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('dong', len(dong), 'groups with events', len(ev))
     for q in qs:
         print(q, 'R', sum(1 for e in ev.values() for x in e['R'] if x[0] == q), 'H', sum(1 for e in ev.values() for x in e['H'] if x[0] == q), 'dong%', sum(1 for d in dong.values() if d['y'][qs.index(q)] is not None), end='; ')
