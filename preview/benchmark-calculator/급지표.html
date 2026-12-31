@@ -1374,12 +1374,11 @@ function medalSvgL1229(n){
   const c = MEDAL_COL_L1229[n]; if (!c) return '';
   return '<svg class="cc-m" viewBox="0 0 22 26" aria-hidden="true"><path d="M6.5 14 3.5 25l4-2.6L10.5 25l1-10.5Z" fill="#1E3A8A"/><path d="M15.5 14l3 11-4-2.6-3 2.6-1-10.5Z" fill="#3B5BA9"/><circle cx="11" cy="10" r="9" fill="' + c[0] + '" stroke="#fff" stroke-width="1.6"/><circle cx="11" cy="10" r="6.4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/><text x="11" y="13.6" text-anchor="middle" font-size="10" font-weight="800" font-family="Pretendard,Arial,sans-serif" fill="' + c[1] + '">' + n + '</text></svg>';
 }
-function starSvgL1229(n){ if (!SHINE_L1229[n]) return ''; return '<svg class="cc-m cc-s" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .7l2.2 4.6 5 .6-3.7 3.5.95 5L8 12l-4.45 2.4.95-5L.8 5.9l5-.6Z" fill="url(#gjG' + n + ')" stroke="#B0892A" stroke-width=".7"/><path d="M8 2.6l1.3 2.8L6 6.2Z" fill="rgba(255,255,255,.8)"/></svg>'; }
 function medalInfoL1229(c){ return MEDAL_MAP_L1229 ? MEDAL_MAP_L1229[c.id] || null : null; }
-function medalTextL1229(m){ return [m.g ? '구 대장 ' + m.g + '위' : '', m.s ? (m.z || '동네') + ' 대장 ' + MEDAL_COL_L1229[m.s][2] + '별' : ''].filter(Boolean).join(' · '); }
+function medalTextL1229(m){ return '구 대장 ' + m.g + '위'; }
 function medalOfL1229(c){
-  const m = medalInfoL1229(c); if (!m || !(m.g || m.s)) return '';
-  return '<span class="cc-mw" title="' + esc(medalTextL1229(m)) + '">' + (m.g ? medalSvgL1229(m.g) : '') + (m.s ? starSvgL1229(m.s) : '') + '</span>';
+  const m = medalInfoL1229(c); if (!m || !m.g) return '';
+  return '<span class="cc-mw" title="' + esc(medalTextL1229(m)) + '">' + medalSvgL1229(m.g) + '</span>';
 }
 function loadMedalsL1229(){
   if (medalStateL1229 !== 'idle') return;
@@ -1443,19 +1442,18 @@ function unitsShortL1229(c){ return c.units == null ? '세대?' : c.units.toLoca
 function medalHtmlL1229(complex){ return medalOfL1229(complex); }
 function compactInnerL1229(complex, priceLabel){
   const tier = rentalTierOf(complex);
-  const rk = djL1229 > 1 ? DJ_RANK_L1229.get(cardKey(complex)) : null;
-  return '<div class="cc1">' + medalHtmlL1229(complex) + (rk ? '<span class="cc-k">' + rk + '</span>' : '') + '<span class="cc-n">' + esc(displayName(complex)) + '</span>' +
+  return '<div class="cc1">' + medalHtmlL1229(complex) + '<span class="cc-n">' + esc(displayName(complex)) + '</span>' +
     (tier ? '<span class="cc-r' + (tier === 'heavy' ? ' heavy' : '') + '"></span>' : '') +
     (priceLabel != null ? '<span class="cc-p">' + fmtValL1229(priceLabel) + '</span>' : '') + '</div>' +
     '<div class="cc2">' + esc(ageShortL1229(complex) + ' · ' + unitsShortL1229(complex)) + '</div>' +
-    (djL1229 > 0 ? '<div class="cc2 cc3">' + esc([djGroupNameL1229(complex), complex.dong || ''].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ')) + '</div>' : '');
+    (djL1229 > 0 ? '<div class="cc2 cc3">' + esc(complex.dong || '') + '</div>' : '');
 }
 function cardHtml(complex, priceLabel){
   const key = cardKey(complex);
   const role = roleOf(key);
   if (densityL1229 !== 'l'){
     TIP_ITEMS_L1229.set(key, { complex: complex, price: priceLabel });
-    const ck = 'cc|' + key + '|' + viewMode + '|' + pmL1229 + djL1229 + (djL1229 > 1 ? DJ_RANK_L1229.get(key) : '') + '|' + (priceLabel != null ? priceLabel : '');
+    const ck = 'cc|' + key + '|' + viewMode + '|' + pmL1229 + djL1229 + '|' + (priceLabel != null ? priceLabel : '');
     let cs = CARD_STATIC.get(ck);
     if (!cs){ const st0 = cardStatic(complex, priceLabel, key, true); cs = { cls: st0.cls, inner: compactInnerL1229(complex, priceLabel) }; CARD_STATIC.set(ck, cs); }
     return '<div class="complex-card cc'+(role ? ' role-'+role : '')+cs.cls+'" data-id="'+esc(key)+'" data-p="'+(priceLabel != null ? priceLabel : '')+'">' + cs.inner + '<div class="role-badge"></div></div>';
@@ -1542,13 +1540,11 @@ const PRICE_BIN_CONFIGS = {
 // 평당가 = 그 평형 칸 KB 시세 ÷ 공급평(지도 flow_l1228.js supplyPy와 같은 식: seedChips의 시세 타입 전용㎡가 든 KB 공급평형 무리). 공급평을 못 찾으면 평당가 표에서 빠짐(개수 표시).
 // 평당가 표는 가격대를 평당가로 다시 나눔. 시세 구간·판정은 그대로.
 let pmL1229 = 'kb';            // 'kb' = 시세 | 'py' = 평당가
-let djL1229 = 0;               // 0 = 전체 | 1 = 동네 대장(1등) | 3 = 1~3등
+let djL1229 = 0;               // 0 = 전체 | 1 = 대장만(구·시 대장 = 메달 단지)
 const PY_BIN_CONFIG_L1229 = { highThreshold: 15000, segments: [ { start: 0, width: 100 }, { start: 2000, width: 200 }, { start: 5000, width: 500 } ] };
-const DJ_RULE_L1229 = { maxAge: 25, minUnits: 300 };
 const CHIPS_URL_L1229 = 'seedChips.js?v=ba281477';
 let chipsStateL1229 = window.SEED_CHIPS ? 'loaded' : 'idle', lifeZoneL1229 = null, lifeStateL1229 = 'idle';
-let viewStatsL1229 = { pyMiss: 0, dongs: 0, withLeader: 0, empty: [] };
-const DJ_RANK_L1229 = new Map();   // 카드 key -> 동네 순위(대장 보기일 때)
+let viewStatsL1229 = { pyMiss: 0, boss: 0, waiting: false };
 function highLabelL1229(bcfg){ return pmL1229 === 'py' ? '1.5억/평 이상' : bcfg.highThreshold + '억 이상'; }
 function fmtValL1229(v){ return pmL1229 === 'py' ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(1); }
 function supplyPyL1229(c){
@@ -1560,11 +1556,8 @@ function supplyPyL1229(c){
   return null;
 }
 function pyValueL1229(c){ const pr = priceInEok(c), py = supplyPyL1229(c); return (pr == null || !py) ? null : Math.round(pr * 10000 / py); }
-function isDjCandL1229(c){ return c.builtYear != null && (CUR_YEAR_L1229 - c.builtYear) <= DJ_RULE_L1229.maxAge && c.units != null && c.units >= DJ_RULE_L1229.minUnits; }
-function dongKeyL1229(c){ return colKeyOfComplex(c) + '|' + (c.dong || '동 정보 없음').replace(/\d+가$/, ''); }   // 작업210: '○가'는 한 동
-function djGroupNameL1229(c){ const m = medalInfoL1229(c); if (!m || !m.z) return ''; return m.zk === 'zone' ? m.z : m.z.split(' ').pop(); }   // 지도 별 묶음 이름(생활권, 없으면 법정동)
 function lifeZoneOfL1229(c){ const m = medalInfoL1229(c); if (m && m.zk === 'zone' && m.z) return m.z; if (lifeIdL1229 && lifeIdL1229[c.id]) return lifeIdL1229[c.id]; const z = lifeZoneL1229 && lifeZoneL1229[lifeKeyL1229(c)]; return z ? z[0] : ''; }   // 메달 파일의 생활권 > 생활권표
-// 그리드·폰 목록이 같은 함수로 거름: [{complex, price}] → 평당가면 price를 평당가(만/평)로, 대장 보기면 동네마다 1등(또는 1~3등)만
+// 그리드·폰 목록이 같은 함수로 거름: [{complex, price}] → 평당가면 price를 평당가(만/평)로, 대장만 보기면 구·시 대장(메달)만
 function viewItemsL1229(items){
   let out = items;
   if (pmL1229 === 'py' && window.SEED_CHIPS){
@@ -1573,15 +1566,10 @@ function viewItemsL1229(items){
     viewStatsL1229.pyMiss = miss;
   } else viewStatsL1229.pyMiss = 0;
   if (djL1229 > 0){
-    // 12-29 조정: 동네 대장 = 지도 별과 같은 묶음·같은 순위(daejang_l1229.json m[id].s · z). 묶음 = 이름 있는 생활권, 없으면 법정동(지도가 정함).
-    // 순위는 지도 기준(국평 환산가 순) 그대로 — 평당가로 봐도 순위는 바꾸지 않음. 후보 없음 = 지금 보이는 단지 중 25년 안·300세대 이상이 한 곳도 없는 법정동.
-    const res = [], seen = new Set(), zones = new Set(), dongs = new Set(), candDong = new Set(); DJ_RANK_L1229.clear();
-    out.forEach(p => { const c = p.complex, k = dongKeyL1229(c); dongs.add(k); if (isDjCandL1229(c)) candDong.add(k);
-      const m = medalInfoL1229(c); if (!m || !(m.g || (m.s && m.s <= djL1229)) || seen.has(c.id)) return;   // 9차: 구 대장은 늘 동네 대장에 포함
-      seen.add(c.id); zones.add(m.zk + '|' + m.z); DJ_RANK_L1229.set(cardKey(c), m.r || m.s); res.push(p); });
-    viewStatsL1229.dongs = dongs.size; viewStatsL1229.withLeader = zones.size; viewStatsL1229.waiting = !MEDAL_MAP_L1229;
-    viewStatsL1229.empty = [...dongs].filter(k => !candDong.has(k)).map(k => { const i = k.lastIndexOf('|'), col = k.slice(0, i); return (col.indexOf('::') >= 0 ? col.split('::').pop() : col) + ' ' + k.slice(i + 1); }).sort((x, y) => x.localeCompare(y, 'ko'));
-    out = res;
+    // 작업214(12-31): 대장만 = 지도와 같은 결과 파일(daejang_l1229.json)의 구·시 대장(m[id].g)만. 동네 대장(별)은 급지표에서 뺌.
+    const seen = new Set();
+    out = out.filter(p => { const m = medalInfoL1229(p.complex); if (!m || !m.g || seen.has(p.complex.id)) return false; seen.add(p.complex.id); return true; });
+    viewStatsL1229.boss = out.length; viewStatsL1229.waiting = !MEDAL_MAP_L1229;
   }
   return out;
 }
@@ -1613,11 +1601,11 @@ function viewBarHtmlL1229(){
   let note = viewMsgL1229;
   if (!note && pmL1229 === 'py') note = '평당가 = 시세 ÷ 공급평(지도와 같은 식)' + (st.pyMiss ? ' · 공급평 없는 ' + st.pyMiss.toLocaleString('ko-KR') + '곳 빠짐' : '');
   let dj = '';
-  if (djL1229 > 0) dj = '<span class="vb-note" title="' + esc('지도 별과 같은 결과(daejang_l1229.json): 동네 = 이름 있는 생활권, 없으면 법정동. 25년 안 단지가 없거나 재건축 대단지가 앞서는 동네는 같은 전용면적대 평당가 순. 그 안 ' + DJ_RULE_L1229.maxAge + '년 안 · ' + DJ_RULE_L1229.minUnits + '세대 이상 중 국평 환산가 순 1~3등(지도 금·은·동 별). 구 대장(메달) 단지는 늘 동네 대장에 들어감(25년 넘은 재건축 단지 포함).' + (st.empty.length ? '\n후보 없는 동네: ' + st.empty.slice(0, 120).join(', ') + (st.empty.length > 120 ? ' …' : '') : '')) + '">' + (st.waiting ? '⏳ 지도 대장 결과 불러오는 중…' : '대장 있는 동네(생활권·법정동) ' + st.withLeader.toLocaleString('ko-KR') + '곳 · 후보 없는 법정동 ' + st.empty.length.toLocaleString('ko-KR') + '곳 / ' + st.dongs.toLocaleString('ko-KR')) + '</span>';
+  if (djL1229 > 0) dj = '<span class="vb-note">' + (st.waiting ? '⏳ 지도 대장 결과 불러오는 중…' : '구·시 대장 ' + st.boss.toLocaleString('ko-KR') + '곳') + '</span>';
   return '<div class="dens-seg" role="group" aria-label="가격 기준">' + [['kb', '시세'], ['py', '평당가']].map(x => '<button type="button" data-pm="' + x[0] + '" class="' + (pmL1229 === x[0] ? 'active' : '') + '"' + (chipsStateL1229 === 'loading' ? ' disabled' : '') + '>' + x[1] + '</button>').join('') + '</div>' +
-    '<div class="dens-seg" role="group" aria-label="동네 대장">' + [[0, '전체'], [1, '동네 대장'], [3, '1~3등']].map(x => '<button type="button" data-dj="' + x[0] + '" class="' + (djL1229 === x[0] ? 'active' : '') + '" title="' + (x[0] ? '동네(생활권, 없으면 법정동)마다 ' + (x[0] === 1 ? '1등' : '1~3등') + '만 — 지도 별과 같은 순위' : '모든 단지') + '">' + x[1] + '</button>').join('') + '</div>' +
+    '<div class="dens-seg" role="group" aria-label="대장 보기">' + [[0, '전체'], [1, '대장만 보기']].map(x => '<button type="button" data-dj="' + x[0] + '" class="' + (djL1229 === x[0] ? 'active' : '') + '" title="' + (x[0] ? '구·시 대장(메달) 단지만 — 지도와 같은 순위' : '모든 단지') + '">' + x[1] + '</button>').join('') + '</div>' +
     (note ? '<span class="vb-note">' + esc(note) + '</span>' : '') + dj +
-    (MEDAL_MAP_L1229 ? '<span class="vb-note vb-legend" title="지도와 같은 결과 파일(daejang_l1229.json). 메달 = 구 대장 1~5위(25년 안, 국평 환산가 순, 모자라면 재건축 단지로 채움). 별 = 이름 있는 생활권(없으면 법정동) 대장 금·은·동(25년 안·300세대 이상, 구 대장은 늘 포함)"><span class="cc-mw">' + medalSvgL1229(1) + '</span>구 대장 <span class="cc-mw">' + starSvgL1229(1) + '</span>동네 대장</span>' : '');
+    (MEDAL_MAP_L1229 ? '<span class="vb-note vb-legend" title="지도와 같은 결과 파일(daejang_l1229.json). 메달 = 구 대장 1~5위(25년 안, 국평 환산가 순, 모자라면 재건축 단지로 채움)"><span class="cc-mw">' + medalSvgL1229(1) + '</span>구 대장</span>' : '');
 }
 function renderViewBarL1229(){
   ['viewBarL1229', 'mViewBarL1229'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = viewBarHtmlL1229(); });
@@ -1630,7 +1618,6 @@ function tipExtraL1229(c){
   const parts = [];
   const pr = priceInEok(c); if (pr != null) parts.push('시세 ' + pr.toFixed(1) + '억');
   if (window.SEED_CHIPS){ const py = supplyPyL1229(c), v = pyValueL1229(c); if (v != null) parts.push('평당 ' + v.toLocaleString('ko-KR') + '만(공급 ' + py + '평)'); }
-  const r = DJ_RANK_L1229.get(cardKey(c)); if (djL1229 > 0 && r) parts.push(djGroupNameL1229(c) + ' 대장 ' + r + '등');
   const lz = lifeZoneOfL1229(c); if (lz) parts.push('생활권 ' + lz);
   return parts.length ? '<div class="t-s">' + esc(parts.join(' · ')) + '</div>' : '';
 }
@@ -2022,8 +2009,7 @@ window.__geupInit = init;
     const cls = 'm-row m-row2' + (role ? ' role-' + role : '') + (kind === '25' && viewMode === 'both' ? ' kind-25' : '');
     const info = cardInfo(c), tier = rentalTierOf(c);
     const pyeong = kind !== '25' ? pyeongBadgeText(c.pyeongType, c.exclusiveArea) : null;
-    const djr = djL1229 > 0 ? DJ_RANK_L1229.get(key) : null;
-    const meta = (djL1229 > 0 ? [djGroupNameL1229(c), c.dong || ''].filter((x, i, a) => x && a.indexOf(x) === i).map((x, i) => i === 0 && djr && djL1229 > 1 ? x + ' ' + djr + '등' : x) : []).concat([ageShortL1229(c), unitsShortL1229(c), regionTagOf(c)]).concat(pyeong ? [pyeong] : []).join(' · ');
+    const meta = (djL1229 > 0 && c.dong ? [c.dong] : []).concat([ageShortL1229(c), unitsShortL1229(c), regionTagOf(c)]).concat(pyeong ? [pyeong] : []).join(' · ');
     const sub = [info.jeonse != null && info.jeonse > 0 ? '전 ' + info.jeonse.toFixed(1) : '', info.gap != null ? '갭 ' + info.gap.toFixed(1) : ''].filter(Boolean).join(' · ');
     const kindTag = kind === '25' ? '<span class="m-k25">25평</span>' : kind === '34' ? '<span class="m-k34">34평</span>' : '';
     return '<div class="' + cls + '" data-id="' + esc(key) + '">' +
