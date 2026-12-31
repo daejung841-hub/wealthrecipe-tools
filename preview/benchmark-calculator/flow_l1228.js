@@ -738,11 +738,13 @@
     + `<div class="p">${o.b == null ? '거래 없음' : `${eok(o.b)} (${qiTx(o.bj)})`} → ${o.a == null ? `거래 없음 (${qiTx(o.j)})` : `<b>${eok(o.a)}</b> (${qiTx(o.j)})`}</div></div>`;
   const shield = (el) => ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'mousedown', 'click', 'dblclick'].forEach(ev => el.addEventListener(ev, (e) => e.stopPropagation()));
   function hideMore(){ const c = document.getElementById('fxMore'); if (c) c.hidden = true; F.moreQ = null; }
-  // 더 보기: 오름폭 순 10곳(1년 넘게 거래가 비었던 곳과 한쪽 거래가 없는 곳은 뒤로)
-  function moreList(a){
-    const g = F.c.g[a.id], j = qiOf(+F.qk), P = g.a.map(x => pair(F.c.c[x], j));
+  // 카드(5곳)와 더 보기(10곳)는 같은 순서 하나를 씀: 오름폭 순(1년 넘게 거래가 비었던 곳과 한쪽 거래가 없는 곳은 뒤로)
+  function ranked(g, j){
     const rank = (o) => o.r == null ? 2 : j - o.bj > 7 ? 1 : 0;
-    const L = P.slice().sort((x, y) => rank(x) - rank(y) || (rank(x) < 2 ? y.r - x.r : (y.a != null) - (x.a != null))).slice(0, 10);
+    return g.a.map(x => pair(F.c.c[x], j)).sort((x, y) => rank(x) - rank(y) || (rank(x) < 2 ? y.r - x.r : (y.a != null) - (x.a != null)));
+  }
+  function moreList(a){
+    const g = F.c.g[a.id], j = qiOf(+F.qk), L = ranked(g, j).slice(0, 10);
     let el = document.getElementById('fxMore'); if (!el){ document.body.insertAdjacentHTML('beforeend', '<div class="fx-more" id="fxMore" hidden></div>'); el = document.getElementById('fxMore'); shield(el); document.addEventListener('pointerdown', (e) => { if (F.moreQ && !el.contains(e.target)) hideMore(); }, true); }
     el.innerHTML = `<div class="h"><b>${esc(a.n)}</b><small>${lcQt(F.qk)} · ${L.length < 10 ? '단지 ' + L.length + '곳' : '오름폭 상위 10곳'}</small><button type="button" aria-label="닫기">✕</button></div>`
       + `<div class="n">순서: 아래 두 실거래 가격의 오름폭. 전 = 1년 전 같은 분기 마지막 거래(없으면 그 앞 마지막 거래), 후 = 이 분기 마지막 거래. 1년 넘게 거래가 비었던 곳·거래 없는 곳은 뒤에</div>`
@@ -759,11 +761,11 @@
     const y = F.h.gy[id] ? F.h.gy[id][i] : null, rv = evq(id, 'R', q), BD = A.BD(), code = ((a.par || a).em || [''])[0].slice(0, 5), gu = F.h.gu[code], gf = (BD.sgg || []).find(f => f.code === code);
     let rec = rv ? `바닥(${qt(rv[1])})에서 <em>+${Math.round(rv[2] * 100)}%</em> 회복` : '';
     if (!rec && q >= 20231 && a.s && !a.par){ const M = F.lc.meta.months, end = Math.floor(q / 10) * 100 + (q % 10) * 3; let j = -1; M.forEach((m, n) => { if (m <= end && a.s[n] != null) j = n; }); if (j >= 0) rec = `2021~22 전고점의 <em>${Math.round(a.s[j] * 100)}%</em>`; }
-    const j = qiOf(q), top = g.a.map(x => F.c.c[x]).filter(c => c[2][j] != null).slice(0, 5).map(c => pair(c, j));
+    const j = qiOf(q), top = ranked(g, j).filter(o => o.a != null).slice(0, 5);
     el.innerHTML = `<div class="h"><b>${esc(a.n)}</b><small>${lcQt(F.qk)}</small>${ph ? '<button type="button" aria-label="닫기">✕</button>' : ''}</div>`
       + `<div class="r">이 곳 전년 대비 ${y == null ? '<span>거래 적음</span>' : pc(y)}${gu && gf ? ` · ${esc(gf.name.split(' ').pop())} 전체 ${gu.y[i] == null ? '<span>거래 적음</span>' : pc(gu.y[i])}` : ''}</div>`
       + `<div class="r">신고가 <b>${g.h[i]}</b> / 거래 ${g.t[i]}건${rec ? ' · ' + rec : ''}</div>`
-      + (top.length ? `<div class="n">평당가 높은 단지 · 대표 전용면적의 실거래 전 → 후</div>${top.map(cRow).join('')}` : '<div class="r">이 분기 거래 없음</div>')
+      + (top.length ? `<div class="n">오름폭 상위 5곳 · 대표 전용면적의 실거래 전 → 후</div>${top.map(cRow).join('')}` : '<div class="r">이 분기 거래 없음</div>')
       + `<div class="n">${NEW_RULE}</div><div class="bt"><button type="button" class="mo">더 보기</button>${ph ? '<button type="button" class="gr">그래프 보기</button>' : ''}</div>` + (ph ? '' : '<div class="n">원을 누르면 그래프</div>');
     el.querySelector('.bt .mo').onclick = () => { hideCircle(); moreList(a); };
     if (!el.dataset.w){ el.dataset.w = 1; shield(el); el.addEventListener('mouseenter', () => clearTimeout(F.ccT)); el.addEventListener('mouseleave', () => { if (innerWidth >= 768) hideSoon(); }); }
