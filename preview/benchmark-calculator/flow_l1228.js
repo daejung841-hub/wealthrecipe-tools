@@ -24,7 +24,7 @@
   RULES.N1 = { min: 300, old: 30, act: true, zone: 'named', tie: 0.03, n1: true };
   // 7차 D7(12-29 대표님, 기본): 메달·별은 결과 파일 한 개(daejang_l1229.json — 지도자료_202612/build_daejang_l1229.js가 만듦, 급지표도 같은 파일)를 그대로 씀
   //   확대: 모든 단계 구 메달 1~5(대표님 12-29 10:55, 멀리서는 작게·이름은 자리 있을 때만) · 15 = + 금별 · 16 = + 은·동별. 겹치면 높은 순위가 자리를 먼저 잡음(말풍선 겹침 처리 그대로). 옛 규칙 = 주소 ?대장=N1|V1b
-  const D7 = { url: '../preview/benchmark-calculator/daejang_l1229.json?v=1230f', farMax: 5, midZ: 15, nearZ: 15, nearerZ: 16 };   // 8차(대표님 12-29 16:07): 별을 한 단계 일찍(금 16→15, 은·동 17→16)
+  const D7 = { url: '../preview/benchmark-calculator/daejang_l1229.json?v=1231y', farMax: 5, midZ: 15, nearZ: 15, nearerZ: 16 };   // 8차(대표님 12-29 16:07): 별을 한 단계 일찍(금 16→15, 은·동 17→16)
   RULES.D7 = { min: 300, d7: true };
   const MEDAL = { rule: 'D7', smallMax: 70, guTop: 5, dongTop: 3, dongFewMax: 3, nameEx: /주상복합/, exIds: [], year: 2026 };
   const AREA_URL = DIR + 'medal_area_l1228.json?v=1228a', P0_URL = DIR + 'medal_p0_l1228.json?v=1228a', ZONE_URL = DIR + 'lifezone_l1228.json?v=1228b', OVR_URL = DIR + 'daejang_override_l1228.json', NZ_URL = DIR + 'named_zone_l1229.json?v=1229b';
@@ -56,7 +56,7 @@
   // 7차 5: 생활권 장면(대표님 12-29) — 영상(재생) 없이 분기 손잡이만. 멀리 = 큰 생활권 45곳, 확대 13부터 = 생활권·법정동 445곳
   const LC_ON = !/[?&]흐름=구/.test(location.search) && !/[?&]flow=sgg/.test(location.search);
   const LC_URL = DIR + 'flow_lc_b_l1230.json?v=1230a', LC_Z = 13;
-  const H_URL = DIR + 'flow_h_l1230.json?v=1231x', C_URL = DIR + 'flow_c_l1231.json?v=1231x';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
+  const H_URL = DIR + 'flow_h_l1230.json?v=1231y', C_URL = DIR + 'flow_c_l1231.json?v=1231y';   // 작업197n: 2013년~ 동 상승률·회복·신고가 분기(build_flowh_l1230.py)
   const F = { on: false, mode: 'rec', mi: -1, d: null, ld: null, polys: new Map(), epolys: new Map(), labs: [], arrows: [], play: null };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pct = (x) => Math.round(Math.abs(x) * 100);
@@ -471,7 +471,7 @@
   // ---------- 분양 단지: bunyang_l1229.js(작업162) ----------
   const BUN_JS = '../preview/benchmark-calculator/bunyang_l1229.js?v=1229c'; let BUN = null;
   function drawBun(){ if (BUN) BUN.draw(); }
-  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=1230f'; let LA = null;   // [생활권 보기]
+  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=1231y'; let LA = null;   // [생활권 보기]
   function loadLa(){ const go = () => { LA = window.LIFEAREA_L1229.init(A, { medals: () => (st.d7 && st.d7.m) || {}, medal: (n) => medalSvg(n, true), hideCard: () => hideCard(true), entered: () => { if (F.on) setFlow(false); if (BUN) BUN.close(); } }); window.CALC_MAP_L84.life = LA; };
     if (window.LIFEAREA_L1229) return go(); const el = document.createElement('script'); el.src = LA_JS; el.onload = go; document.head.appendChild(el); }
   const laOn = () => !!(LA && LA.on);
