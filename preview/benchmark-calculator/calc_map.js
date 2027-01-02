@@ -882,7 +882,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=0102e';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=0102f';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -1040,7 +1040,7 @@
     const body = detail ? `<span class="col"><b>${price}</b>${fxl}<span class="nm">${esc(it.name)}</span>${inf ? `<span class="if">${esc(inf)}</span>` : ''}${rtm}</span>` : `<b>${price}</b>${fxl}${rtm}`;
     const tg = detail ? rtTagHtml(rtTagOf(it.id)) : '';   // 지도 1-2: 단지 이름이 보이는 단계부터 실거래 꼬리표(±7%·3건을 넘을 때만)
     const k120 = pkIdx120(it.id);   // 묶음 L120: 선택 모드에서 선택한 단지 = 주황 테두리 + 순번
-    return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}${fx ? fx.cls : ''}" style="--b:${col};${fx ? fx.sty : ''}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}${fx && fx.title ? ` aria-label="${esc(it.name + ' — ' + fx.title)}"` + (l96() ? '' : ` title="${esc(it.name + ' — ' + fx.title)}"`) : ''}>${fx ? fx.pre : ''}${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it).replace(/<\/span>$/, fx && fx.title ? '<span class="n2">' + esc(fx.title) + '</span></span>' : '</span>') : ''}</div>`;
+    return `<div class="cm84-bb${it.id === selId ? ' sel' : ''}${k120 >= 0 ? ' pk120' : ''}${fx ? fx.cls : ''}" style="--b:${col};${fx ? fx.sty : ''}"${l96() ? ` data-nm="${esc(it.name)}"` : ''}${fx && fx.title ? ` aria-label="${esc(it.name + ' — ' + fx.title)}"` + (l96() ? '' : ` title="${esc(it.name + ' — ' + fx.title)}"`) : ''}>${fx ? fx.pre : ''}${k120 >= 0 ? '<i class="pkn120">' + (k120 + 1) + '</i>' : ''}<span class="bd"></span><span class="tx">${body}${tg}</span>${l96() ? nmTipL96(it).replace(/<\/span>$/, fx && (fx.tip != null ? fx.tip : fx.title) ? '<span class="n2">' + esc(fx.tip != null ? fx.tip : fx.title) + '</span></span>' : '</span>') : ''}</div>`;
   }
   function boxOf(it, f, detail, info){   // 겹침 판단용 크기(글자 수로 어림 — 말풍선은 글자에 맞춰 늘어나므로 넘치지 않음)
     const t = eok(f.cur).length * 7.4 + (f.p === 25 ? 18 : (f.p === 0 && f.py ? 18 : 0)); const nm = detail ? Math.min(96, it.name.length * 9) : 0;
@@ -3558,6 +3558,7 @@
     window.CALC_MAP_L84.jChart98 = { kb: kbRows.length, months: by.size, labels: labels.length, from: start, to: end };
   }
   // 작업0102: 흐름 보기 미니 그래프 자료 — 최근 3년 실거래 월별 중앙값(매매·전세)과 계산기 판정 값. 새 계산식 없음
+  let miSt0102 = null;
   async function mini0102(id, ar, p0, nm){
     let it = itemsById.get(id);   // 지도에 없는 단지(흐름 목록에만 있는 곳)는 seed 이름으로
     await loadTradeIdx();
@@ -3595,7 +3596,19 @@
         }
       } catch (e) { ref = null; }
     }
-    return { name: it.name, area: ar != null ? ar : null, p, v, ref, sale, jeon, months, fairS };
+    // 전고점 = 2021~22년 실거래 최고(앱의 '2021~22 전고점'과 같은 기간). 신고가 = '더 보기'의 (신): 2006년부터 그 거래 전까지 같은 전용면적 최고가를 넘은 거래. 직거래·취소 뺌
+    let peak = null, last = null, news = [];
+    if (d){ try { const old = RTX && RTX._noOld && RTX._noOld.has(id) ? null : await getTrades(id, true).catch(() => null), rows = [];
+        [old, d].forEach(D => { if (!D) return; const C = colsOf(D); (D.거래 || []).forEach(t => { if (!t[C.x] && !(C.g >= 0 && t[C.g]) && inA(t[C.a])) rows.push({ ym: t[C.ym], day: t[C.ym] * 100 + t[C.d], d: t[C.d], price: t[C.p], a: Math.round(t[C.a]) }); }); });
+        rows.sort((x, y) => x.day - y.day); const top = {}, from = months[0];
+        for (let i = 0; i < rows.length;){ let k = i; while (k < rows.length && rows[k].day === rows[i].day) k++; const g = rows.slice(i, k);
+          g.forEach(t => { if (top[t.a] != null && t.price > top[t.a] && from && t.ym >= from && t.ym <= end){ const mi = months.indexOf(t.ym), o = news.find(n => n.i === mi); if (!o) news.push({ i: mi, price: t.price }); else if (t.price > o.price) o.price = t.price; } });
+          g.forEach(t => { if (top[t.a] == null || t.price > top[t.a]) top[t.a] = t.price; }); i = k; }
+        rows.forEach(t => { if (t.ym >= 202101 && t.ym <= 202212 && (!peak || t.price > peak.price)) peak = { price: t.price, ym: t.ym }; });
+        last = rows.length ? rows[rows.length - 1] : null; } catch (e) {} }
+    let station = null;
+    try { if (!window.STATION_WALK) await (miSt0102 || (miSt0102 = loadScript(assetU('station_walk.js')))); const st = window.STATION_WALK && window.STATION_WALK[id]; if (st && st[0] && st[2] != null) station = { name: st[0], min: st[2] }; } catch (e) { miSt0102 = null; }
+    return { name: it.name, area: ar != null ? ar : null, p, v, ref, sale, jeon, months, fairS, peak, news, last, station };
   }
   // 전세 거래 목록: 같은 평형 칸 전부(신규·갱신·구분없음), 갱신은 "갱신(종전 ○억 → ○억)", 임대 의심은 흐리게 + 표시
   function drawJList98(w, id, p, d, C){

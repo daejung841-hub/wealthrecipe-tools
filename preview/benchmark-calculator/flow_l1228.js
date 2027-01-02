@@ -152,13 +152,17 @@
   .fx-bar .nav .go{min-width:112px;background:#1E3A8A;color:#fff;font-size:15px}.fx-bar .nav button:disabled{opacity:.35;cursor:default}
   .fx-dn{font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-weight:700;color:#5F1010;text-align:center;white-space:nowrap;letter-spacing:-.3px;pointer-events:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
   .fx-dn{pointer-events:auto;cursor:default}
-  .fx-mini{position:fixed;z-index:100001;width:306px;max-width:calc(100% - 12px);box-sizing:border-box;background:#fff;border:1.5px solid #0B1F4D;border-radius:10px;box-shadow:0 5px 18px rgba(15,23,42,.35);padding:8px 10px;color:#111827;text-align:left;font:600 12px/1.45 Pretendard,-apple-system,"Malgun Gothic",sans-serif}
-  .fx-mini[hidden]{display:none}.fx-mini .h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding-right:24px}.fx-mini .h small{white-space:nowrap;color:#6B7280}
-  .fx-mini .cl{position:absolute;right:4px;top:4px;width:24px;height:24px;border:0;background:transparent;font-size:13px;color:#374151;cursor:pointer}
-  .fx-mini svg{display:block;width:100%;height:auto;margin-top:4px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.fx-mini .ax{display:flex;justify-content:space-between;font-size:10px;color:#9CA3AF}
-  .fx-mini .lg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px}.fx-mini .lg i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}.fx-mini .lg i.d{height:0;border-top:2px dashed #C92A2A}
-  .fx-mini .rd{margin-top:4px;background:#F3F4F6;border-radius:6px;padding:4px 6px;font-size:11px;min-height:34px}.fx-mini .rd .hint,.fx-mini .rd small{color:#6B7280;font-weight:600}.fx-mini .rd .rg{border-top:1px dashed #D1D5DB;margin-top:3px;padding-top:3px}.fx-mini .rd b.u2{color:#C92A2A}.fx-mini .rd b.o{color:#1864AB}
-  .fx-mini .f{margin-top:5px;border-top:1px solid #E5E7EB;padding-top:5px}.fx-mini .f small,.fx-mini .src{color:#6B7280;font-size:10.5px}.fx-mini .f b.u{color:#1E8E5A}.fx-mini .f b.o{color:#C63F3F}.fx-mini .f em{font-style:normal;font-size:10px;background:#FFF3BF;border-radius:4px;padding:0 4px}
+  .fx-mini{position:fixed;z-index:100001;width:296px;max-width:calc(100% - 12px);box-sizing:border-box;background:#fff;border:1.5px solid #0B1F4D;border-radius:10px;box-shadow:0 5px 18px rgba(15,23,42,.35);padding:7px 9px;color:#111827;text-align:left;font:600 11px/1.4 Pretendard,-apple-system,"Malgun Gothic",sans-serif}
+  .fx-mini[hidden]{display:none}.fx-mini .h{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding-right:46px}.fx-mini .h small{white-space:nowrap;color:#6B7280}
+  .fx-mini .cl,.fx-mini .if{position:absolute;top:3px;width:22px;height:22px;border:0;background:transparent;font-size:12.5px;color:#374151;cursor:pointer;padding:0}.fx-mini .cl{right:3px}.fx-mini .if{right:26px;font-size:14px}
+  .fx-mini .bdg{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.fx-mini .bdg .b{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}.fx-mini .bdg b{font-size:17px;font-weight:900;margin-left:2px}
+  .fx-mini .bdg .u{background:#E6F6EC;color:#14703F;border:1.5px solid #1E8E5A}.fx-mini .bdg .o{background:#FDECEC;color:#A82A2A;border:1.5px solid #C63F3F}.fx-mini .bdg .f{background:#0B1F4D;color:#fff;border:1.5px solid #0B1F4D}.fx-mini .bdg .z{background:#F3F4F6;color:#111827;border:1.5px solid #9CA3AF}
+  .fx-mini .sub{color:#6B7280;font-size:10.5px;margin-top:3px}
+  .fx-mini svg{display:block;width:100%;height:auto;margin-top:3px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.fx-mini .ax{display:flex;justify-content:space-between;font-size:9.5px;color:#9CA3AF}
+  .fx-mini .lg{display:flex;flex-wrap:wrap;gap:1px 8px;font-size:10px}.fx-mini .lg i{display:inline-block;width:11px;height:3px;vertical-align:middle;margin-right:3px}.fx-mini .lg i.d{height:0;border-top:2px dashed #C92A2A}.fx-mini .lg i.p{height:0;border-top:2px dotted #6B7280}
+  .fx-mini .rd{visibility:hidden;margin-top:3px;background:#F3F4F6;border-radius:6px;padding:3px 6px;font-size:10.5px;min-height:28px}.fx-mini .rd.on{visibility:visible}.fx-mini .rd small{color:#6B7280;font-weight:600}.fx-mini .rd .rg{border-top:1px dashed #D1D5DB;margin-top:3px;padding-top:3px}.fx-mini .rd b.u2{color:#C92A2A}.fx-mini .rd b.o{color:#1864AB}
+  .fx-mini .rd .nh{color:#C2410C}.fx-mini .rd .nh em{display:inline-block;font-style:normal;background:#E8590C;color:#fff;border-radius:50%;width:13px;height:13px;line-height:13px;text-align:center;font-size:9px}
+  .fx-mini .src{margin-top:4px;border-top:1px solid #E5E7EB;padding-top:4px;color:#6B7280;font-size:10px}.fx-mini .src[hidden]{display:none}
   .fx-mini .no{color:#6B7280;padding:6px 0}.fx-mini .go{display:block;width:100%;margin-top:6px;padding:7px;border:0;border-radius:7px;background:#0B1F4D;color:#fff;font-weight:700}
   button.fxu2[data-fxmi][aria-pressed="true"]{background:#0B1F4D;color:#fff;border-color:#0B1F4D}
   #fxBar .r1 .mi{white-space:nowrap;border:1.5px solid #0B1F4D;border-radius:8px;background:#fff;color:#0B1F4D;font-weight:700;font-size:11.5px;padding:3px 7px;margin-right:6px;cursor:pointer}#fxBar .r1 .mi[aria-pressed="true"]{background:#0B1F4D;color:#fff}
@@ -369,7 +373,7 @@
     const pre2 = pre.replace(/<svg class="fx([ms])/g, `<svg data-fxid="${esc(it.id)}" class="fx$1`);
     const jt = judgeTxt(f), mt = m ? ((m.k === 'g' ? '구 대장 ' + m.n + '위' + (m.s ? ' · ' + (m.zn || '동네') + ' 대장 ' + m.s + '위' : '') : (m.zn ? m.zn + ' ' : '생활권 ') + '대장 ' + m.n + '위') + ((RULES[st.rule] || {}).d7 ? '' : '(' + st.rule + ')')) : '';
     const rc = m && m.k === 'g' && (RULES[st.rule] || {}).d7 ? recTxt(it) : null;
-    return { pre: pre2, lab: rc ? `<em class="fxrc" style="color:${rc[1]}">${esc(rc[0])}</em>` : '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
+    return { pre: pre2, lab: rc ? `<em class="fxrc" style="color:${rc[1]}">${esc(rc[0])}</em>` : '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), tip: miOn() ? mt : null, title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
   }
   function box(it, f, detail){ return tagOf(it, f, !!medalOf(it)) ? [8, 9] : [0, 0]; }
   function order(list){   // 메달 단지가 먼저 자리를 잡음 + 화면 안 '저평가 폭 큰 단지 KEY_MAX곳'을 고름
@@ -481,7 +485,7 @@
   // ---------- 분양 단지: bunyang_l1229.js(작업162) ----------
   const BUN_JS = '../preview/benchmark-calculator/bunyang_l1229.js?v=1229c'; let BUN = null;
   function drawBun(){ if (BUN) BUN.draw(); }
-  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=0102e'; let LA = null;   // [생활권 보기]
+  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=0102f'; let LA = null;   // [생활권 보기]
   function loadLa(){ const go = () => { LA = window.LIFEAREA_L1229.init(A, { medals: () => (st.d7 && st.d7.m) || {}, medal: (n) => medalSvg(n, true), hideCard: () => hideCard(true), entered: () => { if (F.on) setFlow(false); if (BUN) BUN.close(); } }); window.CALC_MAP_L84.life = LA; };
     if (window.LIFEAREA_L1229) return go(); const el = document.createElement('script'); el.src = LA_JS; el.onload = go; document.head.appendChild(el); }
   const laOn = () => !!(LA && LA.on);
@@ -770,29 +774,44 @@
   const miYm = (o, i) => { const m = o.months[i]; return m ? String(m).slice(2, 4) + '.' + String(m).slice(4) : ''; };
   // 그 달 값, 없으면 가장 가까운 앞 달(앞에 없으면 뒤 달)
   const miAt = (pts, i) => { for (let k = i; k >= 0; k--) if (pts[k] != null) return [pts[k], k]; for (let k = i + 1; k < pts.length; k++) if (pts[k] != null) return [pts[k], k]; return null; };
+  const miYmS = (m) => m ? String(m).slice(2, 4) + '.' + String(m).slice(4) : '';
   function miSvg(o){
-    const vals = o.sale.pts.concat(o.jeon.pts, o.fairS || []).filter(x => x != null); let lo = Math.min(...vals), hi = Math.max(...vals);
-    const pad = (hi - lo) * .12 || hi * .05 || 1; lo -= pad; hi += pad;
+    const news = o.news || [], vals = o.sale.pts.concat(o.jeon.pts, o.fairS || [], news.map(n => n.price), o.peak ? [o.peak.price] : []).filter(x => x != null); let lo = Math.min(...vals), hi = Math.max(...vals);
+    const pad = (hi - lo) * .14 || hi * .05 || 1; lo -= pad; hi += pad;
     const Y = (v) => 4 + (hi - v) * (MH - 8) / (hi - lo);
     const line = (pts, col, dash, dots) => { const a = (pts || []).map((v, i) => v == null ? null : [miX(i), Y(v)]).filter(Boolean);   // 거래 없는 달은 건너 잇고, 거래 있는 달은 점
       return a.length ? `<polyline points="${a.map(q => q.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="1.6"${dash ? ' stroke-dasharray="5 4"' : ''}/>` + (dots ? a.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1.7" fill="${col}"/>`).join('') : '') : ''; };
-    return `<svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="최근 3년 매매·전세 실거래와 시점별 적정가"><rect class="sh" x="0" y="0" width="0" height="${MH}" fill="#F59F00" fill-opacity=".18"/>${line(o.fairS, '#C92A2A', true, false)}${line(o.sale.pts, '#1E3A8A', false, true)}${line(o.jeon.pts, '#2B8A3E', false, true)}<line class="cx" x1="0" x2="0" y1="0" y2="${MH}" stroke="#111827" stroke-width="1" visibility="hidden"/></svg>`
+    // 전고점 = 회색 점선(적정가 빨강 점선과 구분). 라벨은 선 위(맨 위에 붙으면 선 아래)
+    let pk = '';
+    if (o.peak){ const y = Y(o.peak.price), ty = y < 15 ? y + 11 : y - 3;
+      pk = `<line class="pk" x1="0" x2="${MW}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#6B7280" stroke-width="1.2" stroke-dasharray="2 3"/><text x="4" y="${ty.toFixed(1)}" font-size="9.5" font-weight="700" fill="#4B5563" stroke="#fff" stroke-width="2.5" paint-order="stroke">전고점 ${A.fmt(o.peak.price)} (${miYmS(o.peak.ym)})</text>`; }
+    const nw = news.map(n => { const x = Math.max(7, Math.min(MW - 7, miX(n.i))), y = Math.max(7, Y(n.price) - 7); return `<g class="nw"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#E8590C" stroke="#fff"/><text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">신</text></g>`; }).join('');
+    return `<svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="최근 3년 매매·전세 실거래, 시점별 적정가, 전고점"><rect class="sh" x="0" y="0" width="0" height="${MH}" fill="#F59F00" fill-opacity=".18"/>${line(o.fairS, '#C92A2A', true, false)}${line(o.sale.pts, '#1E3A8A', false, true)}${line(o.jeon.pts, '#2B8A3E', false, true)}${pk}${nw}<line class="cx" x1="0" x2="0" y1="0" y2="${MH}" stroke="#111827" stroke-width="1" visibility="hidden"/></svg>`
       + `<div class="ax"><span>${miYm(o, 0)}</span><span>${miYm(o, 35)}</span></div>`;
   }
+  const miLast = (S) => { for (let i = S.pts.length - 1; i >= 0; i--) if (S.pts[i] != null) return S.pts[i]; return null; };
   function miHtml(o){
-    const last = (S) => { for (let i = S.pts.length - 1; i >= 0; i--) if (S.pts[i] != null) return S.pts[i]; return null; };
-    const E = A.fmt, s = last(o.sale), j = last(o.jeon), few = o.sale.pts.filter(x => x != null).length < 3;
+    const E = A.fmt, s = miLast(o.sale), j = miLast(o.jeon), few = o.sale.pts.filter(x => x != null).length < 3, v = o.v;
     let h = `<div class="h"><b>${esc(o.name)}</b><small>${o.area != null ? '전용 ' + o.area + '㎡' : o.p + '평 칸'}</small></div>`;
-    if (few) h += '<div class="no">거래가 적어 그래프 없음</div>';
-    else h += miSvg(o) + `<div class="lg"><span><i style="background:#1E3A8A"></i>매매 ${E(s)}</span>${j == null ? '<span>전세 자료 없음</span>' : `<span><i style="background:#2B8A3E"></i>전세 ${E(j)}</span>`}${o.fairS ? '<span><i class="d"></i>적정가(시점별)</span>' : ''}</div>`
-      + '<div class="rd" aria-live="polite"><span class="hint">그래프에 올리면 그 달 값, 눌러 끌면 구간 상승률</span></div>';
-    const v = o.v;
+    // 위쪽 큰 배지: 저평가율(초록)·고평가율(빨강)·적정가
     if (v && v.fair != null && v.fair > 0 && v.cur != null){ const g = Math.round((v.cur - v.fair) / (v.cur < v.fair ? v.cur : v.fair) * 100);   // 계산기 결론 문장과 같은 %: 낮으면 현재가 기준, 높으면 적정가 기준
-      h += `<div class="f">지금 적정가 <b>${E(v.fair)}</b> · ${g < 0 ? `저평가율 <b class="u">${-g}%</b> <small>(현재가 대비)</small>` : g > 0 ? `고평가율 <b class="o">${g}%</b>` : '현재가와 같음'}<br><small>현재가(KB) ${E(v.cur)}${v.p === 25 ? ' · 25평' : ''}${v.badge ? ' · ' + esc(v.badge) : ''}</small></div>`; }
-    else if (v) h += '<div class="f">적정가 없음</div>';
-    else if (o.ref && o.ref.fair) h += `<div class="f">참고 적정가 <b>${E(o.ref.fair)}</b> <em>참고값</em><br><small>검증 전 참고값 · 판정 배지 없음</small></div>`;
-    else h += '<div class="f">적정가 없음</div>';
-    return h + '<div class="src">매매·전세 = 국토교통부 실거래(월별 중앙값, 직거래·취소 제외) · 적정가 = 계산기 값</div>';
+      h += `<div class="bdg"><span class="b ${g < 0 ? 'u' : g > 0 ? 'o' : 'z'}">${g < 0 ? `저평가 <b>${-g}%</b>` : g > 0 ? `고평가 <b>${g}%</b>` : '<b>현재가 = 적정가</b>'}</span><span class="b f">적정가 <b>${E(v.fair)}</b></span></div>`
+        + `<div class="sub">현재가(KB) ${E(v.cur)}${v.p === 25 ? ' · 25평' : ''}${v.badge ? ' · 판정 ' + esc(v.badge) : ''}</div>`; }
+    else if (!v && o.ref && o.ref.fair) h += `<div class="bdg"><span class="b z">참고 적정가 <b>${E(o.ref.fair)}</b></span></div><div class="sub">검증 전 참고값 · 판정 배지 없음</div>`;
+    else h += '<div class="sub">적정가 없음</div>';
+    if (few) h += '<div class="no">거래가 적어 그래프 없음</div>';
+    else h += miSvg(o) + `<div class="lg"><span><i style="background:#1E3A8A"></i>매매 ${E(s)}</span>${j == null ? '<span>전세 자료 없음</span>' : `<span><i style="background:#2B8A3E"></i>전세 ${E(j)}</span>`}${o.fairS ? '<span><i class="d"></i>적정가</span>' : ''}${o.peak ? '<span><i class="p"></i>전고점</span>' : ''}</div>`
+      + '<div class="rd" aria-live="polite"></div>';
+    return h + '<div class="src" hidden>매매·전세 = 국토교통부 실거래(월별 중앙값, 직거래·취소 제외)<br>적정가 = 계산기 값(시점별)<br>저평가율은 현재가 대비, 고평가율은 적정가 대비<br>전고점 = 2021~22년 실거래 최고<br>신 = 2006년부터 그 거래 전까지 같은 전용면적 최고가를 넘은 거래</div>';
+  }
+  // 이름 말풍선(검은 이름표): 그래프를 켰을 때는 저평가율·적정가 대신 최근 실거래 · 전세가율·갭 · 가까운 역
+  function miName(box, o){
+    const n = box && box.querySelector('.nmt'); if (!n) return; n.querySelectorAll('.mx').forEach(e => e.remove());
+    const E = A.fmt, s = miLast(o.sale), j = miLast(o.jeon), L = [];
+    if (o.last) L.push(`최근 실거래 ${E(o.last.price)} (${miYmS(o.last.ym)}.${o.last.d})`);
+    if (s != null && j != null) L.push(`전세가율 ${Math.round(j / s * 100)}% · 갭 ${s >= j ? E(s - j) : '없음'}`);
+    if (o.station) L.push(`${esc(o.station.name.replace(/역?$/, '역'))} 걸어서 약 ${o.station.min}분`);
+    n.insertAdjacentHTML('beforeend', L.map(x => `<span class="n2 mx">${x}</span>`).join(''));
   }
   // 그래프 안 손동작: 올리면(훑으면) 세로선과 그 달 값, 누른 채 끌면 구간
   function miWireSvg(t, o){
@@ -804,8 +823,9 @@
     const point = (i) => { cx.setAttribute('x1', miX(i)); cx.setAttribute('x2', miX(i)); cx.setAttribute('visibility', 'visible');
       const s = miAt(o.sale.pts, i), j = miAt(o.jeon.pts, i), f = o.fairS ? o.fairS[i] : null;
       let h = `<div><b>${miYm(o, i)}</b> 매매 ${val(o.sale.pts, i)} · 전세 ${val(o.jeon.pts, i)}</div><div>전세가율 ${s && j ? Math.round(j[0] / s[0] * 100) + '%' : '—'} · 적정가 ${f == null ? '—' : E(f)}</div>`;
+      const nh = (o.news || []).find(n => n.i === i); if (nh) h += `<div class="nh"><em>신</em> 이 달 신고가 거래 ${E(nh.price)}</div>`;
       if (a != null && b != null && a !== b) h += `<div class="rg">${miYm(o, Math.min(a, b))} → ${miYm(o, Math.max(a, b))} (${Math.abs(b - a)}개월) 매매 ${pct(o.sale.pts)} · 전세 ${pct(o.jeon.pts)}</div>`;
-      rd.innerHTML = h; };
+      rd.innerHTML = h; rd.classList.add('on'); };
     const shade = () => { const x = a == null || b == null ? 0 : miX(Math.min(a, b)), w = a == null || b == null ? 0 : miX(Math.max(a, b)) - x; sh.setAttribute('x', x); sh.setAttribute('width', w); };
     svg.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); miDrag = true; a = b = idx(e); shade(); point(a); try { svg.setPointerCapture(e.pointerId); } catch (er) {} });
     svg.addEventListener('pointermove', (e) => { e.stopPropagation(); const i = idx(e); if (miDrag) { b = i; shade(); } point(i); });
@@ -813,26 +833,46 @@
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     ['touchstart', 'touchmove'].forEach(n => svg.addEventListener(n, (e) => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
   }
-  function miShow(id, ar, p0, rect, openIt, nm){
+  function miShow(id, ar, p0, rect, openIt, nm, anchor){
     if (!miOn() || !A.mini) return; clearTimeout(miC);
     const key = id + '|' + ar + '|' + p0; if (miKey === key && miShown()) return; const seq = ++miSeq; miKey = key; miDrag = false;
     let t = document.getElementById('fxMini');
     if (!t){ document.body.insertAdjacentHTML('beforeend', '<div class="fx-mini" id="fxMini" role="dialog" aria-label="단지 작은 그래프" hidden></div>'); t = document.getElementById('fxMini'); shield(t);
       t.addEventListener('mouseenter', () => { clearTimeout(miC); clearTimeout(miT); clearTimeout(F.ccT); clearTimeout(F.aT); });
       t.addEventListener('mouseleave', () => { if (innerWidth < 768 || miDrag) return; miSoon(); const c = A.mapEl.querySelector('#fxCc'); if (c && !c.hidden) hideSoon(); }); }
-    const place = () => { const w = t.offsetWidth, h = t.offsetHeight; let x = rect.right + 6, y = rect.top + rect.height / 2 - h / 2;
-      if (x + w > innerWidth - 6) x = rect.left - w - 6;
-      if (x < 6){ x = Math.max(6, Math.min(innerWidth - w - 6, rect.left + rect.width / 2 - w / 2)); y = rect.top - h - 8; if (y < 6) y = rect.bottom + 8; }
-      t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(Math.max(6, Math.min(innerHeight - h - 6, y))) + 'px'; };
+    const place = () => { const w = t.offsetWidth, h = t.offsetHeight, W = innerWidth, H = innerHeight, cx = (v, m) => Math.max(6, Math.min(m - 6, v));
+      let x, y;
+      if (!anchor){   // 카드 줄: 줄 옆(자리가 없으면 위·아래)
+        x = rect.right + 6; y = rect.top + rect.height / 2 - h / 2;
+        if (x + w > W - 6) x = rect.left - w - 6;
+        if (x < 6){ x = cx(rect.left + rect.width / 2 - w / 2, W - w); y = rect.top - h - 8; if (y < 6) y = rect.bottom + 8; }
+        y = cx(y, H - h);
+      } else {
+        // 지도 핀: 핀(아래 7px 꼭지 포함)과 검은 이름표·메달 창을 가리지 않는 자리
+        const boxes = [{ l: rect.left - 4, t: rect.top - 14, r: rect.right + 8, b: rect.bottom + 10 }];
+        [anchor.querySelector('.nmt'), A.mapEl.querySelector('#fxCard:not([hidden])')].forEach(e => { const r = e && e.getBoundingClientRect(); if (r && r.width) boxes.push({ l: r.left, t: r.top, r: r.right, b: r.bottom }); });
+        const u = boxes.reduce((a, b) => ({ l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) }));
+        const mx = rect.left + rect.width / 2, over = (p) => boxes.reduce((n, b) => n + Math.max(0, Math.min(p[0] + w, b.r) - Math.max(p[0], b.l)) * Math.max(0, Math.min(p[1] + h, b.b) - Math.max(p[1], b.t)), 0);
+        const C = [[cx(mx - w / 2, W - w), u.b + 4], [u.r + 6, cx(rect.top - 20, H - h)], [u.l - w - 6, cx(rect.top - 20, H - h)], [cx(mx - w / 2, W - w), u.t - h - 6]];
+        const fit = (p) => p[0] >= 4 && p[1] >= 4 && p[0] + w <= W - 4 && p[1] + h <= H - 4;
+        const best = C.find(p => fit(p) && !over(p)) || C.map(p => [cx(p[0], W - w), cx(p[1], H - h)]).sort((a, b) => over(a) - over(b))[0];
+        x = best[0]; y = best[1];
+      }
+      t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px'; };
     const X = '<button type="button" class="cl" aria-label="닫기">✕</button>', wireX = () => { t.querySelector('.cl').onclick = miHide; };
     t.innerHTML = X + '<div class="no">불러오는 중…</div>'; wireX(); t.hidden = false; place();
     A.mini(id, ar, p0, nm).then(o => {
       if (seq !== miSeq) return; if (!o){ miHide(); return; }
-      t.innerHTML = X + miHtml(o) + (openIt ? '<button type="button" class="go">단지 상세 보기</button>' : ''); wireX(); miWireSvg(t, o); place();
+      if (anchor) miName(anchor, o);   // 이름표를 먼저 채우고(높이가 늘어남) 자리를 잡음
+      t.innerHTML = X + '<button type="button" class="if" aria-label="자료 설명" aria-expanded="false">ⓘ</button>' + miHtml(o) + (openIt ? '<button type="button" class="go">단지 상세 보기</button>' : ''); wireX(); miInfo(t); miWireSvg(t, o); place();
       window.CALC_MAP_L84.mini = o;
       if (openIt) t.querySelector('.go').onclick = () => { miHide(); openIt(); };
     }).catch(() => { if (seq === miSeq){ t.innerHTML = X + '<div class="no">자료를 못 받았어요</div>'; wireX(); } });
   }
+  // ⓘ: PC는 올리거나 누르면, 폰은 누르면 출처·계산 설명
+  function miInfo(t){ const b = t.querySelector('.if'), src = t.querySelector('.src'); if (!b || !src) return; let pin = false;
+    const set = (v) => { src.hidden = !v; b.setAttribute('aria-expanded', String(v)); };
+    b.onclick = (e) => { e.stopPropagation(); pin = !pin; set(pin); }; b.onmouseenter = () => { if (innerWidth >= 768) set(true); }; b.onmouseleave = () => { if (innerWidth >= 768 && !pin) set(false); }; }
   const miRow = (el) => { miSrc = el; const r = el.getBoundingClientRect(), id = el.dataset.id, ar = +el.dataset.ar;
     if (id){ miShow(id, ar, null, r, null, el.dataset.nm); return; }
     const ci = +el.dataset.ci; miCids().then(ids => { if (ids && ids[ci] && el.isConnected) miShow(ids[ci], ar, null, r, null, F.c.c[ci][0]); }); };
@@ -852,7 +892,7 @@
   function miniPin(m, it, f){
     if (!miOn()) return; const NV = A.NV();
     const rect = () => { const e = m.getElement(), c = e && (e.firstElementChild || e); return c && c.getBoundingClientRect(); };
-    const show = (openIt) => { const r = rect(); if (r) miShow(it.id, null, f.p, r, openIt); };
+    const show = (openIt) => { const r = rect(), e = m.getElement(), bb = e && e.querySelector('.cm84-bb'); if (r) miShow(it.id, null, f.p, bb ? bb.getBoundingClientRect() : r, openIt, undefined, bb || e); };
     NV.Event.addListener(m, 'mouseover', () => { if (innerWidth >= 768){ clearTimeout(miT); clearTimeout(miC); miT = setTimeout(show, 150); } }); NV.Event.addListener(m, 'mouseout', () => { if (innerWidth >= 768) miSoon(); });
     if (innerWidth < 768 && F.on){ NV.Event.clearListeners(m, 'click'); NV.Event.addListener(m, 'click', () => setTimeout(() => show(() => A.open(it)), 0)); }
   }
