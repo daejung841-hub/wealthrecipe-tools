@@ -7,7 +7,7 @@
   // 작업166 후속: 생활권 설명(zone_desc) — 못 읽어도 생활권 보기는 그대로
   const DIR_ = '../preview/benchmark-calculator/지도자료_202612/';
   let DESC = null, GEO = null, LM = null;
-  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=1231y', GEO_, DIR_ + 'landmark_l1230.json?v=0102a'].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g, m]) => { DESC = d; GEO = g; LM = m; }, () => {});
+  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=0102a', GEO_, DIR_ + 'landmark_l1230.json?v=0102a'].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g, m]) => { DESC = d; GEO = g; LM = m; }, () => {});
   const NAMED_Z = 12, DONG_Z = 13, NAME1_Z = 14;
   const COL = ['#D9480F', '#5F3DC4', '#0B7285', '#C2255C', '#2B8A3E', '#1864AB', '#8F5B00', '#862E9C'];
   const V = { on: false, d: null, wait: null, layers: [], sel: null };
