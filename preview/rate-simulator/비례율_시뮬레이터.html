@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>추가분담금 / 비례율 계산기</title>
+<script>/* 작업146(12-29): 시험판 표시 — 주소에 /preview/ 가 있을 때만 켜짐(실제 사이트로 복사돼도 안 보임). 제목(h1) 옆 작은 '시험판' 딱지 + 탭 제목 [시험판], 제목이 숨었거나·화면 밖이거나·다른 창에 가려졌을 때만 오른쪽 위 구석 작은 딱지 */(function(){if(location.pathname.indexOf("/preview/")<0)return;var P="[시험판] ",fix=function(){if(document.title.indexOf(P)!==0)document.title=P+document.title;};document.addEventListener("DOMContentLoaded",function(){fix();var t=document.querySelector("title");if(t&&window.MutationObserver)new MutationObserver(fix).observe(t,{childList:true,characterData:true,subtree:true});if(window.top!==window||document.getElementById("previewBannerTest"))return;var T="실제 사이트와 다를 수 있는 시험판이에요",H1=[].slice.call(document.querySelectorAll("h1")),h=H1.filter(function(e){return e.getClientRects().length;})[0]||H1[0],c=document.createElement("span");c.id="previewBannerTest";c.textContent="시험판";c.title=T;c.setAttribute("style","display:inline-block;vertical-align:middle;margin:0 0 0 6px;padding:1px 6px;border-radius:5px;background:#c2410c;color:#fff;font:700 11px/15px sans-serif;letter-spacing:0;white-space:nowrap;text-transform:none");if(h)h.insertBefore(c,h.querySelector("small"));var f=document.createElement("div");f.id="previewBannerFix";f.textContent="시험판";f.title=T;f.setAttribute("style","position:fixed;right:0;top:0;z-index:2147483646;background:#c2410c;color:#fff;font:700 10px/13px sans-serif;padding:0 6px 1px;border-radius:0 0 0 6px;pointer-events:none;opacity:.9;display:none");document.body.appendChild(f);var chk=function(){var r=h&&c.getBoundingClientRect(),on=!!(r&&r.width>0&&r.height>0&&getComputedStyle(c).visibility!=="hidden");if(on){if(r.bottom<=0||r.top>=innerHeight)on=false;else{var e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);on=!!e&&(e===c||c.contains(e));}}f.style.display=(h&&on)?"none":"block";};chk();addEventListener("resize",chk);setInterval(chk,1000);});})();</script>
+<script src="../../config.js"></script>
+<script src="../../gate.js"></script>
+<script src="../resume.js?v=1228b"></script><!-- 작업122(12-28): 마지막 보던 자리에서 다시 열기 -->
+<script>
+(function(){
+  var H = document.documentElement, GO = '../index.html';
+  H.classList.add('gate-pending');   // 잠금 확인이 끝나기 전에는 내용을 보여 주지 않음(11-03 잠금 안전장치 — 목록표·재개발 지도와 같은 방식)
+  var st = document.createElement('style');
+  st.textContent = 'html.gate-pending body > *:not(#gateFail){display:none!important;}#gateFail{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#fff;color:#182430;font:16px/1.5 sans-serif;}#gateFail button{height:44px;padding:0 22px;border:0;border-radius:10px;background:#1E3A8A;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;}';
+  document.head.appendChild(st);
+  var ready = function(){ return typeof requireSiteAuth === 'function' && typeof isSiteAuthed === 'function' && typeof SITE_PASSWORD !== 'undefined'; };
+  var run = function(){ requireSiteAuth(GO); if (isSiteAuthed()) { H.classList.remove('gate-pending'); try { window.dispatchEvent(new Event('resize')); } catch (e) {} } };   // 인증이 안 됐으면 requireSiteAuth가 첫 화면으로 보냄(그동안 내용은 계속 숨김). 보여 줄 때 화면 크기 다시 맞춤(지도·그래프)
+  var fail = function(){
+    var mk = function(){ if (document.getElementById('gateFail')) return; var d = document.createElement('div'); d.id = 'gateFail'; d.setAttribute('role', 'alert');
+      d.innerHTML = '<div>잠금 확인 파일을 불러오지 못했어요.<br>잠시 뒤 다시 불러와 주세요.</div><button type="button" id="gateRetry">다시 불러오기</button>'; document.body.appendChild(d);
+      document.getElementById('gateRetry').addEventListener('click', function(){ location.reload(); }); };
+    if (document.body) mk(); else document.addEventListener('DOMContentLoaded', mk);
+  };
+  if (ready()) { run(); return; }
+  var tries = 0, need = function(){ return typeof SITE_PASSWORD === 'undefined' ? '../../config.js' : '../../gate.js'; };
+  (function retry(){
+    if (ready()) { run(); return; }
+    if (tries >= 3) { fail(); return; }
+    tries++; var sc = document.createElement('script'); sc.src = need() + '?r=' + Date.now() + tries;
+    sc.onload = function(){ retry(); }; sc.onerror = function(){ setTimeout(retry, 700); };
+    document.head.appendChild(sc);
+  })();
+})();
+</script>
+<script src="../../feedback-widget.js" data-calculator="rate-simulator"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script src="calc.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F4F6F8; --surface:#FFFFFF; --surface-alt:#EDF2F4;
+  --border:#DCE3E9; --border-strong:#C6D0D7;
+  --ink:#182430; --ink-muted:#61707D; --ink-faint:#93A1AC;
+  --accent:#0E5C6B; --accent-soft:#E4F0F1; --accent-ink:#FFFFFF;
+  --good:#1E8E5A; --good-bg:#E5F5EC;
+  --bad:#C63F3F; --bad-bg:#FBEAEA;
+  --warn:#A9720E; --warn-bg:#FBF1DF;
+  --info:#2F6FE0; --info-bg:#EAF1FD;
+  --neutral-bg:#EDF1F4;
+  --shadow:0 1px 2px rgba(24,36,48,.06), 0 6px 16px -10px rgba(24,36,48,.18);
+  --font-display:'Noto Serif KR', ui-serif, 'Nanum Myeongjo', serif;
+  --font-body:'Noto Sans KR', ui-sans-serif, -apple-system, 'Malgun Gothic', sans-serif;
+  --font-mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#12181D; --surface:#1A2229; --surface-alt:#1F2830;
+    --border:#2B3841; --border-strong:#3A4750;
+    --ink:#E7ECEF; --ink-muted:#9AAAB4; --ink-faint:#657580;
+    --accent:#4FBAC6; --accent-soft:#193338; --accent-ink:#0B1418;
+    --good:#3FD495; --good-bg:#123328;
+    --bad:#FF7A7A; --bad-bg:#3A1D1D;
+    --warn:#E8B85B; --warn-bg:#3A2E14;
+    --info:#6FA3FF; --info-bg:#16233A;
+    --neutral-bg:#232D35;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 24px -14px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#12181D; --surface:#1A2229; --surface-alt:#1F2830;
+  --border:#2B3841; --border-strong:#3A4750;
+  --ink:#E7ECEF; --ink-muted:#9AAAB4; --ink-faint:#657580;
+  --accent:#4FBAC6; --accent-soft:#193338; --accent-ink:#0B1418;
+  --good:#3FD495; --good-bg:#123328;
+  --bad:#FF7A7A; --bad-bg:#3A1D1D;
+  --warn:#E8B85B; --warn-bg:#3A2E14;
+  --info:#6FA3FF; --info-bg:#16233A;
+  --neutral-bg:#232D35;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 24px -14px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14.5px;line-height:1.55;}
+.wrap{max-width:1180px;margin:0 auto;padding:22px clamp(16px,2vw,28px) 60px;}
+/* .card.narrow는 사이드바(360px)+gap(18px)을 뺀 만큼만 차지해, 위쪽 layout-main(입력 폼)과
+   항상 같은 폭이 되도록 한다. 고정 max-width(예: 820px)를 쓰면 뷰포트에 따라 폭이 서로
+   어긋나므로(카드마다 넓이가 달라 보이는 원인이었음), 반드시 이 계산식을 유지할 것. */
+.card.narrow{margin-left:0;margin-right:auto;}
+.layout-grid{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start;}
+@media (max-width:999px){
+  .layout-grid{grid-template-columns:1fr;}
+}
+@media (min-width:1000px){
+  .card.narrow{width:calc(100% - 378px);}
+}
+@media (min-width:1000px){
+  .layout-side{position:sticky;top:16px;}
+}
+.layout-main{min-width:0;}
+.layout-side{min-width:0;}
+.layout-main .card{margin-bottom:18px;}
+.layout-main .card:last-child{margin-bottom:0;}
+.rep-unit-select{border:1px solid var(--border-strong);background:var(--surface-alt);color:var(--ink);border-radius:6px;padding:2px 6px;font-size:12px;font-family:var(--font-mono);margin-left:4px;max-width:100%;}
+.value-arrow-row{display:flex;align-items:center;gap:6px;}
+.value-arrow-row .value-readonly{flex:1.1;background:var(--neutral-bg);color:var(--ink-muted);}
+.value-arrow-row .arrow-icon{flex:0 0 auto;color:var(--ink-faint);font-size:14px;}
+.value-arrow-row .value-input{flex:0.9;min-width:0;}
+.project-io-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.project-io-row select.btn{padding:6px 8px;}
+
+/* 순수 hover 툴팁(Task 58): title 속성(클릭 불필요하지만 브라우저 기본 지연/스타일)을 대신해
+   즉시 뜨는 작은 말풍선으로 통일한다. pointer:fine(마우스) 환경에서만 :hover로 뜨게 해
+   iOS 등에서 "hover 스타일이 있으면 첫 탭이 클릭 대신 hover만 발동"하는 문제를 피한다 —
+   터치 환경은 이 미디어쿼리에 아예 걸리지 않으므로 탭하면 바로 기존 클릭 동작이 실행된다. */
+[data-tooltip]{position:relative;}
+[data-tooltip]::after{
+  content:attr(data-tooltip);
+  position:absolute; top:calc(100% + 8px); left:0;
+  background:var(--ink); color:var(--surface);
+  font-size:11.5px; font-weight:400; line-height:1.4; text-align:left; white-space:normal;
+  padding:6px 10px; border-radius:6px; box-shadow:var(--shadow);
+  width:max-content; max-width:220px;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .1s ease;
+  z-index:50;
+}
+[data-tooltip]::before{
+  content:'';
+  position:absolute; top:100%; margin-top:2px; left:12px;
+  border:5px solid transparent; border-bottom-color:var(--ink);
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .1s ease;
+  z-index:50;
+}
+[data-tooltip]:focus-visible::after, [data-tooltip]:focus-visible::before{ opacity:1; visibility:visible; }
+@media (hover: hover) and (pointer: fine){
+  [data-tooltip]:hover::after, [data-tooltip]:hover::before{ opacity:1; visibility:visible; }
+}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+button{cursor:pointer;}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:18px;flex-wrap:wrap;}
+.topbar h1{font-size:clamp(20px,2.6vw,27px);font-weight:700;letter-spacing:-.01em;}
+.topbar .sub{color:var(--ink-muted);font-size:13px;margin-top:4px;}
+.btn{border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-muted);padding:9px 16px;border-radius:8px;font-size:13px;font-weight:500;transition:border-color .15s, color .15s, background .15s;}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn.small{padding:6px 11px;font-size:11.5px;}
+a.btn{display:inline-block;text-decoration:none;}
+.site-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:18px;}
+.card h2{font-size:16px;font-weight:700;margin-bottom:12px;}
+.field-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;}
+.field{flex:1;min-width:180px;}
+.field label{display:block;font-size:12px;color:var(--ink-muted);margin-bottom:4px;}
+.field input{width:100%;border:1px solid var(--border-strong);background:var(--surface-alt);color:var(--ink);border-radius:8px;padding:8px 10px;font-family:var(--font-mono);font-size:13px;}
+.field input.auto-computed{background:var(--neutral-bg);color:var(--ink-muted);}
+.field-eok-hint{display:block;font-size:11px;color:var(--ink-faint);margin:2px 0 0 2px;}
+.field-row.change-fields{align-items:stretch;}
+.field-row.change-fields > .field{display:flex;flex-direction:column;}
+.field-row.change-fields > .field > label{min-height:2.7em;display:flex;align-items:flex-end;}
+.field-row.change-fields > .field > .hint{flex:1 0 auto;}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;}
+.seg button{border:none;background:var(--surface-alt);color:var(--ink-muted);padding:6px 10px;font-size:11.5px;font-weight:600;border-right:1px solid var(--border-strong);}
+.seg button:last-child{border-right:none;}
+.seg button.active{background:var(--accent);color:var(--accent-ink);}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;}
+.badge.good{background:var(--good-bg);color:var(--good);}
+.badge.bad{background:var(--bad-bg);color:var(--bad);}
+.badge.neutral{background:var(--neutral-bg);color:var(--ink-muted);}
+.easy-summary{font-size:14px;color:var(--ink);line-height:1.6;font-weight:600;margin:10px 0;}
+.detail-toggle{display:inline-block;margin-top:4px;background:none;border:none;padding:0;font-size:11.5px;color:var(--info);cursor:pointer;text-decoration:underline;}
+.detail-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px;}
+.detail-table td{padding:5px 6px;border-bottom:1px solid var(--border);}
+.detail-table td:last-child{text-align:right;font-family:var(--font-mono);}
+.eok-hint{color:var(--ink-faint);font-size:11px;font-weight:400;margin-left:2px;}
+/* 카드 안의 소제목(조합원분양/일반분양/평형별 분담금 비교/A안·B안 등) 여백을 하나로 통일 */
+.section-title{font-size:13px;margin:16px 0 8px;}
+.pyeong-price-hint{color:var(--ink-faint);font-size:11px;font-weight:400;margin-left:4px;white-space:nowrap;}
+.unit-price-summary{font-size:11.5px;color:var(--ink-muted);margin:2px 0 8px;}
+.unit-rows{display:flex;flex-direction:column;gap:8px;}
+.unit-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0;}
+.unit-row input{border:1px solid var(--border-strong);background:var(--surface-alt);color:var(--ink);border-radius:8px;padding:6px 8px;font-family:var(--font-mono);font-size:12.5px;}
+.unit-row .label-input{width:70px;flex:0 0 70px;}
+.unit-row .count-input{width:70px;flex:0 0 70px;}
+.unit-row .price-input{flex:1 1 120px;min-width:100px;}
+.unit-row .remove-row{background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px;}
+.unit-row .remove-row:hover{color:var(--bad);}
+.unit-row .pyeong-hint{font-size:11px;color:var(--ink-faint);white-space:normal;flex:1 1 100%;order:5;}
+.collapsible{margin-top:10px;}
+.collapsible > summary{cursor:pointer;font-size:12.5px;color:var(--accent);font-weight:600;list-style:none;}
+.collapsible > summary::-webkit-details-marker{display:none;}
+.contingency-item{border:1px solid var(--border);border-radius:8px;padding:10px;margin-top:8px;}
+.contingency-item .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.contingency-item .head strong{font-size:12.5px;}
+.contingency-item .seg{margin-top:6px;}
+.contingency-item input{width:100%;border:1px solid var(--border-strong);background:var(--surface-alt);color:var(--ink);border-radius:8px;padding:6px 8px;font-family:var(--font-mono);font-size:12.5px;margin-top:6px;}
+.contingency-item .rate-row{display:flex;gap:8px;margin-top:6px;}
+.contingency-item .rate-row input{margin-top:0;}
+.contingency-badge{background:var(--warn-bg);color:var(--warn);border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:700;white-space:nowrap;}
+.reserve-note{margin-top:14px;padding:10px 12px;border:1px dashed var(--warn);border-radius:8px;background:var(--warn-bg);color:var(--ink);font-size:12.5px;line-height:1.6;}
+.reserve-note strong{color:var(--warn);}
+.reference-details{margin-bottom:18px;}
+.reference-details > summary{font-size:13.5px;}
+.reference-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px;}
+.reference-table td{padding:6px 8px;border-bottom:1px solid var(--border);}
+.reference-table td:nth-child(2){text-align:right;font-family:var(--font-mono);white-space:nowrap;}
+.reference-table td:nth-child(3){width:28px;text-align:center;}
+.ref-help{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:var(--info-bg);color:var(--info);font-size:11px;font-weight:700;cursor:help;}
+[hidden]{display:none !important;}
+.modal-overlay{position:fixed;inset:0;background:rgba(10,16,22,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10000;}
+.modal-box{background:var(--surface);border-radius:12px;box-shadow:var(--shadow);max-width:440px;width:100%;max-height:86vh;overflow-y:auto;padding:20px 22px;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.modal-header h3{font-size:16px;font-weight:700;}
+.modal-close{background:none;border:none;font-size:22px;line-height:1;color:var(--ink-faint);padding:0 4px;}
+.modal-close:hover{color:var(--ink);}
+.modal-desc{font-size:12.5px;color:var(--ink-muted);line-height:1.65;margin:0 0 18px;}
+.modal-section{border-top:1px solid var(--border);padding-top:14px;margin-top:14px;}
+.modal-section:first-of-type{margin-top:0;}
+.modal-section h4{font-size:13.5px;font-weight:700;margin-bottom:6px;}
+.modal-section p{font-size:12px;color:var(--ink-muted);margin:0 0 10px;}
+/* 사진 숫자 인식(OCR, Task 62): 자동 인식된 칸은 주황 테두리로 "꼭 확인하세요"를 표시, 사용자가 직접 고치면 해제 */
+.ocr-box{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;}
+.ocr-box[hidden]{display:none;}
+.ocr-note{font-size:11px;color:var(--ink-faint);flex:1 1 220px;line-height:1.5;}
+.ocr-status{flex:1 1 100%;font-size:12px;line-height:1.6;}
+.ocr-status .ocr-warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;font-weight:700;margin-bottom:6px;}
+.ocr-status .ocr-busy{color:var(--ink-muted);}
+.ocr-status ul{margin:4px 0 0;padding-left:18px;}
+.ocr-status li{margin-bottom:3px;}
+.ocr-status .ocr-ok{color:var(--good);font-weight:700;}
+.ocr-status .ocr-fail{color:var(--bad);font-weight:700;}
+.ocr-status .ocr-meta{color:var(--ink-faint);font-size:11px;margin-top:4px;}
+.field input.ocr-filled{border:2px solid #F08C00;background:var(--warn-bg);}
+/* 사용법 안내 모달(Task 61) — 본문이 길어서 백업/복원 모달보다 넓게 */
+.guide-box{max-width:560px;}
+.guide-body{font-size:13px;line-height:1.7;color:var(--ink);}
+.guide-body p{margin:0 0 10px;}
+.guide-body h4{font-size:13.5px;font-weight:700;margin:16px 0 6px;color:var(--accent);}
+.guide-body ol,.guide-body ul{margin:0 0 6px;padding-left:20px;}
+.guide-body li{margin-bottom:6px;}
+.guide-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:16px;padding-top:14px;}
+.guide-footer label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-muted);cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 다른 도구/초기화면 이동. 배포 사이트(wealthrecipe-tools) 기준 상대경로이며, gate.js 인증이 sessionStorage 기반이라 이동해도 비밀번호를 다시 묻지 않는다. -->
+  <nav class="site-nav" aria-label="다른 도구로 이동">
+    <a class="btn small" href="../index.html" data-tooltip="초기화면(도구 목록)으로 돌아갑니다">🏠 초기화면</a>
+    <a class="btn small" href="../benchmark-calculator/벤치마크_배율_계산기.html" data-tooltip="저평가 단지 계산기로 이동합니다">📈 저평가 단지 계산기</a>
+    <a class="btn small" href="../benchmark-calculator/급지표.html" data-tooltip="급지표로 이동합니다">🗂️ 급지표</a>
+    <a class="btn small" href="../redevelopment-list/재개발_목록표.html" data-tooltip="재개발 목록표로 이동합니다">🏗️ 재개발 목록표</a>
+    <a class="btn small" href="../../imjang/" data-tooltip="임장 체크리스트로 이동합니다">🧭 임장 체크리스트</a>
+  </nav>
+  <div class="topbar">
+    <div>
+      <h1>추가분담금 / 비례율 계산기</h1>
+      <div class="sub">공사비·분양가가 바뀌면 비례율과 추가분담금이 어떻게 달라지는지 계산합니다 · 모든 금액은 만원 단위로 입력합니다</div>
+    </div>
+    <div class="project-io-row">
+      <button class="btn small" id="btnShowGuide" type="button">❓ 사용법 다시 보기</button>
+      <button class="btn small" id="simpleModeToggle" type="button">약식 계산</button>
+      <button class="btn small" id="themeToggle" type="button">다크모드</button>
+    </div>
+  </div>
+
+  <div id="mainPanel">
+    <div class="layout-grid">
+      <div class="layout-main">
+    <div class="card" id="step1Panel">
+      <h2>1단계. 평형별 세대수 · 분양가</h2>
+
+      <div class="field-row" style="align-items:flex-end;">
+        <div class="field" style="max-width:220px;" data-tooltip="저장해둔 구역 이름입니다. 여기서 이름을 바꿔 새 구역으로 저장할 수도 있습니다">
+          <label>구역명 (저장/불러오기용)</label>
+          <input type="text" id="projectName" placeholder="예: OO구역">
+        </div>
+        <div class="field project-io-row" style="flex:2;">
+          <select class="btn small" id="projectLibSelect"><option value="">불러올 구역 선택...</option></select>
+          <button class="btn small" id="btnLoadLocal" type="button" data-tooltip="저장해둔 구역 목록에서 선택해 불러옵니다">📂 불러오기</button>
+          <button class="btn small" id="btnSaveLocal" type="button" data-tooltip="현재 입력한 내용을 이 구역명으로 저장합니다 (이 컴퓨터/브라우저에만 저장됩니다)">💾 저장하기</button>
+          <button class="btn small" id="btnDeleteProject" type="button" hidden data-tooltip="선택된 구역의 저장 데이터를 삭제합니다 (되돌릴 수 없습니다)">🗑 삭제</button>
+          <button class="btn small" id="btnBackupRestore" type="button" data-tooltip="입력한 내용을 파일로 저장하거나, 저장된 파일을 불러올 수 있습니다">🗂 백업/복원</button>
+          <button class="btn small" id="btnExportExcel" type="button" data-tooltip="지금까지 입력한 내용과 계산 결과를 엑셀 파일로 다운로드합니다">📊 엑셀로 내보내기</button>
+          <button class="btn small" id="btnResetAll" type="button" data-tooltip="현재 화면의 입력값을 모두 지우고 새로 시작합니다 (저장된 다른 구역에는 영향 없습니다)">🔄 초기화</button>
+        </div>
+      </div>
+      <div id="saveStatus" style="font-size:11px;color:var(--ink-faint);margin:-4px 0 10px;"></div>
+
+      <!-- 사진 OCR은 실제 폰 사진 정확도가 낮아 화면에서 숨김(코드는 유지). 다시 켜려면 아래 div의 hidden 속성만 지우면 된다. -->
+      <div class="ocr-box" hidden>
+        <button class="btn small" id="btnOcr" type="button">📷 사진으로 채우기</button>
+        <input type="file" id="ocrFileInput" accept="image/*" multiple hidden>
+        <span class="ocr-note">총회책자의 정비사업비 표 사진·캡처에서 종전자산가액, 공사비, 총지출, 총수입을 읽어 채웁니다(여러 장 선택 가능). 사진은 이 기기 안에서만 처리되고 서버로 보내지 않아요.</span>
+        <div id="ocrStatus" class="ocr-status" hidden></div>
+      </div>
+
+      <div class="field-row">
+        <div class="field"><label>종전자산가액(C, 만원)</label><input type="text" id="a_C" placeholder="예: 7179039"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>연면적(㎡)</label><input type="text" id="a_areaSqm" placeholder="예: 137293.51"></div>
+        <div class="field"><label>평당 공사비(만원)</label><input type="text" id="a_pricePerPyeong" placeholder="예: 583"></div>
+        <div class="field"><label>총공사비(만원)</label><input type="text" id="a_totalCost" placeholder="예: 8004557"></div>
+      </div>
+      <div class="hint" style="font-size:11px;color:var(--ink-faint);margin-bottom:8px;">※ 연면적·평당공사비·총공사비 중 2개를 입력하면 나머지 1개가 자동계산됩니다(회색 표시). 자동계산된 칸을 직접 클릭해 수정하면, 그 전까지 입력했던 값 중 가장 오래된 칸이 대신 자동계산으로 바뀝니다.</div>
+      <div class="field-row">
+        <div class="field"><label>총지출(만원)</label><input type="text" id="a_totalExpense" placeholder="예: 37809941"></div>
+        <div class="field"><label>기타사업비 (자동계산, 만원)</label><input type="text" id="a_etc" disabled></div>
+      </div>
+      <div id="a_expenseRatio" style="font-size:11.5px;color:var(--ink-muted);margin-bottom:8px;"></div>
+
+      <details class="collapsible">
+        <summary>기타사업비 상세 (선택)</summary>
+
+        <div class="contingency-item">
+          <div class="head"><strong>① 예비비</strong><span class="contingency-badge">⚠ 실집행 안 되면 비례율 상승 요인이 될 수 있는 항목</span></div>
+          <div class="seg" id="seg_a_reserve"><button data-mode="flat" class="active" type="button">정액</button><button data-mode="rate" type="button">연 %×기간</button></div>
+          <input type="text" id="a_reserve_flat" placeholder="금액(만원)">
+          <div class="rate-row" id="a_reserve_rateRow" hidden>
+            <input type="text" id="a_reserve_rate" placeholder="연 %">
+            <input type="text" id="a_reserve_years" placeholder="사업기간(년)">
+          </div>
+        </div>
+
+        <div class="contingency-item">
+          <div class="head"><strong>② 미분양대책비</strong><span class="contingency-badge">⚠ 실집행 안 되면 비례율 상승 요인이 될 수 있는 항목</span></div>
+          <div class="seg" id="seg_a_unsold"><button data-mode="flat" class="active" type="button">정액</button><button data-mode="rate" type="button">연 %×기간</button></div>
+          <input type="text" id="a_unsold_flat" placeholder="금액(만원)">
+          <div class="rate-row" id="a_unsold_rateRow" hidden>
+            <input type="text" id="a_unsold_rate" placeholder="연 %">
+            <input type="text" id="a_unsold_years" placeholder="사업기간(년)">
+          </div>
+        </div>
+
+        <div class="contingency-item">
+          <div class="head"><strong>③ 금융비용(이주비이자)</strong></div>
+          <div class="seg" id="seg_a_finance"><button data-mode="flat" class="active" type="button">정액</button><button data-mode="rate" type="button">연 %×기간</button></div>
+          <input type="text" id="a_finance_flat" placeholder="금액(만원)">
+          <div class="rate-row" id="a_finance_rateRow" hidden>
+            <input type="text" id="a_finance_rate" placeholder="연 %">
+            <input type="text" id="a_finance_years" placeholder="사업기간(년)">
+          </div>
+        </div>
+
+        <div class="contingency-item">
+          <div class="head"><strong>④ 각종부담금</strong></div>
+          <div class="seg" id="seg_a_burden"><button data-mode="flat" class="active" type="button">정액</button><button data-mode="rate" type="button">연 %×기간</button></div>
+          <input type="text" id="a_burden_flat" placeholder="금액(만원)">
+          <div class="rate-row" id="a_burden_rateRow" hidden>
+            <input type="text" id="a_burden_rate" placeholder="연 %">
+            <input type="text" id="a_burden_years" placeholder="사업기간(년)">
+          </div>
+        </div>
+
+        <div class="contingency-item">
+          <div class="head"><strong>⑤ 기타 (자동계산 = 기타사업비 - ①~④ 합)</strong></div>
+          <input type="text" id="a_etcResidual" disabled>
+        </div>
+        <div id="a_etcResidualWarn"></div>
+        <div style="font-size:11px;color:var(--ink-faint);margin-top:6px;">※ "연 %×기간" 모드는 공사비를 기준으로 계산합니다 (금액 = 공사비 × 연 %  × 사업기간)</div>
+      </details>
+
+      <div class="field-row" style="margin-top:14px;">
+        <div class="field"><label>총수입(만원, 조합원분양+일반분양 평형별 합계 + 기타수입)</label><input type="text" id="a_totalIncome" placeholder="예: 44638678"></div>
+        <div class="field"><label>기타수입 (자동계산, 만원)</label><input type="text" id="a_other" disabled></div>
+      </div>
+      <div id="a_otherIncomeWarn"></div>
+
+      <h3 class="section-title">조합원분양</h3>
+      <div class="unit-rows" id="a_memberRows"></div>
+      <button class="btn small" id="a_addMemberRow" type="button" style="margin-top:8px;">+ 평형 추가</button>
+
+      <h3 class="section-title">일반분양</h3>
+      <div class="unit-rows" id="a_generalRows"></div>
+      <button class="btn small" id="a_addGeneralRow" type="button" style="margin-top:8px;">+ 평형 추가</button>
+
+      <div id="a_rateBadge" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card" id="step2Panel">
+      <h2>2단계. 변경값 입력</h2>
+      <div class="field-row change-fields">
+        <div class="field">
+          <label>일반분양매출 — 대표 평형 <select id="repUnitSelect" class="rep-unit-select"></select></label>
+          <div class="value-arrow-row">
+            <input type="text" id="repCurPriceDisplay" class="value-readonly" readonly placeholder="현재 분양가">
+            <span class="arrow-icon">→</span>
+            <input type="text" id="c_repNewPrice" class="value-input" placeholder="예상 분양가(만원)">
+          </div>
+          <div class="hint" id="repUnitHint" style="font-size:11px;color:var(--ink-faint);margin-top:4px;"></div>
+          <div id="repUnitPriceSummary" class="unit-price-summary"></div>
+        </div>
+        <div class="field">
+          <label>공사비 — 평당공사비</label>
+          <div class="value-arrow-row">
+            <input type="text" id="curPricePerPyeongDisplay" class="value-readonly" readonly placeholder="현재 평당공사비">
+            <span class="arrow-icon">→</span>
+            <input type="text" id="c_repNewPricePerPyeong" class="value-input" placeholder="예상 평당공사비(만원)">
+          </div>
+          <div class="hint" id="repCostHint" style="font-size:11px;color:var(--ink-faint);margin-top:4px;"></div>
+          <div id="costTrend"></div>
+        </div>
+      </div>
+
+      <details class="collapsible">
+        <summary>직접 입력 (고급)</summary>
+        <div class="field-row" style="margin-top:10px;">
+          <div class="field">
+            <label>일반분양매출 변경 <span class="seg" id="seg_ilban"><button data-mode="pct" class="active" type="button">%</button><button data-mode="amt" type="button">금액</button><button data-mode="unit" type="button">단가</button></span></label>
+            <input type="text" id="c_ilbanInput" placeholder="예: 9.28">
+            <div class="field-row" id="c_ilbanUnitRow" hidden style="margin-top:6px;margin-bottom:0;">
+              <div class="field"><input type="text" id="c_ilbanOldPrice" placeholder="변경 전 단가(만원)"></div>
+              <div class="field"><input type="text" id="c_ilbanNewPrice" placeholder="변경 후 단가(만원)"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>공사비 변경 <span class="seg" id="seg_cost"><button data-mode="pct" class="active" type="button">%</button><button data-mode="amt" type="button">금액</button></span></label>
+            <input type="text" id="c_costInput" placeholder="예: 20">
+          </div>
+        </div>
+      </details>
+
+      <div class="field-row" style="margin-top:14px;">
+        <div class="field">
+          <label>기타사업비 변경 <span class="seg" id="seg_etc"><button data-mode="amt" class="active" type="button">정액</button><button data-mode="pct" type="button">비율(%)</button></span></label>
+          <input type="text" id="c_etcInput" placeholder="예: 0">
+          <div class="hint" id="etcHint" style="font-size:11px;color:var(--ink-faint);margin-top:4px;"></div>
+        </div>
+      </div>
+    </div>
+      </div>
+
+      <div class="layout-side">
+        <details class="card collapsible reference-details" open>
+          <summary>📋 실제 재개발 구역 사례 참고 (숫자 대조용) — (?) 아이콘에 마우스를 올리면 어느 칸에 넣어야 하는지 화살표로 안내합니다</summary>
+          <table class="reference-table">
+            <tr><td>계 (총사업비)</td><td>37,809,941만원</td><td><span class="ref-help" data-target="a_totalExpense">?</span></td></tr>
+            <tr><td>종전자산 총평가액</td><td>7,179,039만원</td><td><span class="ref-help" data-target="a_C">?</span></td></tr>
+            <tr><td>조합원분양수입</td><td>25,867,623만원</td><td><span class="ref-help" data-target="a_memberRows">?</span></td></tr>
+            <tr><td>일반분양수입</td><td>13,201,139만원</td><td><span class="ref-help" data-target="a_generalRows">?</span></td></tr>
+            <tr><td>연면적</td><td>137,293.51㎡</td><td><span class="ref-help" data-target="a_areaSqm">?</span></td></tr>
+            <tr><td>관리처분 시 비례율 (참고)</td><td>95.12%</td><td></td></tr>
+          </table>
+        </details>
+      </div>
+    </div>
+
+    <div class="card narrow" id="simplifiedPanel" hidden>
+      <h2>약식 계산</h2>
+      <div class="hint" style="font-size:11.5px;color:var(--ink-faint);margin-bottom:10px;">※ 종전자산가액(C)을 쓰지 않는 간이 근사 모델입니다. 정밀한 비례율 기반 계산은 고급 모드를 이용하세요. 약식 모드로 들어올 때 조합원분양수입·일반분양수입·조합원수는 1단계 평형별 표의 세대수×분양가 합계값으로 자동 채워집니다(직접 수정 가능). 반대로 고급 모드로 돌아갈 때는 공사비·평당공사비·변경값만 자동 이관되고, 분양수입·조합원수는 평형별 표 구조상 역으로는 자동 이관되지 않습니다.</div>
+      <div class="field-row">
+        <div class="field"><label>총공사비(만원)</label><input type="text" id="simple_totalCost" placeholder="예: 24212740"></div>
+        <div class="field"><label>평당공사비(만원)</label><input type="text" id="simple_pricePerPyeong" placeholder="예: 583"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>조합원분양수입(만원)</label><input type="text" id="simple_memberIncome" placeholder="예: 25867623"></div>
+        <div class="field"><label>일반분양수입(만원)</label><input type="text" id="simple_generalIncome" placeholder="예: 13201139"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>조합원수</label><input type="text" id="simple_memberCount" placeholder="예: 641"></div>
+        <div class="field"><label>대표평형 현재 일반분양가(만원)</label><input type="text" id="simple_repPrice" placeholder="예: 48501"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>기타사업비(만원) <span class="hint" style="font-size:11px;color:var(--ink-faint);">— 아래 기타사업비 변경을 비율(%)로 넣을 때 기준액</span></label><input type="text" id="simple_etc" placeholder="예: 13597200"></div>
+      </div>
+      <h3 class="section-title">변경값</h3>
+      <div class="field-row">
+        <div class="field"><label>인상될 평당공사비(만원)</label><input type="text" id="simple_newPricePerPyeong" placeholder="예: 700"></div>
+        <div class="field"><label>바뀔 대표평형 일반분양가(만원)</label><input type="text" id="simple_newRepPrice" placeholder="예: 53000"></div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>기타사업비 변경 <span class="seg" id="seg_simple_etc"><button data-mode="amt" class="active" type="button">정액</button><button data-mode="pct" type="button">비율(%)</button></span></label>
+          <input type="text" id="simple_etcInput" placeholder="예: 0">
+          <div class="hint" id="simpleEtcHint" style="font-size:11px;color:var(--ink-faint);margin-top:4px;"></div>
+        </div>
+      </div>
+      <div id="simpleResultBody" style="margin-top:14px;"></div>
+    </div>
+
+    <div id="advancedExtras">
+    <div class="card narrow">
+      <h2>내 매물 감정가 (선택)</h2>
+      <div class="field-row">
+        <div class="field"><label>감정가(만원)</label><input type="text" id="p_myAppraisal" placeholder="입력하면 개인화된 결과가 표시됩니다"></div>
+      </div>
+    </div>
+
+    <div class="card narrow">
+      <h2>3단계. 결과</h2>
+      <div id="resultBody"></div>
+      <div id="unitComparisonBody"></div>
+    </div>
+
+    <div class="card narrow">
+      <h2>시뮬레이션 — 목표값찾기</h2>
+      <div id="targetFinderBody"></div>
+      <div class="field-row" style="margin-top:12px;">
+        <div class="field">
+          <label>조합원분양가 인상률(%) 직접 입력해보기</label>
+          <input type="text" id="customRatePct" placeholder="예: 5">
+        </div>
+      </div>
+      <div id="customRateBody"></div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<svg id="mappingArrowSvg" style="position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;">
+  <defs>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L7,3 z" style="fill:var(--accent);"></path>
+    </marker>
+  </defs>
+  <path id="mappingArrowPath" d="" style="stroke:var(--accent);stroke-width:2.5;fill:none;transition:opacity .12s;" marker-end="url(#arrowHead)" opacity="0"></path>
+</svg>
+
+<div id="guideModalOverlay" class="modal-overlay" hidden>
+  <div class="modal-box guide-box" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-header">
+      <h3 id="guideTitle">📍 추가분담금 / 비례율 계산기 (PC·폰 겸용)</h3>
+      <button class="modal-close" id="guideModalClose" type="button" aria-label="닫기">&times;</button>
+    </div>
+    <div class="guide-body">
+      <p>공사비·분양가가 바뀌면 비례율과 추가분담금이 얼마나 달라지는지 계산해주는 도구예요.<br>우리 구역 숫자만 넣으면, 조합원 한 명당 평균 얼마를 더 내야(또는 돌려받아야) 하는지까지 바로 나와요.</p>
+
+      <h4>■ 이렇게 쓰세요</h4>
+      <ol>
+        <li><strong>1단계:</strong> 우리 구역의 기본 정보(종전자산가액, 공사비, 평형별 세대수·분양가 등)를 입력하세요. 조합 총회책자에 있는 숫자 그대로 넣으면 돼요.</li>
+        <li><strong>2단계:</strong> "앞으로 이렇게 바뀔 것 같다"는 시나리오(예상 분양가, 예상 공사비 등)를 입력하세요. 대표 평형 기준으로 하나만 넣으면 전체에 비율대로 반영돼요.</li>
+        <li><strong>결과:</strong> 비례율이 몇 %로 바뀌는지, 조합원 한 명당 평균 추가분담금(또는 환급금)이 얼마인지 바로 나와요.</li>
+        <li>내 매물 감정가를 넣으면, 내가 실제로 낼 분담금까지 평형별로 비교해서 보여줘요.</li>
+        <li>시뮬레이션 탭에서는 "조합원분양가를 얼마 올리면 비례율 100%를 맞출 수 있는지" 같은 질문도 바로 확인할 수 있어요.</li>
+      </ol>
+
+      <h4>■ 알아두면 좋은 기능</h4>
+      <ul>
+        <li>여러 구역을 비교하고 싶다면, 구역명을 바꿔가며 [저장하기]로 따로따로 저장해두고 [불러오기]로 꺼내 보세요.</li>
+        <li>[엑셀로 내보내기]를 누르면, 숫자를 바꾸면 자동으로 재계산되는 엑셀 파일로 다운받을 수 있어요.</li>
+      </ul>
+
+      <h4>■ 꼭 알아 두세요</h4>
+      <ul>
+        <li>기록은 이 폰(또는 이 PC 브라우저)에만 저장돼요. 서버로 보내지 않아요.</li>
+        <li>폰을 바꾸거나 인터넷 기록을 지우면 기록이 사라질 수 있어요. 계산이 끝나면 [백업/복원] → "내보내기"로 파일로 저장해 두세요. 새 폰이나 PC에서는 "불러오기"로 되살릴 수 있어요.</li>
+        <li>이 계산기는 참고용 도구이고, 실제 조합 발표 수치와 다를 수 있어요. 투자 판단과 그 결과에 대한 책임은 본인에게 있어요.</li>
+      </ul>
+
+      <p style="margin-top:14px;">불편한 점이나 바라는 기능은 화면의 [💬 의견 보내기]로 남겨 주세요 🙏</p>
+    </div>
+    <div class="guide-footer">
+      <label><input type="checkbox" id="guideHideCheck"> 다시 보지 않기</label>
+      <button class="btn" id="guideCloseBtn" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="backupModalOverlay" class="modal-overlay" hidden>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>백업/복원</h3>
+      <button class="modal-close" id="backupModalClose" type="button" aria-label="닫기">&times;</button>
+    </div>
+    <p class="modal-desc">지금까지 입력한 내용을 파일 하나로 저장해서, 나중에 다른 컴퓨터에서도 그대로 불러올 수 있는 기능입니다. [내보내기]를 누르면 저장 파일이 다운로드되고, 다음에 [불러오기]에서 그 파일을 선택하면 입력값이 그대로 복원됩니다.</p>
+    <div class="modal-section">
+      <h4>내보내기</h4>
+      <p>현재까지 입력한 내용을 저장 파일로 다운로드합니다.</p>
+      <button class="btn" id="btnExportBackup" type="button">⬇ 저장 파일 내보내기</button>
+    </div>
+    <div class="modal-section">
+      <h4>불러오기</h4>
+      <p>전에 내보낸 저장 파일을 선택해 입력값을 그대로 복원합니다.</p>
+      <button class="btn" id="btnImportBackup" type="button">⬆ 저장 파일 불러오기</button>
+      <input type="file" id="importBackupInput" accept=".json" hidden>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    const root = document.documentElement;
+    const isDark = root.getAttribute('data-theme') === 'dark';
+    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  });
+
+  function toNumber(v){
+    if (v == null || v === '') return 0;
+    const n = Number(String(v).replace(/,/g, ''));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  // 금액 입력 필드는 항상 "만원" 단위로 표시/입력받는다. 내부 계산은 항상 원 단위 raw 값으로 수행한다.
+  function toWon(v){
+    return window.RateCalc.manwonToWon(toNumber(v));
+  }
+
+  function readMoneyField(id){
+    return toWon(document.getElementById(id).value);
+  }
+
+  function setMoneyField(id, won){
+    document.getElementById(id).value = won ? window.RateCalc.wonToManwon(won).toLocaleString('ko-KR') : '';
+  }
+
+  // <input> 값은 HTML을 못 담으므로, 억단위 보조 표시는 입력칸 바로 다음에 작은 텍스트 줄로
+  // 붙인다(입력칸이 100% 너비라 자연스럽게 그 바로 아래 줄에 붙어 보인다). 10억 미만이면 비운다.
+  function updateFieldEokHint(inputId, won){
+    const inputEl = document.getElementById(inputId);
+    if (!inputEl) return;
+    let span = inputEl.nextElementSibling;
+    if (!span || !span.classList || !span.classList.contains('field-eok-hint')){
+      span = document.createElement('span');
+      span.className = 'field-eok-hint';
+      inputEl.insertAdjacentElement('afterend', span);
+    }
+    const text = toEokManwon(won);
+    span.textContent = text ? '(' + text + ')' : '';
+  }
+
+  // 천단위 쉼표 포맷: 포커스 중엔 숫자만, blur 시 쉼표를 붙인다. toNumber()는 쉼표 유무와 무관하게 파싱하므로 계산에는 영향 없다.
+  function attachThousandsFormatting(el){
+    el.addEventListener('focus', () => {
+      if (el.value === '') return;
+      const raw = toNumber(el.value);
+      el.value = raw || raw === 0 ? String(raw) : el.value;
+    });
+    el.addEventListener('blur', () => {
+      if (el.value === '') return;
+      const raw = toNumber(el.value);
+      el.value = raw.toLocaleString('ko-KR', { maximumFractionDigits: 4 });
+    });
+  }
+
+  function attachThousandsFormattingAll(selector){
+    document.querySelectorAll(selector).forEach(attachThousandsFormatting);
+  }
+
+  function formatManwon(won){
+    if (won == null || !Number.isFinite(won)) return '-';
+    return window.RateCalc.wonToManwon(won).toLocaleString('ko-KR') + '만원';
+  }
+
+  function formatPct(n){
+    if (n == null || !Number.isFinite(n)) return '-';
+    return (n * 100).toFixed(2) + '%';
+  }
+
+  // 10억 이상인 값만 "OOO.O억"(0.1억=천만원 단위 반올림) 형태로 바꾼다. 반올림 전 원래 값이
+  // 억 단위로 정확히 딱 떨어지면(예: 560억) 소수점을 생략하고, 그렇지 않으면(예: 557.0364억)
+  // 반올림 결과가 .0으로 끝나더라도 소수점 한 자리를 유지해 "반올림된 값"임을 알 수 있게 한다.
+  // 엑셀 내보내기의 TEXT 수식도 이와 정확히 같은 로직을 그대로 옮긴 것이다.
+  function toEokManwon(won){
+    if (won == null || !Number.isFinite(won)) return '';
+    const manwon = Math.round(won / 10000);
+    const absManwon = Math.abs(manwon);
+    if (absManwon < 100000) return ''; // 10억(=100,000만원) 미만은 표시하지 않음
+    const neg = manwon < 0;
+    const isExactEok = absManwon % 10000 === 0; // 만원 값이 억 단위(10000만원)로 딱 떨어지는가
+    const eokRounded = Math.round(absManwon / 1000) / 10; // 0.1억(천만원) 단위 반올림
+    const body = (isExactEok ? String(Math.round(eokRounded)) : eokRounded.toFixed(1)) + '억';
+    return (neg ? '-' : '') + body;
+  }
+
+  // formatManwon(등) 옆에 최소 여백으로 붙여서 병기할 억단위 보조 텍스트. 10억 미만이면 생략.
+  function eokHint(won){
+    const text = toEokManwon(won);
+    return text ? '<span class="eok-hint">(' + text + ')</span>' : '';
+  }
+
+  // .textContent로 쓰는 문장(HTML 태그를 못 담는 곳)에 붙일 순수 텍스트 버전.
+  function eokHintText(won){
+    const text = toEokManwon(won);
+    return text ? '(' + text + ')' : '';
+  }
+
+  function readUnitRows(container){
+    return Array.from(container.querySelectorAll('.unit-row')).map(row => ({
+      count: toNumber(row.querySelector('.count-input').value),
+      unitPrice: toWon(row.querySelector('.price-input').value),
+    }));
+  }
+
+  // 평형별 표(1단계)와 조합원수/연면적/평당공사비 등을 읽어 계산 기준값을 만든다.
+  // 더 이상 별도의 "약식 모드" 필드가 없으므로 항상 이 표에서 직접 읽는다.
+  function readBaselineState(){
+    const memberRows = readUnitRows(document.getElementById('a_memberRows'));
+    const generalRows = readUnitRows(document.getElementById('a_generalRows'));
+    const memberSum = window.RateCalc.sumUnitRows(memberRows);
+    const generalSum = window.RateCalc.sumUnitRows(generalRows);
+    const C = readMoneyField('a_C');
+    const areaSqm = toNumber(document.getElementById('a_areaSqm').value);
+    const pricePerPyeong = readMoneyField('a_pricePerPyeong');
+    const cost = readMoneyField('a_totalCost');
+    const totalExpense = readMoneyField('a_totalExpense');
+    const etc = window.RateCalc.calcOtherExpense(totalExpense, cost);
+    const totalIncome = readMoneyField('a_totalIncome');
+    const memberJeobun = memberSum.totalAmount;
+    const memberIlban = generalSum.totalAmount;
+    const memberOther = window.RateCalc.calcOtherIncome(totalIncome, memberJeobun, memberIlban);
+    return {
+      C, memberCount: memberSum.totalCount, generalUnits: generalSum.totalCount,
+      totalIncome, memberJeobun, memberIlban, memberOther,
+      areaSqm, pricePerPyeong, cost, totalExpense, etc,
+    };
+  }
+
+  function renderOtherIncomeWarn(warnId, other){
+    const warnEl = document.getElementById(warnId);
+    warnEl.innerHTML = (other < 0)
+      ? '<span class="badge bad">⚠ 총수입이 조합원분양매출+일반분양매출 합계보다 작습니다 (기타수입 음수)</span>'
+      : '';
+  }
+
+  function renderExpenseRatio(elId, cost, etc){
+    const el = document.getElementById(elId);
+    const total = cost + etc;
+    if (!total){
+      el.innerHTML = '';
+      return;
+    }
+    if (etc < 0){
+      el.innerHTML = '<span class="badge bad">⚠ 총지출이 공사비보다 작습니다 (기타사업비 음수)</span>';
+      return;
+    }
+    const costPct = (cost / total * 100).toFixed(0);
+    const etcPct = (etc / total * 100).toFixed(0);
+    el.textContent = '공사비 ' + costPct + '% / 기타사업비 ' + etcPct + '%';
+  }
+
+  // 연면적/평당공사비/총공사비 3원 순환 자동계산: 항상 "가장 최근에 사용자가 채운 2개"로 나머지 1개를 계산한다.
+  const COST_TRIAD_FIELDS = { area: 'a_areaSqm', price: 'a_pricePerPyeong', cost: 'a_totalCost' };
+  let costTriadOrder = [];
+
+  function markCostTriadEdited(key){
+    costTriadOrder = costTriadOrder.filter(k => k !== key);
+    costTriadOrder.push(key);
+    if (costTriadOrder.length > 2) costTriadOrder.shift();
+  }
+
+  function recomputeCostTriad(){
+    const areaEl = document.getElementById('a_areaSqm');
+    const priceEl = document.getElementById('a_pricePerPyeong');
+    const costEl = document.getElementById('a_totalCost');
+    const all = ['area', 'price', 'cost'];
+    const autoKey = costTriadOrder.length === 2 ? all.find(k => !costTriadOrder.includes(k)) : null;
+
+    all.forEach(k => {
+      document.getElementById(COST_TRIAD_FIELDS[k]).classList.toggle('auto-computed', k === autoKey);
+    });
+    if (!autoKey) return;
+
+    const area = toNumber(areaEl.value);
+    const price = toWon(priceEl.value);
+    const cost = toWon(costEl.value);
+
+    if (autoKey === 'cost' && area && price){
+      setMoneyField('a_totalCost', window.RateCalc.calcTotalConstructionCost(area, price));
+    } else if (autoKey === 'area' && cost && price){
+      const computedArea = window.RateCalc.calcAreaFromCost(cost, price);
+      areaEl.value = (computedArea != null) ? Number(computedArea.toFixed(2)) : '';
+    } else if (autoKey === 'price' && cost && area){
+      setMoneyField('a_pricePerPyeong', window.RateCalc.calcPricePerPyeongFromCost(cost, area));
+    }
+  }
+
+  function updateUnitRowPyeongHint(row){
+    const label = row.querySelector('.label-input').value;
+    const sqm = parseFloat(label);
+    const hint = row.querySelector('.pyeong-hint');
+    const priceManwon = toNumber(row.querySelector('.price-input').value);
+    if (!Number.isFinite(sqm) || !priceManwon){
+      hint.textContent = '';
+      return;
+    }
+    const pyeong = window.RateCalc.calcPyeong(sqm);
+    const pricePerPyeong = Math.round(priceManwon / pyeong);
+    hint.textContent = '(약 ' + Math.round(pyeong) + '평, 평당 ' + pricePerPyeong.toLocaleString('ko-KR') + '만원)';
+  }
+
+  function makeUnitRow(container, label, count, price){
+    const row = document.createElement('div');
+    row.className = 'unit-row';
+    row.innerHTML =
+      '<input class="label-input" type="text" value="' + (label || '') + '" placeholder="평형">' +
+      '<input class="count-input" type="text" value="' + (count != null ? count : '') + '" placeholder="세대수">' +
+      '<input class="price-input" type="text" value="' + (price != null ? price : '') + '" placeholder="세대당 분양가(만원)">' +
+      '<span class="pyeong-hint"></span>' +
+      '<button class="remove-row" type="button">&times;</button>';
+    row.querySelector('.remove-row').addEventListener('click', () => {
+      row.remove();
+      recomputeAll();
+    });
+    row.querySelectorAll('input').forEach(el => el.addEventListener('input', recomputeAll));
+    row.querySelector('.label-input').addEventListener('input', () => updateUnitRowPyeongHint(row));
+    row.querySelector('.price-input').addEventListener('input', () => updateUnitRowPyeongHint(row));
+    attachThousandsFormatting(row.querySelector('.price-input'));
+    updateUnitRowPyeongHint(row);
+    container.appendChild(row);
+  }
+
+  const contingencyMode = { a_reserve: 'flat', a_unsold: 'flat', a_finance: 'flat', a_burden: 'flat' };
+
+  function setupContingencySeg(prefix){
+    const seg = document.getElementById('seg_' + prefix);
+    const flatInput = document.getElementById(prefix + '_flat');
+    const rateRow = document.getElementById(prefix + '_rateRow');
+    seg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        contingencyMode[prefix] = btn.dataset.mode;
+        flatInput.hidden = (btn.dataset.mode === 'rate');
+        rateRow.hidden = (btn.dataset.mode === 'flat');
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        recomputeAll();
+      });
+    });
+  }
+  ['a_reserve', 'a_unsold', 'a_finance', 'a_burden'].forEach(setupContingencySeg);
+
+  function readContingencyAmount(prefix, costWon){
+    if (contingencyMode[prefix] === 'flat'){
+      return toWon(document.getElementById(prefix + '_flat').value);
+    }
+    const rate = toNumber(document.getElementById(prefix + '_rate').value);
+    const years = toNumber(document.getElementById(prefix + '_years').value);
+    return costWon * (rate / 100) * years;
+  }
+
+  let repUnitOverride = null; // 사용자가 대표 평형을 직접 선택하면 그 평형 라벨, 아니면 null(세대수 최다 자동 선택)
+
+  function getGeneralUnitRows(){
+    return Array.from(document.getElementById('a_generalRows').querySelectorAll('.unit-row')).map(row => ({
+      label: row.querySelector('.label-input').value,
+      count: toNumber(row.querySelector('.count-input').value),
+      unitPrice: toWon(row.querySelector('.price-input').value),
+    })).filter(r => r.count > 0);
+  }
+
+  function findRepresentativeGeneralUnit(){
+    const rows = getGeneralUnitRows();
+    if (!rows.length) return null;
+    if (repUnitOverride){
+      const match = rows.find(r => r.label === repUnitOverride);
+      if (match) return match;
+    }
+    return rows.reduce((max, r) => (r.count > max.count ? r : max));
+  }
+
+  // 조합원분양 쪽 대표 평형(세대수 최다) — 직접 입력 시뮬레이션에서 구체적인 금액 예시를 보여줄 때 쓴다.
+  // 일반분양의 findRepresentativeGeneralUnit()과 달리 사용자 지정 override는 없다(항상 세대수 최다).
+  function findRepresentativeMemberUnit(){
+    const rows = getMemberRowsForComparison();
+    if (!rows.length) return null;
+    return rows.reduce((max, r) => (r.count > max.count ? r : max));
+  }
+
+  function refreshRepUnitSelect(rows, rep){
+    const sel = document.getElementById('repUnitSelect');
+    const labels = Array.from(new Set(rows.map(r => r.label).filter(Boolean)));
+    if (!labels.length){
+      sel.innerHTML = '<option value="">-</option>';
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    sel.innerHTML = labels.map(l =>
+      '<option value="' + l.replace(/"/g, '&quot;') + '"' + (rep && l === rep.label ? ' selected' : '') + '>' + l + '㎡</option>'
+    ).join('');
+  }
+
+  document.getElementById('repUnitSelect').addEventListener('change', (e) => {
+    repUnitOverride = e.target.value || null;
+    renderRepUnitWidgets();
+  });
+
+  function renderRepUnitWidgets(){
+    const rows = getGeneralUnitRows();
+    const rep = findRepresentativeGeneralUnit();
+    refreshRepUnitSelect(rows, rep);
+    const hint = document.getElementById('repUnitHint');
+    const curPriceDisplay = document.getElementById('repCurPriceDisplay');
+    if (!rep){
+      curPriceDisplay.value = '';
+      hint.textContent = '1단계 평형별 표에 일반분양 데이터를 입력하면 자동으로 인식됩니다.';
+    } else {
+      curPriceDisplay.value = formatManwon(rep.unitPrice);
+      const newPriceManwon = toNumber(document.getElementById('c_repNewPrice').value);
+      if (newPriceManwon){
+        const newPriceWon = window.RateCalc.manwonToWon(newPriceManwon);
+        const rate = window.RateCalc.calcRateFromRepresentativeUnit(rep.unitPrice, newPriceWon);
+        forceIlbanPct(rate);
+        hint.textContent = rep.label + '㎡ 분양가가 ' + toEok(rep.unitPrice) + '→' + toEok(newPriceWon) + '으로 오르면(' + (rate >= 0 ? '+' : '') + rate.toFixed(2) + '%), 전체 일반분양매출도 같은 비율로 늘어난다고 가정해 계산했습니다. 실제로는 평형별로 인상폭이 다를 수 있어 참고용 추정치입니다.';
+      } else {
+        hint.textContent = '';
+      }
+    }
+
+    // 일반분양가 대표평형/평균 요약 — 조합원 쪽(buildMemberPriceSummaryLine)과 같은 계산 함수를 재사용하되,
+    // 일반분양은 별도 시나리오 입력(대표 평형 예상 변경 후 분양가)이 있을 때만 기존→변경 화살표를 보여준다.
+    const priceSummaryEl = document.getElementById('repUnitPriceSummary');
+    if (!rows.length){
+      priceSummaryEl.innerHTML = '';
+    } else {
+      const newPriceManwon = toNumber(document.getElementById('c_repNewPrice').value);
+      let rowsForSummary;
+      if (rep && newPriceManwon){
+        const newPriceWon = window.RateCalc.manwonToWon(newPriceManwon);
+        const rate = window.RateCalc.calcRateFromRepresentativeUnit(rep.unitPrice, newPriceWon);
+        rowsForSummary = rows.map(r => ({ label: r.label, count: r.count, oldPrice: r.unitPrice, newPrice: r.unitPrice * (1 + rate / 100) }));
+      } else {
+        rowsForSummary = rows.map(r => ({ label: r.label, count: r.count, oldPrice: r.unitPrice }));
+      }
+      priceSummaryEl.innerHTML = buildGeneralPriceSummaryLine(rowsForSummary);
+    }
+
+    const costHint = document.getElementById('repCostHint');
+    const s = readBaselineState();
+    document.getElementById('curPricePerPyeongDisplay').value = s.pricePerPyeong ? formatManwon(s.pricePerPyeong) : '';
+    const newPricePerPyeongManwon = toNumber(document.getElementById('c_repNewPricePerPyeong').value);
+    if (s.pricePerPyeong && newPricePerPyeongManwon){
+      const newPricePerPyeongWon = window.RateCalc.manwonToWon(newPricePerPyeongManwon);
+      const rate = window.RateCalc.calcRateFromRepresentativeUnit(s.pricePerPyeong, newPricePerPyeongWon);
+      forceSegPct('seg_cost', 'c_costInput', rate);
+      costHint.textContent = '평당 공사비가 ' + formatManwon(s.pricePerPyeong) + '→' + formatManwon(newPricePerPyeongWon) + '으로 오르면(' + (rate >= 0 ? '+' : '') + rate.toFixed(2) + '%), 총공사비도 같은 비율로 늘어난다고 가정해 계산했습니다. 실제로는 항목별로 인상폭이 다를 수 있어 참고용 추정치입니다.';
+    } else {
+      costHint.textContent = '';
+    }
+    if (typeof renderResult === 'function') renderResult();
+  }
+
+  // 1단계(평형별 표, 연면적/공사비/총지출/총수입 등)가 바뀔 때마다 파생값을 전부 다시 계산해 화면에 반영한다.
+  function recomputeAll(){
+    recomputeCostTriad();
+    const s = readBaselineState();
+
+    setMoneyField('a_etc', s.etc);
+    renderExpenseRatio('a_expenseRatio', s.cost, s.etc);
+
+    const reserveWon = readContingencyAmount('a_reserve', s.cost);
+    const unsoldWon = readContingencyAmount('a_unsold', s.cost);
+    const financeWon = readContingencyAmount('a_finance', s.cost);
+    const burdenWon = readContingencyAmount('a_burden', s.cost);
+    const etcResidual = s.etc - (reserveWon + unsoldWon + financeWon + burdenWon);
+    setMoneyField('a_etcResidual', etcResidual);
+    document.getElementById('a_etcResidualWarn').innerHTML = (etcResidual < 0)
+      ? '<span class="badge bad">⚠ ①~④ 합계가 기타사업비 총액을 초과합니다</span>'
+      : '';
+    window.latestContingencyReserve = window.RateCalc.calcContingencyReserve(reserveWon, unsoldWon);
+
+    setMoneyField('a_other', s.memberOther);
+    renderOtherIncomeWarn('a_otherIncomeWarn', s.memberOther);
+
+    // 억단위 보조 표시(10억 이상만) — 기본정보·기타사업비 상세의 금액 입력칸 전부.
+    updateFieldEokHint('a_C', s.C);
+    updateFieldEokHint('a_totalCost', s.cost);
+    updateFieldEokHint('a_totalExpense', s.totalExpense);
+    updateFieldEokHint('a_etc', s.etc);
+    updateFieldEokHint('a_totalIncome', s.totalIncome);
+    updateFieldEokHint('a_other', s.memberOther);
+    updateFieldEokHint('a_etcResidual', etcResidual);
+    updateFieldEokHint('a_reserve_flat', reserveWon);
+    updateFieldEokHint('a_unsold_flat', unsoldWon);
+    updateFieldEokHint('a_finance_flat', financeWon);
+    updateFieldEokHint('a_burden_flat', burdenWon);
+
+    const A0 = s.memberJeobun + s.memberIlban + s.memberOther;
+    const B0 = s.cost + s.etc;
+    const rate0 = window.RateCalc.calcProportion({ C: s.C, A: A0, B: B0 });
+    const badge = document.getElementById('a_rateBadge');
+    badge.innerHTML = (rate0 == null)
+      ? '<span class="badge neutral">종전자산가액을 입력하면 기존 비례율이 표시됩니다</span>'
+      : '<span class="badge good">기존 비례율 ' + formatPct(rate0) + ' (조합원 ' + s.memberCount + '명)</span>';
+
+    if (typeof renderRepUnitWidgets === 'function') renderRepUnitWidgets();
+    if (typeof renderEtcHint === 'function') renderEtcHint();
+    if (typeof renderResult === 'function') renderResult();
+  }
+
+  const memberRowsEl = document.getElementById('a_memberRows');
+  const generalRowsEl = document.getElementById('a_generalRows');
+  ['59', '74', '84'].forEach(label => makeUnitRow(memberRowsEl, label, '', ''));
+  ['59', '74', '84'].forEach(label => makeUnitRow(generalRowsEl, label, '', ''));
+
+  document.getElementById('a_addMemberRow').addEventListener('click', () => makeUnitRow(memberRowsEl, '', '', ''));
+  document.getElementById('a_addGeneralRow').addEventListener('click', () => makeUnitRow(generalRowsEl, '', '', ''));
+  document.getElementById('a_areaSqm').addEventListener('input', () => markCostTriadEdited('area'));
+  document.getElementById('a_pricePerPyeong').addEventListener('input', () => markCostTriadEdited('price'));
+  document.getElementById('a_totalCost').addEventListener('input', () => markCostTriadEdited('cost'));
+  document.querySelectorAll('#step1Panel input').forEach(el => el.addEventListener('input', recomputeAll));
+  document.getElementById('c_repNewPrice').addEventListener('input', () => renderRepUnitWidgets());
+  document.getElementById('c_repNewPricePerPyeong').addEventListener('input', () => renderRepUnitWidgets());
+
+  function setupSegToggle(segId, inputId, getBase){
+    const seg = document.getElementById(segId);
+    const input = document.getElementById(inputId);
+    seg._mode = 'pct';
+    seg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const base = getBase();
+        const raw = toNumber(input.value);
+        if (btn.dataset.mode === seg._mode) return;
+        if (btn.dataset.mode === 'amt' && seg._mode === 'pct'){
+          const amountWon = window.RateCalc.pctToAmount(base, raw);
+          input.value = base ? window.RateCalc.wonToManwon(amountWon) : '';
+        } else if (btn.dataset.mode === 'pct' && seg._mode === 'amt'){
+          const amountWon = window.RateCalc.manwonToWon(raw);
+          const pct = window.RateCalc.amountToPct(base, amountWon);
+          input.value = pct == null ? '' : Number(pct.toFixed(4));
+        }
+        seg._mode = btn.dataset.mode;
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    return () => seg._mode;
+  }
+
+  function forceSegPct(segId, inputId, pctValue){
+    const seg = document.getElementById(segId);
+    seg._mode = 'pct';
+    document.getElementById(inputId).value = Number(pctValue.toFixed(4));
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'pct'));
+  }
+
+  function readIlbanUnitDeltaWon(){
+    const oldPriceWon = toWon(document.getElementById('c_ilbanOldPrice').value);
+    const newPriceWon = toWon(document.getElementById('c_ilbanNewPrice').value);
+    const units = readBaselineState().generalUnits;
+    return window.RateCalc.calcSalesPriceChange(oldPriceWon, newPriceWon, units);
+  }
+
+  function setupIlbanToggle(){
+    const seg = document.getElementById('seg_ilban');
+    const input = document.getElementById('c_ilbanInput');
+    const unitRow = document.getElementById('c_ilbanUnitRow');
+    seg._mode = 'pct';
+    seg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newMode = btn.dataset.mode;
+        if (newMode === seg._mode) return;
+        const base = readBaselineState().memberIlban;
+
+        let deltaWon;
+        if (seg._mode === 'pct'){
+          deltaWon = window.RateCalc.pctToAmount(base, toNumber(input.value)) - base;
+        } else if (seg._mode === 'amt'){
+          deltaWon = window.RateCalc.manwonToWon(toNumber(input.value)) - base;
+        } else {
+          deltaWon = readIlbanUnitDeltaWon();
+        }
+
+        if (newMode === 'unit'){
+          input.hidden = true;
+          unitRow.hidden = false;
+        } else {
+          input.hidden = false;
+          unitRow.hidden = true;
+          if (newMode === 'pct'){
+            const pct = window.RateCalc.amountToPct(base, base + deltaWon);
+            input.value = pct == null ? '' : Number(pct.toFixed(4));
+          } else {
+            input.value = base ? window.RateCalc.wonToManwon(base + deltaWon) : '';
+          }
+        }
+        seg._mode = newMode;
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    return () => seg._mode;
+  }
+
+  function forceIlbanPct(pctValue){
+    const seg = document.getElementById('seg_ilban');
+    seg._mode = 'pct';
+    document.getElementById('c_ilbanInput').hidden = false;
+    document.getElementById('c_ilbanUnitRow').hidden = true;
+    document.getElementById('c_ilbanInput').value = Number(pctValue.toFixed(4));
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'pct'));
+  }
+
+  const getIlbanMode = setupIlbanToggle();
+  const getCostMode = setupSegToggle('seg_cost', 'c_costInput', () => readBaselineState().cost);
+
+  const etcInput = document.getElementById('c_etcInput');
+
+  // 기타사업비 변경 정액/비율 토글: 두 모드 모두 "변경액"(델타)을 나타낸다 (기존 총액을 대체하는 절대값이 아님).
+  let etcMode = 'amt';
+
+  function setupEtcToggle(){
+    const seg = document.getElementById('seg_etc');
+    seg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newMode = btn.dataset.mode;
+        if (newMode === etcMode) return;
+        const base = readBaselineState().etc;
+        let deltaWon;
+        if (etcMode === 'amt'){
+          deltaWon = toWon(etcInput.value);
+        } else {
+          deltaWon = window.RateCalc.calcOtherExpenseChangeFromRate(base, toNumber(etcInput.value));
+        }
+        etcMode = newMode;
+        if (etcMode === 'pct'){
+          const pct = window.RateCalc.amountToPct(base, base + deltaWon);
+          etcInput.value = pct == null ? '' : Number(pct.toFixed(4));
+        } else {
+          etcInput.value = deltaWon ? window.RateCalc.wonToManwon(deltaWon) : '';
+        }
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        renderEtcHint();
+        renderResult();
+      });
+    });
+  }
+  setupEtcToggle();
+
+  function readEtcDeltaWon(baseEtc){
+    return etcMode === 'pct'
+      ? window.RateCalc.calcOtherExpenseChangeFromRate(baseEtc, toNumber(etcInput.value))
+      : toWon(etcInput.value);
+  }
+
+  // 비율(%) 모드일 때만 "N% 증가/감소하면 OO만원만큼 늘어납니다/줄어듭니다" 해석 문구를 보여준다.
+  // 정액 모드는 입력값 자체가 이미 만원 단위 변경액이라 별도 해석이 필요 없다.
+  function renderEtcHint(){
+    const hintEl = document.getElementById('etcHint');
+    if (etcMode !== 'pct'){
+      hintEl.textContent = '';
+      return;
+    }
+    const base = readBaselineState().etc;
+    const pct = toNumber(etcInput.value);
+    if (!base || !pct){
+      hintEl.textContent = '';
+      return;
+    }
+    const deltaWon = window.RateCalc.calcOtherExpenseChangeFromRate(base, pct);
+    hintEl.textContent = '기타사업비가 기존 ' + formatManwon(base) + eokHintText(base) + '에서 ' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '% ' + (pct >= 0 ? '증가' : '감소') + '하면 ' + formatManwon(Math.abs(deltaWon)) + eokHintText(deltaWon) + '만큼 ' + (deltaWon >= 0 ? '늘어납니다.' : '줄어듭니다.');
+  }
+  etcInput.addEventListener('input', renderEtcHint);
+
+  function readChangeState(){
+    const s = readBaselineState();
+    const ilbanMode = getIlbanMode();
+    let newIlban;
+    if (ilbanMode === 'unit'){
+      newIlban = s.memberIlban + readIlbanUnitDeltaWon();
+    } else {
+      const ilbanRaw = toNumber(document.getElementById('c_ilbanInput').value);
+      newIlban = ilbanMode === 'pct'
+        ? window.RateCalc.pctToAmount(s.memberIlban, ilbanRaw)
+        : window.RateCalc.manwonToWon(ilbanRaw);
+    }
+    const costRaw = toNumber(document.getElementById('c_costInput').value);
+    const newCost = getCostMode() === 'pct'
+      ? window.RateCalc.pctToAmount(s.cost, costRaw)
+      : window.RateCalc.manwonToWon(costRaw);
+    const etcDelta = readEtcDeltaWon(s.etc);
+    const newEtc = s.etc + etcDelta;
+    const A1 = s.memberJeobun + newIlban + s.memberOther;
+    const B1 = newCost + newEtc;
+    return {
+      A1, B1,
+      costDelta: newCost - s.cost,
+      etcDelta: etcDelta,
+      salesDelta: newIlban - s.memberIlban,
+    };
+  }
+
+  function toEok(n){
+    return (n / 100000000).toFixed(1) + '억';
+  }
+  function toManwon(n){
+    return Math.round(n / 10000).toLocaleString('ko-KR') + '만원';
+  }
+
+  function buildEasySummary(r, change){
+    const costDelta = change.costDelta;
+    const etcDelta = change.etcDelta;
+    const totalExpenseDelta = costDelta + etcDelta; // == r.X
+    const salesDelta = change.salesDelta;
+    const diff = Math.abs(totalExpenseDelta - salesDelta);
+    const arrow = r.deltaRate < 0 ? '하락' : (r.deltaRate > 0 ? '상승' : '변화 없음');
+    const hasEtc = Math.abs(etcDelta) > 0;
+
+    const salesLabel = '일반분양가 인상(' + toEok(salesDelta) + ')';
+    const expenseLabel = hasEtc
+      ? '공사비 인상(' + toEok(costDelta) + ')과 기타사업비 변경(' + toEok(etcDelta) + ')을 합한 총지출 증가(' + toEok(totalExpenseDelta) + ')'
+      : '공사비 인상(' + toEok(costDelta) + ')';
+    const leadSentence = totalExpenseDelta > salesDelta
+      ? expenseLabel + '이 ' + salesLabel + '보다 ' + toEok(diff) + ' 더 커서'
+      : salesLabel + '이 ' + expenseLabel + '보다 ' + toEok(diff) + ' 더 커서';
+
+    const rateSentence = leadSentence + ', 비례율이 ' + formatPct(r.rate0) + '→' + formatPct(r.rate1) + '로 ' + arrow + '합니다.';
+    const zSentence = r.Z >= 0
+      ? '조합원 1인당 평균 약 ' + toManwon(r.perMember) + eokHint(r.perMember) + '의 추가분담금이 예상됩니다.'
+      : '조합원 1인당 평균 약 ' + toManwon(Math.abs(r.perMember)) + eokHint(Math.abs(r.perMember)) + '의 추가환급금이 예상됩니다.';
+    return rateSentence + ' ' + zSentence;
+  }
+
+  function renderResult(){
+    const s = readBaselineState();
+    const change = readChangeState();
+    const A0 = s.memberJeobun + s.memberIlban + s.memberOther;
+    const B0 = s.cost + s.etc;
+    const myAppraisalEl = document.getElementById('p_myAppraisal');
+    const myAppraisal = myAppraisalEl && myAppraisalEl.value !== '' ? toWon(myAppraisalEl.value) : null;
+    updateFieldEokHint('p_myAppraisal', myAppraisal);
+    updateFieldEokHint('c_etcInput', toWon(document.getElementById('c_etcInput').value));
+
+    const r = window.RateCalc.calcScenario({
+      C: s.C, A0, B0, A1: change.A1, B1: change.B1,
+      memberCount: s.memberCount, myAppraisal,
+    });
+
+    const body = document.getElementById('resultBody');
+    if (r.rate0 == null){
+      body.innerHTML = '<div class="easy-summary">1단계 정보를 먼저 입력해주세요.</div>';
+      return;
+    }
+
+    const personalLine = (r.myZ != null)
+      ? '<div class="easy-summary" style="color:var(--accent);">회원님의 예상 ' + (r.myZ >= 0 ? '추가분담금은 약 ' + toManwon(r.myZ) : '추가환급금은 약 ' + toManwon(Math.abs(r.myZ))) + eokHint(r.myZ) + '입니다.</div>'
+      : '';
+
+    body.innerHTML =
+      '<div class="easy-summary">' + buildEasySummary(r, change) + '</div>' +
+      personalLine +
+      '<button class="detail-toggle" id="resultDetailToggle" type="button">상세보기</button>' +
+      '<table class="detail-table" id="resultDetailTable" hidden>' +
+        '<tr><td>총수입(A, 변경 전 → 후)</td><td>' + formatManwon(A0) + eokHint(A0) + ' → ' + formatManwon(change.A1) + eokHint(change.A1) + '</td></tr>' +
+        '<tr><td>총사업비(B, 변경 전 → 후)</td><td>' + formatManwon(B0) + eokHint(B0) + ' → ' + formatManwon(change.B1) + eokHint(change.B1) + '</td></tr>' +
+        '<tr><td>종전자산가액(C)</td><td>' + formatManwon(s.C) + eokHint(s.C) + '</td></tr>' +
+        '<tr><td>사업비 인상액(X)</td><td>' + formatManwon(r.X) + eokHint(r.X) + '</td></tr>' +
+        '<tr><td>수익 변동액(Y)</td><td>' + formatManwon(r.Y) + eokHint(r.Y) + '</td></tr>' +
+        '<tr><td>추가분담금(Z = X - Y)</td><td>' + formatManwon(r.Z) + eokHint(r.Z) + '</td></tr>' +
+        '<tr><td>조합원 1인당 평균</td><td>' + formatManwon(r.perMember) + eokHint(r.perMember) + '</td></tr>' +
+      '</table>' +
+      (window.latestContingencyReserve > 0
+        ? '<div class="reserve-note"><strong>잠재적 환급 여력 (참고용)</strong><br>예비비+미분양대책비 합계 ' + formatManwon(window.latestContingencyReserve) + eokHint(window.latestContingencyReserve) + '은 실제로 집행되지 않으면 향후 비례율 상승(분담금 감소) 요인이 될 수 있습니다. 단, 실집행 여부는 사업 진행 상황에 따라 다릅니다.</div>'
+        : '');
+
+    const toggleBtn = document.getElementById('resultDetailToggle');
+    toggleBtn.addEventListener('click', () => {
+      const table = document.getElementById('resultDetailTable');
+      table.hidden = !table.hidden;
+    });
+
+    renderTargetFinder(change.A1, change.B1, s.C, r.rate1, s.memberCount, r.perMember, myAppraisal, s.memberJeobun);
+    renderUnitComparisonTable(myAppraisal, r.rate1);
+    renderCustomRateSimulation(change.A1, change.B1, s.C, r.rate1, myAppraisal);
+  }
+
+  function buildDuesSummaryLine(perMember){
+    if (perMember == null || !Number.isFinite(perMember)) return '';
+    const label = perMember < 0 ? '환급금' : '추가분담금';
+    return '<div class="easy-summary" style="margin-top:0;">인당 조합원 ' + label + '은 ' + toManwon(Math.abs(perMember)) + eokHint(Math.abs(perMember)) + ' 발생 가능할 것으로 추정됩니다.</div>';
+  }
+
+  // 평형(label, 예: "59"/"59A"/"84 보류지")에서 앞쪽 숫자만 뽑아 calcPyeong에 넘긴다.
+  // 평당가를 계산할 수 없으면(면적 인식 실패) 빈 문자열을 반환해 조용히 생략한다.
+  function pyeongHintSingle(label, won){
+    const sqm = parseFloat(label);
+    if (!Number.isFinite(sqm) || !won) return '';
+    const pyeong = window.RateCalc.calcPyeong(sqm);
+    if (!pyeong) return '';
+    const perPyeongManwon = Math.round(window.RateCalc.wonToManwon(won) / pyeong);
+    return '<span class="pyeong-price-hint">(평당 ' + perPyeongManwon.toLocaleString('ko-KR') + '만원)</span>';
+  }
+
+  function pyeongHintPair(label, oldWon, newWon){
+    const sqm = parseFloat(label);
+    if (!Number.isFinite(sqm) || !oldWon) return '';
+    const pyeong = window.RateCalc.calcPyeong(sqm);
+    if (!pyeong) return '';
+    const oldPerPyeong = Math.round(window.RateCalc.wonToManwon(oldWon) / pyeong);
+    const newPerPyeong = Math.round(window.RateCalc.wonToManwon(newWon) / pyeong);
+    return '<span class="pyeong-price-hint">(평당 ' + oldPerPyeong.toLocaleString('ko-KR') + '만원 → ' + newPerPyeong.toLocaleString('ko-KR') + '만원)</span>';
+  }
+
+  // 조합원분양가 표(3단계 결과/A안/B안/직접 입력 시뮬레이션) 전체를 대표하는 "평당분양가" 한 줄 요약.
+  // 최다세대 평형 비중이 65% 이상이면 그 평형, 미만이면 세대수가중 평균으로 계산한다(calcRepresentativeOrAverageUnitPrice 재사용).
+  function buildMemberPriceSummaryLine(rows){
+    const r = window.RateCalc.calcRepresentativeOrAverageUnitPrice(rows, 0.65);
+    if (!r || r.oldPricePerPyeong == null) return '';
+    const oldText = Math.round(window.RateCalc.wonToManwon(r.oldPricePerPyeong)).toLocaleString('ko-KR') + '만원';
+    const hasChange = r.newPricePerPyeong != null && Math.round(r.newPrice) !== Math.round(r.oldPrice);
+    const valueText = hasChange
+      ? oldText + ' → ' + Math.round(window.RateCalc.wonToManwon(r.newPricePerPyeong)).toLocaleString('ko-KR') + '만원'
+      : oldText;
+    const prefix = r.mode === 'representative' ? '대표평형(' + r.label + '㎡) 평당분양가: ' : '평균 평당분양가: ';
+    return '<div class="unit-price-summary">' + prefix + valueText + '</div>';
+  }
+
+  // 일반분양가 표(2단계 대표 평형 위젯) 요약: 조합원 쪽과 달리 총액과 평당가를 함께 보여준다.
+  function buildGeneralPriceSummaryLine(rows){
+    const r = window.RateCalc.calcRepresentativeOrAverageUnitPrice(rows, 0.65);
+    if (!r || r.oldPricePerPyeong == null) return '';
+    const hasChange = r.newPricePerPyeong != null && Math.round(r.newPrice) !== Math.round(r.oldPrice);
+    const priceText = hasChange
+      ? formatManwon(r.oldPrice) + eokHintText(r.oldPrice) + ' → ' + formatManwon(r.newPrice) + eokHintText(r.newPrice)
+      : formatManwon(r.oldPrice) + eokHintText(r.oldPrice);
+    const perPyeongOld = Math.round(window.RateCalc.wonToManwon(r.oldPricePerPyeong)).toLocaleString('ko-KR') + '만원';
+    const perPyeongText = hasChange
+      ? perPyeongOld + ' → ' + Math.round(window.RateCalc.wonToManwon(r.newPricePerPyeong)).toLocaleString('ko-KR') + '만원'
+      : perPyeongOld;
+    const prefix = r.mode === 'representative' ? '대표평형(' + r.label + '㎡) 일반분양가: ' : '평균 일반분양가: ';
+    return prefix + priceText + ' (평당 ' + perPyeongText + ')';
+  }
+
+  // 평형별 분담금 비교 표(평형|조합원분양가|감정가|비례율|권리가액|분담금)를 만든다.
+  // 감정가·비례율은 모든 평형에서 값이 같으므로 첫 행에만 rowspan으로 묶는다.
+  function buildUnitComparisonTableHtml(table, myAppraisal, rate1){
+    return '<table class="detail-table">' +
+      '<tr><td><strong>평형</strong></td><td><strong>조합원분양가</strong></td><td><strong>감정가</strong></td><td><strong>비례율</strong></td><td><strong>권리가액</strong></td><td><strong>분담금</strong></td></tr>' +
+      table.map((row, i) =>
+        '<tr><td>' + row.label + '</td>' +
+        '<td>' + formatManwon(row.memberPrice) + eokHint(row.memberPrice) + pyeongHintSingle(row.label, row.memberPrice) + '</td>' +
+        (i === 0 ? '<td rowspan="' + table.length + '">' + formatManwon(myAppraisal) + eokHint(myAppraisal) + '</td>' : '') +
+        (i === 0 ? '<td rowspan="' + table.length + '">' + formatPct(rate1) + '</td>' : '') +
+        '<td>' + formatManwon(row.rightsValue) + eokHint(row.rightsValue) + '</td>' +
+        '<td>' + formatManwon(row.dues) + eokHint(row.dues) + '</td></tr>'
+      ).join('') +
+      '</table>';
+  }
+
+  // "조합원분양가(기존→변경)" 2컬럼 표(B안/직접 입력 시뮬레이션 공용).
+  function buildPriceChangeTableHtml(table){
+    return '<table class="detail-table">' +
+      '<tr><td><strong>평형</strong></td><td><strong>조합원분양가(기존→변경)</strong></td><td><strong>분담금(기존→변경)</strong></td></tr>' +
+      table.map(row =>
+        '<tr><td>' + row.label + '</td>' +
+        '<td>' + formatManwon(row.oldPrice) + eokHint(row.oldPrice) + ' → ' + formatManwon(row.newPrice) + eokHint(row.newPrice) + pyeongHintPair(row.label, row.oldPrice, row.newPrice) + '</td>' +
+        '<td>' + formatManwon(row.oldDues) + eokHint(row.oldDues) + ' → ' + formatManwon(row.newDues) + eokHint(row.newDues) + '</td></tr>'
+      ).join('') +
+      '</table>';
+  }
+
+  function getMemberRowsForComparison(){
+    return Array.from(document.getElementById('a_memberRows').querySelectorAll('.unit-row'))
+      .map(row => ({
+        label: row.querySelector('.label-input').value,
+        count: toNumber(row.querySelector('.count-input').value),
+        unitPrice: toWon(row.querySelector('.price-input').value),
+      }))
+      .filter(row => row.label && row.unitPrice);
+  }
+
+  function renderUnitComparisonTable(myAppraisal, rate1){
+    const el = document.getElementById('unitComparisonBody');
+    if (myAppraisal == null || rate1 == null){
+      el.innerHTML = '';
+      return;
+    }
+    const memberRows = getMemberRowsForComparison();
+    if (!memberRows.length){
+      el.innerHTML = '';
+      return;
+    }
+    const table = window.RateCalc.calcUnitComparisonTable(memberRows, myAppraisal, rate1);
+    el.innerHTML =
+      '<h3 class="section-title">평형별 분담금 비교 (감정가 ' + formatManwon(myAppraisal) + eokHint(myAppraisal) + ' 기준, 권리가액은 고정)</h3>' +
+      buildMemberPriceSummaryLine(memberRows.map(r => ({ label: r.label, count: r.count, oldPrice: r.unitPrice }))) +
+      buildUnitComparisonTableHtml(table, myAppraisal, rate1);
+  }
+
+  function renderTargetFinder(A1, B1, C, rate1, memberCount, perMemberDues, myAppraisal, memberJeobun){
+    const el = document.getElementById('targetFinderBody');
+    if (rate1 == null || !C){
+      el.innerHTML = '';
+      return;
+    }
+    const summaryLine = buildDuesSummaryLine(perMemberDues);
+    let body;
+    if (rate1 > 1.001){
+      const shift = window.RateCalc.solveReserveShiftToTarget(A1, B1, C, 1.0);
+      const perMember = memberCount ? shift / memberCount : null;
+      body =
+        '<div class="reserve-note"><strong>목표값찾기 — 비례율 ' + formatPct(rate1) + ' (100% 초과)</strong><br>' +
+        '조합은 통상 100%로 발표하고, 초과분은 예비비·미분양대책비 등 명목으로 이동 처리해 다음 단계에서 비례율을 조정하는 경우가 많습니다. 기타사업비 명목을 확인해보세요.<br>' +
+        '100%로 맞췄을 때 기타사업비로 이동 처리될 것으로 추정되는 초과분은 약 ' + formatManwon(shift) + eokHint(shift) + '입니다.' +
+        (perMember != null ? ' 조합원 ' + memberCount + '명 기준, 인당 평균 약 ' + formatManwon(perMember) + eokHint(perMember) + '씩 기타사업비로 이동 처리되는 셈입니다.' : '') +
+        '</div>';
+    } else if (rate1 < 0.999){
+      const increase = window.RateCalc.solveMemberPriceIncreaseToTarget(A1, B1, C, 1.0);
+      const perMember = memberCount ? increase / memberCount : null;
+      body =
+        '<div class="reserve-note"><strong>목표값찾기 — 비례율 ' + formatPct(rate1) + ' (100% 미만)</strong><br>' +
+        '이대로 발표되는 경우는 드물고, 조합원분양가를 인상해 100%에 근접시키는 경우가 많습니다.<br>' +
+        '100%를 맞추려면 조합원분양가 총액을 약 ' + formatManwon(increase) + eokHint(increase) + ' 인상해야 합니다.' +
+        (perMember != null ? ' 조합원 ' + memberCount + '명 기준, 인당 평균 약 ' + formatManwon(perMember) + eokHint(perMember) + '씩 분양가가 오르는 셈입니다.' : '') +
+        '</div>';
+
+      // A안/B안 비교 표: 감정가가 입력돼야 권리가액·분담금을 계산할 수 있다.
+      if (myAppraisal != null){
+        const memberRows = getMemberRowsForComparison();
+        if (memberRows.length){
+          const aTable = window.RateCalc.calcUnitComparisonTable(memberRows, myAppraisal, rate1);
+          const bTable = window.RateCalc.calcMemberPriceIncreaseTable(memberRows, myAppraisal, rate1, increase, memberJeobun);
+          const bRatePct = memberJeobun ? (increase / memberJeobun) * 100 : 0;
+          const bRowsForSummary = bTable.map((row, i) => ({ label: row.label, count: memberRows[i].count, oldPrice: row.oldPrice, newPrice: row.newPrice }));
+          body +=
+            '<h3 class="section-title">A안: 비례율 ' + formatPct(rate1) + '로 하락' +
+            (perMemberDues != null ? ', 인당 추가분담금 ' + formatManwon(Math.abs(perMemberDues)) + eokHint(perMemberDues) : '') + '</h3>' +
+            buildMemberPriceSummaryLine(memberRows.map(r => ({ label: r.label, count: r.count, oldPrice: r.unitPrice }))) +
+            buildUnitComparisonTableHtml(aTable, myAppraisal, rate1) +
+            '<h3 class="section-title">B안: 비례율 100% 유지, 조합원분양가 총 ' + formatManwon(increase) + eokHint(increase) + ' 인상 필요(약 ' + bRatePct.toFixed(2) + '%)</h3>' +
+            buildMemberPriceSummaryLine(bRowsForSummary) +
+            buildPriceChangeTableHtml(bTable);
+        }
+      }
+    } else {
+      body = '<div class="hint" style="font-size:11.5px;color:var(--ink-faint);">비례율이 이미 100%에 근접합니다.</div>';
+    }
+    el.innerHTML = summaryLine + body;
+  }
+
+  // 목표값찾기의 100% 자동 목표값찾기(A안/B안)와는 별개로, 사용자가 직접 넣은 인상률(%)을
+  // 조합원분양가 전체에 동일 적용했을 때의 결과를 실시간으로 보여준다(둘 다 동시에 표시).
+  function renderCustomRateSimulation(A1, B1, C, rate1, myAppraisal){
+    const el = document.getElementById('customRateBody');
+    if (!el) return;
+    const ratePctRaw = document.getElementById('customRatePct').value;
+    if (rate1 == null || !C || myAppraisal == null || ratePctRaw === ''){
+      el.innerHTML = '';
+      return;
+    }
+    const ratePct = toNumber(ratePctRaw);
+    const s = readBaselineState();
+    const memberRows = getMemberRowsForComparison();
+    if (!memberRows.length || !s.memberJeobun){
+      el.innerHTML = '';
+      return;
+    }
+    const increaseWon = s.memberJeobun * (ratePct / 100);
+    const newRate = window.RateCalc.calcProportion({ C, A: A1 + increaseWon, B: B1 });
+    if (newRate == null){
+      el.innerHTML = '';
+      return;
+    }
+    const table = window.RateCalc.calcCustomRateIncreaseTable(memberRows, myAppraisal, rate1, newRate, ratePct);
+    const rowsForSummary = table.map((row, i) => ({ label: row.label, count: memberRows[i].count, oldPrice: row.oldPrice, newPrice: row.newPrice }));
+    // A안(현재 시나리오) 대비 인당 분담금 변화 = 조합원분양가 인상분(increaseWon)이 그대로 Z에 더해지는 것과 같다
+    // (공사비/총지출은 이 시뮬레이션에서 건드리지 않으므로 calcScenario로 "A안→직접입력" 증분만 뽑아낸다).
+    const deltaScenario = window.RateCalc.calcScenario({ C, A0: A1, B0: B1, A1: A1 + increaseWon, B1, memberCount: s.memberCount });
+    const perMemberNew = deltaScenario.perMember;
+    // 대표 평형(조합원분양 세대수 최다)의 실제 금액 변화를 구체적으로 보여준다 — 인상률(%)만으로는
+    // 체감이 안 된다는 지적(Task 57)에 따른 보강.
+    const repMemberUnit = findRepresentativeMemberUnit();
+    const repLine = repMemberUnit
+      ? '<div class="unit-price-summary">대표 평형(' + repMemberUnit.label + '㎡) 조합원분양가: ' +
+        formatManwon(repMemberUnit.unitPrice) + eokHint(repMemberUnit.unitPrice) + ' → ' +
+        formatManwon(repMemberUnit.unitPrice * (1 + ratePct / 100)) + eokHint(repMemberUnit.unitPrice * (1 + ratePct / 100)) +
+        ' (' + (ratePct >= 0 ? '+' : '') + ratePct.toFixed(1) + '%)</div>'
+      : '';
+    el.innerHTML =
+      '<h3 class="section-title">직접 입력 시뮬레이션: 조합원분양가 ' + (ratePct >= 0 ? '+' : '') + ratePct.toFixed(2) + '% 인상 시 비례율 ' + formatPct(newRate) + '</h3>' +
+      repLine +
+      (perMemberNew != null ? '<div class="unit-price-summary">A안 대비 조합원 1인당 분담금 변화: ' + (perMemberNew >= 0 ? '+' : '') + formatManwon(perMemberNew) + eokHint(perMemberNew) + '</div>' : '') +
+      buildMemberPriceSummaryLine(rowsForSummary) +
+      buildPriceChangeTableHtml(table);
+  }
+
+  function setupReferenceMapping(){
+    const path = document.getElementById('mappingArrowPath');
+    document.querySelectorAll('.ref-help[data-target]').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        const target = document.getElementById(el.dataset.target);
+        if (!target) return;
+        const r1 = el.getBoundingClientRect();
+        const r2 = target.getBoundingClientRect();
+        const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
+        const x2 = r2.left + Math.min(r2.width, 24) / 2, y2 = r2.top + r2.height / 2;
+        const midY = (y1 + y2) / 2;
+        path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + midY + ', ' + x2 + ' ' + midY + ', ' + x2 + ' ' + y2);
+        path.setAttribute('opacity', '1');
+      });
+      el.addEventListener('mouseleave', () => {
+        path.setAttribute('opacity', '0');
+      });
+    });
+  }
+  setupReferenceMapping();
+
+  document.querySelectorAll('#mainPanel input').forEach(el => {
+    el.addEventListener('input', renderResult);
+  });
+  document.querySelectorAll('#seg_ilban button, #seg_cost button').forEach(el => {
+    el.addEventListener('click', () => setTimeout(renderResult, 0));
+  });
+
+  // ---- 약식 계산 모드 (Task 38): 종전자산가액(C) 없이 공사비/수입 증감만으로 인당 증감액을 근사한다 ----
+  let simpleMode = false;
+
+  function migrateAdvancedToSimple(){
+    const s = readBaselineState();
+    document.getElementById('simple_totalCost').value = document.getElementById('a_totalCost').value;
+    document.getElementById('simple_pricePerPyeong').value = document.getElementById('a_pricePerPyeong').value;
+    document.getElementById('simple_memberIncome').value = s.memberJeobun ? window.RateCalc.wonToManwon(s.memberJeobun) : '';
+    document.getElementById('simple_generalIncome').value = s.memberIlban ? window.RateCalc.wonToManwon(s.memberIlban) : '';
+    document.getElementById('simple_memberCount').value = s.memberCount || '';
+    const rep = findRepresentativeGeneralUnit();
+    document.getElementById('simple_repPrice').value = rep ? window.RateCalc.wonToManwon(rep.unitPrice) : '';
+    document.getElementById('simple_newPricePerPyeong').value = document.getElementById('c_repNewPricePerPyeong').value;
+    document.getElementById('simple_newRepPrice').value = document.getElementById('c_repNewPrice').value;
+    // 기타사업비: 기준액(=총지출−총공사비)과 변경값(정액/비율 모드 포함)을 그대로 가져온다.
+    document.getElementById('simple_etc').value = s.etc > 0 ? window.RateCalc.wonToManwon(s.etc) : '';
+    document.getElementById('simple_etcInput').value = document.getElementById('c_etcInput').value;
+    setSimpleEtcMode(etcMode);
+  }
+
+  // 약식 계산의 기타사업비 변경 정액/비율 토글 — 고급 모드(setupEtcToggle)와 같은 규칙: 두 모드 모두 "변경액(델타)"이다.
+  let simpleEtcMode = 'amt';
+  function setSimpleEtcMode(mode){
+    simpleEtcMode = mode;
+    document.getElementById('seg_simple_etc').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  }
+  function readSimpleEtcDeltaWon(baseWon){
+    const raw = document.getElementById('simple_etcInput').value;
+    return simpleEtcMode === 'pct'
+      ? window.RateCalc.calcOtherExpenseChangeFromRate(baseWon, toNumber(raw))
+      : toWon(raw);
+  }
+  document.getElementById('seg_simple_etc').querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const newMode = btn.dataset.mode;
+      if (newMode === simpleEtcMode) return;
+      const input = document.getElementById('simple_etcInput');
+      const base = readMoneyField('simple_etc');
+      const deltaWon = readSimpleEtcDeltaWon(base);
+      setSimpleEtcMode(newMode);
+      if (newMode === 'pct'){
+        const pct = window.RateCalc.amountToPct(base, base + deltaWon);
+        input.value = pct == null ? '' : (deltaWon ? Number(pct.toFixed(4)) : '');
+      } else {
+        input.value = deltaWon ? window.RateCalc.wonToManwon(deltaWon) : '';
+      }
+      renderSimpleResult();
+    });
+  });
+
+  function migrateSimpleToAdvanced(){
+    const newTotalCost = document.getElementById('simple_totalCost').value;
+    const newPricePerPyeong = document.getElementById('simple_pricePerPyeong').value;
+    document.getElementById('a_totalCost').value = newTotalCost;
+    document.getElementById('a_pricePerPyeong').value = newPricePerPyeong;
+    if (newTotalCost) markCostTriadEdited('cost');
+    if (newPricePerPyeong) markCostTriadEdited('price');
+    document.getElementById('c_repNewPricePerPyeong').value = document.getElementById('simple_newPricePerPyeong').value;
+    document.getElementById('c_repNewPrice').value = document.getElementById('simple_newRepPrice').value;
+    // 기타사업비 변경값은 모드(정액/비율)까지 함께 이관한다. 기준액은 고급 모드가 총지출−총공사비로 자체 계산한다.
+    document.getElementById('c_etcInput').value = document.getElementById('simple_etcInput').value;
+    etcMode = simpleEtcMode;
+    document.getElementById('seg_etc').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === etcMode));
+    // 조합원분양수입/일반분양수입/조합원수/대표평형 현재가는 평형별 표 구조상 1:1 대응 필드가 없어 자동 이관되지 않는다.
+  }
+
+  function renderSimpleResult(){
+    const el = document.getElementById('simpleResultBody');
+    const totalCost = readMoneyField('simple_totalCost');
+    const pricePerPyeong = readMoneyField('simple_pricePerPyeong');
+    const generalIncome = readMoneyField('simple_generalIncome');
+    const memberCount = toNumber(document.getElementById('simple_memberCount').value);
+    const repPrice = readMoneyField('simple_repPrice');
+    const newPricePerPyeong = readMoneyField('simple_newPricePerPyeong');
+    const newRepPrice = readMoneyField('simple_newRepPrice');
+    updateFieldEokHint('simple_totalCost', totalCost);
+    updateFieldEokHint('simple_memberIncome', readMoneyField('simple_memberIncome'));
+    updateFieldEokHint('simple_generalIncome', generalIncome);
+    const etcBase = readMoneyField('simple_etc');
+    updateFieldEokHint('simple_etc', etcBase);
+    renderSimpleEtcHint(etcBase);
+
+    if (!totalCost || !memberCount){
+      el.innerHTML = '<div class="easy-summary">총공사비와 조합원수를 입력해주세요.</div>';
+      return;
+    }
+
+    let constructionCostDelta = 0;
+    if (pricePerPyeong && newPricePerPyeong){
+      const ratePct = window.RateCalc.calcRateFromRepresentativeUnit(pricePerPyeong, newPricePerPyeong);
+      constructionCostDelta = totalCost * (ratePct / 100);
+    }
+    let incomeDelta = 0;
+    if (repPrice && newRepPrice && generalIncome){
+      const ratePct = window.RateCalc.calcRateFromRepresentativeUnit(repPrice, newRepPrice);
+      incomeDelta = generalIncome * (ratePct / 100);
+    }
+
+    // 기타사업비 변경분도 총지출 증가분이므로 공사비 증가분과 합쳐서 같은 식으로 인당 증감액에 반영한다.
+    const etcDelta = readSimpleEtcDeltaWon(etcBase);
+    const perMember = window.RateCalc.calcSimplifiedDelta(constructionCostDelta + etcDelta, incomeDelta, memberCount);
+    const label = perMember >= 0 ? '추가분담금' : '환급금';
+    el.innerHTML =
+      '<div class="easy-summary">인당 평균 약 ' + toManwon(Math.abs(perMember)) + eokHint(Math.abs(perMember)) + '의 ' + label + ' 발생 가능할 것으로 추정됩니다.</div>' +
+      (etcDelta ? '<div class="hint" style="font-size:11.5px;color:var(--ink-muted);margin-top:6px;">기타사업비 ' + (etcDelta >= 0 ? '증가' : '감소') + ' ' + toManwon(Math.abs(etcDelta)) + eokHint(Math.abs(etcDelta)) + '(인당 ' + toManwon(Math.abs(etcDelta / memberCount)) + ')이 위 금액에 반영돼 있습니다.</div>' : '') +
+      '<div class="hint" style="font-size:11.5px;color:var(--ink-faint);margin-top:6px;">※ 이 결과는 간이 계산이며, 정밀한 비례율 기반 계산은 고급 모드를 이용하세요.</div>';
+  }
+
+  // 비율(%) 모드일 때만 해석 문구를 보여준다(고급 모드 renderEtcHint와 같은 규칙).
+  function renderSimpleEtcHint(base){
+    const hintEl = document.getElementById('simpleEtcHint');
+    if (simpleEtcMode !== 'pct'){ hintEl.textContent = ''; return; }
+    const pct = toNumber(document.getElementById('simple_etcInput').value);
+    if (!base){
+      hintEl.textContent = pct ? '비율(%)로 계산하려면 위 "기타사업비(만원)" 기준액을 입력해주세요.' : '';
+      return;
+    }
+    if (!pct){ hintEl.textContent = ''; return; }
+    const deltaWon = window.RateCalc.calcOtherExpenseChangeFromRate(base, pct);
+    hintEl.textContent = '기타사업비가 기존 ' + formatManwon(base) + eokHintText(base) + '에서 ' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '% ' + (pct >= 0 ? '증가' : '감소') + '하면 ' + formatManwon(Math.abs(deltaWon)) + eokHintText(deltaWon) + '만큼 ' + (deltaWon >= 0 ? '늘어납니다.' : '줄어듭니다.');
+  }
+
+  function setSimpleMode(on){
+    if (on) migrateAdvancedToSimple(); else migrateSimpleToAdvanced();
+    simpleMode = on;
+    document.querySelector('.layout-grid').hidden = on;
+    document.getElementById('advancedExtras').hidden = on;
+    document.getElementById('simplifiedPanel').hidden = !on;
+    const btn = document.getElementById('simpleModeToggle');
+    btn.textContent = on ? '고급 모드로' : '약식 계산';
+    btn.classList.toggle('active', on);
+    if (on){
+      renderSimpleResult();
+    } else {
+      recomputeAll();
+      renderResult();
+    }
+  }
+
+  document.getElementById('simpleModeToggle').addEventListener('click', () => setSimpleMode(!simpleMode));
+  document.querySelectorAll(
+    '#simple_totalCost, #simple_pricePerPyeong, #simple_memberIncome, #simple_generalIncome, ' +
+    '#simple_memberCount, #simple_repPrice, #simple_newPricePerPyeong, #simple_newRepPrice, #simple_etc, #simple_etcInput'
+  ).forEach(el => el.addEventListener('input', renderSimpleResult));
+
+  // ---- 저장/불러오기(localStorage) + JSON 내보내기/불러오기 + 엑셀 내보내기 ----
+  const PROJECTS_KEY = 'rateSim_projects_v1';
+
+  function loadProjectsMap(){
+    try {
+      const raw = localStorage.getItem(PROJECTS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch(e){ return {}; }
+  }
+
+  function saveProjectsMap(map){
+    try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(map)); } catch(e){}
+  }
+
+  function refreshProjectLibSelect(){
+    const sel = document.getElementById('projectLibSelect');
+    const map = loadProjectsMap();
+    const names = Object.keys(map);
+    sel.innerHTML = '<option value="">불러올 구역 선택...</option>' +
+      names.map(n => '<option value="' + n.replace(/"/g, '&quot;') + '">' + n + '</option>').join('');
+    document.getElementById('btnDeleteProject').hidden = !sel.value;
+  }
+
+  document.getElementById('projectLibSelect').addEventListener('change', (e) => {
+    document.getElementById('btnDeleteProject').hidden = !e.target.value;
+  });
+
+  document.getElementById('btnDeleteProject').addEventListener('click', () => {
+    const sel = document.getElementById('projectLibSelect');
+    const name = sel.value;
+    if (!name) return;
+    if (!confirm('"' + name + '" 저장 데이터를 삭제할까요? 되돌릴 수 없습니다.')) return;
+    const map = loadProjectsMap();
+    delete map[name];
+    saveProjectsMap(map);
+    refreshProjectLibSelect();
+    document.getElementById('saveStatus').textContent = '"' + name + '" 삭제 완료';
+  });
+
+  function collectFullState(){
+    const readRows = (containerId) => Array.from(document.getElementById(containerId).querySelectorAll('.unit-row')).map(row => ({
+      label: row.querySelector('.label-input').value,
+      count: row.querySelector('.count-input').value,
+      price: row.querySelector('.price-input').value,
+    }));
+    return {
+      version: 1,
+      projectName: document.getElementById('projectName').value,
+      a_C: document.getElementById('a_C').value,
+      a_areaSqm: document.getElementById('a_areaSqm').value,
+      a_pricePerPyeong: document.getElementById('a_pricePerPyeong').value,
+      a_totalCost: document.getElementById('a_totalCost').value,
+      costTriadOrder: costTriadOrder.slice(),
+      a_totalExpense: document.getElementById('a_totalExpense').value,
+      a_totalIncome: document.getElementById('a_totalIncome').value,
+      repUnitOverride: repUnitOverride,
+      contingency: {
+        a_reserve: { mode: contingencyMode.a_reserve, flat: document.getElementById('a_reserve_flat').value, rate: document.getElementById('a_reserve_rate').value, years: document.getElementById('a_reserve_years').value },
+        a_unsold: { mode: contingencyMode.a_unsold, flat: document.getElementById('a_unsold_flat').value, rate: document.getElementById('a_unsold_rate').value, years: document.getElementById('a_unsold_years').value },
+        a_finance: { mode: contingencyMode.a_finance, flat: document.getElementById('a_finance_flat').value, rate: document.getElementById('a_finance_rate').value, years: document.getElementById('a_finance_years').value },
+        a_burden: { mode: contingencyMode.a_burden, flat: document.getElementById('a_burden_flat').value, rate: document.getElementById('a_burden_rate').value, years: document.getElementById('a_burden_years').value },
+      },
+      memberRows: readRows('a_memberRows'),
+      generalRows: readRows('a_generalRows'),
+      c_repNewPrice: document.getElementById('c_repNewPrice').value,
+      c_repNewPricePerPyeong: document.getElementById('c_repNewPricePerPyeong').value,
+      ilbanMode: getIlbanMode(),
+      c_ilbanInput: document.getElementById('c_ilbanInput').value,
+      c_ilbanOldPrice: document.getElementById('c_ilbanOldPrice').value,
+      c_ilbanNewPrice: document.getElementById('c_ilbanNewPrice').value,
+      costMode: getCostMode(),
+      c_costInput: document.getElementById('c_costInput').value,
+      etcMode: etcMode,
+      c_etcInput: document.getElementById('c_etcInput').value,
+      p_myAppraisal: document.getElementById('p_myAppraisal').value,
+    };
+  }
+
+  function applyFullState(state){
+    if (!state) return;
+    document.getElementById('projectName').value = state.projectName || '';
+    document.getElementById('a_C').value = state.a_C || '';
+    document.getElementById('a_areaSqm').value = state.a_areaSqm || '';
+    document.getElementById('a_pricePerPyeong').value = state.a_pricePerPyeong || '';
+    document.getElementById('a_totalCost').value = state.a_totalCost || '';
+    costTriadOrder = Array.isArray(state.costTriadOrder) ? state.costTriadOrder.slice(-2) : [];
+    document.getElementById('a_totalExpense').value = state.a_totalExpense || '';
+    document.getElementById('a_totalIncome').value = state.a_totalIncome || '';
+    repUnitOverride = state.repUnitOverride || null;
+
+    ['a_reserve', 'a_unsold', 'a_finance', 'a_burden'].forEach(prefix => {
+      const c = (state.contingency && state.contingency[prefix]) || {};
+      contingencyMode[prefix] = c.mode || 'flat';
+      document.getElementById(prefix + '_flat').value = c.flat || '';
+      document.getElementById(prefix + '_rate').value = c.rate || '';
+      document.getElementById(prefix + '_years').value = c.years || '';
+      const seg = document.getElementById('seg_' + prefix);
+      seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === contingencyMode[prefix]));
+      document.getElementById(prefix + '_flat').hidden = (contingencyMode[prefix] === 'rate');
+      document.getElementById(prefix + '_rateRow').hidden = (contingencyMode[prefix] === 'flat');
+    });
+
+    const memberRowsEl2 = document.getElementById('a_memberRows');
+    const generalRowsEl2 = document.getElementById('a_generalRows');
+    memberRowsEl2.innerHTML = '';
+    generalRowsEl2.innerHTML = '';
+    (state.memberRows || []).forEach(r => makeUnitRow(memberRowsEl2, r.label, r.count, r.price));
+    (state.generalRows || []).forEach(r => makeUnitRow(generalRowsEl2, r.label, r.count, r.price));
+
+    document.getElementById('c_repNewPrice').value = state.c_repNewPrice || '';
+    document.getElementById('c_repNewPricePerPyeong').value = state.c_repNewPricePerPyeong || '';
+
+    const ilbanSeg = document.getElementById('seg_ilban');
+    ilbanSeg._mode = state.ilbanMode || 'pct';
+    ilbanSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === ilbanSeg._mode));
+    document.getElementById('c_ilbanInput').hidden = (ilbanSeg._mode === 'unit');
+    document.getElementById('c_ilbanUnitRow').hidden = (ilbanSeg._mode !== 'unit');
+    document.getElementById('c_ilbanInput').value = state.c_ilbanInput || '';
+    document.getElementById('c_ilbanOldPrice').value = state.c_ilbanOldPrice || '';
+    document.getElementById('c_ilbanNewPrice').value = state.c_ilbanNewPrice || '';
+
+    const costSeg = document.getElementById('seg_cost');
+    costSeg._mode = state.costMode || 'pct';
+    costSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === costSeg._mode));
+    document.getElementById('c_costInput').value = state.c_costInput || '';
+
+    etcMode = state.etcMode || 'amt';
+    document.getElementById('seg_etc').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === etcMode));
+    document.getElementById('c_etcInput').value = state.c_etcInput || '';
+    document.getElementById('p_myAppraisal').value = state.p_myAppraisal || '';
+    clearOcrHighlights(); setOcrStatus('');
+
+    recomputeAll();
+    renderResult();
+  }
+
+  // 초기화: localStorage에 저장된 다른 구역 데이터는 건드리지 않고, 현재 화면 입력값만 새 페이지 로드 시 기본 상태로 되돌린다.
+  function resetAllInputs(){
+    document.getElementById('projectName').value = '';
+    [
+      'a_C', 'a_areaSqm', 'a_pricePerPyeong', 'a_totalCost', 'a_totalExpense', 'a_totalIncome', 'p_myAppraisal',
+      'c_repNewPrice', 'c_repNewPricePerPyeong', 'c_ilbanInput', 'c_ilbanOldPrice', 'c_ilbanNewPrice', 'c_costInput', 'c_etcInput',
+      'simple_totalCost', 'simple_pricePerPyeong', 'simple_memberIncome', 'simple_generalIncome',
+      'simple_memberCount', 'simple_repPrice', 'simple_newPricePerPyeong', 'simple_newRepPrice',
+      'simple_etc', 'simple_etcInput',
+    ].forEach(id => { document.getElementById(id).value = ''; });
+    setSimpleEtcMode('amt');
+    clearOcrHighlights(); setOcrStatus('');
+
+    ['a_reserve', 'a_unsold', 'a_finance', 'a_burden'].forEach(prefix => {
+      contingencyMode[prefix] = 'flat';
+      document.getElementById(prefix + '_flat').value = '';
+      document.getElementById(prefix + '_rate').value = '';
+      document.getElementById(prefix + '_years').value = '';
+      const seg = document.getElementById('seg_' + prefix);
+      seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'flat'));
+      document.getElementById(prefix + '_flat').hidden = false;
+      document.getElementById(prefix + '_rateRow').hidden = true;
+    });
+
+    const memberRowsEl3 = document.getElementById('a_memberRows');
+    const generalRowsEl3 = document.getElementById('a_generalRows');
+    memberRowsEl3.innerHTML = '';
+    generalRowsEl3.innerHTML = '';
+    ['59', '74', '84'].forEach(label => makeUnitRow(memberRowsEl3, label, '', ''));
+    ['59', '74', '84'].forEach(label => makeUnitRow(generalRowsEl3, label, '', ''));
+
+    costTriadOrder = [];
+    repUnitOverride = null;
+
+    const ilbanSeg = document.getElementById('seg_ilban');
+    ilbanSeg._mode = 'pct';
+    ilbanSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'pct'));
+    document.getElementById('c_ilbanInput').hidden = false;
+    document.getElementById('c_ilbanUnitRow').hidden = true;
+
+    const costSeg = document.getElementById('seg_cost');
+    costSeg._mode = 'pct';
+    costSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'pct'));
+
+    etcMode = 'amt';
+    document.getElementById('seg_etc').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'amt'));
+
+    recomputeAll();
+    renderResult();
+    if (simpleMode) renderSimpleResult();
+  }
+
+  document.getElementById('btnResetAll').addEventListener('click', () => {
+    if (!confirm('현재 입력을 모두 지우고 새로 시작할까요?')) return;
+    resetAllInputs();
+    document.getElementById('saveStatus').textContent = '초기화되었습니다.';
+  });
+
+  document.getElementById('btnSaveLocal').addEventListener('click', () => {
+    const name = document.getElementById('projectName').value.trim();
+    if (!name){ alert('저장하기 전에 구역명을 입력해주세요.'); return; }
+    const map = loadProjectsMap();
+    map[name] = collectFullState();
+    saveProjectsMap(map);
+    refreshProjectLibSelect();
+    document.getElementById('projectLibSelect').value = name;
+    document.getElementById('btnDeleteProject').hidden = false;
+    document.getElementById('saveStatus').textContent = '"' + name + '" 저장 완료 (' + new Date().toLocaleString('ko-KR') + ')';
+  });
+
+  document.getElementById('btnLoadLocal').addEventListener('click', () => {
+    const sel = document.getElementById('projectLibSelect');
+    const name = sel.value || document.getElementById('projectName').value.trim();
+    if (!name){ alert('불러올 구역명을 선택하거나 입력해주세요.'); return; }
+    const map = loadProjectsMap();
+    if (!map[name]){ alert('"' + name + '" 저장 기록을 찾을 수 없습니다.'); return; }
+    applyFullState(map[name]);
+    document.getElementById('saveStatus').textContent = '"' + name + '" 불러오기 완료';
+  });
+
+  // ── 사진으로 채우기(OCR, Task 62) ─────────────────────────────────────────────
+  // Tesseract.js(무료, 브라우저 안에서만 동작)를 버튼을 처음 누를 때 CDN에서 불러온다(평소 페이지 로딩에는 영향 없음).
+  // 총회책자 표는 칸마다 테두리가 있어서 그대로 읽히면 숫자 행이 통째로 사라지므로 ① 흑백화+적응형 이진화 ② 표 테두리 제거
+  // ③ 희소 텍스트 모드(PSM 11)로 읽고 ④ 단어 좌표로 같은 줄을 다시 이어붙인 "행"을 파서(RateCalc.extractBookFields)에 넘긴다.
+  const OCR_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  const OCR_FIELD_MAP = [
+    { key: 'C', id: 'a_C', label: '종전자산가액(C)' },
+    { key: 'price', id: 'a_pricePerPyeong', label: '평당 공사비' },
+    { key: 'cost', id: 'a_totalCost', label: '총공사비' },
+    { key: 'expense', id: 'a_totalExpense', label: '총지출' },
+    { key: 'income', id: 'a_totalIncome', label: '총수입' },
+  ];
+  const OCR_HOW_TEXT = {
+    label: '라벨로 인식',
+    'label-max': '"공사비" 항목 중 가장 큰 값 — 본공사비만 쓰시려면 수정하세요',
+    checksum: '비례율 검산으로 확인',
+    formula: '"총수입−총지출÷C" 산식 위치로 인식',
+    pattern: '단가 표기에서 인식',
+  };
+  let ocrBusy = false;
+
+  function clearOcrHighlights(){
+    OCR_FIELD_MAP.forEach(f => document.getElementById(f.id).classList.remove('ocr-filled'));
+  }
+  // 사용자가 직접 고치면(실제 입력 이벤트만 isTrusted) "자동 인식" 표시를 해제한다. 프로그램이 채울 때 보내는 이벤트는 해당 없음.
+  OCR_FIELD_MAP.forEach(f => document.getElementById(f.id).addEventListener('input', (e) => {
+    if (e.isTrusted) e.target.classList.remove('ocr-filled');
+  }));
+
+  function loadScriptOnce(url){
+    return new Promise((resolve, reject) => {
+      if (window.Tesseract) return resolve();
+      const s = document.createElement('script');
+      s.src = url;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('OCR 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadImageFromFile(file){
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지를 열 수 없습니다: ' + file.name)); };
+      img.src = url;
+    });
+  }
+
+  function ocrPreprocess(img){
+    const longSide = Math.max(img.naturalWidth, img.naturalHeight);
+    const scale = Math.min(2.5, Math.max(0.4, 2400 / longSide));
+    const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const imageData = ctx.getImageData(0, 0, w, h);
+    const px = imageData.data;
+    const g = new Uint8Array(w * h);
+    for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (px[j] * 299 + px[j + 1] * 587 + px[j + 2] * 114) / 1000;
+
+    // 적응형 문턱값: 주변 평균(분리형 이동 평균)보다 충분히 어두운 픽셀만 글자로 본다(사진의 조명 얼룩에 강함).
+    const win = Math.max(15, Math.floor(w / 30) | 1), half = win >> 1;
+    const clampX = (x) => (x < 0 ? 0 : (x > w - 1 ? w - 1 : x));
+    const clampY = (y) => (y < 0 ? 0 : (y > h - 1 ? h - 1 : y));
+    const tmp = new Float32Array(w * h);
+    for (let y = 0; y < h; y++){
+      const off = y * w;
+      let sum = 0;
+      for (let x = -half; x <= half; x++) sum += g[off + clampX(x)];
+      for (let x = 0; x < w; x++){
+        tmp[off + x] = sum / win;
+        sum += g[off + clampX(x + half + 1)] - g[off + clampX(x - half)];
+      }
+    }
+    const mean = new Float32Array(w * h);
+    const colSum = new Float32Array(w);
+    for (let y = -half; y <= half; y++){
+      const off = clampY(y) * w;
+      for (let x = 0; x < w; x++) colSum[x] += tmp[off + x];
+    }
+    for (let y = 0; y < h; y++){
+      const row = y * w;
+      for (let x = 0; x < w; x++) mean[row + x] = colSum[x] / win;
+      const add = clampY(y + half + 1) * w, rem = clampY(y - half) * w;
+      for (let x = 0; x < w; x++) colSum[x] += tmp[add + x] - tmp[rem + x];
+    }
+    const ink = new Uint8Array(w * h);
+    for (let i = 0; i < ink.length; i++) ink[i] = (g[i] < mean[i] * 0.9 && g[i] < 200) ? 1 : 0;
+
+    // 표 테두리 제거: 가로/세로로 길게 이어진 검은 선(폭의 4% 이상)은 글자가 아니라 테두리다.
+    const minLen = Math.round(w * 0.04);
+    for (let y = 0; y < h; y++){
+      const row = y * w;
+      let x = 0;
+      while (x < w){
+        if (!ink[row + x]) { x++; continue; }
+        let e = x;
+        while (e < w && ink[row + e]) e++;
+        if (e - x >= minLen) for (let k = x; k < e; k++) ink[row + k] = 0;
+        x = e;
+      }
+    }
+    for (let x = 0; x < w; x++){
+      let y = 0;
+      while (y < h){
+        if (!ink[y * w + x]) { y++; continue; }
+        let e = y;
+        while (e < h && ink[e * w + x]) e++;
+        if (e - y >= minLen) for (let k = y; k < e; k++) ink[k * w + x] = 0;
+        y = e;
+      }
+    }
+    for (let i = 0, j = 0; i < ink.length; i++, j += 4){
+      const v = ink[i] ? 0 : 255;
+      px[j] = px[j + 1] = px[j + 2] = v; px[j + 3] = 255;
+    }
+    ctx.putImageData(imageData, 0, 0);
+    return canvas;
+  }
+
+  // 단어 좌표로 같은 줄(세로 중심이 비슷한 단어들)을 모아 좌→우로 이어붙인 "행" 문자열 배열을 만든다.
+  function groupOcrRows(words){
+    const ws = (words || []).filter(w => w.text && w.text.trim()).map(w => {
+      const cy = (w.bbox.y0 + w.bbox.y1) / 2;
+      return { t: w.text, x0: w.bbox.x0, cy: cy, h: w.bbox.y1 - w.bbox.y0 };
+    });
+    ws.sort((a, b) => a.cy - b.cy);
+    const rows = [];
+    ws.forEach(w => {
+      const last = rows[rows.length - 1];
+      if (last && Math.abs(w.cy - last.cy) < Math.max(last.h, w.h) * 0.6){
+        last.words.push(w);
+        last.cy = (last.cy * (last.words.length - 1) + w.cy) / last.words.length;
+        last.h = Math.max(last.h, w.h);
+      } else {
+        rows.push({ words: [w], cy: w.cy, h: w.h });
+      }
+    });
+    return rows.map(r => r.words.sort((a, b) => a.x0 - b.x0).map(w => w.t).join(' '));
+  }
+
+  function setOcrStatus(html){
+    const el = document.getElementById('ocrStatus');
+    el.hidden = !html;
+    el.innerHTML = html || '';
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function applyOcrResult(result, imageCount){
+    clearOcrHighlights();
+    const items = [];
+    OCR_FIELD_MAP.forEach(f => {
+      const hit = result.fields[f.key];
+      if (!hit){
+        items.push('<li><span class="ocr-fail">✗ ' + f.label + '</span> — 인식 실패 - 직접 입력해주세요</li>');
+        return;
+      }
+      const el = document.getElementById(f.id);
+      el.value = hit.manwon.toLocaleString('ko-KR');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.classList.add('ocr-filled');
+      const how = hit.verified ? '비례율 검산 일치 ✓' : (OCR_HOW_TEXT[hit.how] || '');
+      items.push('<li><span class="ocr-ok">✓ ' + f.label + '</span>: ' + hit.manwon.toLocaleString('ko-KR') + '만원 <span style="color:var(--ink-faint);">(원문 ' + escapeHtml(hit.raw) + (f.key === 'price' ? '원/평' : result.unit) + ' · ' + how + ')</span></li>');
+    });
+    const found = OCR_FIELD_MAP.filter(f => result.fields[f.key]).length;
+    const unitNote = result.unit
+      ? '인식한 단위: ' + result.unit + (result.unit === '만원' ? '' : ' → 만원으로 환산') + (result.unitGuessed ? ' (표에 단위 표기를 못 찾아 숫자 자릿수로 추정했어요 — 단위가 맞는지 꼭 확인하세요)' : '')
+      : '';
+    setOcrStatus(
+      '<div class="ocr-warn">⚠ 사진 인식은 완벽하지 않습니다. 반드시 실제 숫자와 비교해서 확인·수정해주세요' + (found ? ' (주황색 테두리 칸이 자동 인식된 값입니다)' : '') + '</div>' +
+      '<div>사진 ' + imageCount + '장에서 ' + OCR_FIELD_MAP.length + '개 중 ' + found + '개를 읽었어요.</div>' +
+      '<ul>' + items.join('') + '</ul>' +
+      (unitNote ? '<div class="ocr-meta">' + unitNote + '</div>' : '') +
+      (found === 0 ? '<div class="ocr-meta">표가 가로로 반듯하고 글씨가 또렷하게 나오도록 다시 찍거나, 정비사업비 추산액 표(총수입·총지출·총평가액이 있는 쪽)를 포함해 주세요.</div>' : '')
+    );
+  }
+
+  async function runOcr(files){
+    if (ocrBusy || !files.length) return;
+    ocrBusy = true;
+    const btn = document.getElementById('btnOcr');
+    btn.disabled = true;
+    let worker = null;
+    try {
+      setOcrStatus('<div class="ocr-busy">📷 인식 준비 중… (처음 한 번은 글자 인식 데이터를 내려받느라 20~60초 걸릴 수 있어요)</div>');
+      await loadScriptOnce(OCR_SCRIPT_URL);
+      let stage = '';
+      worker = await Tesseract.createWorker('kor+eng', 1, {
+        logger: (m) => {
+          if (m.status === 'recognizing text') {
+            setOcrStatus('<div class="ocr-busy">📷 ' + stage + ' 글자 읽는 중… ' + Math.round((m.progress || 0) * 100) + '%</div>');
+          }
+        },
+      });
+      await worker.setParameters({ tessedit_pageseg_mode: '11' });
+      let allRows = [];
+      for (let i = 0; i < files.length; i++){
+        stage = '(' + (i + 1) + '/' + files.length + '번째 사진)';
+        setOcrStatus('<div class="ocr-busy">📷 ' + stage + ' 사진 정리 중…</div>');
+        const img = await loadImageFromFile(files[i]);
+        const canvas = ocrPreprocess(img);
+        const { data } = await worker.recognize(canvas);
+        allRows = allRows.concat(groupOcrRows(data.words));
+      }
+      applyOcrResult(window.RateCalc.extractBookFields(allRows), files.length);
+    } catch (err) {
+      setOcrStatus('<div class="ocr-warn">사진 인식에 실패했어요: ' + escapeHtml(err.message || err) + '</div><div class="ocr-meta">직접 입력해주세요.</div>');
+    } finally {
+      if (worker) { try { await worker.terminate(); } catch (e) {} }
+      ocrBusy = false;
+      btn.disabled = false;
+    }
+  }
+
+  document.getElementById('btnOcr').addEventListener('click', () => document.getElementById('ocrFileInput').click());
+  document.getElementById('ocrFileInput').addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = ''; // 같은 사진을 다시 골라도 change가 발생하도록
+    runOcr(files);
+  });
+
+  // ── 사용법 안내 모달(Task 61): 첫 방문 때 자동으로 뜨고, "다시 보지 않기"를 체크하고 닫으면
+  // localStorage에 플래그를 남겨 다음 방문부터는 자동으로 안 뜬다. 상단 버튼으로는 언제든 다시 열 수 있다.
+  // localStorage가 막힌 환경(시크릿/data: URL 등)에서도 예외 없이 동작하도록 전부 try/catch로 감싼다.
+  const GUIDE_HIDE_KEY = 'hideGuideModal';
+  const guideModalOverlay = document.getElementById('guideModalOverlay');
+  const guideHideCheck = document.getElementById('guideHideCheck');
+  function isGuideHidden(){
+    try { return localStorage.getItem(GUIDE_HIDE_KEY) === '1'; } catch (e) { return false; }
+  }
+  function openGuideModal(){
+    guideHideCheck.checked = isGuideHidden();
+    guideModalOverlay.hidden = false;
+  }
+  function closeGuideModal(){
+    try {
+      if (guideHideCheck.checked) localStorage.setItem(GUIDE_HIDE_KEY, '1');
+      else localStorage.removeItem(GUIDE_HIDE_KEY);
+    } catch (e) {}
+    guideModalOverlay.hidden = true;
+  }
+  document.getElementById('btnShowGuide').addEventListener('click', openGuideModal);
+  document.getElementById('guideCloseBtn').addEventListener('click', closeGuideModal);
+  document.getElementById('guideModalClose').addEventListener('click', closeGuideModal);
+  guideModalOverlay.addEventListener('click', (e) => {
+    if (e.target === guideModalOverlay) closeGuideModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !guideModalOverlay.hidden) closeGuideModal();
+  });
+  if (!isGuideHidden()) openGuideModal();
+
+  const backupModalOverlay = document.getElementById('backupModalOverlay');
+  function openBackupModal(){ backupModalOverlay.hidden = false; }
+  function closeBackupModal(){ backupModalOverlay.hidden = true; }
+  document.getElementById('btnBackupRestore').addEventListener('click', openBackupModal);
+  document.getElementById('backupModalClose').addEventListener('click', closeBackupModal);
+  backupModalOverlay.addEventListener('click', (e) => {
+    if (e.target === backupModalOverlay) closeBackupModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !backupModalOverlay.hidden) closeBackupModal();
+  });
+
+  document.getElementById('btnExportBackup').addEventListener('click', () => {
+    const state = collectFullState();
+    const name = (state.projectName || '추가분담금_비례율계산기').trim();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name + '_저장파일.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    closeBackupModal();
+  });
+
+  document.getElementById('btnImportBackup').addEventListener('click', () => {
+    document.getElementById('importBackupInput').click();
+  });
+
+  document.getElementById('importBackupInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const state = JSON.parse(ev.target.result);
+        applyFullState(state);
+        document.getElementById('saveStatus').textContent = '"' + file.name + '" 불러오기 완료';
+        closeBackupModal();
+      } catch(err){
+        alert('저장 파일을 읽는 중 문제가 발생했습니다. 이 프로그램에서 내보낸 파일이 맞는지 확인해주세요.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // ---- 엑셀 내보내기: 단일 시트 좌우 2단(왼쪽=입력, 오른쪽=결과), 색상으로 입력/자동계산 구분 ----
+  // 무료 SheetJS로는 셀 배경색을 쓸 수 없어(수식은 되지만 서식은 Pro 전용) ExcelJS로 작성한다.
+  const XL_COLOR = {
+    navy: 'FF0E5C6B',       // --accent : 헤더/타이틀 배경
+    navyText: 'FFFFFFFF',
+    input: 'FFFFD966',      // 선명한 노란색 : 시나리오 변경용 입력 칸 (계속 고쳐보는 값)
+    inputText: 'FF182430',  // --ink
+    fixed: 'FFD5EDD5',      // 연한 초록색 : 확정 입력값(기본정보) 칸 — 회색 자동계산 칸과 명도차를 확실히 두기 위해 --accent-soft 대신 사용
+    fixedText: 'FF1F7A3F',  // 짙은 초록색 (연한 초록 배경과 대비)
+    auto: 'FFEDF1F4',       // --neutral-bg : 자동계산 칸
+    autoText: 'FF61707D',   // --ink-muted
+    guide: 'FFEAF1FD',      // --info-bg : 사용법 안내
+    border: 'FFDCE3E9',     // --border
+    ink: 'FF182430',
+    inkMuted: 'FF61707D',
+  };
+  const LEFT_COLS = ['A', 'B', 'C', 'D'];
+  const MID_COLS = ['F', 'G', 'H', 'I'];
+  const RIGHT_COLS = ['K', 'L', 'M', 'N'];
+
+  // ref 셀(만원 단위 숫자)을 10억 이상일 때만 "OOO.O억"(0.1억 단위 반올림) 문자열로 바꾸는
+  // 엑셀 수식. 원래 값이 억 단위로 딱 떨어지면 소수점을 생략한다. 웹 화면의 toEokManwon()과
+  // 정확히 같은 로직을 그대로 옮긴 것이다.
+  function eokTextFormula(ref){
+    return 'IF(' + ref + '="","",' +
+      'IF(ABS(' + ref + ')<100000,"",' +
+        '(IF(' + ref + '<0,"-","")) & ' +
+        'IF(MOD(ABS(' + ref + '),10000)=0,' +
+          'TEXT(ROUND(ABS(' + ref + ')/10000,0),"#,##0"),' +
+          'TEXT(ROUND(ABS(' + ref + ')/1000,0)/10,"#,##0.0")' +
+        ') & "억"' +
+      ')' +
+    ')';
+  }
+  // eokTextFormula와 동일한 로직으로 계산한 미리보기 캐시 문자열(만원 단위 숫자를 받는다).
+  function eokPreview(manwon){
+    if (manwon == null || !Number.isFinite(manwon)) return '';
+    const absManwon = Math.abs(Math.round(manwon));
+    if (absManwon < 100000) return '';
+    const neg = manwon < 0;
+    const isExact = absManwon % 10000 === 0;
+    const eokRounded = Math.round(absManwon / 1000) / 10;
+    const body = (isExact ? String(Math.round(eokRounded)) : eokRounded.toFixed(1)) + '억';
+    return (neg ? '-' : '') + body;
+  }
+
+  // 평형 라벨(셀 참조 또는 INDEX(...) 같은 값 표현식)에서 평(pyeong)을 구하는 엑셀 수식 조각.
+  // calcPyeong의 5개 기준점(39/49/59/74/84㎡)과 평균 배수 폴백을 그대로 옮긴 것 —
+  // 라벨이 "59A"처럼 순수 숫자가 아니면 폴백 나눗셈에서 #VALUE! 에러가 나므로, 이 조각을
+  // 쓰는 쪽에서 반드시 IFERROR로 감싸 조용히 빈 값으로 처리한다.
+  const PYEONG_AVG_MULTIPLIER = window.RateCalc.calcAverageMultiplier();
+  // 평형 라벨 셀은 항상 텍스트로 저장되는데(HTML input.value), Excel은 "59"=59를 FALSE로
+  // 판정해(암묵적 형변환 없음) 아래 기준점 비교가 전부 실패하고 매번 근사 폴백으로 빠지는
+  // 문제가 있었다 — labelExpr에 *1을 곱해 숫자로 강제 변환한 뒤 비교한다. 산술 연산자(*)는
+  // SUMPRODUCT 같은 배열 컨텍스트에서도 문자열 숫자를 안정적으로 원소별 변환해주므로
+  // (IF/VALUE 조합보다 신뢰도가 높다) 스칼라·배열 양쪽에서 동일하게 동작한다.
+  function pyeongFormulaExpr(labelExpr){
+    const n = '(' + labelExpr + '*1)';
+    return 'IF(' + n + '=39,18,IF(' + n + '=49,22,IF(' + n + '=59,25,IF(' + n + '=74,30,IF(' + n + '=84,33,' + n + '/' + PYEONG_AVG_MULTIPLIER.toFixed(10) + ')))))';
+  }
+  // pyeongFormulaExpr와 같은 계산을 SUMPRODUCT의 배열 인자로 안전하게 쓸 수 있는 형태로 바꾼 것.
+  // 중첩 IF를 SUMPRODUCT 두 번째 인자로 넘기면 실제 Excel(CSE 없이 일반 수식으로 쓴 경우)에서
+  // 배열 브로드캐스트가 실패해 #VALUE!가 나는 것을 COM 테스트로 확인했다 — bool*숫자 합산 방식은
+  // SUMPRODUCT가 원래 지원하는 가장 안정적인 배열 관용구라 대신 사용한다.
+  function pyeongArrayCoefficientExpr(labelRangeExpr){
+    const n = '(' + labelRangeExpr + '*1)';
+    const exact = [[39, 18], [49, 22], [59, 25], [74, 30], [84, 33]];
+    const exactSum = exact.map(([sqm, py]) => '(' + n + '=' + sqm + ')*' + py).join('+');
+    const noneMatch = exact.map(([sqm]) => '(' + n + '<>' + sqm + ')').join('*');
+    return '(' + exactSum + '+' + noneMatch + '*(' + n + '/' + PYEONG_AVG_MULTIPLIER.toFixed(10) + '))';
+  }
+  // 평형 라벨이 "59A"/"84 보류지"처럼 텍스트가 섞여 있어도(웹 화면과 동일하게) 앞쪽 숫자만 읽는다.
+  function pyeongHintPreview(label, priceManwon){
+    const sqm = parseFloat(label);
+    if (!Number.isFinite(sqm) || !priceManwon) return '';
+    const pyeong = window.RateCalc.calcPyeong(sqm);
+    if (!pyeong) return '';
+    return '(평당 ' + Math.round(priceManwon / pyeong).toLocaleString('ko-KR') + '만원)';
+  }
+
+  document.getElementById('btnExportExcel').addEventListener('click', async () => {
+    // writeField가 만든 자리표시자(0)로는 억단위 미리보기가 "0만원"으로 캐시되므로, 실제
+    // 값을 formula 덮어쓰기로 뒤늦게 채우는 행들은 이 함수로 힌트 셀의 캐시도 같이 갱신한다.
+    let ws; // 아래에서 초기화된다 — refreshEokPreview는 클로저로 참조한다.
+    function refreshEokPreview(hintCol, row, manwonValue){
+      const cell = ws.getCell(hintCol + row);
+      if (cell.value && typeof cell.value === 'object' && 'formula' in cell.value){
+        cell.value = { formula: cell.value.formula, result: eokPreview(manwonValue) };
+      }
+    }
+    if (typeof ExcelJS === 'undefined'){
+      alert('엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해주세요.');
+      return;
+    }
+    // 참고: 엑셀 수식은 "직접 입력(고급)"의 %/금액/단가 토글이 아니라 2단계 기본 입력(대표 평형
+    // 비율 적용) 모델을 그대로 옮긴 것이라, 현재 화면이 고급 토글을 쓰고 있다면 결과가 다를 수
+    // 있다. 그래서 여기서는 readChangeState()(현재 화면 모드)가 아니라 아래 xl* 값들로 직접
+    // 계산한다 — 이 값들이 곧 엑셀 수식이 실제로 계산해낼 값과 정확히 같아야 하기 때문이다.
+    const s = readBaselineState();
+    const myAppraisalEl = document.getElementById('p_myAppraisal');
+    const myAppraisal = myAppraisalEl.value !== '' ? toWon(myAppraisalEl.value) : null;
+    const A0 = s.memberJeobun + s.memberIlban + s.memberOther;
+    const B0 = s.cost + s.etc;
+    const projectName = document.getElementById('projectName').value.trim();
+
+    const wb = new ExcelJS.Workbook();
+    // 85% 축소 보기로 열었을 때 스크롤 없이 한 화면에 들어오도록 zoomScale을 지정하고
+    // 열 너비를 그 기준으로 다시 잡는다(Task 52의 폭은 100% 기준이라 85%에서도 과했다).
+    ws = wb.addWorksheet('추가분담금 비례율 계산기', { views: [{ showGridLines: false, zoomScale: 85 }] });
+    // 좌/중/우 3단 구조(A-D, F-I, K-N)로 옆으로 넓혀서 세로 스크롤을 줄인다.
+    // 억단위 보조 표시는 이제 숫자 바로 옆(각 단의 넷째 열)에 좁게 붙는 칸이라 폭이 작다.
+    ws.columns = [
+      { width: 32 }, { width: 15 }, { width: 20 }, { width: 14 }, // A-D: 왼쪽
+      { width: 3 },                                                // E: 구분 여백
+      { width: 32 }, { width: 15 }, { width: 20 }, { width: 14 }, // F-I: 가운데
+      { width: 3 },                                                // J: 구분 여백
+      { width: 32 }, { width: 15 }, { width: 20 }, { width: 14 }, // K-N: 오른쪽
+    ];
+    ws.properties.defaultRowHeight = 16;
+
+    function fillCell(cell, bg, color, opts){
+      opts = opts || {};
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+      cell.font = Object.assign({ color: { argb: color }, size: opts.size || 13, bold: !!opts.bold }, opts.font || {});
+      cell.alignment = Object.assign({ vertical: 'middle', wrapText: !!opts.wrap }, opts.align || {});
+      if (opts.numFmt) cell.numFmt = opts.numFmt;
+      cell.border = {
+        top: { style: 'thin', color: { argb: XL_COLOR.border } },
+        bottom: { style: 'thin', color: { argb: XL_COLOR.border } },
+        left: { style: 'thin', color: { argb: XL_COLOR.border } },
+        right: { style: 'thin', color: { argb: XL_COLOR.border } },
+      };
+    }
+
+    // 제목/안내처럼 전체 폭(A~I)을 쓰는 배너
+    let topRow = 0;
+    function nextTopRow(){ topRow += 1; return topRow; }
+    function writeFullBanner(text, opts){
+      opts = opts || {};
+      const row = nextTopRow();
+      ws.mergeCells('A' + row + ':N' + row);
+      const cell = ws.getCell('A' + row);
+      cell.value = text;
+      fillCell(cell, opts.bg, opts.color, { bold: opts.bold, size: opts.size, wrap: true, align: { horizontal: opts.center ? 'center' : 'left', wrapText: true } });
+      ws.getRow(row).height = opts.height || 20;
+      return row;
+    }
+
+    // 좌/우 열은 서로 다른 속도로 채워지므로 행 번호를 독립적으로 추적한다.
+    function makeColumnWriter(cols, startRow){
+      let row = startRow - 1;
+      function nextRow(){ row += 1; return row; }
+
+      function writeSection(text){
+        const r2 = nextRow();
+        ws.mergeCells(cols[0] + r2 + ':' + cols[3] + r2);
+        const cell = ws.getCell(cols[0] + r2);
+        cell.value = text;
+        cell.font = { bold: true, size: 14, color: { argb: XL_COLOR.navy } };
+        cell.border = { bottom: { style: 'medium', color: { argb: XL_COLOR.navy } } };
+        ws.getRow(r2).height = 20;
+        return r2;
+      }
+
+      function writeSpacer(){ nextRow(); }
+
+      // 라벨(첫 열) + 값(둘째 열) 한 줄. kind: 'input'(노란색, 시나리오 변경용) | 'fixed'(초록색, 확정된 기본정보) | 'auto'(회색, 자동계산)
+      // opts.eok: true면 넷째 열(D/I)에 "OO억 OO만원" 보조 표시를 TEXT 수식으로 추가한다(금액 필드 전용).
+      // opts.remark: 라벨에 섞여 있던 계산식 설명("X = B후 - B전" 등)을 셋째 열(C/H/M)의 비고로 분리한다
+      // (Task 57) — 오른쪽 옆 단(F/K)이 대부분 비어있지 않아 넘침 표시에 기댈 수 없으므로 실제 셀에 쓴다.
+      function writeField(label, value, kind, numFmt, opts){
+        opts = opts || {};
+        const r2 = nextRow();
+        const labelCell = ws.getCell(cols[0] + r2);
+        labelCell.value = label;
+        labelCell.font = { size: 13, color: { argb: XL_COLOR.ink } };
+        labelCell.alignment = { vertical: 'middle', wrapText: true };
+        const valueCell = ws.getCell(cols[1] + r2);
+        valueCell.value = value;
+        if (kind === 'input'){
+          fillCell(valueCell, XL_COLOR.input, XL_COLOR.inputText, { numFmt: numFmt, align: { horizontal: 'right' } });
+        } else if (kind === 'fixed'){
+          fillCell(valueCell, XL_COLOR.fixed, XL_COLOR.fixedText, { numFmt: numFmt, align: { horizontal: 'right' } });
+        } else {
+          fillCell(valueCell, XL_COLOR.auto, XL_COLOR.autoText, { numFmt: numFmt, align: { horizontal: 'right' } });
+        }
+        if (opts.remark){
+          const remarkCell = ws.getCell(cols[2] + r2);
+          remarkCell.value = '← ' + opts.remark;
+          remarkCell.font = { italic: true, size: 10.5, color: { argb: XL_COLOR.inkMuted } };
+          remarkCell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: false, indent: 0 };
+        }
+        if (opts.eok){
+          const ref = cols[1] + r2;
+          const hintCell = ws.getCell(cols[3] + r2);
+          hintCell.value = { formula: eokTextFormula(ref), result: eokPreview(typeof value === 'number' ? value : null) };
+          hintCell.font = { italic: true, size: 10.5, color: { argb: XL_COLOR.inkMuted } };
+          hintCell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: false, indent: 0 };
+        }
+        return r2;
+      }
+
+      function writeTableHeader(labels){
+        const r2 = nextRow();
+        labels.forEach((h, i) => {
+          const cell = ws.getCell(cols[i] + r2);
+          cell.value = h;
+          cell.font = { bold: true, size: 12.5, color: { argb: XL_COLOR.navy } };
+          cell.border = { bottom: { style: 'thin', color: { argb: XL_COLOR.navy } } };
+        });
+        return r2;
+      }
+
+      return { nextRow, writeSection, writeSpacer, writeField, writeTableHeader, cols: cols };
+    }
+
+    // ── 제목 + 사용법 안내 (전체 폭) ─────────────────────────────
+    writeFullBanner('🏢 추가분담금 / 비례율 계산기' + (projectName ? ' — ' + projectName : ''), { bg: XL_COLOR.navy, color: XL_COLOR.navyText, bold: true, size: 18, height: 32, center: true });
+    // 핵심 메시지를 굵게 앞세우고, 색상 설명은 참고용으로 뒤에 이어붙인다(리치 텍스트로 한 셀에 표시 — 행이 늘지 않는다).
+    const guideRow = nextTopRow();
+    ws.mergeCells('A' + guideRow + ':N' + guideRow);
+    const guideCell = ws.getCell('A' + guideRow);
+    guideCell.value = {
+      richText: [
+        { font: { bold: true, size: 12.5, color: { argb: XL_COLOR.ink } }, text: '노란 칸만 바꾸면 나머지 수치가 전부 자동으로 재계산됩니다.  ' },
+        { font: { size: 12.5, color: { argb: XL_COLOR.ink } }, text: '(참고: 노란색=시나리오 변경값 · 초록색=확정된 기본정보 · 회색=자동계산 결과. 엑셀 상단 "수식"→"계산 옵션"이 "자동"인지 확인하세요.)  ' },
+        { font: { italic: true, size: 11, color: { argb: XL_COLOR.inkMuted } }, text: '※ 별도 표시가 없는 한 모든 금액 단위는 만원입니다.' },
+      ],
+    };
+    guideCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: XL_COLOR.guide } };
+    guideCell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+    guideCell.border = {
+      top: { style: 'thin', color: { argb: XL_COLOR.border } },
+      bottom: { style: 'thin', color: { argb: XL_COLOR.border } },
+      left: { style: 'thin', color: { argb: XL_COLOR.border } },
+      right: { style: 'thin', color: { argb: XL_COLOR.border } },
+    };
+    ws.getRow(guideRow).height = 36;
+    const contentStartRow = topRow + 1; // 배너 바로 다음 줄부터 좌/중/우 3단 시작(빈 줄 없이 붙여 세로 공간을 아낀다)
+
+    // 3단(A-D, F-I, K-N) 구조: 세로로 쌓이던 내용을 옆으로 분산해 스크롤 없이 한 화면에 들어오게 한다.
+    // L=결과요약·기본정보·자동계산파생값 / M=평형별 표·변경값 / R=평형별분담금비교·목표값찾기·상세계산내역
+    const L = makeColumnWriter(LEFT_COLS, contentStartRow);
+    const M = makeColumnWriter(MID_COLS, contentStartRow);
+    const R = makeColumnWriter(RIGHT_COLS, contentStartRow);
+
+    // ── L열: 결과 요약 (자동계산, 회색 + 큰 글씨로 강조) ─────────────────────────────
+    // 이 세 칸은 자리만 먼저 잡아두는 placeholder다 — 실제 수식+캐시값은 아래에서 b1Row/a1Row 등
+    // 뒤쪽 행 번호가 확정된 뒤(xl 계산 완료 후) 한 번에 채운다.
+    const rate0Row = L.writeField('기존 비례율', 0, 'auto', '0.00%');
+    ws.getCell('B' + rate0Row).font = { bold: true, size: 17, color: { argb: XL_COLOR.autoText } };
+    const rate1Row = L.writeField('변경 후 비례율', 0, 'auto', '0.00%');
+    ws.getCell('B' + rate1Row).font = { bold: true, size: 17, color: { argb: XL_COLOR.autoText } };
+    const perMemberRow = L.writeField('조합원 1인당 평균 증감액', 0, 'auto', '#,##0', { eok: true, remark: '+추가분담금/-환급금' });
+    ws.getCell('B' + perMemberRow).font = { bold: true, size: 17, color: { argb: XL_COLOR.autoText } };
+    L.writeSpacer();
+
+    // ── L열: 기본 정보 (초록색 칸=확정된 기본정보) ─────────────────────────────
+    L.writeSection('■ 기본 정보 (초록색 칸=이미 확정된 기본정보)');
+    L.writeField('구역명', projectName, 'fixed');
+    const cRow = L.writeField('종전자산가액(C)', toNumber(document.getElementById('a_C').value), 'fixed', '#,##0', { eok: true });
+    L.writeField('연면적(㎡)', toNumber(document.getElementById('a_areaSqm').value), 'fixed', '#,##0.00');
+    const pricePerPyeongRow = L.writeField('평당 공사비', toNumber(document.getElementById('a_pricePerPyeong').value), 'fixed', '#,##0');
+    const totalCostRow = L.writeField('총공사비', toNumber(document.getElementById('a_totalCost').value), 'fixed', '#,##0', { eok: true });
+    const b0Row = L.writeField('총지출', toNumber(document.getElementById('a_totalExpense').value), 'fixed', '#,##0', { eok: true, remark: '변경 전 총사업비' });
+    const etcRow = L.writeField('기타사업비', 0, 'auto', '#,##0', { eok: true });
+    const a0Row = L.writeField('총수입', toNumber(document.getElementById('a_totalIncome').value), 'fixed', '#,##0', { eok: true, remark: '변경 전 총수입' });
+    const otherIncomeRow = L.writeField('기타수입', 0, 'auto', '#,##0', { eok: true }); // 조합원분양·일반분양 표 합계가 나온 뒤 수식을 채운다
+    ws.getCell('B' + etcRow).value = { formula: 'B' + b0Row + '-B' + totalCostRow, result: (s.etc != null ? window.RateCalc.wonToManwon(s.etc) : 0) };
+    refreshEokPreview('D', etcRow, s.etc != null ? window.RateCalc.wonToManwon(s.etc) : 0);
+    L.writeSpacer();
+
+    // ── M열: 평형별 표 (입력) + 합계(자동계산) ─────────────────────────────
+    function writeUnitTable(writer, title, containerId, cachedCount, cachedAmountManwon, skipTrailingSpacer){
+      const c = writer.cols; // [label, count, price, hint]
+      writer.writeSection(title);
+      writer.writeTableHeader(['평형', '세대수', '세대당 분양가']);
+      const dataRows = [];
+      const rowsForSummary = []; // Task 56: 대표평형/평균 평당분양가 요약용 캐시(label/count/oldPrice, 만원)
+      Array.from(document.getElementById(containerId).querySelectorAll('.unit-row')).forEach(row => {
+        const rr = writer.nextRow();
+        dataRows.push(rr);
+        const rowLabel = row.querySelector('.label-input').value;
+        const rowCount = toNumber(row.querySelector('.count-input').value);
+        const rowPriceManwon = toNumber(row.querySelector('.price-input').value);
+        rowsForSummary.push({ label: rowLabel, count: rowCount, oldPrice: rowPriceManwon });
+        const label = ws.getCell(c[0] + rr); label.value = rowLabel;
+        fillCell(label, XL_COLOR.fixed, XL_COLOR.fixedText);
+        const count = ws.getCell(c[1] + rr); count.value = rowCount;
+        fillCell(count, XL_COLOR.fixed, XL_COLOR.fixedText, { numFmt: '#,##0', align: { horizontal: 'right' } });
+        const price = ws.getCell(c[2] + rr); price.value = rowPriceManwon;
+        fillCell(price, XL_COLOR.fixed, XL_COLOR.fixedText, { numFmt: '#,##0', align: { horizontal: 'right' } });
+        // 평형별 평당분양가 병기(웹 화면의 pyeongHintSingle과 동일 로직) — 라벨이 순수 숫자가
+        // 아니면(예: "59A") 폴백 나눗셈에서 에러가 날 수 있어 IFERROR로 감싸 조용히 비운다.
+        const pyeongHintCell = ws.getCell(c[3] + rr);
+        pyeongHintCell.value = {
+          formula: 'IFERROR("(평당 "&TEXT(ROUND(' + c[2] + rr + '/(' + pyeongFormulaExpr(c[0] + rr) + '),0),"#,##0")&"만원)","")',
+          result: pyeongHintPreview(rowLabel, rowPriceManwon),
+        };
+        pyeongHintCell.font = { italic: true, size: 10.5, color: { argb: XL_COLOR.inkMuted } };
+        pyeongHintCell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: false, indent: 0 };
+      });
+      const sumRow = writer.nextRow();
+      const sumLabelCell = ws.getCell(c[0] + sumRow);
+      sumLabelCell.font = { italic: true, size: 12, color: { argb: XL_COLOR.autoText } };
+      sumLabelCell.alignment = { vertical: 'middle', wrapText: true };
+      const countSumCell = ws.getCell(c[1] + sumRow);
+      const priceSumCell = ws.getCell(c[2] + sumRow);
+      if (dataRows.length){
+        const first = dataRows[0], last = dataRows[dataRows.length - 1];
+        // 캐시값(result)에 0을 넣으면 ExcelJS가 write 시 통째로 누락시키는 경우가 있어,
+        // 실제 계산값(웹 화면과 동일한 값)을 캐시로 채워 넣는다 — 엑셀에서 열면 어차피
+        // 수식대로 재계산되지만, 재계산 전 미리보기 값도 정확해야 하므로.
+        countSumCell.value = { formula: 'SUM(' + c[1] + first + ':' + c[1] + last + ')', result: cachedCount || 0 };
+        priceSumCell.value = { formula: 'SUMPRODUCT(' + c[1] + first + ':' + c[1] + last + ',' + c[2] + first + ':' + c[2] + last + ')', result: cachedAmountManwon || 0 };
+      } else {
+        countSumCell.value = 0;
+        priceSumCell.value = 0;
+      }
+      fillCell(countSumCell, XL_COLOR.auto, XL_COLOR.autoText, { numFmt: '#,##0', align: { horizontal: 'right' } });
+      fillCell(priceSumCell, XL_COLOR.auto, XL_COLOR.autoText, { numFmt: '#,##0', align: { horizontal: 'right' } });
+      const priceSumHintCell = ws.getCell(c[3] + sumRow);
+      priceSumHintCell.value = { formula: eokTextFormula(c[2] + sumRow), result: eokPreview(dataRows.length ? (cachedAmountManwon || 0) : null) };
+      priceSumHintCell.font = { italic: true, size: 10.5, color: { argb: XL_COLOR.inkMuted } };
+      priceSumHintCell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: false, indent: 0 };
+
+      // 대표평형(세대수 비중 65%↑)/평균 평당분양가 한 줄 요약 (Task 56, 웹 화면과 같은 함수 재사용).
+      // 별도 행을 새로 만들면 세로 공간이 늘어 85% 줌 한 화면 fit이 깨지므로, "합계(자동계산)"
+      // 라벨 셀에 " · "로 이어 붙인다(라벨 열은 wrapText라 길어지면 자동으로 줄바꿈된다).
+      if (dataRows.length){
+        const first = dataRows[0], last = dataRows[dataRows.length - 1];
+        const labelRange = c[0] + first + ':' + c[0] + last;
+        const countRange = c[1] + first + ':' + c[1] + last;
+        const priceRange = c[2] + first + ':' + c[2] + last;
+        const maxCountExpr = 'MAX(' + countRange + ')';
+        const matchPosExpr = 'MATCH(' + maxCountExpr + ',' + countRange + ',0)';
+        const repLabelExpr = 'INDEX(' + labelRange + ',' + matchPosExpr + ')';
+        const repPriceExpr = 'INDEX(' + priceRange + ',' + matchPosExpr + ')';
+        const repPerPyeongExpr = 'ROUND(' + repPriceExpr + '/(' + pyeongFormulaExpr(repLabelExpr) + '),0)';
+        const totalPyeongExpr = 'SUMPRODUCT(' + countRange + ',' + pyeongArrayCoefficientExpr(labelRange) + ')';
+        const avgPerPyeongExpr = 'ROUND(' + c[2] + sumRow + '/(' + totalPyeongExpr + '),0)';
+        const shareExpr = maxCountExpr + '/' + c[1] + sumRow;
+        const summaryFormula = 'IFERROR(IF(' + shareExpr + '>=0.65,' +
+          '"대표평형("&' + repLabelExpr + '&"㎡) 평당분양가: "&TEXT(' + repPerPyeongExpr + ',"#,##0")&"만원",' +
+          '"평균 평당분양가: "&TEXT(' + avgPerPyeongExpr + ',"#,##0")&"만원"),"")';
+        const cachedSummary = window.RateCalc.calcRepresentativeOrAverageUnitPrice(rowsForSummary, 0.65);
+        const cachedText = (cachedSummary && cachedSummary.oldPricePerPyeong != null)
+          ? (cachedSummary.mode === 'representative'
+              ? '대표평형(' + cachedSummary.label + '㎡) 평당분양가: ' + Math.round(cachedSummary.oldPricePerPyeong).toLocaleString('ko-KR') + '만원'
+              : '평균 평당분양가: ' + Math.round(cachedSummary.oldPricePerPyeong).toLocaleString('ko-KR') + '만원')
+          : '';
+        sumLabelCell.value = { formula: '"합계(자동계산) · "&(' + summaryFormula + ')', result: '합계(자동계산) · ' + cachedText };
+      } else {
+        sumLabelCell.value = '합계(자동계산)';
+      }
+      if (!skipTrailingSpacer) writer.writeSpacer(); // 다음이 바로 새 ■ 섹션 제목(자체 굵은 밑줄)이면 굳이 안 비워도 구분된다.
+      return { dataRows, sumRow, cols: c };
+    }
+
+    const memberTable = writeUnitTable(M, '■ 조합원분양 평형별 (초록색 칸=확정된 기본정보)', 'a_memberRows', s.memberCount, window.RateCalc.wonToManwon(s.memberJeobun), true);
+    const generalTable = writeUnitTable(M, '■ 일반분양 평형별 (초록색 칸=확정된 기본정보)', 'a_generalRows', s.generalUnits, window.RateCalc.wonToManwon(s.memberIlban), true);
+
+    // ── M열: 변경값 (입력) — "무엇의 무엇을 바꾸는지" 바로 옆에 현재값을 자동표시 ────────
+    M.writeSection('■ 변경값 (노란 칸=시나리오를 바꿀 때마다 입력)');
+    // 대표 평형(일반분양 표에서 세대수가 가장 많은 평형)의 현재 분양가를 표 범위에서 자동으로 찾는다.
+    const repUnit = findRepresentativeGeneralUnit();
+    let repPriceRow;
+    if (generalTable.dataRows.length){
+      const gFirst = generalTable.dataRows[0], gLast = generalTable.dataRows[generalTable.dataRows.length - 1];
+      repPriceRow = M.writeField(
+        '대표 평형' + (repUnit ? '(' + repUnit.label + '㎡)' : '') + ' 현재 분양가', 0, 'auto', '#,##0', { eok: true }
+      );
+      ws.getCell('G' + repPriceRow).value = {
+        formula: 'INDEX(H' + gFirst + ':H' + gLast + ',MATCH(MAX(G' + gFirst + ':G' + gLast + '),G' + gFirst + ':G' + gLast + ',0))',
+        result: repUnit ? window.RateCalc.wonToManwon(repUnit.unitPrice) : 0,
+      };
+      refreshEokPreview('I', repPriceRow, repUnit ? window.RateCalc.wonToManwon(repUnit.unitPrice) : 0);
+    } else {
+      repPriceRow = M.writeField('대표 평형 현재 분양가', 0, 'auto', '#,##0', { eok: true });
+    }
+    const newRepPriceRow = M.writeField('└ 일반분양 예상 변경 후 분양가', document.getElementById('c_repNewPrice').value ? toNumber(document.getElementById('c_repNewPrice').value) : '', 'input', '#,##0', { eok: true });
+    const curPricePerPyeongRefRow = M.writeField('현재 평당공사비', 0, 'auto', '#,##0');
+    ws.getCell('G' + curPricePerPyeongRefRow).value = { formula: 'B' + pricePerPyeongRow, result: s.pricePerPyeong != null ? window.RateCalc.wonToManwon(s.pricePerPyeong) : 0 };
+    const newPricePerPyeongRow = M.writeField('└ 예상 평당공사비', document.getElementById('c_repNewPricePerPyeong').value ? toNumber(document.getElementById('c_repNewPricePerPyeong').value) : '', 'input', '#,##0');
+    const etcChangeRow = M.writeField('기타사업비 변경액', document.getElementById('c_etcInput').value ? toNumber(document.getElementById('c_etcInput').value) : '', 'input', '#,##0', { eok: true });
+    const appraisalRow = M.writeField('감정가', myAppraisal != null ? window.RateCalc.wonToManwon(myAppraisal) : '', 'input', '#,##0', { eok: true });
+    // M열은 여기서 끝(뒤에 이어질 섹션이 없음) — 트레일링 빈 줄은 세로 공간만 차지하므로 생략한다.
+    // [직접 입력] 조합원분양가 인상률(%) 입력칸은 결과가 표시되는 R열 "직접 입력 시뮬레이션" 박스
+    // 안으로 옮겼다(Task 57) — 입력과 결과를 한눈에 같이 보이도록.
+    const customRatePctRaw = document.getElementById('customRatePct').value;
+
+    // ── L열: 자동계산 파생값 (결과 요약 수식이 참조) ─────────────────────────────
+    // 일반분양가·평당공사비 변경은 "대표 평형(구간) 기준 비율을 전체에 동일 적용"하는 근사 모델이다
+    // (2단계 화면의 기본 입력과 같은 방식) — 직접 입력(고급)의 %/금액/단가 토글까지는 수식으로
+    // 옮기지 않았다(모드에 따라 계산식이 통째로 달라져 엑셀 수식 하나로 표현하기 어렵기 때문).
+    L.writeSection('■ 자동계산 파생값 (왼쪽 위 결과 요약이 이 값들을 참조합니다)');
+    const memberCountRow = L.writeField('조합원수', 0, 'auto', '#,##0');
+    ws.getCell('B' + memberCountRow).value = { formula: 'G' + memberTable.sumRow, result: s.memberCount };
+
+    // newPricePerPyeongRow·curPricePerPyeongRefRow·newRepPriceRow·repPriceRow·평형별 표는 이제 가운데 단(M열, F-I)에 있다.
+    const newCostFormula = 'IF(G' + newPricePerPyeongRow + '="",B' + totalCostRow + ',B' + totalCostRow + '*(G' + newPricePerPyeongRow + '/G' + curPricePerPyeongRefRow + '))';
+    const newIlbanFormula = 'IF(G' + newRepPriceRow + '="",H' + generalTable.sumRow + ',H' + generalTable.sumRow + '*(G' + newRepPriceRow + '/G' + repPriceRow + '))';
+
+    // 엑셀 수식과 정확히 같은 방식(대표 평형 비율 적용)으로 미리보기 캐시값을 계산해둔다 —
+    // readChangeState()가 쓰는 "직접 입력(고급)" 토글 결과와는 갈라질 수 있으므로 별도 산출.
+    const repPriceWon = repUnit ? repUnit.unitPrice : 0;
+    const newRepPriceManwon = toNumber(document.getElementById('c_repNewPrice').value);
+    const xlNewIlbanWon = (newRepPriceManwon && repPriceWon)
+      ? s.memberIlban * (window.RateCalc.manwonToWon(newRepPriceManwon) / repPriceWon)
+      : s.memberIlban;
+    const newPricePerPyeongManwon = toNumber(document.getElementById('c_repNewPricePerPyeong').value);
+    const xlNewCostWon = (newPricePerPyeongManwon && s.pricePerPyeong)
+      ? s.cost * (window.RateCalc.manwonToWon(newPricePerPyeongManwon) / s.pricePerPyeong)
+      : s.cost;
+    const xlEtcChangeWon = toWon(document.getElementById('c_etcInput').value);
+    const xlB1Won = xlNewCostWon + (s.etc + xlEtcChangeWon);
+    const xlA1Won = s.memberJeobun + xlNewIlbanWon + s.memberOther;
+    const xl = window.RateCalc.calcScenario({ C: s.C, A0, B0, A1: xlA1Won, B1: xlB1Won, memberCount: s.memberCount, myAppraisal });
+
+    const b1Row = L.writeField('총사업비 변경 후', 0, 'auto', '#,##0', { eok: true });
+    // 기타사업비 변경액(G열)을 비워두면 ExcelJS가 빈 문자열("")로 저장해 숫자 덧셈이 #VALUE!로
+    // 깨지던 버그(Task 57에서 발견) — N()으로 감싸 빈 문자열/공백을 안전하게 0으로 취급한다.
+    ws.getCell('B' + b1Row).value = { formula: '(' + newCostFormula + ')+B' + etcRow + '+N(G' + etcChangeRow + ')', result: window.RateCalc.wonToManwon(xlB1Won) };
+    refreshEokPreview('D', b1Row, window.RateCalc.wonToManwon(xlB1Won));
+    const a1Row = L.writeField('총수입 변경 후', 0, 'auto', '#,##0', { eok: true });
+    ws.getCell('B' + a1Row).value = { formula: 'H' + memberTable.sumRow + '+(' + newIlbanFormula + ')+B' + otherIncomeRow, result: window.RateCalc.wonToManwon(xlA1Won) };
+    refreshEokPreview('D', a1Row, window.RateCalc.wonToManwon(xlA1Won));
+
+    // 이제 뒤 행 번호를 알았으니 기타수입 수식을 채운다.
+    ws.getCell('B' + otherIncomeRow).value = {
+      formula: 'B' + a0Row + '-H' + memberTable.sumRow + '-H' + generalTable.sumRow,
+      result: s.memberOther != null ? window.RateCalc.wonToManwon(s.memberOther) : 0,
+    };
+    refreshEokPreview('D', otherIncomeRow, s.memberOther != null ? window.RateCalc.wonToManwon(s.memberOther) : 0);
+
+    // ── L열: 결과 요약 수식 연결 (핵심 계산은 값이 아니라 수식) ─────────────────────────────
+    ws.getCell('B' + rate0Row).value = { formula: '(B' + a0Row + '-B' + b0Row + ')/B' + cRow, result: xl.rate0 || 0 };
+    ws.getCell('B' + rate1Row).value = { formula: '(B' + a1Row + '-B' + b1Row + ')/B' + cRow, result: xl.rate1 || 0 };
+    ws.getCell('B' + perMemberRow).value = {
+      formula: '((B' + b1Row + '-B' + b0Row + ')-(B' + a1Row + '-B' + a0Row + '))/B' + memberCountRow,
+      result: xl.perMember != null ? Math.round(xl.perMember / 10000) : 0,
+    };
+    refreshEokPreview('D', perMemberRow, xl.perMember != null ? Math.round(xl.perMember / 10000) : 0);
+
+    // ── R열: 평형별 분담금 비교 (감정가 기준) ─────────────────────────────
+    if (myAppraisal != null && xl.rate1 != null){
+      const memberRowsForTable = Array.from(document.getElementById('a_memberRows').querySelectorAll('.unit-row'))
+        .map(row => ({ label: row.querySelector('.label-input').value, unitPrice: toWon(row.querySelector('.price-input').value) }))
+        .filter(row => row.label && row.unitPrice);
+      if (memberRowsForTable.length){
+        const compTable = window.RateCalc.calcUnitComparisonTable(memberRowsForTable, myAppraisal, xl.rate1);
+        R.writeSection('■ 평형별 분담금 비교 (감정가 기준, 자동계산)');
+        R.writeTableHeader(['평형', '조합원분양가', '권리가액', '분담금']);
+        compTable.forEach(row => {
+          const rr = R.nextRow();
+          const labelCell = ws.getCell('K' + rr); labelCell.value = row.label;
+          fillCell(labelCell, XL_COLOR.fixed, XL_COLOR.fixedText);
+          const priceCell = ws.getCell('L' + rr); priceCell.value = window.RateCalc.wonToManwon(row.memberPrice);
+          fillCell(priceCell, XL_COLOR.fixed, XL_COLOR.fixedText, { numFmt: '#,##0', align: { horizontal: 'right' } });
+          const rightsCell = ws.getCell('M' + rr);
+          rightsCell.value = { formula: '$G$' + appraisalRow + '*$B$' + rate1Row, result: window.RateCalc.wonToManwon(row.rightsValue) };
+          fillCell(rightsCell, XL_COLOR.auto, XL_COLOR.autoText, { numFmt: '#,##0', align: { horizontal: 'right' } });
+          const duesCell = ws.getCell('N' + rr);
+          duesCell.value = { formula: 'L' + rr + '-M' + rr, result: window.RateCalc.wonToManwon(row.dues) };
+          fillCell(duesCell, XL_COLOR.auto, XL_COLOR.autoText, { numFmt: '#,##0', align: { horizontal: 'right' } });
+        });
+        // 바로 다음이 새 ■ 섹션 제목(자체 굵은 밑줄)이라 빈 줄 없이 붙여도 구분된다.
+      }
+    }
+
+    // ── R열: 목표값찾기 (비례율 100% 기준, 자동계산) ─────────────────────────────
+    // 참고: X(=A1-B1-C)의 부호 하나로 "초과분 이동" 필요액과 "조합원분양가 인상" 필요액을
+    // 동시에 표현할 수 있다(둘은 부호만 반대인 같은 값) — 그래서 내보내기 시점의 상태에 따라
+    // 서로 다른 수식을 골라 쓰는 대신, 상태 텍스트까지 포함해 전부 라이브 수식(IF)으로 쓴다.
+    // 이렇게 해야 엑셀에서 셀을 바꿔 비례율이 반대쪽으로 넘어가도 이 섹션이 스스로 갱신된다.
+    if (s.C){
+      R.writeSection('■ 목표값찾기 — 비례율 100% 기준 (자동계산)');
+      const statusRow = R.writeField('비례율 상태', '', 'auto');
+      ws.getCell('L' + statusRow).value = {
+        formula: 'IF(B' + rate1Row + '>1.001,"100% 초과 (초과분을 기타사업비로 이동 처리하는 경우가 많음)",IF(B' + rate1Row + '<0.999,"100% 미만 (조합원분양가 인상으로 근접시키는 경우가 많음)","이미 100%에 근접"))',
+        result: xl.rate1 > 1.001 ? '100% 초과 (초과분을 기타사업비로 이동 처리하는 경우가 많음)' : (xl.rate1 < 0.999 ? '100% 미만 (조합원분양가 인상으로 근접시키는 경우가 많음)' : '이미 100%에 근접'),
+      };
+      const diffRow = R.writeField('비례율 100% 기준 괴리액', 0, 'auto', '#,##0', { eok: true, remark: '+초과분/-인상필요액' });
+      ws.getCell('L' + diffRow).value = { formula: 'B' + a1Row + '-B' + b1Row + '-B' + cRow, result: Math.round((xlA1Won - xlB1Won - s.C) / 10000) };
+      refreshEokPreview('N', diffRow, Math.round((xlA1Won - xlB1Won - s.C) / 10000));
+      const perDiffRow = R.writeField('└ 조합원 1인당', 0, 'auto', '#,##0', { eok: true });
+      ws.getCell('L' + perDiffRow).value = { formula: 'L' + diffRow + '/B' + memberCountRow, result: s.memberCount ? Math.round((xlA1Won - xlB1Won - s.C) / 10000 / s.memberCount) : 0 };
+      refreshEokPreview('N', perDiffRow, s.memberCount ? Math.round((xlA1Won - xlB1Won - s.C) / 10000 / s.memberCount) : 0);
+      // 바로 다음이 새 ■ 섹션 제목(자체 굵은 밑줄)이라 빈 줄 없이 붙여도 구분된다.
+    }
+
+    // ── R열: 직접 입력 시뮬레이션 — 입력칸과 결과를 같은 박스 안에 배치(Task 57) ─────────────
+    // 목표값찾기(100% 고정)와 별개로, 사용자가 넣은 인상률만큼 조합원분양가 전체를 올렸을 때의
+    // 결과 비례율/인당 분담금 변화를 보여준다 — 조합원분양가만 바뀌므로 총사업비(B)는 그대로다.
+    {
+      R.writeSection('■ 직접 입력 시뮬레이션 (자동계산)');
+      const customRateRow = R.writeField('조합원분양가 인상률(%) 직접 입력', customRatePctRaw !== '' ? toNumber(customRatePctRaw) : '', 'input', '0.00');
+      const customIncreaseExpr = 'L' + customRateRow + '/100*H' + memberTable.sumRow;
+      const customRatePctVal = customRatePctRaw !== '' ? toNumber(customRatePctRaw) : null;
+      const customIncreaseWon = customRatePctVal != null ? s.memberJeobun * (customRatePctVal / 100) : 0;
+      const customNewRate = customRatePctVal != null ? window.RateCalc.calcProportion({ C: s.C, A: xlA1Won + customIncreaseWon, B: xlB1Won }) : null;
+      const customPerMemberDelta = (customRatePctVal != null && s.memberCount) ? -customIncreaseWon / s.memberCount : null;
+
+      const customRateResultRow = R.writeField('└ 적용 시 변경 후 비례율', 0, 'auto', '0.00%');
+      ws.getCell('L' + customRateResultRow).value = {
+        formula: 'IF(L' + customRateRow + '="","",(B' + a1Row + '+(' + customIncreaseExpr + ')-B' + b1Row + ')/B' + cRow + ')',
+        result: customNewRate != null ? customNewRate : '',
+      };
+      const customPerMemberRow = R.writeField('└ A안 대비 조합원 1인당 분담금 변화', 0, 'auto', '#,##0', { eok: true });
+      ws.getCell('L' + customPerMemberRow).value = {
+        formula: 'IF(L' + customRateRow + '="","",-(' + customIncreaseExpr + ')/B' + memberCountRow + ')',
+        result: customPerMemberDelta != null ? Math.round(customPerMemberDelta / 10000) : '',
+      };
+      refreshEokPreview('N', customPerMemberRow, customPerMemberDelta != null ? Math.round(customPerMemberDelta / 10000) : 0);
+
+      // 대표 평형(조합원분양 세대수 최다)의 실제 금액 변화 — 인상률(%) 숫자만으로는 체감이 안
+      // 된다는 지적(Task 57)에 따라 구체적인 "OO만원 → OO만원" 예시를 한 줄 덧붙인다.
+      if (memberTable.dataRows.length){
+        const mFirst = memberTable.dataRows[0], mLast = memberTable.dataRows[memberTable.dataRows.length - 1];
+        const repLabelExpr = 'INDEX(F' + mFirst + ':F' + mLast + ',MATCH(MAX(G' + mFirst + ':G' + mLast + '),G' + mFirst + ':G' + mLast + ',0))';
+        const repPriceExpr = 'INDEX(H' + mFirst + ':H' + mLast + ',MATCH(MAX(G' + mFirst + ':G' + mLast + '),G' + mFirst + ':G' + mLast + ',0))';
+        const repNewPriceExpr = '(' + repPriceExpr + ')*(1+L' + customRateRow + '/100)';
+        const repFormula = 'IFERROR(IF(L' + customRateRow + '="","",' +
+          '"대표 평형("&' + repLabelExpr + '&"㎡) 조합원분양가: "&TEXT(' + repPriceExpr + ',"#,##0")&"만원 → "&TEXT(' + repNewPriceExpr + ',"#,##0")&"만원 ("&IF(L' + customRateRow + '>=0,"+","")&TEXT(L' + customRateRow + ',"0.0")&"%)"' +
+          '),"")';
+        const memberRowsFull = getMemberRowsForComparison();
+        const repMemberUnit = memberRowsFull.length ? memberRowsFull.reduce((max, r) => (r.count > max.count ? r : max)) : null;
+        const repMemberCachedText = (repMemberUnit && customRatePctVal != null)
+          ? '대표 평형(' + repMemberUnit.label + '㎡) 조합원분양가: ' + window.RateCalc.wonToManwon(repMemberUnit.unitPrice).toLocaleString('ko-KR') + '만원 → ' +
+            Math.round(window.RateCalc.wonToManwon(repMemberUnit.unitPrice) * (1 + customRatePctVal / 100)).toLocaleString('ko-KR') + '만원 (' +
+            (customRatePctVal >= 0 ? '+' : '') + customRatePctVal.toFixed(1) + '%)'
+          : '';
+        const repRow = R.nextRow();
+        ws.mergeCells('K' + repRow + ':N' + repRow);
+        const repCell = ws.getCell('K' + repRow);
+        repCell.value = { formula: repFormula, result: repMemberCachedText };
+        repCell.font = { italic: true, size: 11, color: { argb: XL_COLOR.autoText } };
+        repCell.alignment = { vertical: 'middle', horizontal: 'left' };
+      }
+    }
+
+    // ── R열: 상세 계산 내역 (웹 화면 "상세보기"와 동일한 A/B/C/X/Y/Z) ─────────────────────
+    R.writeSection('■ 상세 계산 내역 (자동계산)');
+    const aBeforeRow = R.writeField('총수입(A, 변경 전)', 0, 'auto', '#,##0', { eok: true });
+    ws.getCell('L' + aBeforeRow).value = { formula: 'B' + a0Row, result: window.RateCalc.wonToManwon(A0) };
+    refreshEokPreview('N', aBeforeRow, window.RateCalc.wonToManwon(A0));
+    const aAfterRow = R.writeField('총수입(A, 변경 후)', 0, 'auto', '#,##0', { eok: true });
+    ws.getCell('L' + aAfterRow).value = { formula: 'B' + a1Row, result: window.RateCalc.wonToManwon(xlA1Won) };
+    refreshEokPreview('N', aAfterRow, window.RateCalc.wonToManwon(xlA1Won));
+    const bBeforeRow = R.writeField('총사업비(B, 변경 전)', 0, 'auto', '#,##0', { eok: true });
+    ws.getCell('L' + bBeforeRow).value = { formula: 'B' + b0Row, result: window.RateCalc.wonToManwon(B0) };
+    refreshEokPreview('N', bBeforeRow, window.RateCalc.wonToManwon(B0));
+    const bAfterRow = R.writeField('총사업비(B, 변경 후)', 0, 'auto', '#,##0', { eok: true });
+    ws.getCell('L' + bAfterRow).value = { formula: 'B' + b1Row, result: window.RateCalc.wonToManwon(xlB1Won) };
+    refreshEokPreview('N', bAfterRow, window.RateCalc.wonToManwon(xlB1Won));
+    const cRefRow = R.writeField('종전자산가액(C)', 0, 'auto', '#,##0', { eok: true });
+    ws.getCell('L' + cRefRow).value = { formula: 'B' + cRow, result: s.C != null ? window.RateCalc.wonToManwon(s.C) : 0 };
+    refreshEokPreview('N', cRefRow, s.C != null ? window.RateCalc.wonToManwon(s.C) : 0);
+    const xRow = R.writeField('사업비 인상액', 0, 'auto', '#,##0', { eok: true, remark: 'X = B후 - B전' });
+    ws.getCell('L' + xRow).value = { formula: 'L' + bAfterRow + '-L' + bBeforeRow, result: xl.X != null ? window.RateCalc.wonToManwon(xl.X) : 0 };
+    refreshEokPreview('N', xRow, xl.X != null ? window.RateCalc.wonToManwon(xl.X) : 0);
+    const yRow = R.writeField('수익 변동액', 0, 'auto', '#,##0', { eok: true, remark: 'Y = A후 - A전' });
+    ws.getCell('L' + yRow).value = { formula: 'L' + aAfterRow + '-L' + aBeforeRow, result: xl.Y != null ? window.RateCalc.wonToManwon(xl.Y) : 0 };
+    refreshEokPreview('N', yRow, xl.Y != null ? window.RateCalc.wonToManwon(xl.Y) : 0);
+    const zRow = R.writeField('추가분담금', 0, 'auto', '#,##0', { eok: true, remark: 'Z = X - Y' });
+    ws.getCell('L' + zRow).value = { formula: 'L' + xRow + '-L' + yRow, result: xl.Z != null ? window.RateCalc.wonToManwon(xl.Z) : 0 };
+    refreshEokPreview('N', zRow, xl.Z != null ? window.RateCalc.wonToManwon(xl.Z) : 0);
+    const perRow = R.writeField('조합원 1인당 평균', 0, 'auto', '#,##0', { eok: true, remark: 'Z ÷ 조합원수' });
+    ws.getCell('L' + perRow).value = { formula: 'L' + zRow + '/B' + memberCountRow, result: xl.perMember != null ? Math.round(xl.perMember / 10000) : 0 };
+    refreshEokPreview('N', perRow, xl.perMember != null ? Math.round(xl.perMember / 10000) : 0);
+    // R열은 여기서 끝(뒤에 이어질 섹션이 없음) — 트레일링 빈 줄은 세로 공간만 차지하므로 생략한다.
+
+    ws.getColumn(1).alignment = { vertical: 'middle', wrapText: true };
+    ws.getColumn(6).alignment = { vertical: 'middle', wrapText: true };
+    ws.getColumn(11).alignment = { vertical: 'middle', wrapText: true };
+
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (projectName || '추가분담금_비례율계산기') + '_결과.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  attachThousandsFormattingAll([
+    '#a_C', '#a_pricePerPyeong', '#a_totalCost', '#a_totalExpense', '#a_totalIncome',
+    '#a_reserve_flat', '#a_unsold_flat', '#a_finance_flat', '#a_burden_flat',
+    '#c_repNewPrice', '#c_repNewPricePerPyeong',
+    '#c_ilbanInput', '#c_ilbanOldPrice', '#c_ilbanNewPrice', '#c_costInput', '#c_etcInput',
+    '#p_myAppraisal',
+    '#simple_totalCost', '#simple_pricePerPyeong', '#simple_memberIncome', '#simple_generalIncome',
+    '#simple_repPrice', '#simple_newPricePerPyeong', '#simple_newRepPrice', '#simple_etc', '#simple_etcInput',
+  ].join(','));
+
+  refreshProjectLibSelect();
+  recomputeAll();
+  renderResult();
+
+  window.toNumber = toNumber;
+  window.toWon = toWon;
+  window.readBaselineState = readBaselineState;
+  window.formatManwon = formatManwon;
+  window.formatPct = formatPct;
+  window.recomputeAll = recomputeAll;
+  window.readChangeState = readChangeState;
+  window.renderResult = renderResult;
+})();
+</script>
+<script src="cost_trend_data.js"></script>
+<script src="widget.js"></script>
+</body>
+</html>

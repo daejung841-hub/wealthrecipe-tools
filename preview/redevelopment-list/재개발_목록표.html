@@ -3381,7 +3381,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
   // A 58차: 데이터 파일 글자의 '15.00억'·'7.0~7.4억'·'11.00~12.00억' → '15억'·'7~7.4억'·'11~12억' (정수 값만 .0 제거, 소수는 그대로, 화면 글자만·파일은 그대로)
   const eokNorm = (t) => String(t).replace(/\d[\d,]*(?:\.\d+)?(?:~\d[\d,]*(?:\.\d+)?)?억/g, (m) => { const p = m.slice(0, -1).split('~').map((s) => parseFloat(s.replace(/,/g, ''))); return p.length === 2 ? fR59(p[0], p[1]) : fE59(p[0]); });   // A 59차: 데이터 글자도 같은 규칙(11.38억→11.4억, 7.0~7.4억→7~7.4억)
   const eokNormTree = (o) => { if (!o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'string') { if (v.indexOf('억') >= 0) o[k] = eokNorm(v); } else eokNormTree(v); } };
-  const loadCost = () => cLoad || (cLoad = new Promise((ok, no) => { if (window.COST_INFO) return ok(); const s = document.createElement('script'); s.src = '공사비_분양가_목록1111.js'; s.onload = () => { eokNormTree(window.COST_INFO); ok(); }; s.onerror = () => { cLoad = null; no(); }; document.head.appendChild(s); }));
+  const loadCost = () => cLoad || (cLoad = new Promise((ok, no) => { if (window.COST_INFO) return ok(); const s = document.createElement('script'); s.src = '공사비_분양가_목록1111.js'; s.onload = () => { eokNormTree(window.COST_INFO); const a = document.createElement('script'); const dir = location.pathname.replace(/[^\/]*$/, ''); a.src = dir + 'cost_trend_data.js'; a.onload = () => { const z = document.createElement('script'); z.src = dir + 'zone.js'; z.onload = z.onerror = () => ok(); document.head.appendChild(z); }; a.onerror = () => ok(); document.head.appendChild(a); }; s.onerror = () => { cLoad = null; no(); }; document.head.appendChild(s); }));
   const CS_ITEMS = [['공사비', '공사비'], ['조합원분양가', '조합원분양가'], ['일반분양가', '일반분양가'], ['보정률', '공동주택 보정률'], ['비례율', '비례율']];
   const CS_NOTE = '정비계획·기사 숫자는 발표 시점 기준이에요. 감정평가·분양신청·공사비 협상을 거치며 실제 값은 달라질 수 있어요.';
   function costSec(tb, r){
@@ -3407,7 +3407,7 @@ const RT21 = {"meta":{"src":"목록표_연결_v3_4_pub.json · 목록표_시계�
     const blk = (nm, ls, emp) => `<div class="rt-cs-it"><div class="rt-cs-k">${nm}</div>${(ls || []).length ? ls.map(L).join('') : none(emp)}</div>`;
     const G = D.g, GI = [['조합원분양가', '조합원분양가'], ['일반분양가', '일반분양가'], ['비례율', '비례율']];
     const body = (G ? `<div class="rt-cs-gh">${tipT(G[0], G[1])}</div>` + GI.map(([k, nm]) => blk(nm, G[2][k], '이 시점 자료 없음')).join('') + (G[3] ? `<div class="rt-cs-after">${G[4] ? `<span class="rt-cs-when" tabindex="0" data-rt-tip="${esc(G[4])}">${esc(G[3])}</span>` : esc(G[3])}</div>` : '') : GI.map(([k, nm]) => blk(nm, [], '자료 없음')).join(''))
-      + blk('공동주택 보정률', D.b, D.bn ? '감정평가 완료(보정률 해당 없음)' : '자료 없음') + blk('공사비', D.c, '자료 없음');
+      + blk('공동주택 보정률', D.b, D.bn ? '감정평가 완료(보정률 해당 없음)' : '자료 없음') + blk('공사비', D.c, '자료 없음') + (window.costNowHTML ? window.costNowHTML(D.c, uid(r)) : '');
     at.insertAdjacentHTML('afterend', `<div class="modal-section" id="rtCost"><h4>공사비·분양가·보정률·비례율</h4>${body}<div class="rt-cs-note">${CS_NOTE}</div></div>`);
     if (!document.getElementById('rtCostCss')) { const st = document.createElement('style'); st.id = 'rtCostCss';
       st.textContent = '#rtCost .rt-cs-it{margin:8px 0 0;}#rtCost .rt-cs-k{font-size:13px;font-weight:700;margin-bottom:2px;}#rtCost .rt-cs-l{font-size:12.5px;line-height:1.6;overflow-wrap:anywhere;}#rtCost .rt-cs-none{color:#8A949E;}'

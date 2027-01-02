@@ -28,7 +28,7 @@
     ['#sum70-종합', '종합'], ['#s-multi', '종합'], ['#s-rec', '종합'], ['#mac70', '종합'],
     ['#sum70-진단', '진단'], ['#s-sig', '진단'], ['#s-ld', '진단'], ['#s-eng', '진단'],
     ['#sum70-가격', '가격'], ['#pr70', '가격'], ['#s-rec70d', '가격'], ['#s-jr', '가격'], ['#s-lead', '가격'], ['#s-grp', '가격'], ['#s-kbw', '가격'],
-    ['#sum70-수급', '수급'], ['#sd70', '수급'], ['#pp70', '수급'], ['#vl70', '수급'],
+    ['#sum70-수급', '수급'], ['#sd70', '수급'], ['#pp70', '수급'], ['#vl70', '수급'], ['#s-cost', '수급'],
     ['#sum70-아파트', '아파트'], ...(TOP30_ON ? [['#s-top', '아파트']] : []),
   ];
   const pick = s => { if (s[0] !== '@') return document.querySelector(s); const e = document.getElementById(s.slice(1)); return e ? e.closest('.subp') : null; };
