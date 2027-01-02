@@ -315,7 +315,9 @@
 
   // ---------- ② 보조 꼬리표 ----------
   const gapOf = (f) => (f && f.fair > 0 && f.cur != null) ? (f.cur - f.fair) / f.fair : null;
-  function judgeTxt(f){ const g = gapOf(f); if (f.badge === '저평가' && g != null) return '저평가 ' + pct(g) + '%'; if (f.badge === '고평가' && g != null) return '고평가 ' + pct(g) + '%'; return f.badge || ''; }
+  // 화면에 보이는 % = 계산기 결론 문장·그래프와 같은 기준(1-2 대표님: 지금 가격 대비로 통일): 낮으면 현재가 대비, 높으면 적정가 대비. 분류·순위는 gapOf 그대로
+  const showPct = (f) => Math.abs(Math.round((f.cur - f.fair) / (f.cur < f.fair ? f.cur : f.fair) * 100));
+  function judgeTxt(f){ const g = gapOf(f); if (f.badge === '저평가' && g != null) return '저평가 ' + showPct(f) + '%'; if (f.badge === '고평가' && g != null) return '고평가 ' + showPct(f) + '%'; return f.badge || ''; }
   function seedRow(it, f){   // 그 평형 KB 최근 줄 [매매 일반, 전세 일반]
     const k = it.id + '|' + f.p; if (st.sr.has(k)) return st.sr.get(k);
     let out = null;
@@ -485,7 +487,7 @@
   // ---------- 분양 단지: bunyang_l1229.js(작업162) ----------
   const BUN_JS = '../preview/benchmark-calculator/bunyang_l1229.js?v=1229c'; let BUN = null;
   function drawBun(){ if (BUN) BUN.draw(); }
-  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=0102f'; let LA = null;   // [생활권 보기]
+  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=0102g'; let LA = null;   // [생활권 보기]
   function loadLa(){ const go = () => { LA = window.LIFEAREA_L1229.init(A, { medals: () => (st.d7 && st.d7.m) || {}, medal: (n) => medalSvg(n, true), hideCard: () => hideCard(true), entered: () => { if (F.on) setFlow(false); if (BUN) BUN.close(); } }); window.CALC_MAP_L84.life = LA; };
     if (window.LIFEAREA_L1229) return go(); const el = document.createElement('script'); el.src = LA_JS; el.onload = go; document.head.appendChild(el); }
   const laOn = () => !!(LA && LA.on);
