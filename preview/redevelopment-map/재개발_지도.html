@@ -634,7 +634,7 @@
  const T0 = performance.now();
  const LIST_PAGE = (location.pathname.indexOf("/preview/") >= 0 ? location.pathname.replace(/[^\/]*\/[^\/]*$/, "redevelopment-list/") : "../redevelopment-list/") + encodeURIComponent("재개발_목록표.html");   // 작업146: 시험 주소에서는 패널·목록표 단추도 시험 목록표로(<base>가 원래 폴더라 그대로 두면 실제 목록표가 열림)
  const CALC_PAGE = "../benchmark-calculator/" + encodeURIComponent("벤치마크_배율_계산기.html");
- const BOUNDS_JS = [ "지도_테두리.js", "지도_테두리_모아추가.js", "지도_테두리_모아추가2.js", "지도_테두리_새구역.js", "지도_테두리_확인추가.js", "지도_테두리_양재통합.js", "지도_테두리_구역계추가.js", "../preview/redevelopment-map/지도_테두리_소규모_시험.js" ];   // 12-28 시험: 가로주택·소규모 사업구역 선(시험 주소에서만)
+ const BOUNDS_JS = [ "지도_테두리.js", "지도_테두리_모아추가.js", "지도_테두리_모아추가2.js", "지도_테두리_새구역.js", "지도_테두리_확인추가.js", "지도_테두리_양재통합.js", "지도_테두리_구역계추가.js", "../preview/redevelopment-map/지도_테두리_소규모_시험.js", "../preview/redevelopment-map/지도_테두리_시험교체.js?v=0102a" ];   // 12-28 시험: 가로주택·소규모 사업구역 선(시험 주소에서만)
  const EXTRA_JS = [ "지도_후보지범위.js", "지도_하위구역.js", "지도_지정전.js", "지도_구역계확인.js", "지도_위치도.js", "지도_고시.js", "지도_하위구역_옛.js" ];
  const COMPLEX_JS = location.pathname.indexOf("/preview/") >= 0 ? "../preview/redevelopment-map/지도_단지.js" : "지도_단지.js";   /* 작업159: 시험판은 11월 KB 단지 값 */
  const LIST_ONLY = LIST_PAGE + "?" + encodeURIComponent("보기") + "=" + encodeURIComponent("목록");
@@ -1442,6 +1442,8 @@
   Promise.all(BOUNDS_JS.map(loadScript)).then((() => {
    const parts = [ window.MAP_BOUNDS, window.MAP_BOUNDS_MOA, window.MAP_BOUNDS_MOA2, window.MAP_BOUNDS_NEW, window.MAP_BOUNDS_CHK, window.MAP_BOUNDS_UNI, window.MAP_BOUNDS_ADD, window.MAP_BOUNDS_SMALL, window.MAP_BOUNDS_DOSIM, window.MAP_BOUNDS_DOSIM2 ].filter(Boolean);
    if (!parts.length) return;
+   const FIX = window.MAP_BOUNDS_FIX;   // 시험 1/2: 다시 맞춘 구역은 기존 선을 빼고 새 선을 씀
+   if (FIX) { const K = new Set(FIX.f.flatMap((f => f.k))); parts.forEach(((B, i) => { parts[i] = Object.assign({}, B, { f: B.f.filter((f => !f.k.some((k => K.has(k))))) }); })); parts.push(FIX); }
    const feats = [], src = {};
    parts.forEach((B => {
     Object.assign(src, B.src);

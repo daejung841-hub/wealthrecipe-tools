@@ -3112,7 +3112,7 @@ if (window.DOSIM_LIST) window.DOSIM_LIST.rt(RT21);
   // ── 카드 ──
   function decorateCards(){
     document.querySelectorAll('#cardList .m-card[data-id]').forEach((c) => {
-      if (c.querySelector('.rt-line')) return; const r = BYID.get(parseInt(c.dataset.id, 10)), o = rtOf(r); if (!o) return; const t = inTown(r) ? `투자금 ${cellTxt(valOf(r, 'inv'))} · 프리미엄 ${cellTxt(valOf(r, 'p'))}` : cardText(o); if (!t) return;   // 56차
+      if (c.querySelector('.rt-line')) return; const r = BYID.get(parseInt(c.dataset.id, 10)), o = rtOf(r), pg = isGong(r); if (!o) return; let t = inTown(r) ? `투자금 ${cellTxt(valOf(r, 'inv'))} · 프리미엄 ${cellTxt(valOf(r, 'p'))}` : cardText(o); if (pg) t = t.replace('투자금 —', '투자금 확인 중'); if (pg && o.b.s === 'few') t = t.replace('>참고</', '>참고만</'); if (!t) return;   // 56차
       const key = c.querySelector('.m-key'), h = `<div class="rt-line" data-rt>${t}</div>`;   // 32차: cardText가 HTML(값은 숫자·고정 문구만)
       if (key) key.insertAdjacentHTML('beforebegin', h); else c.insertAdjacentHTML('beforeend', h);
     });
@@ -3665,13 +3665,21 @@ if (window.DOSIM_LIST) window.DOSIM_LIST.rt(RT21);
   const valTown = (name, k) => Object.assign(valB(townB(name), k), { twn: 'top' });   // 상위 타운 줄
   // 정렬·필터용 값
   const sortVal = (r, k) => valOf(r, k);   // 56차: 낱개 줄(전체 탭의 하위구역 포함)은 화면에 보이는 값으로 정렬·필터(자기 값 또는 흐린 타운 값) — 묶음 줄만 타운 대표값
-  function valOf(r, k){   // 56차: 타운 하위구역 — 투자금은 자기 값(거래 5건 이상, 실거래 표의 하위구역 값)이 있으면 그 값, 없으면 타운 대표값(흐리게 + '타운 대표'). 프리미엄은 하위구역 값이 없어 타운 대표값
+  // 공공 구역(시험 1/2): 투자금은 다른 구역과 같은 값·방식. 경계로 거래를 모은 구역만: 값이 없으면 '확인 중', 거래 5건 미만이면 '참고만'. 점만 있는 구역은 일반 구역의 '자료 없음' 처리 그대로
+  function valOf(r, k){ const x = valOf0(r, k); return k === 'inv' && isGong(r) && rtOf(r) ? Object.assign({}, x, { gong: 1 }) : x; }
+  function gongSec(h){   // 공공 구역 '실거래' 칸의 글자만 바꿈(값은 그대로)
+    return h.replace('<dt>추정 투자금</dt><dd>판단 불가(거래 부족)</dd>', '<dt>추정 투자금</dt><dd>확인 중 · 참고만(거래 5건 미만)</dd>')
+      .replace('<dl class="rt-grid"><dt>기간·건수</dt><dd>실거래 부족', '<dl class="rt-grid"><dt>추정 투자금</dt><dd>확인 중</dd><dt>기간·건수</dt><dd>실거래 부족')
+      .replace(/(data-rt-none>[\s\S]*?<div class="rt-none">[^<]*<\/div>)/, '$1<dl class="rt-grid"><dt>추정 투자금</dt><dd>확인 중</dd></dl>')
+      .replace(/>(자료 없음|판단 불가\(거래 부족\))<\/span>/g, '>투자금 확인 중</span>')
+      .replace(/>참고<\/(small|span)>/g, '>참고만</$1>'); }
+  function valOf0(r, k){   // 56차: 타운 하위구역 — 투자금은 자기 값(거래 5건 이상, 실거래 표의 하위구역 값)이 있으면 그 값, 없으면 타운 대표값(흐리게 + '타운 대표'). 프리미엄은 하위구역 값이 없어 타운 대표값
     if (inTown(r)) { const o = rtOf(r), T = townB(r.name);
       if (k === 'inv' && o && o.mine && o.mine[3] != null && T && (T.s === 'ok' || T.s === 'few')) return { v: o.mine[3], s: o.mine[3], c: 0, mig: 0 };
       const x = valB(T, k); return x.v == null ? x : Object.assign(x, { twn: 'fb' }); }
     const o = r && rtOf(r); if (o && o.b.s === 'direct') return { v: null, c: 2, dir: true }; if (!o || o.b.s === 'chk' || o.b.s === 'none' || o.b.s === 'zero') return { v: null, c: 2 };
     const t = k === 'inv' ? o.b.inv : o.b.p; if (!t || t[0] == null) return { v: null, c: 2 }; return { v: k === 'p' ? z0(t[0]) : t[0], s: t[0], c: o.b.s === 'few' ? 1 : 0, mig: k === 'inv' && o.b.mig ? o.b.mig : 0 }; }
-  const cellTxt = (x) => (x.dir ? tg('dir', '직거래 위주·확인 필요') : x.v == null ? '—' : `${x.twn === 'fb' ? '<span class="rt-twn">' + e1(x.v) + '</span>' : e1(x.v)}${x.mig ? tg(x.mig === 2 ? 'mig2' : 'mig', '이주비') : ''}${x.c === 1 ? tg('ref', '참고') : ''}${x.twn ? tg('town', '타운 대표') : ''}`);   // 56차: 타운 대표(상위 줄은 진하게, 하위구역 대신 쓴 값은 흐리게)
+  const cellTxt = (x) => (x.dir ? tg('dir', '직거래 위주·확인 필요') : x.v == null ? (x.gong ? '확인 중' : '—') : `${x.twn === 'fb' ? '<span class="rt-twn">' + e1(x.v) + '</span>' : e1(x.v)}${x.mig ? tg(x.mig === 2 ? 'mig2' : 'mig', '이주비') : ''}${x.c === 1 ? tg('ref', x.gong ? '참고만' : '참고') : ''}${x.twn ? tg('town', '타운 대표') : ''}`);   // 56차: 타운 대표(상위 줄은 진하게, 하위구역 대신 쓴 값은 흐리게)
   // ── 팝업 머리 ──
   const gn116 = (v) => (v == null || v === '' || isNaN(v) ? '-' : Number(v).toLocaleString('ko-KR'));
   function bldOf(r){   // 116차: 시공사 이름(지도 툴팁과 같은 규칙: 목록표 짧은 이름 → 시공사선정 단계 이름 → 시공사 칸)
@@ -3705,7 +3713,7 @@ if (window.DOSIM_LIST) window.DOSIM_LIST.rt(RT21);
     const gHtml = gb ? `<button type="button" class="rt-gb ${esc(gb.className.replace(/\b(rt-\S+)/g, ''))}" data-rt-gb tabindex="0" aria-label="${esc(gb.textContent)}">${ov ? '◆ ' : ''}${esc(gb.textContent)}</button>` : '';
     h3.insertAdjacentHTML('beforeend', `<span class="rt-hb" data-rt-hb><span class="rt-ty ${ty[1]}" data-rt-ty tabindex="0" data-rt-tip="${esc(r.kind85 || TYTIP[ty[0]] || ty[0])}">${ty[0]}</span>${gHtml}</span>`);
     const inv = valOf(r, 'inv'), pr = valOf(r, 'p'), g = String(r.grade || '').match(BIZ);
-    const o43 = rtOf(r), sb = o43 && o43.b.s === 'direct' ? `<span class="rt-sbg" data-rt-sb="dir" tabindex="0" data-rt-tip-h="${esc(TGT.dir[0])}" data-rt-tip="${esc(TGT.dir[1])}">직거래 위주·확인 필요</span>` + (g ? `${hbiz(r)}` : '') : [inv.v != null ? `<span class="rt-sbg" data-rt-sb="inv">투자금 ${e1(inv.v)}${inv.mig ? tg(inv.mig === 2 ? 'mig2' : 'mig', '이주비 기준') : ''}${inv.c === 1 ? tg('ref', '참고') : ''}${inv.twn ? tg('town', '타운 대표') : ''}</span>` : '', pr.v != null ? `<span class="rt-sbg" data-rt-sb="p">프리미엄 ${e1(pr.v)}${pr.c === 1 ? tg('ref', '참고') : ''}${pr.twn ? tg('town', '타운 대표') : ''}</span>` : '', o43 && o43.b.old ? OLDB(o43.b) : '', g ? `${hbiz(r)}` : ''].filter(Boolean).join('');   // 43차: 감정 시점 배지, 사업성 즉시 설명
+    const o43 = rtOf(r), sb = o43 && o43.b.s === 'direct' ? `<span class="rt-sbg" data-rt-sb="dir" tabindex="0" data-rt-tip-h="${esc(TGT.dir[0])}" data-rt-tip="${esc(TGT.dir[1])}">직거래 위주·확인 필요</span>` + (g ? `${hbiz(r)}` : '') : [inv.v != null ? `<span class="rt-sbg" data-rt-sb="inv">투자금 ${e1(inv.v)}${inv.mig ? tg(inv.mig === 2 ? 'mig2' : 'mig', '이주비 기준') : ''}${inv.c === 1 ? tg('ref', inv.gong ? '참고만' : '참고') : ''}${inv.twn ? tg('town', '타운 대표') : ''}</span>` : inv.gong ? '<span class="rt-sbg" data-rt-sb="inv">투자금 확인 중</span>' : '', pr.v != null ? `<span class="rt-sbg" data-rt-sb="p">프리미엄 ${e1(pr.v)}${pr.c === 1 ? tg('ref', '참고') : ''}${pr.twn ? tg('town', '타운 대표') : ''}</span>` : '', o43 && o43.b.old ? OLDB(o43.b) : '', g ? `${hbiz(r)}` : ''].filter(Boolean).join('');   // 43차: 감정 시점 배지, 사업성 즉시 설명
     // A 59차: 상세 머리 — '시세 반영 마지막 거래'(화면 거래 표 기준)와 '전체 마지막 거래'(직거래·신축 분양 첫 거래 등 제외 거래 포함) 두 줄, 정체(12개월 이상 거래 없음)는 전체 거래 기준으로 판정(기준 2026-10)
   function lastAll59(r){
     const o = rtOf(r), b = o && o.b && o.b.b, v = b && (window.RT_LASTALL || {})[b]; if (!v) return '';
@@ -4575,6 +4583,7 @@ if (window.DOSIM_LIST) window.DOSIM_LIST.rt(RT21);
     box.dataset.w = W;
   }
   function flowSec(tb, r){
+    if (isGong(r)) return;   // 시험 1/2: 공공 구역 상세에는 총매가 관련 칸(흐름)을 넣지 않음
     if (tb.querySelector('#rtFlow') || tb.dataset.rtFlw === uid(r)) return; tb.dataset.rtFlw = uid(r);
     loadFlow().then(() => { const D0 = (window.RT_FLOW95 || {})[uid(r)]; if (!D0 && (window.RT_FLOW95_WAIT || {})[uid(r)] && !tb.querySelector('#rtFlow')) { tb.insertAdjacentHTML('beforeend', '<div class="modal-section" id="rtFlow"><h4>흐름 <span class="rt-fl-tag">추정 참고</span></h4><div class="rt-fl-sum"><span class="rt-fl-w">비교할 아파트를 찾는 중</span></div></div>'); try { arrange(tb); } catch (e) { /* 순서 맞추기는 없어도 됨 */ } return; }   // 작업156: 숨긴 구역은 한 줄만
       if (!D0 || tb.querySelector('#rtFlow')) return;
@@ -4796,7 +4805,7 @@ if (window.DOSIM_LIST) window.DOSIM_LIST.rt(RT21);
     try { if (gongPub(r)) { relabelGong(tb); relabelGong(box.querySelector('.modal-header')); } } catch (e) { /* 44차 */ }
     try { flowSec(tb, r); } catch (e) { /* A95: 흐름 칸은 없어도 팝업은 그대로 */ }
     if (!tb.querySelector('#rtSec')) {
-      const o = rtOf(r); const h = o ? secHtml(o, r.id) : (RT21.nz && RT21.nz[uid(r)] ? noneHtml(RT21.nz[uid(r)]) : '');
+      const o = rtOf(r); let h = o ? secHtml(o, r.id) : (RT21.nz && RT21.nz[uid(r)] ? noneHtml(RT21.nz[uid(r)]) : ''); if (o && isGong(r)) h = gongSec(h);
       if (h) tb.insertAdjacentHTML('beforeend', h);
     }
     try { const ns = tb.querySelector('#dmpNearSec'), h4 = ns && ns.querySelector('h4');   // 52차: 주변 아파트 칸 — 기준월 배지 · 경고 한 줄 · 서울 밖 구역은 '경기' 표시 없음
