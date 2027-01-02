@@ -887,7 +887,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = 'flow_l1228.js?v=0102g';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = 'flow_l1228.js?v=0102h';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -3599,7 +3599,7 @@
         last = rows.length ? rows[rows.length - 1] : null; } catch (e) {} }
     let station = null;
     try { if (!window.STATION_WALK) await (miSt0102 || (miSt0102 = loadScript(assetU('station_walk.js')))); const st = window.STATION_WALK && window.STATION_WALK[id]; if (st && st[0] && st[2] != null) station = { name: st[0], min: st[2] }; } catch (e) { miSt0102 = null; }
-    return { name: it.name, area: ar != null ? ar : null, p, v, sale, jeon, months, fairS, peak, news, last, station };
+    return { name: it.name, area: ar != null ? ar : null, p, py: slotPy106(id, p), v, sale, jeon, months, fairS, peak, news, last, station };
   }
   // 전세 거래 목록: 같은 평형 칸 전부(신규·갱신·구분없음), 갱신은 "갱신(종전 ○억 → ○억)", 임대 의심은 흐리게 + 표시
   function drawJList98(w, id, p, d, C){
