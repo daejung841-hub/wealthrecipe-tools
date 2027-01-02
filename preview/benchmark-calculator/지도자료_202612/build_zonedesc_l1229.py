@@ -57,7 +57,7 @@ for z in Z:
     hh = sum(x['units'] for x in M)
     core = []
     if nm in CORE: core.append(CORE[nm])
-    if ac: core.append(f"{ac[0][1]} 학원가(학원 {ac[0][0]:,}곳)")
+    if ac: core.append(TXT.get(nm, {}).get('h') or f"{ac[0][1]} 학원가(학원 {ac[0][0]:,}곳)")   # h = 손글(목동 앞·뒷단지)
     if stations: core.append(' · '.join(stations) + (' 걸어서 15분 안' if share >= 0.6 else ' 가까운 단지 일부'))
     else:
         near = min((ST[x['id']] for x in M if x['id'] in ST), key=lambda v: v[2], default=None)
@@ -82,6 +82,7 @@ for z in Z:
     if W.get('l'): src.append('랜드마크(공공 시설 자료·공식 안내 확인, 2026-12-30)')
     if W.get('p'): src.append('개발·입주 일정(2026-12 기준 보도·공고. 예정은 바뀔 수 있음)')
     if nm.startswith('송도 '): src = ['인천경제자유구역청 송도국제도시 개발개요', '브이월드 지구단위계획구역', '학교(학구도안내서비스·연수구 교육시설 현황·학교 공개 자료)', '랜드마크(공공 시설 자료·공식 안내 확인, 2026-12-30)']
-    out[nm] = {'t': [OVR[nm]] if nm in OVR else head + [x for x in (' / '.join(core), l2) if x], 's': ' · '.join(src)}
+    if W.get('tr'): src.append(W['ts'])   # 예정 교통 줄의 근거(2027-01-02)
+    out[nm] = {'t': [OVR[nm]] if nm in OVR else head + [x for x in (' / '.join(core), l2, W.get('tr')) if x], 's': ' · '.join(src)}
 json.dump(out, open(os.path.join(HERE, 'zone_desc_l1229.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, separators=(',', ':'))
 print('설명', len(out))
