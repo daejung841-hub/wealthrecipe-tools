@@ -42,12 +42,13 @@ const YR=['2019','2020','2021','2022','2023','2024','2025','2026'];
 function regionSec(){
  const S=D.series, av=D.seoul&&D.seoul.avg;
  const h=230,T=16,B=22,lo=300,hi=1000,R=30,sw=(W-L-R)/YR.length, x=i=>L+sw*(i+.5), y=v=>T+(hi-v)*(h-T-B)/(hi-lo);
- let g=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="서울, 경기·인천, 지방의 연도별 평당공사비 2019~2026">`;
+ let g=`<svg viewBox="0 -76 ${W} ${h+76}" role="img" aria-label="서울, 경기·인천, 지방의 연도별 평당공사비 2019~2026">`;
  for(let t=400;t<=1000;t+=200) g+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#eceae4"/><text x="${L-4}" y="${y(t)+4}" text-anchor="end">${t}</text>`;
  g+=YR.map((yy,i)=>`<rect class="bg" data-y="${yy}" x="${x(i)-sw/2+1}" y="2" width="${sw-2}" height="${h-4}" rx="6" fill="transparent"/><text x="${x(i)}" y="${h-6}" text-anchor="middle">${yy.slice(2)}년</text>`).join('');
- // 끝 숫자가 겹치지 않게 12px 이상 띄움
+ // 끝 숫자가 겹치지 않게: 가까운 둘을 위아래로 똑같이 벌려 19 이상 띄움(폰 13px 글씨 기준)
  const ends=REG.map((r,j)=>{const k=YR.filter(yy=>S[r][yy]).pop(); return {j,y:y(S[r][k][0])+4};}).sort((a,b)=>a.y-b.y), ly=[];
- ends.forEach((e,i)=>{ly[e.j]=i?Math.max(e.y,ly[ends[i-1].j]+12):e.y;});
+ for(let n=0;n<20;n++) for(let i=1;i<ends.length;i++){const d=19-(ends[i].y-ends[i-1].y); if(d>0){ends[i-1].y-=d/2; ends[i].y+=d/2;}}
+ ends.forEach(e=>{ly[e.j]=+e.y.toFixed(1);});
  REG.forEach((r,j)=>{ const p=YR.map((yy,i)=>S[r][yy]&&[i,...S[r][yy]]).filter(Boolean);
   g+=`<path d="${p.map((q,k)=>(k?'L':'M')+x(q[0])+' '+y(q[1])).join('')}" fill="none" stroke="${COL[j]}" stroke-width="2"/>`;
   g+=p.map(q=>{const thin=q[2]!==null&&(q[2]<3||q[3]); return `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="4" fill="${thin?'#fff':COL[j]}" stroke="${thin?COL[j]:'#fff'}" stroke-width="2"/>`;}).join('');
@@ -63,12 +64,14 @@ function pickYear(yy){
  const svg=root.querySelector('.sy svg'), old=svg.querySelector('.tag'); if(old) old.remove();
  const NS='http://www.w3.org/2000/svg', el=(n,at,t)=>{const e=document.createElementNS(NS,n); for(const k in at) e.setAttribute(k,at[k]); if(t) e.textContent=t; return e;};
  const tag=el('g',{class:'tag','pointer-events':'none'});
- tag.appendChild(el('rect',{x:L+4,y:4,width:150,height:70,rx:6,fill:'#fff',stroke:'#cfccc4'}));
- tag.appendChild(el('text',{x:L+12,y:19,class:'v'},yy+'년 평당공사비'));
- REG.forEach((r,j)=>{const v=D.series[r][yy], Y=35+j*15;
-  tag.appendChild(el('circle',{cx:L+15,cy:Y-4,r:4,fill:COL[j]}));
-  tag.appendChild(el('text',{x:L+24,y:Y,class:'v'},r+' '+(v?v[0]+'만원':'자료 없음')));
-  if(v) tag.appendChild(el('text',{x:L+148,y:Y,'text-anchor':'end'},v[1]===null?'연구원':v[1]+'곳'));});
+ // 액수 상자는 그래프 위 여백(viewBox -76~0)에 가로로 — 선·점을 가리지 않음. 폭은 style로(cost_theme.css의 .tag rect 폭보다 앞서게)
+ tag.appendChild(el('rect',{x:1,y:-74,width:W-2,height:72,rx:6,fill:'#fff',stroke:'#cfccc4',style:'width:'+(W-2)+'px'}));
+ tag.appendChild(el('text',{x:8,y:-58,class:'v'},yy+'년 평당공사비'));
+ REG.forEach((r,j)=>{const v=D.series[r][yy], X0=8+j*111;
+  tag.appendChild(el('circle',{cx:X0+3,cy:-45,r:4,fill:COL[j]}));
+  tag.appendChild(el('text',{x:X0+11,y:-41},r));
+  tag.appendChild(el('text',{x:X0,y:-24,class:'v'},v?v[0]+'만원':'자료 없음'));
+  if(v) tag.appendChild(el('text',{x:X0,y:-8},v[1]===null?'연구원':v[1]+'곳'));});
  svg.appendChild(tag);
  const av=D.seoul&&D.seoul.avg.find(p=>p[0]===yy), r=D.reps[yy]||[];
  root.querySelectorAll('.sy .bg').forEach(b=>b.setAttribute('fill',b.dataset.y===yy?'#eef3fb':'transparent'));

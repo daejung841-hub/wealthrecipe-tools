@@ -794,7 +794,7 @@
   const miLast = (S) => { for (let i = S.pts.length - 1; i >= 0; i--) if (S.pts[i] != null) return S.pts[i]; return null; };
   function miHtml(o){
     const E = A.fmt, s = miLast(o.sale), j = miLast(o.jeon), few = o.sale.pts.filter(x => x != null).length < 3, v = o.v;
-    let h = `<div class="h"><b>${esc(o.name)}</b><small>${o.area != null ? '전용 ' + o.area + '㎡' : o.p + '평 칸'}</small></div>`;
+    let h = `<div class="h"><b>${esc(o.name)}</b><small>${o.area != null ? '전용 ' + o.area + '㎡' : (o.py || o.p) + '평 칸'}</small></div>`;
     // 위쪽 큰 배지: 저평가율(초록)·고평가율(빨강)·적정가
     if (v && v.fair != null && v.fair > 0 && v.cur != null){ const g = Math.round((v.cur - v.fair) / (v.cur < v.fair ? v.cur : v.fair) * 100);   // 계산기 결론 문장과 같은 %: 낮으면 현재가 기준, 높으면 적정가 기준
       h += `<div class="bdg"><span class="b ${g < 0 ? 'u' : g > 0 ? 'o' : 'z'}">${g < 0 ? `저평가 <b>${-g}%</b>` : g > 0 ? `고평가 <b>${g}%</b>` : '<b>현재가 = 적정가</b>'}</span><span class="b f">적정가 <b>${E(v.fair)}</b></span></div>`
@@ -815,9 +815,23 @@
     if (o.station) L.push(`${esc(o.station.name.replace(/역?$/, '역'))} 걸어서 약 ${o.station.min}분`);
     n.insertAdjacentHTML('beforeend', L.map(x => `<span class="n2 mx">${x}</span>`).join(''));
   }
+  // 전고점 라벨이 신 배지에 가리면 선 아래·오른쪽 끝·가운데 중 덜 겹치는 자리로(배지가 먼저, 다음은 거래 점)
+  function miPeakLab(svg){
+    const ln = svg.querySelector('line.pk'), tx = ln && ln.nextElementSibling; if (!tx) return;
+    const y = +ln.getAttribute('y1'), marks = [...svg.querySelectorAll('g.nw circle'), ...svg.querySelectorAll(':scope > circle')];
+    let best = null;
+    for (const [x, anchor] of [[4, 'start'], [MW - 4, 'end'], [MW / 2, 'middle']]) for (const ty of [y - 3, y + 11]){
+      if (ty < 9 || ty > MH - 2) continue;
+      tx.setAttribute('x', x); tx.setAttribute('y', ty.toFixed(1)); tx.setAttribute('text-anchor', anchor);
+      const a = tx.getBBox(), score = marks.reduce((s, c) => { const b = c.getBBox(); return s + (b.x < a.x + a.width && a.x < b.x + b.width && b.y < a.y + a.height && a.y < b.y + b.height ? (c.parentNode === svg ? 1 : 100) : 0); }, 0);
+      if (!best || score < best.score) best = { score, x, ty, anchor };
+    }
+    if (best){ tx.setAttribute('x', best.x); tx.setAttribute('y', best.ty.toFixed(1)); tx.setAttribute('text-anchor', best.anchor); }
+  }
   // 그래프 안 손동작: 올리면(훑으면) 세로선과 그 달 값, 누른 채 끌면 구간
   function miWireSvg(t, o){
     const svg = t.querySelector('svg'); if (!svg) return; const E = A.fmt, cx = svg.querySelector('.cx'), sh = svg.querySelector('.sh'), rd = t.querySelector('.rd');
+    miPeakLab(svg);
     let a = null, b = null;
     const idx = (e) => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * MW; return Math.max(0, Math.min(35, Math.round((x - 4) / (MW - 8) * 35))); };
     const val = (pts, i) => { const q = miAt(pts, i); return q ? E(q[0]) + (q[1] !== i ? ` <small>(${miYm(o, q[1])})</small>` : '') : '없음'; };
