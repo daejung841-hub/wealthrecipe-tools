@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 # 흐름 보기 지역 카드 자료(시험판) — flow_cid_l0102.json(원 카드 단지 순서의 단지 id)과 flow_area_l0102/<구 코드>.json(색칠한 구·동 카드).
 # 흐름 자료(build_flowh_l1230.py)를 다시 만든 뒤에는 반드시 이어서 돌릴 것.
-#   RAW_CACHE=<build_flowh_l1230.py가 만든 원자료 pickle> python tools/build_flow_area.py
-#   (RAW_CACHE가 없으면 build_flowh_l1230.py와 같은 방식으로 원자료를 만듦: python tools/build_flow_area.py <all_items.json>)
+#   python tools/build_flow_area.py
+#   원자료 기본 위치 = INPUT(저장소 밖 — 원자료는 공개 저장소에 넣지 않음). 다른 파일은 RAW_CACHE=<pickle>.
+#   pickle이 없으면 build_flowh_l1230.py와 같은 방식으로 만들어 그 자리에 저장(all_items.json은 인자, 없으면 INPUT의 것).
 import os, sys, json, collections, inspect, importlib.util
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.join(ROOT, 'preview', 'benchmark-calculator', '지도자료_202612')
 spec = importlib.util.spec_from_file_location('b', os.path.join(HERE, 'build_flowh_l1230.py')); B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
+INPUT = r'D:\repos\market_tool\기록\흐름원자료_0102'
 dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
 read = lambda n: json.load(open(os.path.join(HERE, n), encoding='utf-8'))
 def write(p, s):
@@ -26,6 +28,8 @@ def run(src, D, qs):
     return ns['OUT']['G'], ns['OUT']['C']
 
 def main():
+    B.RAW = os.environ.get('RAW_CACHE') or os.path.join(INPUT, 'raw.pkl')
+    if len(sys.argv) < 2 and not os.path.exists(B.RAW): sys.argv.append(os.path.join(INPUT, 'all_items.json'))
     D = B.load()
     songdo = B.groups(D)   # 개봉 남·북, 송도 공구 묶음까지 build_flowh와 같게
     qs = read('flow_h_l1230.json')['meta']['quarters']

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # zone_desc_l1229.json — 이름 있는 생활권 설명 2줄(작업166 후속). 저장소 안 자료로만 만듦. 먼저 build_daejang_l1229.js를 돌릴 것.
-#   python build_zonedesc_l1229.py <all_items.json>
+#   python build_zonedesc_l1229.py [all_items.json]   (안 주면 저장소 밖 원자료 폴더의 것 — 아래 ITEMS)
 # 손으로 고치려면 아래 CORE(일자리·청사·역)를 고치거나, zone_desc_override_l1229.json {"생활권": "설명"}을 두면 그 글을 그대로 씀.
 import json, sys, os, math, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -8,7 +8,8 @@ SITE = os.path.join(HERE, '..', '..', '..', 'benchmark-calculator')
 def load(p): return json.load(open(p, encoding='utf-8'))
 def js(p):
     t = open(p, encoding='utf-8').read(); return json.loads(t[t.index('=', t.index('window.')) + 1:].strip().rstrip(';'))
-A = load(sys.argv[1]); by = {a['id']: a for a in A}
+ITEMS = r'D:\repos\market_tool\기록\흐름원자료_0102\all_items.json'
+A = load(sys.argv[1] if len(sys.argv) > 1 else ITEMS); by = {a['id']: a for a in A}
 Z = load(os.path.join(HERE, 'named_zone_l1229.json'))['zones']
 LA = {x['k'][2:]: [m[0] for m in x['mem']] for x in load(os.path.join(HERE, 'lifearea_l1229.json'))['a'] if x['k'].startswith('Z:')}
 ST = js(os.path.join(SITE, 'station_walk.js'))
