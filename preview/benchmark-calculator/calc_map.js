@@ -882,7 +882,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=0102a';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=0102c';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -1096,6 +1096,7 @@
       boxes.push(bx);
       const m = new NV.Marker({ map, position: new NV.LatLng(it.lat, it.lng), zIndex: it === sel ? 300 : pkS.has(it.id) ? 200 : 60, title: l96() ? '' : it.name, icon: { content: bubble(it, f, dt, ii), anchor: new NV.Point(0, 0) } });
       NV.Event.addListener(m, 'click', (ev) => msTake98b(ev, m.getPosition()) || ((l122() && pk120()) ? pkClick122(it, f.p) : (pkTap120(it, f.p), openPanel(it, l89() ? f.p : undefined))));   /* 묶음 L122: 선택 모드는 선택·해제만 */   // 묶음 L89: 고른 평형으로 연다 · 묶음 L120: 선택 모드면 누르는 즉시 선택 + 상세
+      if (FX && FX.miniPin) FX.miniPin(m, it, f);
       marks.push(m);
     }
     window.CALC_MAP_L84.last = { zoom: zm, shown: marks.length, info, flt: fltCount(), ms: Math.round(performance.now() - t0), W: mapEl.clientWidth, H: mapEl.clientHeight };
@@ -3556,6 +3557,37 @@
     jChart98 = new Chart(cv, { type: 'line', data: { labels: labels.map(ym => typeof fmtYm === 'function' ? fmtYm(ym) : ymd(ym)), datasets: ds }, options: opt });
     window.CALC_MAP_L84.jChart98 = { kb: kbRows.length, months: by.size, labels: labels.length, from: start, to: end };
   }
+  // 작업0102: 흐름 보기 미니 그래프 자료 — 최근 3년 실거래 월별 중앙값(매매·전세)과 계산기 판정 값. 새 계산식 없음
+  async function mini0102(id, ar, p0, nm){
+    let it = itemsById.get(id);   // 지도에 없는 단지(흐름 목록에만 있는 곳)는 seed 이름으로
+    await loadTradeIdx();
+    if (!it){ try { if (typeof loadSeedsL86 === 'function') await loadSeedsL86(); } catch (e) {} let e0 = null; try { e0 = seedEntryById(id); } catch (e) {} it = { id, name: (e0 && e0.name) || nm || id }; }
+    if (!it.light){ try { if (typeof loadSeedsL86 === 'function') await loadSeedsL86(); if (typeof loadSeed25 === 'function') await loadSeed25(); } catch (e) {} }
+    const same = (a) => Math.round(a) === ar;
+    let p = null, v = null;
+    if (ar == null){ for (const q of [p0 || 34, 34, 25]){ v = infoP(it, q); if (v){ p = q; break; } } if (!p) p = p0 || 34; }
+    else for (const q of [34, 25]){ const [lo, hi] = slotBandRT(id, q); if (ar >= lo + RT.bandPad - .5 && ar <= hi - RT.bandPad + .5){ v = infoP(it, q); if (v){ p = q; break; } } }
+    const [lo, hi] = ar == null ? slotBandRT(id, p) : [0, 0], inA = (a) => ar == null ? a >= lo && a <= hi : same(a);
+    const [d, j] = await Promise.all([getTrades(id, false).catch(() => null), getJeon98(id).catch(() => null)]);
+    const series = (data, pick) => { const by = new Map(), end = +String((data && data.기간) || '').split('~')[1] || 0; if (!end) return { end: 0, pts: [], n: 0 };
+      const from = ymAdd(end, -35); let n = 0; pick(data, (ym, price) => { if (ym < from || ym > end) return; n++; (by.get(ym) || by.set(ym, []).get(ym)).push(price); });
+      return { end, n, pts: Array.from({ length: 36 }, (_, i) => by.has(ymAdd(from, i)) ? median(by.get(ymAdd(from, i))) : null) }; };
+    const sale = series(d, (D, add) => { const C = colsOf(D); (D.거래 || []).forEach(t => { if (!t[C.x] && !(C.g >= 0 && t[C.g]) && inA(t[C.a])) add(t[C.ym], t[C.p]); }); });
+    const jeon = series(j, (D, add) => { const C = jcols98(D); (D.거래 || []).forEach(t => { if (isNew98(t, C) && inA(t[C.a])) add(t[C.ym], t[C.p]); }); });
+    // 판정 칸 밖 평형 = 참고 적정가(작업227 계산 그대로, 금액만)
+    let ref = null;
+    if (!v && ar != null){
+      try {
+        const T = window.TYPE_PRICE_K30, z = T && T.idx && (T.idx[id] || []).find(x => Math.round(x[1]) === ar && x[9]);
+        if (z && typeof tpRefFair227 === 'function'){
+          const name = tpNameK30(id, z), had = state.library.some(x => x.name === name);
+          if (await tpEnsureK30(id, z)) ref = tpRefFair227(id, z, name);
+          if (!had) state.library = state.library.filter(x => x.name !== name);
+        }
+      } catch (e) { ref = null; }
+    }
+    return { name: it.name, area: ar != null ? ar : null, p, v, ref, sale, jeon };
+  }
   // 전세 거래 목록: 같은 평형 칸 전부(신규·갱신·구분없음), 갱신은 "갱신(종전 ○억 → ○억)", 임대 의심은 흐리게 + 표시
   function drawJList98(w, id, p, d, C){
     if (!w) return;
@@ -4245,7 +4277,7 @@
     root.querySelector('#cm84Basis').textContent = '가격 34평 기준(34평 시세가 없는 단지는 25평) · ' + seedMonthText() + ' 시세 · 좌표 있는 단지 ' + items.length.toLocaleString('ko-KR') + '곳';
     ready = true; clearTimeout(failTimer);
     if (l89()) syncBasis();   // 묶음 L89: 고른 평형 기준 줄
-    if (window.FLOW_L1228 && !FX) try { FX = window.FLOW_L1228.init({ root: () => root, mapEl, map: () => map, NV: () => NV, items: () => items, info, infoP, seed: (id) => { try { return typeof seedEntryById === 'function' && Array.isArray(window.SEED_COMPLEXES) ? seedEntryById(id) : null; } catch (e) { return null; } },
+    if (window.FLOW_L1228 && !FX) try { FX = window.FLOW_L1228.init({ root: () => root, mapEl, map: () => map, NV: () => NV, items: () => items, info, infoP, mini: mini0102, fmt: (x) => typeof fmtEok === 'function' ? fmtEok(x) : eok(x), seed: (id) => { try { return typeof seedEntryById === 'function' && Array.isArray(window.SEED_COMPLEXES) ? seedEntryById(id) : null; } catch (e) { return null; } },
       view, ZM, BD: () => BD, loadBound: loadBound99, redraw: drawAll, passAll: (it, f) => passFilter(it, f), frow: () => { try { renderFrow(); } catch (e) {} }, fltClear: (k) => { const cur = { age: FLT.age, units: FLT.units, py: FLT.py, price: FLT.price, ac: FLT.ac }; if (k === 'age'){ if (!FLT.age.length) return; cur.age = []; } else if (k === 'units'){ if (!FLT.units) return; cur.units = 0; } else if (k === 'price'){ if (!FLT.price) return; cur.price = ''; } else return; setFilter(cur); }, groupsClear: () => groupsBy.clear(), cxHidden: () => cxHidden, open: (it) => openPanel(it), relabel: () => { try { relabel98b(); } catch (e) {} }, toast: (t) => { try { toast99(t); } catch (e) {} }, VB98 }); } catch (e) { FX = null; console.warn('작업128 흐름', e); }   // 작업128
     window.CALC_MAP_L84.FX = FX;
     drawCx(); window.CALC_MAP_L84.readyAt = performance.now();

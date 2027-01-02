@@ -152,6 +152,13 @@
   .fx-bar .nav .go{min-width:112px;background:#1E3A8A;color:#fff;font-size:15px}.fx-bar .nav button:disabled{opacity:.35;cursor:default}
   .fx-dn{font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-weight:700;color:#5F1010;text-align:center;white-space:nowrap;letter-spacing:-.3px;pointer-events:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
   .fx-dn{pointer-events:auto;cursor:default}
+  .fx-mini{position:fixed;z-index:100001;width:270px;max-width:calc(100% - 12px);box-sizing:border-box;background:#fff;border:1.5px solid #0B1F4D;border-radius:10px;box-shadow:0 5px 18px rgba(15,23,42,.35);padding:8px 10px;pointer-events:none;color:#111827;text-align:left;font:600 12px/1.45 Pretendard,-apple-system,"Malgun Gothic",sans-serif}
+  .fx-mini[hidden]{display:none}.fx-mini.tap{pointer-events:auto}.fx-mini .h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}.fx-mini .h small{white-space:nowrap;color:#6B7280}
+  .fx-mini svg{display:block;width:100%;height:auto;margin-top:4px}.fx-mini .ax{display:flex;justify-content:space-between;font-size:10px;color:#9CA3AF}
+  .fx-mini .lg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px}.fx-mini .lg i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}.fx-mini .lg i.d{height:0;border-top:2px dashed #C92A2A}
+  .fx-mini .f{margin-top:5px;border-top:1px solid #E5E7EB;padding-top:5px}.fx-mini .f small,.fx-mini .src{color:#6B7280;font-size:10.5px}.fx-mini .f b.u{color:#1E8E5A}.fx-mini .f b.o{color:#C63F3F}.fx-mini .f em{font-style:normal;font-size:10px;background:#FFF3BF;border-radius:4px;padding:0 4px}
+  .fx-mini .no{color:#6B7280;padding:6px 0}.fx-mini .go{display:block;width:100%;margin-top:6px;padding:7px;border:0;border-radius:7px;background:#0B1F4D;color:#fff;font-weight:700}
+  #fxBar .r1 .mi{white-space:nowrap;border:1.5px solid #0B1F4D;border-radius:8px;background:#fff;color:#0B1F4D;font-weight:700;font-size:11.5px;padding:3px 7px;margin-right:6px;cursor:pointer}#fxBar .r1 .mi[aria-pressed="true"]{background:#0B1F4D;color:#fff}
   .fx-ccd{position:absolute;z-index:10000;width:min(330px,calc(100% - 16px));box-sizing:border-box;max-height:calc(100% - 16px);overflow:auto;background:#fff;border:1.5px solid #0B1F4D;border-radius:10px;box-shadow:0 4px 16px rgba(15,23,42,.3);padding:8px 11px;font:600 12px/1.5 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;color:#1F2937}.fx-ccd[hidden]{display:none}.fx-ccd .h{display:flex;gap:8px;align-items:baseline}.fx-ccd .h b{font-size:14px;color:#0B1F4D}.fx-ccd .h small{color:#6B7280}.fx-ccd .h button{margin-left:auto;border:0;background:none;font-size:15px;padding:2px 6px}.fx-ccd em{font-style:normal;font-weight:800;color:#A61E1E}.fx-ccd em.dn{color:#1864AB}.fx-ccd .n,.fx-more .n{font-size:10.5px;line-height:1.45;color:#6B7280;margin-top:2px}.fx-ccd .bt{display:flex;gap:6px;margin-top:6px}.fx-ccd .bt button{flex:1;border:1px solid #0B1F4D;background:#fff;color:#0B1F4D;border-radius:8px;padding:6px;font:700 12px inherit;cursor:pointer}.fx-ccd .bt .mo{background:#0B1F4D;color:#fff}.fx-ccd .fxr,.fx-more .fxr{text-align:left;padding:2px 5px;border-bottom:1px solid #EEF2F7}.fx-ccd .fxr.hi,.fx-more .fxr.hi{background:#FFE3E3;border-radius:5px}.fxr .t{display:flex;gap:8px;justify-content:space-between;align-items:baseline}.fxr .t small{color:#6B7280;font-size:10.5px}.fxr .t i{font-style:normal;font-weight:800;color:#C92A2A;margin-left:3px}.fxr .p{font-size:11.5px;color:#374151;white-space:nowrap}
   .fx-more{position:fixed;z-index:100000;text-align:left;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 16px));max-height:min(640px,calc(100% - 24px));display:flex;flex-direction:column;box-sizing:border-box;background:#fff;border:1.5px solid #0B1F4D;border-radius:12px;box-shadow:0 8px 32px rgba(15,23,42,.4);padding:10px 12px;font:600 12.5px/1.5 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;color:#1F2937}.fx-more[hidden]{display:none}.fx-more .h{display:flex;gap:8px;align-items:baseline}.fx-more .h b{font-size:15px;color:#0B1F4D}.fx-more .h small{color:#6B7280}.fx-more .h button{margin-left:auto;border:0;background:none;font-size:18px;padding:4px 10px;cursor:pointer}.fx-more .ls{overflow-y:auto;min-height:0;flex:1 1 auto;margin:4px 0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.fx-more .no{display:flex;gap:6px;align-items:flex-start}.fx-more .no u{text-decoration:none;width:18px;flex:none;text-align:right;color:#6B7280;padding-top:2px}.fx-more .no .fxr{flex:1;min-width:0}.fx-more em,.fxr em{font-style:normal;font-weight:800;color:#A61E1E}.fx-more em.dn,.fxr em.dn{color:#1864AB}
   @media(max-width:767px){.fx-more{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:82vh;border-radius:14px 14px 0 0}}
@@ -471,7 +478,7 @@
   // ---------- 분양 단지: bunyang_l1229.js(작업162) ----------
   const BUN_JS = '../preview/benchmark-calculator/bunyang_l1229.js?v=1229c'; let BUN = null;
   function drawBun(){ if (BUN) BUN.draw(); }
-  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=0102a'; let LA = null;   // [생활권 보기]
+  const LA_JS = '../preview/benchmark-calculator/lifearea_l1229.js?v=0102c'; let LA = null;   // [생활권 보기]
   function loadLa(){ const go = () => { LA = window.LIFEAREA_L1229.init(A, { medals: () => (st.d7 && st.d7.m) || {}, medal: (n) => medalSvg(n, true), hideCard: () => hideCard(true), entered: () => { if (F.on) setFlow(false); if (BUN) BUN.close(); } }); window.CALC_MAP_L84.life = LA; };
     if (window.LIFEAREA_L1229) return go(); const el = document.createElement('script'); el.src = LA_JS; el.onload = go; document.head.appendChild(el); }
   const laOn = () => !!(LA && LA.on);
@@ -733,7 +740,7 @@
     if (innerWidth < 768){ const part = Math.max(...nm.split(/(?<=·)|(?=\()/).map(x => textW(x, 10))); return Math.round(Math.max(base * .76 * big, part + 16)); }
     return Math.round(Math.max(base * big, textW(nm, nm.length > 6 ? 11 : 12) + 16, textW(t2, 10) + 14));
   }
-  function hideCircle(){ clearTimeout(F.ccT); const c = A.mapEl.querySelector('#fxCc'); if (c) c.hidden = true; F.ccOn = null; }
+  function hideCircle(){ miHide(); clearTimeout(F.ccT); const c = A.mapEl.querySelector('#fxCc'); if (c) c.hidden = true; F.ccOn = null; }
   const hideSoon = () => { clearTimeout(F.ccT); F.ccT = setTimeout(hideCircle, 450); };   // PC: 카드 안 '더 보기'로 옮겨 갈 시간
   // ---- 작업197t(12-31 대표님): 단지 줄 = 대표 전용면적의 '전 가격(시기) → 후 가격(시기)'와 그 두 가격의 오름폭 ----
   const qiOf = (q) => (Math.floor(q / 10) - 2006) * 4 + q % 10 - 1, qiTx = (j) => String(2006 + Math.floor(j / 4)).slice(2) + '.' + (j % 4 + 1) + 'Q';
@@ -746,18 +753,89 @@
     if (o.a != null && o.b != null) o.r = Math.round((o.a / o.b - 1) * 100);
     return o;
   }
-  const cRow = (o) => `<div class="fxr${o.nw ? ' hi' : ''}"><div class="t"><span>${esc(o.nm)} <small>${o.ar}㎡</small>${o.nw ? '<i>(신)</i>' : ''}</span>${o.r == null ? '' : `<em class="${o.r < 0 ? 'dn' : ''}">${sg(o.r)}</em>`}</div>`
+  // ---- 작업0102: 단지에 올리면(폰은 누르면) 최근 3년 매매·전세 작은 그래프 + 적정가. [그래프] 버튼으로 끔(localStorage) ----
+  const MI_KEY = 'fxMini_l0102', CID_URL = DIR + 'flow_cid_l0102.json?v=0102b';
+  const miOn = () => { try { return localStorage.getItem(MI_KEY) !== '0'; } catch (e) { return true; } };
+  let miSeq = 0, miCid = null, miT = 0;
+  const miCids = () => miCid || (miCid = fetch(CID_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => { miCid = null; return null; }));
+  function miHide(){ miSeq++; clearTimeout(miT); const t = document.getElementById('fxMini'); if (t) t.hidden = true; }
+  function miSvg(o){
+    const W = 248, H = 96, fair = o.v && o.v.fair != null ? o.v.fair : null;
+    const vals = o.sale.pts.concat(o.jeon.pts, [fair]).filter(x => x != null); let lo = Math.min(...vals), hi = Math.max(...vals);
+    const pad = (hi - lo) * .12 || hi * .05 || 1; lo -= pad; hi += pad;
+    const X = (i) => 4 + i * (W - 8) / 35, Y = (v) => 4 + (hi - v) * (H - 8) / (hi - lo);
+    const line = (pts, col) => { const a = pts.map((v, i) => v == null ? null : [X(i), Y(v)]).filter(Boolean);   // 거래 없는 달은 건너 잇고, 거래 있는 달은 점
+      return a.length ? `<polyline points="${a.map(q => q.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="1.6"/>` + a.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1.7" fill="${col}"/>`).join('') : ''; };
+    const end = o.sale.end || o.jeon.end, ym = (k) => { const m = Math.floor(end / 100) * 12 + (end % 100 - 1) - 35 + k; return String(Math.floor(m / 12)).slice(2) + '.' + String(m % 12 + 1).padStart(2, '0'); };
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="최근 3년 매매·전세 실거래">${fair == null ? '' : `<line class="fair" x1="4" x2="${W - 4}" y1="${Y(fair).toFixed(1)}" y2="${Y(fair).toFixed(1)}" stroke="#C92A2A" stroke-width="1.4" stroke-dasharray="5 4"/>`}${line(o.sale.pts, '#1E3A8A')}${line(o.jeon.pts, '#2B8A3E')}</svg>`
+      + `<div class="ax"><span>${ym(0)}</span><span>${ym(35)}</span></div>`;
+  }
+  function miHtml(o){
+    const last = (S) => { for (let i = S.pts.length - 1; i >= 0; i--) if (S.pts[i] != null) return S.pts[i]; return null; };
+    const E = A.fmt, s = last(o.sale), j = last(o.jeon), few = o.sale.pts.filter(x => x != null).length < 3;
+    let h = `<div class="h"><b>${esc(o.name)}</b><small>${o.area != null ? '전용 ' + o.area + '㎡' : o.p + '평 칸'}</small></div>`;
+    if (few) h += '<div class="no">거래가 적어 그래프 없음</div>';
+    else h += miSvg(o) + `<div class="lg"><span><i style="background:#1E3A8A"></i>매매 ${E(s)}</span>${j == null ? '<span>전세 자료 없음</span>' : `<span><i style="background:#2B8A3E"></i>전세 ${E(j)}</span>`}${o.v && o.v.fair != null ? '<span><i class="d"></i>적정가</span>' : ''}</div>`;
+    const v = o.v;
+    if (v && v.fair != null && v.fair > 0 && v.cur != null){ const g = Math.round((v.cur - v.fair) / (v.cur < v.fair ? v.cur : v.fair) * 100);   // 계산기 결론 문장과 같은 %: 낮으면 현재가 기준, 높으면 적정가 기준
+      h += `<div class="f">적정가 <b>${E(v.fair)}</b> · ${g < 0 ? `저평가율 <b class="u">${-g}%</b> <small>(현재가 대비)</small>` : g > 0 ? `고평가율 <b class="o">${g}%</b>` : '적정가와 같음'}<br><small>현재가(KB) ${E(v.cur)}${v.p === 25 ? ' · 25평' : ''}${v.badge ? ' · ' + esc(v.badge) : ''}</small></div>`; }
+    else if (v) h += '<div class="f">적정가 없음</div>';
+    else if (o.ref && o.ref.fair) h += `<div class="f">참고 적정가 <b>${E(o.ref.fair)}</b> <em>참고값</em><br><small>검증 전 참고값 · 판정 배지 없음</small></div>`;
+    else h += '<div class="f">적정가 없음</div>';
+    return h + '<div class="src">국토교통부 실거래(월별 중앙값, 직거래·취소 제외) · 적정가는 계산기 값</div>';
+  }
+  function miShow(id, ar, p0, rect, openIt, nm){
+    if (!miOn() || !A.mini) return; const seq = ++miSeq;
+    let t = document.getElementById('fxMini');
+    if (!t){ document.body.insertAdjacentHTML('beforeend', '<div class="fx-mini" id="fxMini" role="tooltip" hidden></div>'); t = document.getElementById('fxMini'); }
+    const place = () => { const w = t.offsetWidth, h = t.offsetHeight; let x = rect.right + 8, y = rect.top + rect.height / 2 - h / 2;
+      if (x + w > innerWidth - 6) x = rect.left - w - 8;
+      if (x < 6){ x = Math.max(6, Math.min(innerWidth - w - 6, rect.left + rect.width / 2 - w / 2)); y = rect.top - h - 8; if (y < 6) y = rect.bottom + 8; }
+      t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(Math.max(6, Math.min(innerHeight - h - 6, y))) + 'px'; };
+    t.classList.toggle('tap', !!openIt); t.innerHTML = '<div class="no">불러오는 중…</div>'; t.hidden = false; place();
+    A.mini(id, ar, p0, nm).then(o => {
+      if (seq !== miSeq) return; if (!o){ t.hidden = true; return; }
+      t.innerHTML = miHtml(o) + (openIt ? '<button type="button" class="go">단지 상세 보기</button>' : ''); place();
+      if (openIt) t.querySelector('.go').onclick = () => { miHide(); openIt(); };
+    }).catch(() => { if (seq === miSeq) t.innerHTML = '<div class="no">자료를 못 받았어요</div>'; });
+  }
+  const miRow = (el) => { const r = el.getBoundingClientRect(), ci = +el.dataset.ci;
+    miCids().then(ids => { if (ids && ids[ci] && el.isConnected) miShow(ids[ci], +el.dataset.ar, null, r, null, F.c.c[ci][0]); }); };
+  function miWire(){
+    if (F.miW) return; F.miW = true;
+    const at = (e) => e.target && e.target.closest ? e.target.closest('.fxr[data-ci]') : null;
+    document.addEventListener('mouseover', (e) => { if (innerWidth < 768 || !miOn()) return; const el = at(e); if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return; clearTimeout(miT); miT = setTimeout(() => miRow(el), 120); }, true);
+    document.addEventListener('mouseout', (e) => { if (innerWidth < 768) return; const el = at(e); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) miHide(); }, true);
+    document.addEventListener('click', (e) => { if (innerWidth >= 768) return; const t = document.getElementById('fxMini'); if (t && t.contains(e.target)) return; const el = at(e); if (el && miOn()) miRow(el); else miHide(); }, true);
+    document.addEventListener('scroll', () => miHide(), true);
+  }
+  // 흐름 보기 중 지도의 단지 말풍선(확대 16부터): PC는 올리면, 폰은 한 번 누르면 그래프(버튼으로 상세)
+  function miniPin(m, it, f){
+    if (!F.on || !miOn()) return; const NV = A.NV();
+    const rect = () => { const e = m.getElement(), c = e && (e.firstElementChild || e); return c && c.getBoundingClientRect(); };
+    const show = (openIt) => { const r = rect(); if (r) miShow(it.id, null, f.p, r, openIt); };
+    NV.Event.addListener(m, 'mouseover', () => { if (innerWidth >= 768) show(); }); NV.Event.addListener(m, 'mouseout', () => { if (innerWidth >= 768) miHide(); });
+    if (innerWidth < 768){ NV.Event.clearListeners(m, 'click'); NV.Event.addListener(m, 'click', () => setTimeout(() => show(() => A.open(it)), 0)); }
+  }
+  function miButton(){
+    const row = A.mapEl.querySelector('#fxBar .r1'); if (!row || row.querySelector('.mi')) return;
+    row.insertAdjacentHTML('afterbegin', '<button type="button" class="mi" title="단지에 올리면 작은 그래프 보이기"></button>');
+    const b = row.querySelector('.mi'), paint = () => { b.textContent = '그래프 ' + (miOn() ? '켬' : '끔'); b.setAttribute('aria-pressed', String(miOn())); };
+    b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem(MI_KEY, miOn() ? '0' : '1'); } catch (er) {} miHide(); paint(); A.redraw(); };
+    paint();
+  }
+  const cRow = (o) => `<div class="fxr${o.nw ? ' hi' : ''}" data-ci="${o.ci}" data-ar="${o.ar}"><div class="t"><span>${esc(o.nm)} <small>${o.ar}㎡</small>${o.nw ? '<i>(신)</i>' : ''}</span>${o.r == null ? '' : `<em class="${o.r < 0 ? 'dn' : ''}">${sg(o.r)}</em>`}</div>`
     + `<div class="p">${o.b == null ? '거래 없음' : `${eok(o.b)} (${qiTx(o.bj)})`} → ${o.a == null ? `거래 없음 (${qiTx(o.j)})` : `<b>${eok(o.a)}</b> (${qiTx(o.j)})`}</div></div>`;
   const shield = (el) => ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'mousedown', 'click', 'dblclick'].forEach(ev => el.addEventListener(ev, (e) => e.stopPropagation()));
-  function hideMore(){ const c = document.getElementById('fxMore'); if (c) c.hidden = true; F.moreQ = null; }
+  function hideMore(){ miHide(); const c = document.getElementById('fxMore'); if (c) c.hidden = true; F.moreQ = null; }
   // 카드(5곳)와 더 보기(10곳)는 같은 순서 하나를 씀: 오름폭 순(1년 넘게 거래가 비었던 곳과 한쪽 거래가 없는 곳은 뒤로)
   function ranked(g, j){
     const rank = (o) => o.r == null ? 2 : j - o.bj > 7 ? 1 : 0;
-    return g.a.map(x => pair(F.c.c[x], j)).sort((x, y) => rank(x) - rank(y) || (rank(x) < 2 ? y.r - x.r : (y.a != null) - (x.a != null)));
+    return g.a.map(x => Object.assign(pair(F.c.c[x], j), { ci: x })).sort((x, y) => rank(x) - rank(y) || (rank(x) < 2 ? y.r - x.r : (y.a != null) - (x.a != null)));
   }
   function moreList(a){
     const g = F.c.g[a.id], j = qiOf(+F.qk), L = ranked(g, j).slice(0, 10);
-    let el = document.getElementById('fxMore'); if (!el){ document.body.insertAdjacentHTML('beforeend', '<div class="fx-more" id="fxMore" hidden></div>'); el = document.getElementById('fxMore'); shield(el); document.addEventListener('pointerdown', (e) => { if (F.moreQ && !el.contains(e.target)) hideMore(); }, true); }
+    let el = document.getElementById('fxMore'); if (!el){ document.body.insertAdjacentHTML('beforeend', '<div class="fx-more" id="fxMore" hidden></div>'); el = document.getElementById('fxMore'); shield(el); document.addEventListener('pointerdown', (e) => { if (F.moreQ && !el.contains(e.target) && !(e.target.closest && e.target.closest('#fxMini'))) hideMore(); }, true); }
     el.innerHTML = `<div class="h"><b>${esc(a.n)}</b><small>${lcQt(F.qk)} · ${L.length < 10 ? '단지 ' + L.length + '곳' : '오름폭 상위 10곳'}</small><button type="button" aria-label="닫기">✕</button></div>`
       + `<div class="n">순서: 아래 두 실거래 가격의 오름폭. 전 = 1년 전 같은 분기 마지막 거래(없으면 그 앞 마지막 거래), 후 = 이 분기 마지막 거래. 1년 넘게 거래가 비었던 곳·거래 없는 곳은 뒤에</div>`
       + `<div class="ls">${L.map((o, i) => `<div class="no"><u>${i + 1}</u>${cRow(o)}</div>`).join('')}</div><div class="n">${NEW_RULE} · 직거래·취소 거래 제외</div>`;
@@ -1119,7 +1197,7 @@
   }
   function setFlow(on){
     if (on && laOn()) LA.set(false);
-    F.on = on; const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const tp = document.getElementById('fxTop'); if (tp) tp.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
+    F.on = on; miHide(); if (on){ miWire(); setTimeout(miButton, 0); } const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const tp = document.getElementById('fxTop'); if (tp) tp.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
     if (!on){ stopPlay(); const p = A.mapEl.querySelector('#fxPop'); if (p) p.hidden = true; mylocLift(); }
     A.relabel();
     if (on) load().then(() => { const Q = quarters(); F.mi = Q[Q.length - 1]; if (F.lc && !F.qk) F.qk = lcQs()[lcQs().length - 1]; A.redraw(); }, () => { F.on = false; if (btn) btn.setAttribute('aria-pressed', 'false'); A.toast('흐름 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); A.redraw(); });
@@ -1270,7 +1348,7 @@
     if (!window.SEED_CHIPS){ const t0 = Date.now(), iv = setInterval(() => { if (window.SEED_CHIPS || Date.now() - t0 > 180000){ clearInterval(iv); if (window.SEED_CHIPS){ st.rk = null; st.py.clear(); A.groupsClear(); A.redraw(); } } }, 1500); }
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({})), get(P0_URL).catch(() => ({ a: {} })), get(NZ_URL).catch(() => ({ zones: [] })), get(D7.url).catch(() => null)]).then(([a, z, o, q, nz, d7]) => { st.d7 = d7; if (d7 && !st.rec){ st.rec = {}; get(REC_URL).then(j => { st.rec = j; A.groupsClear(); A.redraw(); }).catch(() => {}); } st.nz = nz; st.p0 = q.a || {}; st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
-    return { bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { toggleUnder(!!v); if (A.frow) A.frow(); }, rgLabel: (ck) => RK[ck] ? rgChip(RK[ck]) : null, rgOn, fdrop, wireFdrop, rgClear, frowTail, toggleUnder, toggleBoss, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), qText: (k) => qText(k), quarters: () => quarters(), load: () => load(), setMode: (m) => { F.mode = m; draw(); } };
+    return { miniPin, bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { toggleUnder(!!v); if (A.frow) A.frow(); }, rgLabel: (ck) => RK[ck] ? rgChip(RK[ck]) : null, rgOn, fdrop, wireFdrop, rgClear, frowTail, toggleUnder, toggleBoss, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), qText: (k) => qText(k), quarters: () => quarters(), load: () => load(), setMode: (m) => { F.mode = m; draw(); } };
   }
   window.FLOW_L1228 = { init };
 })();
