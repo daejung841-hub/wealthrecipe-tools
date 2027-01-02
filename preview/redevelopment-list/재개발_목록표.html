@@ -3253,7 +3253,7 @@ if (window.DOSIM_LIST) window.DOSIM_LIST.rt(RT21);
     const html = `<div class="rt-read" data-rt-read aria-live="polite"></div><svg class="rt-chart" viewBox="0 0 ${W} ${Hv}" role="img" aria-label="기간별 추정 프리미엄과 추정 투자금, 주요 진행 단계">${ticks}${years}${stl}`
       + `<path class="rt-c-i" data-rt-line="inv" d="${line(6)}" fill="none" stroke-width="2" stroke-linejoin="round"/><path class="rt-c-p" data-rt-line="p" d="${line(2)}" fill="none" stroke-width="2.6" stroke-linejoin="round"/>${dot(6, 'rt-d-i')}${dot(2, 'rt-d-p')}`
       + `<line class="rt-guide" data-rt-guide x1="0" x2="0" y1="${Tp}" y2="${H - B}" stroke-width="1" visibility="hidden"/><circle class="rt-d-p" data-rt-dp r="3" visibility="hidden"/><circle class="rt-d-i" data-rt-di r="3" visibility="hidden"/></svg>`
-      + '<div class="rt-lg"><span><i class="rt-b-p"></i>추정 프리미엄</span><span><i class="rt-b-i"></i>추정 투자금</span></div>';   // 37차: 범례 두 개만
+      + '<div class="rt-lg">' + (r && r.sheet === '도심복합' ? '' : '<span><i class="rt-b-p"></i>추정 프리미엄</span>') + '<span><i class="rt-b-i"></i>추정 투자금</span></div>';   // 37차: 범례 두 개만
     return { html, q, X, Y, W, gaps, STEP, T: (sx) => q0 + (sx - L) / (W - L - R) * span, zc: zc || {} };
   }
   function bindChart(d, C){
@@ -4028,14 +4028,15 @@ if (window.DOSIM_LIST) window.DOSIM_LIST.rt(RT21);
       return loadTx(sc.b).then(() => ({ sc }));
     }).then((o) => {
       if (!o) return; const sc = o.sc, d = (window.RT_TX || {})[sc.b]; if (!d) throw 0;
-      const rows = txRows(d, sc, true); msKset(el, msK(rows, sc)); const now = new Date(MS_ASOF + 'T00:00:00'), pad = (n) => String(n).padStart(2, '0');
+      const asof = r.sheet === '도심복합' ? '2027-01-01' : MS_ASOF;   // 도심복합 거래는 이 날 수집분
+      const rows = txRows(d, sc, true); msKset(el, msK(rows, sc)); const now = new Date(asof + 'T00:00:00'), pad = (n) => String(n).padStart(2, '0');
       const cut = (m) => { const t = new Date(now.getFullYear(), now.getMonth() - m, now.getDate()); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
       const key = (x) => String(x[1]).slice(0, 7) + '-' + pad(x[20] || 1);
       const avg = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null), mn = (a) => (a.length ? Math.min(...a) : null);
       const tr = [6, 3, 1].map((m) => { const sel = rows.filter((x) => key(x) >= cut(m)), iv = sel.map((x) => x[11]).filter((v) => v != null), pv = sel.map((x) => (x[13] == null ? null : Math.max(0, x[13]))).filter((v) => v != null);
         return `<tr><th scope="row">최근 ${m}개월</th><td>${sel.length}건</td><td>${eok(avg(iv))}</td><td>${eok(mn(iv))}</td><td>${eok(avg(pv))}</td><td>${eok(mn(pv))}</td></tr>`; }).join('');
       el.innerHTML = `<div class="ms-tw"><table class="ms-tab"><thead><tr><th rowspan="2">기간</th><th rowspan="2">거래</th><th colspan="2">초기 투자금</th><th colspan="2">추정 프리미엄</th></tr><tr><th>평균</th><th>최저</th><th>평균</th><th>최저</th></tr></thead><tbody>${tr}</tbody></table></div>`
-        + `<div class="ms-note"><b>기준일 ${MS_ASOF}</b> · 거래 자료 기준일부터 거꾸로 센 기간이에요. 시세 산정에 쓴 거래만 셌어요(저가·제외 거래는 빠짐).</div>`;
+        + `<div class="ms-note"><b>기준일 ${asof}</b> · 거래 자료 기준일부터 거꾸로 센 기간이에요. 시세 산정에 쓴 거래만 셌어요(저가·제외 거래는 빠짐).</div>`;
     }).catch(() => { msFail(el, r); });
   }
   const MS_KEY = (r) => 'msum1:' + uid(r);
