@@ -628,7 +628,7 @@
 })();
 </script>
 <script src="지도_구역.js?v=20261217-e92"></script>
-<script src="../preview/redevelopment-map/지도_도심복합_시험.js?v=0102a"></script><!-- 작업230(1/2 시험): 도심복합 구역 점·선 -->
+<script src="지도_도심복합.js?v=0102a"></script><script src="../preview/redevelopment-map/지도_도심복합_시험.js?v=0102b"></script><!-- 작업230(1/2 시험): 도심복합 구역 점·선 -->
 <script>
 (function() {
  const T0 = performance.now();
@@ -1440,7 +1440,7 @@
  }
  function loadBounds() {
   Promise.all(BOUNDS_JS.map(loadScript)).then((() => {
-   const parts = [ window.MAP_BOUNDS, window.MAP_BOUNDS_MOA, window.MAP_BOUNDS_MOA2, window.MAP_BOUNDS_NEW, window.MAP_BOUNDS_CHK, window.MAP_BOUNDS_UNI, window.MAP_BOUNDS_ADD, window.MAP_BOUNDS_SMALL, window.MAP_BOUNDS_DOSIM ].filter(Boolean);
+   const parts = [ window.MAP_BOUNDS, window.MAP_BOUNDS_MOA, window.MAP_BOUNDS_MOA2, window.MAP_BOUNDS_NEW, window.MAP_BOUNDS_CHK, window.MAP_BOUNDS_UNI, window.MAP_BOUNDS_ADD, window.MAP_BOUNDS_SMALL, window.MAP_BOUNDS_DOSIM, window.MAP_BOUNDS_DOSIM2 ].filter(Boolean);
    if (!parts.length) return;
    const feats = [], src = {};
    parts.forEach((B => {
@@ -3250,6 +3250,10 @@
   const warnTxt = refLine && window.MAP_WARN && window.MAP_WARN[get(z, "k")];
   if (!refLine && !st.townSel) P$(".cmpBox").insertAdjacentHTML("beforeend", '<div class="refline" id="refline">구역계 준비 중</div>');
   if (refLine) P$(".cmpBox").insertAdjacentHTML("beforeend", '<div class="refline" id="refline">참고용 선' + (warnTxt ? " · " + esc(warnTxt) : "") + "</div>");
+  {   // 작업231(시험): 도심복합 구역 정보 칸 — 목록표 행이 없어 창에 바로 적음. 확인 안 된 칸은 '확인 중'
+   const di = window.MAP_DOSIM_INFO && window.MAP_DOSIM_INFO[get(z, "k")];
+   if (di) P$(".cmpBox").insertAdjacentHTML("afterbegin", '<div class="dsinfo" style="padding:10px 12px;border-bottom:1px solid #E5E7EB;font-size:12.5px;line-height:1.5"><b>사업 정보 (시험판)</b><table style="width:100%;border-collapse:collapse;margin-top:4px">' + [ [ "사업 단계", di.st ], [ "지정·고시 날짜", di.date ], [ "고시", di.gosi ], [ "면적", di.area ], [ "예정 세대수", di.hh ], [ "시행자", di.op ], [ "권리산정기준일", di.base ], [ "거래·실거주 제한", di.limit ], [ "사업 유형", di.type ] ].map((([a, b]) => `<tr><th style="text-align:left;vertical-align:top;white-space:nowrap;padding:2px 10px 2px 0;color:#6B7280;font-weight:600">${a}</th><td style="padding:2px 0;word-break:keep-all">${esc(b)}</td></tr>`)).join("") + '</table><div style="color:#6B7280;margin-top:4px">근거: 토지이음 고시 · 서울시 도시계획 정보. 권리산정기준일의 ①②는 고시에 적힌 부칙 조항 그대로예요. 적용은 고시 원문에서 확인하세요.</div></div>');
+  }
   P$(".pfoot").innerHTML = `<a href="${zoneUrl(z)}">목록표에서 열기</a>`;
   P$(".ph .x").onclick = closePanel;
   mBackBtn();
