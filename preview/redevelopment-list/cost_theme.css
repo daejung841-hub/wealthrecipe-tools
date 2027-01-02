@@ -1,0 +1,5 @@
+/* 구역 상세 '공사비' 칸 아래 환산 줄을 같은 창의 rt-cs 칸 톤에 맞춥니다. zone.js의 인라인 style을 덮어야 해서 !important를 씁니다. */
+html body #rtCost .rt-cs-now{margin:6px 0 0!important;padding:6px 8px!important;border-radius:6px!important;background:var(--surface-alt)!important;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+html body #rtCost .rt-cs-now>div{font-size:12.5px!important;line-height:1.6!important}
+html body #rtCost .rt-cs-now>div:last-child{margin-top:2px;font-size:12px!important;line-height:1.55!important;color:var(--ink-muted)!important}
+@media (max-width:600px){html body #rtCost .rt-cs-now>div,html body #rtCost .rt-cs-now>div:last-child{font-size:13px!important}}
