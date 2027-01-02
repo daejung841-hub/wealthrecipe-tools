@@ -628,7 +628,7 @@
 })();
 </script>
 <script src="지도_구역.js?v=20261217-e92"></script>
-<script src="지도_도심복합.js?v=0102a"></script><script src="../preview/redevelopment-map/지도_도심복합_시험.js?v=0102c"></script><script src="../preview/redevelopment-map/지도_도심복합_상세_시험.js?v=0102d"></script><!-- 작업230(1/2 시험): 도심복합 구역 점·선 -->
+<script src="지도_도심복합.js?v=0102a"></script><script src="../preview/redevelopment-map/지도_도심복합_시험.js?v=0102c"></script><script src="../preview/redevelopment-map/지도_도심복합_상세_시험.js?v=0102e"></script><!-- 작업230(1/2 시험): 도심복합 구역 점·선 -->
 <script>
 (function() {
  const T0 = performance.now();
@@ -1564,7 +1564,7 @@
    CXD = C;
    CXF = {};
    C.f.forEach(((f, i) => CXF[f] = i));
-   Object.entries(window.MAP_DOSIM_REC || {}).forEach((([k, L]) => { C.rec[k] = L.map((([nm, d]) => [ C.cx.findIndex((c => c[CXF.name] === nm)), d, nm ])); }));   // 시험: 도심복합 비교 단지(목록표와 같은 선정)
+   Object.entries(window.MAP_DOSIM_REC || {}).forEach((([k, L]) => { C.rec[k] = L.map((([id, nm, d]) => [ id == null ? -1 : C.cx.findIndex((c => c[CXF.id] === id)), d, nm ])); }));   // 시험: 도심복합 비교 단지(목록표와 같은 선정)
    CXD.order = C.cx.map(((c, i) => i)).sort(((a, b) => (C.cx[b][CXF.units] || 0) - (C.cx[a][CXF.units] || 0)));
    document.getElementById("basis").textContent = `가격 34평 기준 · ${monthShort()} 시세`;
    drawCx();
