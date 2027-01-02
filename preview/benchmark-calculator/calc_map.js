@@ -882,7 +882,7 @@
   // 묶음 L89: 켜짐 여부(L88 위에서만). 끄면(setBundles({L89:false})) L88 화면 그대로
   const l89 = () => { try { return !!(BUNDLES.L89 && l88()); } catch (e) { return false; } };
   let root = null, mapEl = null, panel = null, map = null, NV = null, built = false, started = false, ready = false;
-  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=0102c';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
+  let FX = null; const FX_URL = '../preview/benchmark-calculator/flow_l1228.js?v=0102d';   // 작업128(12-28 시험): 대장 메달·판정 이름표·흐름 보기(flow_l1228.js) — 못 받으면 지금 화면 그대로
   let items = [], itemsById = new Map(), marks = [], selId = null, lt = null, pendingOpen = null, failTimer = null;
   const cache = new Map();
 
@@ -3562,7 +3562,7 @@
     let it = itemsById.get(id);   // 지도에 없는 단지(흐름 목록에만 있는 곳)는 seed 이름으로
     await loadTradeIdx();
     if (!it){ try { if (typeof loadSeedsL86 === 'function') await loadSeedsL86(); } catch (e) {} let e0 = null; try { e0 = seedEntryById(id); } catch (e) {} it = { id, name: (e0 && e0.name) || nm || id }; }
-    if (!it.light){ try { if (typeof loadSeedsL86 === 'function') await loadSeedsL86(); if (typeof loadSeed25 === 'function') await loadSeed25(); } catch (e) {} }
+    try { if (typeof loadSeedsL86 === 'function') await loadSeedsL86(); if (typeof loadSeed25 === 'function') await loadSeed25(); } catch (e) {}
     const same = (a) => Math.round(a) === ar;
     let p = null, v = null;
     if (ar == null){ for (const q of [p0 || 34, 34, 25]){ v = infoP(it, q); if (v){ p = q; break; } } if (!p) p = p0 || 34; }
@@ -3574,6 +3574,13 @@
       return { end, n, pts: Array.from({ length: 36 }, (_, i) => by.has(ymAdd(from, i)) ? median(by.get(ymAdd(from, i))) : null) }; };
     const sale = series(d, (D, add) => { const C = colsOf(D); (D.거래 || []).forEach(t => { if (!t[C.x] && !(C.g >= 0 && t[C.g]) && inA(t[C.a])) add(t[C.ym], t[C.p]); }); });
     const jeon = series(j, (D, add) => { const C = jcols98(D); (D.거래 || []).forEach(t => { if (isNew98(t, C) && inA(t[C.a])) add(t[C.ym], t[C.p]); }); });
+    // 시점별 적정가 = 계산기 상세 '시세 추이'의 적정가 선과 같은 computeSlot·같은 식(그 달 기준 시세 × 평균 매매 비율)
+    const end = sale.end || jeon.end || 0, months = end ? Array.from({ length: 36 }, (_, i) => ymAdd(end, i - 35)) : [];
+    const fairOf = (comp) => { try { const bench = getVirtualBenchmarkComplex(pickBenchGroupForTarget(stripPyeongSuffix(comp.name)).groupKey), r = computeSlot(bench, comp);
+      if (!r || r.error || r.avgSaleRatio == null) return null; return months.map(ym => { const b = bench.rowMap.get(ym); return b && b.saleMid != null ? b.saleMid * r.avgSaleRatio / 100 : null; }); } catch (e) { return null; } };
+    let fairS = null;
+    if (v && v.fair != null){ try { const e = seedEntryById(id), text = p === 25 ? seed25TextRT(id) : e && e.text, nm2 = e ? e.name + (p === 25 ? PYEONG25_SUFFIX : '') : '';
+        if (text){ const c = buildComplex(text, nm2, nm2); c._pyeong = p; fairS = fairOf(c); } } catch (e) {} }
     // 판정 칸 밖 평형 = 참고 적정가(작업227 계산 그대로, 금액만)
     let ref = null;
     if (!v && ar != null){
@@ -3582,11 +3589,13 @@
         if (z && typeof tpRefFair227 === 'function'){
           const name = tpNameK30(id, z), had = state.library.some(x => x.name === name);
           if (await tpEnsureK30(id, z)) ref = tpRefFair227(id, z, name);
+          if (ref && ref.fair){ const lib = state.library.find(x => x.name === name && x.text), e = seedEntryById(id);
+            if (lib && e){ const nm2 = stripPyeongSuffix(e.name) + '(대표' + z[0] + '평)', c = buildComplex(lib.text, nm2, nm2); c._noAdj227 = true; fairS = fairOf(c); } }
           if (!had) state.library = state.library.filter(x => x.name !== name);
         }
       } catch (e) { ref = null; }
     }
-    return { name: it.name, area: ar != null ? ar : null, p, v, ref, sale, jeon };
+    return { name: it.name, area: ar != null ? ar : null, p, v, ref, sale, jeon, months, fairS };
   }
   // 전세 거래 목록: 같은 평형 칸 전부(신규·갱신·구분없음), 갱신은 "갱신(종전 ○억 → ○억)", 임대 의심은 흐리게 + 표시
   function drawJList98(w, id, p, d, C){
