@@ -1,0 +1,64 @@
+/* 공사비 흐름 블록을 비례율 계산기 톤에 맞추는 덧입힘. widget.js는 새 판으로 통째 바뀌므로 디자인은 여기서만 고칩니다. */
+/* 그래프 색(SVG 속성으로 박힌 것)을 페이지 색으로 */
+html body #costTrend svg text{fill:var(--ink-muted)}
+html body #costTrend svg text.v{fill:var(--ink)}
+html body #costTrend svg line[stroke="#eceae4"]{stroke:var(--border)}
+html body #costTrend svg line.cur{stroke:var(--ink-faint)}
+html body #costTrend svg circle[stroke="#fff"]{stroke:var(--surface)}
+html body #costTrend svg circle[fill="#fff"]{fill:var(--surface)}
+html body #costTrend svg rect.bg[fill="#eef3fb"]{fill:var(--accent-soft)}
+html body #costTrend svg .tag rect{fill:var(--surface);stroke:var(--border-strong)}
+html body #costTrend .ln svg path[stroke="#2a78d6"]{stroke:var(--accent)}
+html body #costTrend .ln svg circle[fill="#2a78d6"]{fill:var(--accent)}
+html body #costTrend .yt tr[style*="238, 243, 251"]{background:var(--accent-soft)!important}
+
+/* 표: 카드 안 다른 표처럼 아래 줄만 */
+html body #costTrend table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+html body #costTrend th,html body #costTrend td{border:0;border-bottom:1px solid var(--border);padding:6px 6px;text-align:left}
+html body #costTrend th{color:var(--ink-muted);font-weight:500;font-size:12px}
+html body #costTrend .tb td:nth-child(2){text-align:right}
+html body #costTrend .yt th:not(:first-child){text-align:right}
+/* 그래프 안내 줄: 페이지의 설명 단추(.tip 동그라미) 모양이 옮겨붙지 않게 */
+html body #costTrend .s.tip{display:block;width:auto;height:auto;margin:4px 0;padding:0;border:0;border-radius:0;background:none;color:var(--ink-muted);font:inherit;font-size:12px;line-height:1.55;cursor:auto;user-select:auto}
+html body #costTrend a{color:var(--accent);font-weight:600;text-decoration:none}
+html body #costTrend a:hover{text-decoration:underline}
+
+/* 단추: 고르는 단추 묶음 = 페이지의 .seg */
+html body #costTrend .row:has(>.fb){display:inline-flex;flex-wrap:wrap;gap:0;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;max-width:100%}
+html body #costTrend button.fb{height:32px;padding:0 12px;border:0;border-right:1px solid var(--border-strong);border-radius:0;background:var(--surface-alt);color:var(--ink-muted);font-size:12.5px;font-weight:600}
+html body #costTrend button.fb:last-child{border-right:0}
+html body #costTrend button.fb.on{background:var(--accent);color:var(--accent-ink)}
+html body #costTrend button:focus-visible,html body #costTrend input:focus-visible,html body #costTrend select:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+html body #costTrend button.go{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink);border-radius:8px;font-size:13px;font-weight:700;height:36px;padding:0 14px}
+html body #costTrend input,html body #costTrend select{border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-alt);color:var(--ink);height:36px;padding:0 10px;font-size:13px}
+html body #costTrend label{color:var(--ink-muted);font-size:12px;gap:4px;margin:0}
+
+html body #costTrend {font-family:var(--font-body);font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin:10px 0 0;word-break:keep-all}
+html body #costTrend h4{font-family:var(--font-display);font-size:15px;font-weight:700;margin:0 0 8px}
+html body #costTrend h5{font-family:var(--font-display);font-size:13px;font-weight:700;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--border)}
+html body #costTrend h4+h5{border-top:0;padding-top:0;margin-top:0}
+html body #costTrend .s{color:var(--ink-muted);font-size:12px}
+html body #costTrend .out{font-size:14px}
+html body #costTrend svg text{font-size:12px}
+
+@media (max-width:600px){
+  html body #costTrend .s,html body #costTrend .s.tip,html body #costTrend .lg span,html body #costTrend table,html body #costTrend th,html body #costTrend td,html body #costTrend td .s,html body #costTrend label,html body #costTrend input,html body #costTrend select,html body #costTrend button.fb,html body #costTrend button.go{font-size:13px}
+  html body #costTrend .row:has(>.fb){display:flex}
+  html body #costTrend button.fb{height:auto;min-height:44px;flex:1 1 auto;padding:0 8px}
+  html body #costTrend input,html body #costTrend select,html body #costTrend button.go{height:44px}
+  html body #costTrend button.go{width:100%}
+  html body #costTrend th,html body #costTrend td{padding:7px 4px}
+  html body #costTrend .ln svg text[text-anchor="middle"]{transform:translateY(6px)}
+  html body #costTrend .ln svg{margin-bottom:6px}
+  /* 표는 옆으로 밀어 보는 상자 안에 */
+  html body #costTrend .ysel{overflow-x:auto}
+  html body #costTrend table.yt{display:block;overflow-x:auto}
+  html body #costTrend table.yt tbody{display:table;width:100%}
+  /* 연도를 눌렀을 때 뜨는 액수 상자: 글씨가 커진 만큼 넓게 */
+  html body #costTrend svg .tag rect{width:200px}
+  html body #costTrend svg .tag text[text-anchor="end"]{transform:translateX(50px)}
+
+  /* 390폭: 안여백을 줄여 그래프 글씨가 13px이 되게 */
+  html body #costTrend {padding:12px 8px}
+  html body #costTrend svg text{font-size:15px}
+}
