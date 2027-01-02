@@ -45,20 +45,19 @@ function regionSec(){
  let g=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="서울, 경기·인천, 지방의 연도별 평당공사비 2019~2026">`;
  for(let t=400;t<=1000;t+=200) g+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#eceae4"/><text x="${L-4}" y="${y(t)+4}" text-anchor="end">${t}</text>`;
  g+=YR.map((yy,i)=>`<rect class="bg" data-y="${yy}" x="${x(i)-sw/2+1}" y="2" width="${sw-2}" height="${h-4}" rx="6" fill="transparent"/><text x="${x(i)}" y="${h-6}" text-anchor="middle">${yy.slice(2)}년</text>`).join('');
- if(av) g+=`<path d="${av.map((p,i)=>(i?'L':'M')+x(YR.indexOf(p[0]))+' '+y(p[1])).join('')}" fill="none" stroke="#9a978f" stroke-width="1.5" stroke-dasharray="4 3"/>`;
  // 끝 숫자가 겹치지 않게 12px 이상 띄움
  const ends=REG.map((r,j)=>{const k=YR.filter(yy=>S[r][yy]).pop(); return {j,y:y(S[r][k][0])+4};}).sort((a,b)=>a.y-b.y), ly=[];
  ends.forEach((e,i)=>{ly[e.j]=i?Math.max(e.y,ly[ends[i-1].j]+12):e.y;});
  REG.forEach((r,j)=>{ const p=YR.map((yy,i)=>S[r][yy]&&[i,...S[r][yy]]).filter(Boolean);
   g+=`<path d="${p.map((q,k)=>(k?'L':'M')+x(q[0])+' '+y(q[1])).join('')}" fill="none" stroke="${COL[j]}" stroke-width="2"/>`;
-  g+=p.map(q=>{const thin=q[2]<3||q[3]; return `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="4" fill="${thin?'#fff':COL[j]}" stroke="${thin?COL[j]:'#fff'}" stroke-width="2"/>`;}).join('');
+  g+=p.map(q=>{const thin=q[2]!==null&&(q[2]<3||q[3]); return `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="4" fill="${thin?'#fff':COL[j]}" stroke="${thin?COL[j]:'#fff'}" stroke-width="2"/>`;}).join('');
   const e=p[p.length-1]; g+=`<text class="v" x="${x(e[0])+8}" y="${ly[j]}">${e[1]}</text>`; });
  g+=YR.map((yy,i)=>`<rect class="yr" data-y="${yy}" role="button" tabindex="0" aria-label="${yy}년 보기" x="${x(i)-sw/2}" y="0" width="${sw}" height="${h}" fill="transparent" style="cursor:pointer"/>`).join('');
- const cell=(r,yy)=>{const v=S[r][yy]; return v?`${v[0]} <span class="s">(${v[1]}${v[3-1]?'·예정':''})</span>`:'<span class="s">없음</span>';};
- return `<h5>지역별 평당공사비 (연도별 중앙값, 만원)</h5><div class="lg">${REG.map((r,j)=>`<span><i style="background:${COL[j]}"></i>${r}</span>`).join('')}${av?'<span><i style="background:#9a978f"></i>서울 연구원 평균(점선)</span>':''}</div><div class="sy">${g}</svg></div>
-<div class="s">연도를 누르면 그해 서울 준공 단지와 계약 사업장이 나와요. 빈 점은 사업장이 3곳 미만이거나 예정가만 있는 해라 참고만 하세요.</div><div class="ysel"></div>
+ const cell=(r,yy)=>{const v=S[r][yy]; return v?`${v[0]} <span class="s">(${v[1]===null?'연구원':v[1]+(v[2]?'·예정':'')})</span>`:'<span class="s">없음</span>';};
+ return `<h5>지역별 평당공사비 (연도별, 만원)</h5><div class="lg">${REG.map((r,j)=>`<span><i style="background:${COL[j]}"></i>${r}</span>`).join('')}</div><div class="sy">${g}</svg></div>
+<div class="s">연도를 누르면 그해 서울 준공 단지와 계약 사업장이 나와요. 서울 2019~2025년은 주거환경연구원 평균(기사 인용)이고, 나머지는 모은 사업장의 중앙값이에요. 빈 점은 3곳 미만이거나 예정가만 있는 해라 참고만 하세요.</div><div class="s">2026년 서울 값은 모은 사업장 9곳의 중앙값이라 2025년(연구원 평균)보다 낮아 보여도 공사비가 내렸다는 뜻은 아니에요.</div><div class="ysel"></div>
 <table class="tb yt" style="margin-top:8px"><tr><th>연도</th>${REG.map(r=>`<th>${r}</th>`).join('')}</tr>${YR.slice().reverse().map(yy=>`<tr data-y="${yy}"><td>${yy}</td>${REG.map(r=>`<td style="text-align:right">${cell(r,yy)}</td>`).join('')}</tr>`).join('')}</table>
-<div class="s">괄호는 사업장 수예요.</div>`;
+<div class="s">괄호는 사업장 수예요. '연구원'은 주거환경연구원 평균이에요.</div>`;
 }
 function pickYear(yy){
  const svg=root.querySelector('.sy svg'), old=svg.querySelector('.tag'); if(old) old.remove();
@@ -69,7 +68,7 @@ function pickYear(yy){
  REG.forEach((r,j)=>{const v=D.series[r][yy], Y=35+j*15;
   tag.appendChild(el('circle',{cx:L+15,cy:Y-4,r:4,fill:COL[j]}));
   tag.appendChild(el('text',{x:L+24,y:Y,class:'v'},r+' '+(v?v[0]+'만원':'자료 없음')));
-  if(v) tag.appendChild(el('text',{x:L+148,y:Y,'text-anchor':'end'},v[1]+'곳'));});
+  if(v) tag.appendChild(el('text',{x:L+148,y:Y,'text-anchor':'end'},v[1]===null?'연구원':v[1]+'곳'));});
  svg.appendChild(tag);
  const av=D.seoul&&D.seoul.avg.find(p=>p[0]===yy), r=D.reps[yy]||[];
  root.querySelectorAll('.sy .bg').forEach(b=>b.setAttribute('fill',b.dataset.y===yy?'#eef3fb':'transparent'));
