@@ -158,13 +158,17 @@ def cards(D, per, qs):
     json.dump({'g': G, 'c': C}, open(os.path.join(HERE, 'flow_c_l1231.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('cards', len(G), len(C))
 
-def main():
-    D = load()
+def groups(D):
     # 작업197x(12-31 대표님): 개봉·고척의 남·북은 1호선(경인선) 선로 위·아래 단지를 따로 셈(지도 선로 기준, 남 9 · 북 나머지). 화살표 계산(ev)에는 넣지 않음
     D['grp']['X:개봉남'] = ['개봉동아이파크', '개봉이편하우스5단지', '두산-구로구', '삼환-구로구', '현대-구로구', '현대홈타운2단지', '영화아이닉스_13745', '개봉동대상_851', '개봉동-삼호_840']
     D['grp']['X:개봉북'] = [i for i in D['grp']['M:개봉·고척'] if i not in D['grp']['X:개봉남']]
     SD = songdo(D)
     for key, nm, ids, _, _ in SD: D['grp'][key] = ids
+    return SD
+
+def main():
+    D = load()
+    SD = groups(D)
     per = {i: quarterly(r) for i, r in D['raw'].items()}
     qs = [q for q in QS if q >= FIRST]
     dong = {}
