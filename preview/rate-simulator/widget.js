@@ -46,10 +46,13 @@ function regionSec(){
  for(let t=400;t<=1000;t+=200) g+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#eceae4"/><text x="${L-4}" y="${y(t)+4}" text-anchor="end">${t}</text>`;
  g+=YR.map((yy,i)=>`<rect class="bg" data-y="${yy}" x="${x(i)-sw/2+1}" y="2" width="${sw-2}" height="${h-4}" rx="6" fill="transparent"/><text x="${x(i)}" y="${h-6}" text-anchor="middle">${yy.slice(2)}년</text>`).join('');
  if(av) g+=`<path d="${av.map((p,i)=>(i?'L':'M')+x(YR.indexOf(p[0]))+' '+y(p[1])).join('')}" fill="none" stroke="#9a978f" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ // 끝 숫자가 겹치지 않게 12px 이상 띄움
+ const ends=REG.map((r,j)=>{const k=YR.filter(yy=>S[r][yy]).pop(); return {j,y:y(S[r][k][0])+4};}).sort((a,b)=>a.y-b.y), ly=[];
+ ends.forEach((e,i)=>{ly[e.j]=i?Math.max(e.y,ly[ends[i-1].j]+12):e.y;});
  REG.forEach((r,j)=>{ const p=YR.map((yy,i)=>S[r][yy]&&[i,...S[r][yy]]).filter(Boolean);
   g+=`<path d="${p.map((q,k)=>(k?'L':'M')+x(q[0])+' '+y(q[1])).join('')}" fill="none" stroke="${COL[j]}" stroke-width="2"/>`;
   g+=p.map(q=>{const thin=q[2]<3||q[3]; return `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="4" fill="${thin?'#fff':COL[j]}" stroke="${thin?COL[j]:'#fff'}" stroke-width="2"/>`;}).join('');
-  const e=p[p.length-1]; g+=`<text class="v" x="${x(e[0])+8}" y="${y(e[1])+4}">${e[1]}</text>`; });
+  const e=p[p.length-1]; g+=`<text class="v" x="${x(e[0])+8}" y="${ly[j]}">${e[1]}</text>`; });
  g+=YR.map((yy,i)=>`<rect class="yr" data-y="${yy}" role="button" tabindex="0" aria-label="${yy}년 보기" x="${x(i)-sw/2}" y="0" width="${sw}" height="${h}" fill="transparent" style="cursor:pointer"/>`).join('');
  const cell=(r,yy)=>{const v=S[r][yy]; return v?`${v[0]} <span class="s">(${v[1]}${v[3-1]?'·예정':''})</span>`:'<span class="s">없음</span>';};
  return `<h5>지역별 평당공사비 (연도별 중앙값, 만원)</h5><div class="lg">${REG.map((r,j)=>`<span><i style="background:${COL[j]}"></i>${r}</span>`).join('')}${av?'<span><i style="background:#9a978f"></i>서울 연구원 평균(점선)</span>':''}</div><div class="sy">${g}</svg></div>
@@ -58,6 +61,16 @@ function regionSec(){
 <div class="s">괄호는 사업장 수예요.</div>`;
 }
 function pickYear(yy){
+ const svg=root.querySelector('.sy svg'), old=svg.querySelector('.tag'); if(old) old.remove();
+ const NS='http://www.w3.org/2000/svg', el=(n,at,t)=>{const e=document.createElementNS(NS,n); for(const k in at) e.setAttribute(k,at[k]); if(t) e.textContent=t; return e;};
+ const tag=el('g',{class:'tag','pointer-events':'none'});
+ tag.appendChild(el('rect',{x:L+4,y:4,width:150,height:70,rx:6,fill:'#fff',stroke:'#cfccc4'}));
+ tag.appendChild(el('text',{x:L+12,y:19,class:'v'},yy+'년 평당공사비'));
+ REG.forEach((r,j)=>{const v=D.series[r][yy], Y=35+j*15;
+  tag.appendChild(el('circle',{cx:L+15,cy:Y-4,r:4,fill:COL[j]}));
+  tag.appendChild(el('text',{x:L+24,y:Y,class:'v'},r+' '+(v?v[0]+'만원':'자료 없음')));
+  if(v) tag.appendChild(el('text',{x:L+148,y:Y,'text-anchor':'end'},v[1]+'곳'));});
+ svg.appendChild(tag);
  const av=D.seoul&&D.seoul.avg.find(p=>p[0]===yy), r=D.reps[yy]||[];
  root.querySelectorAll('.sy .bg').forEach(b=>b.setAttribute('fill',b.dataset.y===yy?'#eef3fb':'transparent'));
  root.querySelectorAll('.yt tr[data-y]').forEach(t=>t.style.background=t.dataset.y===yy?'#eef3fb':'');
