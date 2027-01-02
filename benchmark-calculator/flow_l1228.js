@@ -152,6 +152,20 @@
   .fx-bar .nav .go{min-width:112px;background:#1E3A8A;color:#fff;font-size:15px}.fx-bar .nav button:disabled{opacity:.35;cursor:default}
   .fx-dn{font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif;font-weight:700;color:#5F1010;text-align:center;white-space:nowrap;letter-spacing:-.3px;pointer-events:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
   .fx-dn{pointer-events:auto;cursor:default}
+  .fx-mini{position:fixed;z-index:100001;width:296px;max-width:calc(100% - 12px);box-sizing:border-box;background:#fff;border:1.5px solid #0B1F4D;border-radius:10px;box-shadow:0 5px 18px rgba(15,23,42,.35);padding:7px 9px;color:#111827;text-align:left;font:600 11px/1.4 Pretendard,-apple-system,"Malgun Gothic",sans-serif}
+  .fx-mini[hidden]{display:none}.fx-mini .h{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding-right:46px}.fx-mini .h small{white-space:nowrap;color:#6B7280}
+  .fx-mini .cl,.fx-mini .if{position:absolute;top:3px;width:22px;height:22px;border:0;background:transparent;font-size:12.5px;color:#374151;cursor:pointer;padding:0}.fx-mini .cl{right:3px}.fx-mini .if{right:26px;font-size:14px}
+  .fx-mini .bdg{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.fx-mini .bdg .b{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}.fx-mini .bdg b{font-size:17px;font-weight:900;margin-left:2px}
+  .fx-mini .bdg .u{background:#E6F6EC;color:#14703F;border:1.5px solid #1E8E5A}.fx-mini .bdg .o{background:#FDECEC;color:#A82A2A;border:1.5px solid #C63F3F}.fx-mini .bdg .f{background:#0B1F4D;color:#fff;border:1.5px solid #0B1F4D}.fx-mini .bdg .z{background:#F3F4F6;color:#111827;border:1.5px solid #9CA3AF}
+  .fx-mini .sub{color:#6B7280;font-size:10.5px;margin-top:3px}
+  .fx-mini svg{display:block;width:100%;height:auto;margin-top:3px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.fx-mini .ax{display:flex;justify-content:space-between;font-size:9.5px;color:#9CA3AF}
+  .fx-mini .lg{display:flex;flex-wrap:wrap;gap:1px 8px;font-size:10px}.fx-mini .lg i{display:inline-block;width:11px;height:3px;vertical-align:middle;margin-right:3px}.fx-mini .lg i.d{height:0;border-top:2px dashed #C92A2A}.fx-mini .lg i.p{height:0;border-top:2px dotted #6B7280}
+  .fx-mini .rd{visibility:hidden;margin-top:3px;background:#F3F4F6;border-radius:6px;padding:3px 6px;font-size:10.5px;min-height:28px}.fx-mini .rd.on{visibility:visible}.fx-mini .rd small{color:#6B7280;font-weight:600}.fx-mini .rd .rg{border-top:1px dashed #D1D5DB;margin-top:3px;padding-top:3px}.fx-mini .rd b.u2{color:#C92A2A}.fx-mini .rd b.o{color:#1864AB}
+  .fx-mini .rd .nh{color:#C2410C}.fx-mini .rd .nh em{display:inline-block;font-style:normal;background:#E8590C;color:#fff;border-radius:50%;width:13px;height:13px;line-height:13px;text-align:center;font-size:9px}
+  .fx-mini .src{margin-top:4px;border-top:1px solid #E5E7EB;padding-top:4px;color:#6B7280;font-size:10px}.fx-mini .src[hidden]{display:none}
+  .fx-mini .no{color:#6B7280;padding:6px 0}.fx-mini .go{display:block;width:100%;margin-top:6px;padding:7px;border:0;border-radius:7px;background:#0B1F4D;color:#fff;font-weight:700}
+  button.fxu2[data-fxmi][aria-pressed="true"]{background:#0B1F4D;color:#fff;border-color:#0B1F4D}
+  #fxBar .r1 .mi{white-space:nowrap;border:1.5px solid #0B1F4D;border-radius:8px;background:#fff;color:#0B1F4D;font-weight:700;font-size:11.5px;padding:3px 7px;margin-right:6px;cursor:pointer}#fxBar .r1 .mi[aria-pressed="true"]{background:#0B1F4D;color:#fff}
   .fx-ccd{position:absolute;z-index:10000;width:min(330px,calc(100% - 16px));box-sizing:border-box;max-height:calc(100% - 16px);overflow:auto;background:#fff;border:1.5px solid #0B1F4D;border-radius:10px;box-shadow:0 4px 16px rgba(15,23,42,.3);padding:8px 11px;font:600 12px/1.5 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;color:#1F2937}.fx-ccd[hidden]{display:none}.fx-ccd .h{display:flex;gap:8px;align-items:baseline}.fx-ccd .h b{font-size:14px;color:#0B1F4D}.fx-ccd .h small{color:#6B7280}.fx-ccd .h button{margin-left:auto;border:0;background:none;font-size:15px;padding:2px 6px}.fx-ccd em{font-style:normal;font-weight:800;color:#A61E1E}.fx-ccd em.dn{color:#1864AB}.fx-ccd .n,.fx-more .n{font-size:10.5px;line-height:1.45;color:#6B7280;margin-top:2px}.fx-ccd .bt{display:flex;gap:6px;margin-top:6px}.fx-ccd .bt button{flex:1;border:1px solid #0B1F4D;background:#fff;color:#0B1F4D;border-radius:8px;padding:6px;font:700 12px inherit;cursor:pointer}.fx-ccd .bt .mo{background:#0B1F4D;color:#fff}.fx-ccd .fxr,.fx-more .fxr{text-align:left;padding:2px 5px;border-bottom:1px solid #EEF2F7}.fx-ccd .fxr.hi,.fx-more .fxr.hi{background:#FFE3E3;border-radius:5px}.fxr .t{display:flex;gap:8px;justify-content:space-between;align-items:baseline}.fxr .t small{color:#6B7280;font-size:10.5px}.fxr .t i{font-style:normal;font-weight:800;color:#C92A2A;margin-left:3px}.fxr .p{font-size:11.5px;color:#374151;white-space:nowrap}
   .fx-more{position:fixed;z-index:100000;text-align:left;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 16px));max-height:min(640px,calc(100% - 24px));display:flex;flex-direction:column;box-sizing:border-box;background:#fff;border:1.5px solid #0B1F4D;border-radius:12px;box-shadow:0 8px 32px rgba(15,23,42,.4);padding:10px 12px;font:600 12.5px/1.5 "Pretendard",-apple-system,"Malgun Gothic",sans-serif;color:#1F2937}.fx-more[hidden]{display:none}.fx-more .h{display:flex;gap:8px;align-items:baseline}.fx-more .h b{font-size:15px;color:#0B1F4D}.fx-more .h small{color:#6B7280}.fx-more .h button{margin-left:auto;border:0;background:none;font-size:18px;padding:4px 10px;cursor:pointer}.fx-more .ls{overflow-y:auto;min-height:0;flex:1 1 auto;margin:4px 0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.fx-more .no{display:flex;gap:6px;align-items:flex-start}.fx-more .no u{text-decoration:none;width:18px;flex:none;text-align:right;color:#6B7280;padding-top:2px}.fx-more .no .fxr{flex:1;min-width:0}.fx-more em,.fxr em{font-style:normal;font-weight:800;color:#A61E1E}.fx-more em.dn,.fxr em.dn{color:#1864AB}
   @media(max-width:767px){.fx-more{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:82vh;border-radius:14px 14px 0 0}}
@@ -301,7 +315,9 @@
 
   // ---------- ② 보조 꼬리표 ----------
   const gapOf = (f) => (f && f.fair > 0 && f.cur != null) ? (f.cur - f.fair) / f.fair : null;
-  function judgeTxt(f){ const g = gapOf(f); if (f.badge === '저평가' && g != null) return '저평가 ' + pct(g) + '%'; if (f.badge === '고평가' && g != null) return '고평가 ' + pct(g) + '%'; return f.badge || ''; }
+  // 화면에 보이는 % = 계산기 결론 문장·그래프와 같은 기준(1-2 대표님: 지금 가격 대비로 통일): 낮으면 현재가 대비, 높으면 적정가 대비. 분류·순위는 gapOf 그대로
+  const showPct = (f) => Math.abs(Math.round((f.cur - f.fair) / (f.cur < f.fair ? f.cur : f.fair) * 100));
+  function judgeTxt(f){ const g = gapOf(f); if (f.badge === '저평가' && g != null) return '저평가 ' + showPct(f) + '%'; if (f.badge === '고평가' && g != null) return '고평가 ' + showPct(f) + '%'; return f.badge || ''; }
   function seedRow(it, f){   // 그 평형 KB 최근 줄 [매매 일반, 전세 일반]
     const k = it.id + '|' + f.p; if (st.sr.has(k)) return st.sr.get(k);
     let out = null;
@@ -359,7 +375,7 @@
     const pre2 = pre.replace(/<svg class="fx([ms])/g, `<svg data-fxid="${esc(it.id)}" class="fx$1`);
     const jt = judgeTxt(f), mt = m ? ((m.k === 'g' ? '구 대장 ' + m.n + '위' + (m.s ? ' · ' + (m.zn || '동네') + ' 대장 ' + m.s + '위' : '') : (m.zn ? m.zn + ' ' : '생활권 ') + '대장 ' + m.n + '위') + ((RULES[st.rule] || {}).d7 ? '' : '(' + st.rule + ')')) : '';
     const rc = m && m.k === 'g' && (RULES[st.rule] || {}).d7 ? recTxt(it) : null;
-    return { pre: pre2, lab: rc ? `<em class="fxrc" style="color:${rc[1]}">${esc(rc[0])}</em>` : '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
+    return { pre: pre2, lab: rc ? `<em class="fxrc" style="color:${rc[1]}">${esc(rc[0])}</em>` : '', sty: '', cls: (m ? ' fxmd' : '') + (sNo(it) ? ' fxdim' : ''), tip: miOn() ? mt : null, title: [jt && f.fair ? jt + ' · 적정가 ' + eokS(f.fair) : jt, mt].filter(Boolean).join(' · ') };
   }
   function box(it, f, detail){ return tagOf(it, f, !!medalOf(it)) ? [8, 9] : [0, 0]; }
   function order(list){   // 메달 단지가 먼저 자리를 잡음 + 화면 안 '저평가 폭 큰 단지 KEY_MAX곳'을 고름
@@ -471,7 +487,7 @@
   // ---------- 분양 단지: bunyang_l1229.js(작업162) ----------
   const BUN_JS = 'bunyang_l1229.js?v=1230a'; let BUN = null;
   function drawBun(){ if (BUN) BUN.draw(); }
-  const LA_JS = 'lifearea_l1229.js?v=1231y'; let LA = null;   // [생활권 보기]
+  const LA_JS = 'lifearea_l1229.js?v=0102g'; let LA = null;   // [생활권 보기]
   function loadLa(){ const go = () => { LA = window.LIFEAREA_L1229.init(A, { medals: () => (st.d7 && st.d7.m) || {}, medal: (n) => medalSvg(n, true), hideCard: () => hideCard(true), entered: () => { if (F.on) setFlow(false); if (BUN) BUN.close(); } }); window.CALC_MAP_L84.life = LA; };
     if (window.LIFEAREA_L1229) return go(); const el = document.createElement('script'); el.src = LA_JS; el.onload = go; document.head.appendChild(el); }
   const laOn = () => !!(LA && LA.on);
@@ -733,7 +749,7 @@
     if (innerWidth < 768){ const part = Math.max(...nm.split(/(?<=·)|(?=\()/).map(x => textW(x, 10))); return Math.round(Math.max(base * .76 * big, part + 16)); }
     return Math.round(Math.max(base * big, textW(nm, nm.length > 6 ? 11 : 12) + 16, textW(t2, 10) + 14));
   }
-  function hideCircle(){ clearTimeout(F.ccT); const c = A.mapEl.querySelector('#fxCc'); if (c) c.hidden = true; F.ccOn = null; }
+  function hideCircle(){ clearTimeout(F.aT); clearTimeout(F.ccT); const c = A.mapEl.querySelector('#fxCc'); if (c && !c.hidden){ if (miSrc && c.contains(miSrc)) miHide(); c.hidden = true; } F.ccOn = null; }
   const hideSoon = () => { clearTimeout(F.ccT); F.ccT = setTimeout(hideCircle, 450); };   // PC: 카드 안 '더 보기'로 옮겨 갈 시간
   // ---- 작업197t(12-31 대표님): 단지 줄 = 대표 전용면적의 '전 가격(시기) → 후 가격(시기)'와 그 두 가격의 오름폭 ----
   const qiOf = (q) => (Math.floor(q / 10) - 2006) * 4 + q % 10 - 1, qiTx = (j) => String(2006 + Math.floor(j / 4)).slice(2) + '.' + (j % 4 + 1) + 'Q';
@@ -746,18 +762,188 @@
     if (o.a != null && o.b != null) o.r = Math.round((o.a / o.b - 1) * 100);
     return o;
   }
-  const cRow = (o) => `<div class="fxr${o.nw ? ' hi' : ''}"><div class="t"><span>${esc(o.nm)} <small>${o.ar}㎡</small>${o.nw ? '<i>(신)</i>' : ''}</span>${o.r == null ? '' : `<em class="${o.r < 0 ? 'dn' : ''}">${sg(o.r)}</em>`}</div>`
+  // ---- 작업0102: 단지에 올리면(폰은 누르면) 최근 3년 매매·전세·적정가 작은 그래프. 위에서 움직이면 그 달 값, 눌러 끌면 구간 상승률. [그래프] 단추로 끔 ----
+  const MI_KEY = 'fxMini_l0102', CID_URL = DIR + 'flow_cid_l0102.json?v=0102b';
+  const miOn = () => { try { return localStorage.getItem(MI_KEY) !== '0'; } catch (e) { return true; } };
+  let miSeq = 0, miCid = null, miT = 0, miC = 0, miKey = '', miDrag = false, miSrc = null;
+  const miCids = () => miCid || (miCid = fetch(CID_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => { miCid = null; return null; }));
+  function miHide(){ miSeq++; miKey = ''; miDrag = false; clearTimeout(miT); clearTimeout(miC); const t = document.getElementById('fxMini'); if (t) t.hidden = true; }
+  // 조금 늦게 닫기: 커서가 그래프 말풍선으로 옮겨 갈 시간
+  const miSoon = () => { clearTimeout(miT); clearTimeout(miC); miC = setTimeout(() => { if (!miDrag) miHide(); }, 380); };
+  const miShown = () => { const t = document.getElementById('fxMini'); return !!(t && !t.hidden); };
+  const MW = 284, MH = 110;
+  const miX = (i) => 4 + i * (MW - 8) / 35;
+  const miYm = (o, i) => { const m = o.months[i]; return m ? String(m).slice(2, 4) + '.' + String(m).slice(4) : ''; };
+  // 그 달 값, 없으면 가장 가까운 앞 달(앞에 없으면 뒤 달)
+  const miAt = (pts, i) => { for (let k = i; k >= 0; k--) if (pts[k] != null) return [pts[k], k]; for (let k = i + 1; k < pts.length; k++) if (pts[k] != null) return [pts[k], k]; return null; };
+  const miYmS = (m) => m ? String(m).slice(2, 4) + '.' + String(m).slice(4) : '';
+  function miSvg(o){
+    const news = o.news || [], vals = o.sale.pts.concat(o.jeon.pts, o.fairS || [], news.map(n => n.price), o.peak ? [o.peak.price] : []).filter(x => x != null); let lo = Math.min(...vals), hi = Math.max(...vals);
+    const pad = (hi - lo) * .14 || hi * .05 || 1; lo -= pad; hi += pad;
+    const Y = (v) => 4 + (hi - v) * (MH - 8) / (hi - lo);
+    const line = (pts, col, dash, dots) => { const a = (pts || []).map((v, i) => v == null ? null : [miX(i), Y(v)]).filter(Boolean);   // 거래 없는 달은 건너 잇고, 거래 있는 달은 점
+      return a.length ? `<polyline points="${a.map(q => q.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="1.6"${dash ? ' stroke-dasharray="5 4"' : ''}/>` + (dots ? a.map(q => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1.7" fill="${col}"/>`).join('') : '') : ''; };
+    // 전고점 = 회색 점선(적정가 빨강 점선과 구분). 라벨은 선 위(맨 위에 붙으면 선 아래)
+    let pk = '';
+    if (o.peak){ const y = Y(o.peak.price), ty = y < 15 ? y + 11 : y - 3;
+      pk = `<line class="pk" x1="0" x2="${MW}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#6B7280" stroke-width="1.2" stroke-dasharray="2 3"/><text x="4" y="${ty.toFixed(1)}" font-size="9.5" font-weight="700" fill="#4B5563" stroke="#fff" stroke-width="2.5" paint-order="stroke">전고점 ${A.fmt(o.peak.price)} (${miYmS(o.peak.ym)})</text>`; }
+    const nw = news.map(n => { const x = Math.max(7, Math.min(MW - 7, miX(n.i))), y = Math.max(7, Y(n.price) - 7); return `<g class="nw"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#E8590C" stroke="#fff"/><text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">신</text></g>`; }).join('');
+    return `<svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="최근 3년 매매·전세 실거래, 시점별 적정가, 전고점"><rect class="sh" x="0" y="0" width="0" height="${MH}" fill="#F59F00" fill-opacity=".18"/>${line(o.fairS, '#C92A2A', true, false)}${line(o.sale.pts, '#1E3A8A', false, true)}${line(o.jeon.pts, '#2B8A3E', false, true)}${pk}${nw}<line class="cx" x1="0" x2="0" y1="0" y2="${MH}" stroke="#111827" stroke-width="1" visibility="hidden"/></svg>`
+      + `<div class="ax"><span>${miYm(o, 0)}</span><span>${miYm(o, 35)}</span></div>`;
+  }
+  const miLast = (S) => { for (let i = S.pts.length - 1; i >= 0; i--) if (S.pts[i] != null) return S.pts[i]; return null; };
+  function miHtml(o){
+    const E = A.fmt, s = miLast(o.sale), j = miLast(o.jeon), few = o.sale.pts.filter(x => x != null).length < 3, v = o.v;
+    let h = `<div class="h"><b>${esc(o.name)}</b><small>${o.area != null ? '전용 ' + o.area + '㎡' : o.p + '평 칸'}</small></div>`;
+    // 위쪽 큰 배지: 저평가율(초록)·고평가율(빨강)·적정가
+    if (v && v.fair != null && v.fair > 0 && v.cur != null){ const g = Math.round((v.cur - v.fair) / (v.cur < v.fair ? v.cur : v.fair) * 100);   // 계산기 결론 문장과 같은 %: 낮으면 현재가 기준, 높으면 적정가 기준
+      h += `<div class="bdg"><span class="b ${g < 0 ? 'u' : g > 0 ? 'o' : 'z'}">${g < 0 ? `저평가 <b>${-g}%</b>` : g > 0 ? `고평가 <b>${g}%</b>` : '<b>현재가 = 적정가</b>'}</span><span class="b f">적정가 <b>${E(v.fair)}</b></span></div>`
+        + `<div class="sub">현재가(KB) ${E(v.cur)}${v.p === 25 ? ' · 25평' : ''}${v.badge ? ' · 판정 ' + esc(v.badge) : ''}</div>`; }
+    else h += '<div class="sub">적정가 없음</div>';
+    if (few) h += '<div class="no">거래가 적어 그래프 없음</div>';
+    else h += miSvg(o) + `<div class="lg"><span><i style="background:#1E3A8A"></i>매매 ${E(s)}</span>${j == null ? '<span>전세 자료 없음</span>' : `<span><i style="background:#2B8A3E"></i>전세 ${E(j)}</span>`}${o.fairS ? '<span><i class="d"></i>적정가</span>' : ''}${o.peak ? '<span><i class="p"></i>전고점</span>' : ''}</div>`
+      + '<div class="rd" aria-live="polite"></div>';
+    return h + '<div class="src" hidden>매매·전세 = 국토교통부 실거래(월별 중앙값, 직거래·취소 제외)<br>적정가 = 계산기 값(시점별)<br>저평가율은 현재가 대비, 고평가율은 적정가 대비<br>전고점 = 2021~22년 실거래 최고<br>신 = 2006년부터 그 거래 전까지 같은 전용면적 최고가를 넘은 거래</div>';
+  }
+  // 이름 말풍선(검은 이름표): 그래프를 켰을 때는 저평가율·적정가 대신 최근 실거래 · 전세가율·갭 · 가까운 역
+  function miName(box, o){
+    const n = box && box.querySelector('.nmt'); if (!n) return; n.querySelectorAll('.mx').forEach(e => e.remove());
+    const E = A.fmt, s = miLast(o.sale), j = miLast(o.jeon), L = [];
+    if (o.last) L.push(`최근 실거래 ${E(o.last.price)} (${miYmS(o.last.ym)}.${o.last.d})`);
+    if (s != null && j != null) L.push(`전세가율 ${Math.round(j / s * 100)}% · 갭 ${s >= j ? E(s - j) : '없음'}`);
+    if (o.station) L.push(`${esc(o.station.name.replace(/역?$/, '역'))} 걸어서 약 ${o.station.min}분`);
+    n.insertAdjacentHTML('beforeend', L.map(x => `<span class="n2 mx">${x}</span>`).join(''));
+  }
+  // 그래프 안 손동작: 올리면(훑으면) 세로선과 그 달 값, 누른 채 끌면 구간
+  function miWireSvg(t, o){
+    const svg = t.querySelector('svg'); if (!svg) return; const E = A.fmt, cx = svg.querySelector('.cx'), sh = svg.querySelector('.sh'), rd = t.querySelector('.rd');
+    let a = null, b = null;
+    const idx = (e) => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * MW; return Math.max(0, Math.min(35, Math.round((x - 4) / (MW - 8) * 35))); };
+    const val = (pts, i) => { const q = miAt(pts, i); return q ? E(q[0]) + (q[1] !== i ? ` <small>(${miYm(o, q[1])})</small>` : '') : '없음'; };
+    const pct = (pts) => { const p = miAt(pts, Math.min(a, b)), q = miAt(pts, Math.max(a, b)); if (!p || !q) return '—'; const r = Math.round((q[0] / p[0] - 1) * 100); return `<b class="${r < 0 ? 'o' : 'u2'}">${sg(r)}</b>`; };
+    const point = (i) => { cx.setAttribute('x1', miX(i)); cx.setAttribute('x2', miX(i)); cx.setAttribute('visibility', 'visible');
+      const s = miAt(o.sale.pts, i), j = miAt(o.jeon.pts, i), f = o.fairS ? o.fairS[i] : null;
+      let h = `<div><b>${miYm(o, i)}</b> 매매 ${val(o.sale.pts, i)} · 전세 ${val(o.jeon.pts, i)}</div><div>전세가율 ${s && j ? Math.round(j[0] / s[0] * 100) + '%' : '—'} · 적정가 ${f == null ? '—' : E(f)}</div>`;
+      const nh = (o.news || []).find(n => n.i === i); if (nh) h += `<div class="nh"><em>신</em> 이 달 신고가 거래 ${E(nh.price)}</div>`;
+      if (a != null && b != null && a !== b) h += `<div class="rg">${miYm(o, Math.min(a, b))} → ${miYm(o, Math.max(a, b))} (${Math.abs(b - a)}개월) 매매 ${pct(o.sale.pts)} · 전세 ${pct(o.jeon.pts)}</div>`;
+      rd.innerHTML = h; rd.classList.add('on'); };
+    const shade = () => { const x = a == null || b == null ? 0 : miX(Math.min(a, b)), w = a == null || b == null ? 0 : miX(Math.max(a, b)) - x; sh.setAttribute('x', x); sh.setAttribute('width', w); };
+    svg.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); miDrag = true; a = b = idx(e); shade(); point(a); try { svg.setPointerCapture(e.pointerId); } catch (er) {} });
+    svg.addEventListener('pointermove', (e) => { e.stopPropagation(); const i = idx(e); if (miDrag) { b = i; shade(); } point(i); });
+    const up = () => { miDrag = false; };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    ['touchstart', 'touchmove'].forEach(n => svg.addEventListener(n, (e) => { e.preventDefault(); e.stopPropagation(); }, { passive: false }));
+  }
+  function miShow(id, ar, p0, rect, openIt, nm, anchor){
+    if (!miOn() || !A.mini) return; clearTimeout(miC);
+    const key = id + '|' + ar + '|' + p0; if (miKey === key && miShown()) return; const seq = ++miSeq; miKey = key; miDrag = false;
+    let t = document.getElementById('fxMini');
+    if (!t){ document.body.insertAdjacentHTML('beforeend', '<div class="fx-mini" id="fxMini" role="dialog" aria-label="단지 작은 그래프" hidden></div>'); t = document.getElementById('fxMini'); shield(t);
+      t.addEventListener('mouseenter', () => { clearTimeout(miC); clearTimeout(miT); clearTimeout(F.ccT); clearTimeout(F.aT); });
+      t.addEventListener('mouseleave', () => { if (innerWidth < 768 || miDrag) return; miSoon(); const c = A.mapEl.querySelector('#fxCc'); if (c && !c.hidden) hideSoon(); }); }
+    const place = () => { const w = t.offsetWidth, h = t.offsetHeight, W = innerWidth, H = innerHeight, cx = (v, m) => Math.max(6, Math.min(m - 6, v));
+      let x, y;
+      if (!anchor){   // 카드 줄: 줄 옆(자리가 없으면 위·아래)
+        x = rect.right + 6; y = rect.top + rect.height / 2 - h / 2;
+        if (x + w > W - 6) x = rect.left - w - 6;
+        if (x < 6){ x = cx(rect.left + rect.width / 2 - w / 2, W - w); y = rect.top - h - 8; if (y < 6) y = rect.bottom + 8; }
+        y = cx(y, H - h);
+      } else {
+        // 지도 핀: 핀(아래 7px 꼭지 포함)과 검은 이름표·메달 창을 가리지 않는 자리
+        const boxes = [{ l: rect.left - 4, t: rect.top - 14, r: rect.right + 8, b: rect.bottom + 10 }];
+        [anchor.querySelector('.nmt'), A.mapEl.querySelector('#fxCard:not([hidden])')].forEach(e => { const r = e && e.getBoundingClientRect(); if (r && r.width) boxes.push({ l: r.left, t: r.top, r: r.right, b: r.bottom }); });
+        const u = boxes.reduce((a, b) => ({ l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) }));
+        const mx = rect.left + rect.width / 2, over = (p) => boxes.reduce((n, b) => n + Math.max(0, Math.min(p[0] + w, b.r) - Math.max(p[0], b.l)) * Math.max(0, Math.min(p[1] + h, b.b) - Math.max(p[1], b.t)), 0);
+        const C = [[cx(mx - w / 2, W - w), u.b + 4], [u.r + 6, cx(rect.top - 20, H - h)], [u.l - w - 6, cx(rect.top - 20, H - h)], [cx(mx - w / 2, W - w), u.t - h - 6]];
+        const fit = (p) => p[0] >= 4 && p[1] >= 4 && p[0] + w <= W - 4 && p[1] + h <= H - 4;
+        const best = C.find(p => fit(p) && !over(p)) || C.map(p => [cx(p[0], W - w), cx(p[1], H - h)]).sort((a, b) => over(a) - over(b))[0];
+        x = best[0]; y = best[1];
+      }
+      t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px'; };
+    const X = '<button type="button" class="cl" aria-label="닫기">✕</button>', wireX = () => { t.querySelector('.cl').onclick = miHide; };
+    t.innerHTML = X + '<div class="no">불러오는 중…</div>'; wireX(); t.hidden = false; place();
+    A.mini(id, ar, p0, nm).then(o => {
+      if (seq !== miSeq) return; if (!o){ miHide(); return; }
+      if (anchor) miName(anchor, o);   // 이름표를 먼저 채우고(높이가 늘어남) 자리를 잡음
+      t.innerHTML = X + '<button type="button" class="if" aria-label="자료 설명" aria-expanded="false">ⓘ</button>' + miHtml(o) + (openIt ? '<button type="button" class="go">단지 상세 보기</button>' : ''); wireX(); miInfo(t); miWireSvg(t, o); place();
+      window.CALC_MAP_L84.mini = o;
+      if (openIt) t.querySelector('.go').onclick = () => { miHide(); openIt(); };
+    }).catch(() => { if (seq === miSeq){ t.innerHTML = X + '<div class="no">자료를 못 받았어요</div>'; wireX(); } });
+  }
+  // ⓘ: PC는 올리거나 누르면, 폰은 누르면 출처·계산 설명
+  function miInfo(t){ const b = t.querySelector('.if'), src = t.querySelector('.src'); if (!b || !src) return; let pin = false;
+    const set = (v) => { src.hidden = !v; b.setAttribute('aria-expanded', String(v)); };
+    b.onclick = (e) => { e.stopPropagation(); pin = !pin; set(pin); }; b.onmouseenter = () => { if (innerWidth >= 768) set(true); }; b.onmouseleave = () => { if (innerWidth >= 768 && !pin) set(false); }; }
+  const miRow = (el) => { miSrc = el; const r = el.getBoundingClientRect(), id = el.dataset.id, ar = +el.dataset.ar;
+    if (id){ miShow(id, ar, null, r, null, el.dataset.nm); return; }
+    const ci = +el.dataset.ci; miCids().then(ids => { if (ids && ids[ci] && el.isConnected) miShow(ids[ci], ar, null, r, null, F.c.c[ci][0]); }); };
+  function miPaint(){ document.querySelectorAll('[data-fxmi], #fxBar .r1 .mi').forEach(b => { b.textContent = '그래프 ' + (miOn() ? '켬' : '끔'); b.setAttribute('aria-pressed', String(miOn())); }); }
+  function miToggle(){ try { localStorage.setItem(MI_KEY, miOn() ? '0' : '1'); } catch (e) {} miHide(); A.redraw(); if (A.frow) A.frow(); miPaint(); }
+  function miWire(){
+    if (F.miW) return; F.miW = true;
+    const at = (e) => e.target && e.target.closest ? e.target.closest('.fxr[data-ci]') : null;
+    document.addEventListener('mouseover', (e) => { if (innerWidth < 768 || !miOn() || miDrag) return; const el = at(e); if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return; clearTimeout(miT); clearTimeout(miC); miT = setTimeout(() => miRow(el), 150); }, true);
+    document.addEventListener('mouseout', (e) => { if (innerWidth < 768) return; const el = at(e); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) miSoon(); }, true);
+    document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-fxmi]')){ e.stopPropagation(); miToggle(); return; }
+      const t = document.getElementById('fxMini'); if (t && t.contains(e.target)) return;
+      const el = at(e); if (el){ if (miOn() && innerWidth < 768) miRow(el); } else if (miShown()) miHide(); }, true);
+    document.addEventListener('scroll', () => { if (!miDrag) miHide(); }, true);
+  }
+  // 지도의 단지 말풍선(일반 지도·흐름 보기 확대 16부터): PC는 올리면. 폰은 흐름 보기 중에만 누르면 그래프(단추로 상세), 일반 지도의 누르기는 그대로 상세
+  function miniPin(m, it, f){
+    if (!miOn()) return; const NV = A.NV();
+    const rect = () => { const e = m.getElement(), c = e && (e.firstElementChild || e); return c && c.getBoundingClientRect(); };
+    const show = (openIt) => { const r = rect(), e = m.getElement(), bb = e && e.querySelector('.cm84-bb'); if (r) miShow(it.id, null, f.p, bb ? bb.getBoundingClientRect() : r, openIt, undefined, bb || e); };
+    NV.Event.addListener(m, 'mouseover', () => { if (innerWidth >= 768){ clearTimeout(miT); clearTimeout(miC); miT = setTimeout(show, 150); } }); NV.Event.addListener(m, 'mouseout', () => { if (innerWidth >= 768) miSoon(); });
+    if (innerWidth < 768 && F.on){ NV.Event.clearListeners(m, 'click'); NV.Event.addListener(m, 'click', () => setTimeout(() => show(() => A.open(it)), 0)); }
+  }
+  function miButton(){
+    const row = A.mapEl.querySelector('#fxBar .r1'); if (!row) return;
+    if (!row.querySelector('.mi')){ row.insertAdjacentHTML('afterbegin', '<button type="button" class="mi" title="단지에 올리면 작은 그래프 보이기"></button>');
+      row.querySelector('.mi').onclick = (e) => { e.stopPropagation(); miToggle(); }; }
+    miPaint();
+  }
+  // ---- 작업0102 2차: 색칠한 구·동 영역에 올리거나(폰은 누르면) 원과 같은 지역 카드. 단지 자료는 그때 구 파일 하나만 받음 ----
+  const AREA_DIR = DIR + 'flow_area_l0102/', areaData = new Map();
+  const areaLoad = (sg) => areaData.get(sg) || areaData.set(sg, fetch(AREA_DIR + sg + '.json?v=0102d').then(r => r.ok ? r.json() : null).catch(() => { areaData.delete(sg); return null; })).get(sg);
+  function areaCard(code, px, py){
+    const i = F.h.meta.quarters.indexOf(+F.qk), isGu = code.length === 5, d = (isGu ? F.h.gu : F.h.dong)[code], f = F.emd.get(code); if (!d || !f) return;
+    clearTimeout(F.ccT); const key = 'A:' + code; if (F.ccOn === key){ const c = A.mapEl.querySelector('#fxCc'); if (c && !c.hidden) return; } F.ccOn = key;
+    areaLoad(code.slice(0, 5)).then(D => {
+      if (F.ccOn !== key) return;
+      const g = D && D.g[code];
+      if (!g){ hideCircle(); const el = [...A.mapEl.querySelectorAll('.fx-dn')].find(x => x.dataset.k === code); if (el) showTip(el); return; }
+      hideTip(); miHide(); F.ccOn = key;
+      let el = A.mapEl.querySelector('#fxCc'); if (!el){ A.mapEl.insertAdjacentHTML('beforeend', '<div class="fx-ccd" id="fxCc" hidden></div>'); el = A.mapEl.querySelector('#fxCc'); }
+      const sgg = (A.BD().sgg || []).find(x => x.code === code.slice(0, 5)), gn = sgg ? sgg.name.split(' ').pop() : '', nm = isGu ? (sgg ? sgg.name : f.name) : (gn + ' ' + f.name).trim(), ph = innerWidth < 768;
+      const j = qiOf(+F.qk), top = ranked(g, j, D.c).filter(o => o.a != null).slice(0, 5), y = d.y[i];
+      el.innerHTML = `<div class="h"><b>${esc(nm)}</b><small>${lcQt(F.qk)}</small>${ph ? '<button type="button" aria-label="닫기">✕</button>' : ''}</div>`
+        + `<div class="r">이 곳 전년 대비 ${y == null ? '<span>거래 적음</span>' : `<em class="${y < 0 ? 'dn' : ''}">${sg(y)}</em>`} · ${lcQt(F.qk)} 거래 ${d.n[i].toLocaleString('ko-KR')}건 · 신고가 <b>${g.h[i]}</b>건</div>${cmpLine(code, i, gn)}`
+        + (top.length ? `<div class="n">오름폭 상위 ${top.length}곳 · 대표 전용면적의 실거래 전 → 후</div>${top.map(cRow).join('')}<div class="n">${NEW_RULE}</div><div class="bt"><button type="button" class="mo">더 보기</button></div>` : '<div class="r">이 분기 거래 없음</div>');
+      const mo = el.querySelector('.bt .mo'); if (mo) mo.onclick = () => { hideCircle(); moreList({ id: code, n: nm }, { g, C: D.c }); };
+      if (!el.dataset.w){ el.dataset.w = 1; shield(el); el.addEventListener('mouseenter', () => clearTimeout(F.ccT)); el.addEventListener('mouseleave', () => { if (innerWidth >= 768) hideSoon(); }); }
+      el.hidden = false; if (ph) el.querySelector('.h button').onclick = hideCircle;
+      const mr = A.mapEl.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight; let x = px - mr.left + 18, t = py - mr.top - h / 2;
+      if (ph){ x = (mr.width - w) / 2; t = py - mr.top > h + 30 ? py - mr.top - h - 16 : py - mr.top + 24; } else if (x + w > mr.width - 8) x = px - mr.left - w - 18;
+      el.style.left = Math.round(Math.max(8, Math.min(mr.width - w - 8, x))) + 'px'; el.style.top = Math.round(Math.max(8, Math.min(Math.min(mr.height, innerHeight - mr.top) - h - 8, t))) + 'px';
+    });
+  }
+  // 영역 위 커서: 잠깐 머물면 카드(카드가 이미 떠 있으면 더 오래 머물러야 바뀜 — 카드로 옮겨 가는 길에 바뀌지 않게)
+  function areaOver(code, px, py){ clearTimeout(F.aT); const more = document.getElementById('fxMore'); if (more && !more.hidden) return; const c = A.mapEl.querySelector('#fxCc'), open = c && !c.hidden; if (open && F.ccOn === 'A:' + code){ clearTimeout(F.ccT); return; } F.aT = setTimeout(() => areaCard(code, px, py), open ? 600 : 260); }
+  function areaOut(){ clearTimeout(F.aT); if (String(F.ccOn || '').startsWith('A:')) hideSoon(); }
+  const areaPt = (e) => { const d = e && (e.pointerEvent || e.domEvent || e.originalEvent); if (d && d.clientX != null) return [d.clientX, d.clientY]; const r = A.mapEl.getBoundingClientRect(), o = e && e.offset; return o ? [r.left + o.x, r.top + o.y] : [r.left + r.width / 2, r.top + r.height / 2]; };
+  const cRow = (o) => `<div class="fxr${o.nw ? ' hi' : ''}" data-ci="${o.ci}" data-ar="${o.ar}"${o.id ? ` data-id="${esc(o.id)}" data-nm="${esc(o.nm)}"` : ''}><div class="t"><span>${esc(o.nm)} <small>${o.ar}㎡</small>${o.nw ? '<i>(신)</i>' : ''}</span>${o.r == null ? '' : `<em class="${o.r < 0 ? 'dn' : ''}">${sg(o.r)}</em>`}</div>`
     + `<div class="p">${o.b == null ? '거래 없음' : `${eok(o.b)} (${qiTx(o.bj)})`} → ${o.a == null ? `거래 없음 (${qiTx(o.j)})` : `<b>${eok(o.a)}</b> (${qiTx(o.j)})`}</div></div>`;
   const shield = (el) => ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'mousedown', 'click', 'dblclick'].forEach(ev => el.addEventListener(ev, (e) => e.stopPropagation()));
-  function hideMore(){ const c = document.getElementById('fxMore'); if (c) c.hidden = true; F.moreQ = null; }
+  function hideMore(){ miHide(); const c = document.getElementById('fxMore'); if (c) c.hidden = true; F.moreQ = null; }
   // 카드(5곳)와 더 보기(10곳)는 같은 순서 하나를 씀: 오름폭 순(1년 넘게 거래가 비었던 곳과 한쪽 거래가 없는 곳은 뒤로)
-  function ranked(g, j){
+  function ranked(g, j, C = F.c.c){
     const rank = (o) => o.r == null ? 2 : j - o.bj > 7 ? 1 : 0;
-    return g.a.map(x => pair(F.c.c[x], j)).sort((x, y) => rank(x) - rank(y) || (rank(x) < 2 ? y.r - x.r : (y.a != null) - (x.a != null)));
+    return g.a.map(x => Object.assign(pair(C[x], j), { ci: x, id: C[x][3] })).sort((x, y) => rank(x) - rank(y) || (rank(x) < 2 ? y.r - x.r : (y.a != null) - (x.a != null)));
   }
-  function moreList(a){
-    const g = F.c.g[a.id], j = qiOf(+F.qk), L = ranked(g, j).slice(0, 10);
-    let el = document.getElementById('fxMore'); if (!el){ document.body.insertAdjacentHTML('beforeend', '<div class="fx-more" id="fxMore" hidden></div>'); el = document.getElementById('fxMore'); shield(el); document.addEventListener('pointerdown', (e) => { if (F.moreQ && !el.contains(e.target)) hideMore(); }, true); }
+  function moreList(a, src){
+    const g = src ? src.g : F.c.g[a.id], j = qiOf(+F.qk), L = ranked(g, j, src ? src.C : F.c.c).slice(0, 10);
+    let el = document.getElementById('fxMore'); if (!el){ document.body.insertAdjacentHTML('beforeend', '<div class="fx-more" id="fxMore" hidden></div>'); el = document.getElementById('fxMore'); shield(el); document.addEventListener('pointerdown', (e) => { if (F.moreQ && !el.contains(e.target) && !(e.target.closest && e.target.closest('#fxMini'))) hideMore(); }, true); }
     el.innerHTML = `<div class="h"><b>${esc(a.n)}</b><small>${lcQt(F.qk)} · ${L.length < 10 ? '단지 ' + L.length + '곳' : '오름폭 상위 10곳'}</small><button type="button" aria-label="닫기">✕</button></div>`
       + `<div class="n">순서: 아래 두 실거래 가격의 오름폭. 전 = 1년 전 같은 분기 마지막 거래(없으면 그 앞 마지막 거래), 후 = 이 분기 마지막 거래. 1년 넘게 거래가 비었던 곳·거래 없는 곳은 뒤에</div>`
       + `<div class="ls">${L.map((o, i) => `<div class="no"><u>${i + 1}</u>${cRow(o)}</div>`).join('')}</div><div class="n">${NEW_RULE} · 직거래·취소 거래 제외</div>`;
@@ -880,11 +1066,11 @@
     if (F.tipW) return; F.tipW = true; const map = A.map(), NV = A.NV(), BD = A.BD();
     if (!BD.sgg) A.loadBound('sgg').catch(() => {});
     const at = (e) => e.target && e.target.closest ? e.target.closest('.fx-dn') : null;
-    A.mapEl.addEventListener('mouseover', (e) => { if (innerWidth < 768) return; const el = at(e); if (el) showTip(el); });
-    A.mapEl.addEventListener('mouseout', (e) => { if (innerWidth >= 768 && at(e)) hideTip(); });
+    A.mapEl.addEventListener('mouseover', (e) => { if (innerWidth < 768) return; const el = at(e); if (el) areaOver(el.dataset.k, e.clientX, e.clientY); });
+    A.mapEl.addEventListener('mouseout', (e) => { if (innerWidth >= 768 && at(e)){ hideTip(); areaOut(); } });
     let px = 0, py = 0;
     A.mapEl.addEventListener('pointerdown', (e) => { px = e.clientX; py = e.clientY; if (!at(e)) hideTip(); }, true);
-    A.mapEl.addEventListener('pointerup', (e) => { const el = at(e); if (el && Math.hypot(e.clientX - px, e.clientY - py) < 8) showTip(el); }, true);
+    A.mapEl.addEventListener('pointerup', (e) => { const el = at(e); if (el && innerWidth < 768 && Math.hypot(e.clientX - px, e.clientY - py) < 8) areaCard(el.dataset.k, e.clientX, e.clientY); }, true);
     NV.Event.addListener(map, 'dragstart', () => { hideTip(); hideCircle(); });
     NV.Event.addListener(map, 'zoom_changed', () => { hideTip(); hideCircle(); });
   }
@@ -903,7 +1089,9 @@
     m.forEach((d, c) => { const f = F.emd.get(c); if (!f) return; if (d.y == null) few++; else if (d.y >= 3) up++; else if (d.y <= -3) down++;
       let p = st0.get(c);
       if (f.bb.n < v.sw.lat() || f.bb.s > v.ne.lat() || f.bb.e < v.sw.lng() || f.bb.w > v.ne.lng()){ if (p) p.setMap(null); return; }
-      if (!p){ p = new NV.Polygon({ paths: f.polys.map(poly => poly[0].map(([x, y]) => new NV.LatLng(y, x))), clickable: false, zIndex: 2 }); st0.set(c, p); }
+      if (!p){ p = new NV.Polygon({ paths: f.polys.map(poly => poly[0].map(([x, y]) => new NV.LatLng(y, x))), clickable: true, zIndex: 2 }); st0.set(c, p);
+        NV.Event.addListener(p, 'mouseover', (e) => { if (innerWidth >= 768) areaOver(c, ...areaPt(e)); }); NV.Event.addListener(p, 'mouseout', () => { if (innerWidth >= 768) areaOut(); });
+        NV.Event.addListener(p, 'click', (e) => { if (innerWidth < 768) areaCard(c, ...areaPt(e)); }); }
       const fc = yCol(d.y), fo = d.y == null ? .25 : Math.abs(d.y) < 3 ? .35 : d.y >= 20 || d.y <= -20 ? .68 : .48, sw = c.length === 5 ? 1.8 : 1, k = fc + fo + sw;
       if (p._k !== k){ p._k = k; p.setOptions({ fillColor: fc, fillOpacity: fo, strokeColor: '#FFFFFF', strokeOpacity: .9, strokeWeight: sw }); }   // 바뀐 것만 다시 칠함
       if (!p.getMap()) p.setMap(map); });
@@ -1119,7 +1307,7 @@
   }
   function setFlow(on){
     if (on && laOn()) LA.set(false);
-    F.on = on; const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const tp = document.getElementById('fxTop'); if (tp) tp.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
+    F.on = on; miHide(); if (on) setTimeout(miButton, 0); const ctl = A.mapEl.querySelector('#fxCtl'); if (ctl) ctl.hidden = on; const tp = document.getElementById('fxTop'); if (tp) tp.hidden = on; const btn = document.getElementById('fxFlow'); if (btn) btn.setAttribute('aria-pressed', String(on));
     if (!on){ stopPlay(); const p = A.mapEl.querySelector('#fxPop'); if (p) p.hidden = true; mylocLift(); }
     A.relabel();
     if (on) load().then(() => { const Q = quarters(); F.mi = Q[Q.length - 1]; if (F.lc && !F.qk) F.qk = lcQs()[lcQs().length - 1]; A.redraw(); }, () => { F.on = false; if (btn) btn.setAttribute('aria-pressed', 'false'); A.toast('흐름 자료를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.'); A.redraw(); });
@@ -1198,7 +1386,7 @@
   }
   function rgClear(ck, keep){ if (ck){ const k = RK[ck]; if (k && st.rg[k]){ st.rg[k] = null; A.groupsClear(); if (!keep) A.redraw(); } return; } ['p', 'u', 'a', 's'].forEach(k => { st.rg[k] = null; }); st.boss = false; A.groupsClear(); }
   function rgSet(k, lo, hi){ const arr = RG.find(x => x[0] === k)[2]; st.rg[k] = (lo <= 0 && hi === Infinity) ? null : [arr[idxOf(arr, lo)], hi === Infinity ? Infinity : arr[idxOf(arr, hi)]]; A.groupsClear(); A.redraw(); if (A.frow) A.frow(); }
-  const frowTail = () => `<button type="button" class="fxu2" data-fxu="1" aria-pressed="${st.under}" title="저평가 판정 단지만 지도에 보이기">저평가만</button><button type="button" class="fxu2" data-fxb="1" aria-pressed="${!!st.boss}" title="구 대장(메달)·동네 대장(별) 단지만 지도에 보이기">🏅 대장만 보기</button>`;
+  const frowTail = () => `<button type="button" class="fxu2" data-fxu="1" aria-pressed="${st.under}" title="저평가 판정 단지만 지도에 보이기">저평가만</button><button type="button" class="fxu2" data-fxb="1" aria-pressed="${!!st.boss}" title="구 대장(메달)·동네 대장(별) 단지만 지도에 보이기">🏅 대장만 보기</button><button type="button" class="fxu2" data-fxmi="1" aria-pressed="${miOn()}" title="단지에 올리면 작은 그래프 보이기">그래프 ${miOn() ? '켬' : '끔'}</button>`;
   function toggleBoss(v){ st.boss = v == null ? !st.boss : !!v; A.groupsClear(); A.redraw(); }
   function toggleUnder(v){ st.under = v == null ? !st.under : !!v; A.groupsClear(); A.redraw(); }
   function ctlHtml(){
@@ -1244,7 +1432,7 @@
     A = api; root = api.root(); items = api.items;
     try { const u = new URLSearchParams(location.search), q = u.get('꼬리표') || u.get('라벨'); if (q === 'A' || q === 'B') st.lab = q; const r = u.get('대장'); if (RULES[r]) st.rule = r; } catch (e) {}
     if (!document.getElementById('fxCss1228')) document.head.insertAdjacentHTML('beforeend', '<style id="fxCss1228">' + CSS + '</style>');
-    defs(); wireCard();
+    defs(); wireCard(); miWire();
     setTimeout(() => vbGroup(0), 300);
     const sb = root.querySelector('#cm84Search'), after = sb && (sb.querySelector('#cm84Flt') || sb.querySelector('.qbox'));
     // 6차: [저평가만]·[범위]는 검색 줄에서 뺌 → [저평가만]은 필터 줄 [초기화] 옆(calc_map renderFrow가 frowTail을 붙임), 범위는 칩 펼침 안 손잡이
@@ -1270,7 +1458,7 @@
     if (!window.SEED_CHIPS){ const t0 = Date.now(), iv = setInterval(() => { if (window.SEED_CHIPS || Date.now() - t0 > 180000){ clearInterval(iv); if (window.SEED_CHIPS){ st.rk = null; st.py.clear(); A.groupsClear(); A.redraw(); } } }, 1500); }
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     Promise.all([get(AREA_URL).catch(() => ({ a: {} })), get(ZONE_URL).catch(() => ({ z: {} })), get(OVR_URL).catch(() => ({})), get(P0_URL).catch(() => ({ a: {} })), get(NZ_URL).catch(() => ({ zones: [] })), get(D7.url).catch(() => null)]).then(([a, z, o, q, nz, d7]) => { st.d7 = d7; if (d7 && !st.rec){ st.rec = {}; get(REC_URL).then(j => { st.rec = j; A.groupsClear(); A.redraw(); }).catch(() => {}); } st.nz = nz; st.p0 = q.a || {}; st.area = a.a || {}; st.zone = z; st.ovr = o; st.rk = null; A.groupsClear(); A.redraw(); });
-    return { bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { toggleUnder(!!v); if (A.frow) A.frow(); }, rgLabel: (ck) => RK[ck] ? rgChip(RK[ck]) : null, rgOn, fdrop, wireFdrop, rgClear, frowTail, toggleUnder, toggleBoss, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), qText: (k) => qText(k), quarters: () => quarters(), load: () => load(), setMode: (m) => { F.mode = m; draw(); } };
+    return { miniPin, bub, box, order, pass, sig, draw, hideCx, setFlow, ptxt, setBadge, setPm, rgSet, setLab: (k) => { st.lab = k; A.redraw(); }, setRule: (k) => { st.rule = k; st.rk = null; A.redraw(); }, setUnder: (v) => { toggleUnder(!!v); if (A.frow) A.frow(); }, rgLabel: (ck) => RK[ck] ? rgChip(RK[ck]) : null, rgOn, fdrop, wireFdrop, rgClear, frowTail, toggleUnder, toggleBoss, ranks, F, st, MEDAL, dbg: () => ({ items: items(), info: A.info, price84, regionOf, smallShare, has84, RULES }), flowOn: () => F.on, step: (k) => step(k), qText: (k) => qText(k), quarters: () => quarters(), load: () => load(), setMode: (m) => { F.mode = m; draw(); } };
   }
   window.FLOW_L1228 = { init };
 })();

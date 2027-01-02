@@ -7,7 +7,7 @@
   // 작업166 후속: 생활권 설명(zone_desc) — 못 읽어도 생활권 보기는 그대로
   const DIR_ = '지도자료_202612/';
   let DESC = null, GEO = null, LM = null;
-  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=1231y', GEO_, DIR_ + 'landmark_l1230.json?v=1230f'].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g, m]) => { DESC = d; GEO = g; LM = m; }, () => {});
+  const extra = () => Promise.all([DIR_ + 'zone_desc_l1229.json?v=0102e', GEO_, DIR_ + 'landmark_l1230.json?v=0102e'].map(u => fetch(u).then(r => r.ok ? r.json() : null))).then(([d, g, m]) => { DESC = d; GEO = g; LM = m; }, () => {});
   const NAMED_Z = 12, DONG_Z = 13, NAME1_Z = 14;
   const COL = ['#D9480F', '#5F3DC4', '#0B7285', '#C2255C', '#2B8A3E', '#1864AB', '#8F5B00', '#862E9C'];
   const V = { on: false, d: null, wait: null, layers: [], sel: null };
@@ -92,7 +92,7 @@
     let labels = 0, marks = 0;
     // 작업211e(12-30 대표님): [생활권 보기]에만 나오는 랜드마크 표식. 표식끼리는 겹치면 뒤 것을 빼고, 생활권 이름은 표식을 피해 위아래로 옮김
     const BLD = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="#FFD43B" d="M2 13V3l5-2v3l5 2v7H8v-3H6v3zM4 5v1h1V5zm0 3v1h1V8zm5 0v1h1V8z"/></svg>';
-    if (zm >= 12) show.filter(g => g.zone).forEach(g => ((LM && LM[g.name]) || []).forEach((t, i) => {
+    if (zm >= 12) show.filter(g => g.zone).forEach(g => lmOf(g.name, zm).forEach((t, i) => {
       const o = v.proj.fromCoordToOffset(new NV.LatLng(t.lat, t.lng)), sel = V.lm === g.k + i, w = t.n.length * 11.5 + 38, b = { l: o.x - w / 2, r: o.x + w / 2, t: o.y - 38, b: o.y };
       if (hit(b) && !sel) return; boxes.push(b); marks++;
       const m = new NV.Marker({ map, position: new NV.LatLng(t.lat, t.lng), zIndex: sel ? 140 : 120, icon: { anchor: new NV.Point(0, 0), content: `<div class="fx-lm" title="${esc(t.n)} — ${esc(t.w)}">${sel ? '<p>' + esc(t.w) + '</p>' : ''}<span>${BLD}${esc(t.n)}</span><i></i></div>` } });
@@ -134,9 +134,21 @@
     return p;
   }
   function byTxt(g) { const t = g.top.find(x => x.m && x.m.zb); return t ? (g.top.some(x => x.it.built && x.it.built < 2001) ? '25년 넘은 단지 포함, ' : '') + '전용 ' + t.m.zb + '㎡대 평당가' : '국평 환산가'; }
+  // 랜드마크 목록(landmark_l1230.json): 같은 grp 는 멀리서 볼 때 표식이 겹치므로 확대 15 전에는 하나로 묶음
+  function lmOf(name, zm) {
+    const out = [], by = {};
+    ((LM && LM[name]) || []).forEach(t => {
+      if (!t.grp || zm >= 15) { out.push(t); return; }
+      const m = by[t.grp];
+      if (!m) out.push(by[t.grp] = Object.assign({}, t, { n: t.s || t.n, k: 1 }));
+      else { m.lat = (m.lat * m.k + t.lat) / (m.k + 1); m.lng = (m.lng * m.k + t.lng) / (m.k + 1); m.k++; m.n += '·' + (t.s || t.n); m.w = '테크노파크역 쪽 쇼핑 시설'; }
+    });
+    return out;
+  }
   function about(g) {
     const d = g.zone && DESC && DESC[g.name];
-    let h = d ? '<div class="nt ds">' + d.t.map(t => '<p>' + esc(t) + '</p>').join('') + '<small>근거: ' + esc(d.s) + '</small></div>' : '';
+    const fac = ((g.zone && LM && LM[g.name]) || []).filter(t => t.card).map(t => t.n);
+    let h = d ? '<div class="nt ds">' + d.t.map(t => '<p>' + esc(t) + '</p>').join('') + (fac.length ? '<p>주요 시설: ' + esc(fac.join(' · ')) + '</p>' : '') + '<small>근거: ' + esc(d.s) + '</small></div>' : '';
     return h;
   }
   function open(g) {
